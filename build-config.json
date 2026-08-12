@@ -9,7 +9,8 @@
       "appid": "wxf998d4d15d9ce873",
       "orientation": {
         "portrait": false,
-        "landscape": true
+        "landscape": true,
+        "upsideDown": false
       }
     }
   }
