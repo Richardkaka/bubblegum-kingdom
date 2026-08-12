@@ -56,7 +56,8 @@
     "autoReleaseAssets": false,
     "_globals": {
       "__id__": 10
-    }
+    },
+    "_id": "cde98084-393f-4278-ab7e-404a5f0729ec"
   },
   {
     "__type__": "cc.Node",
