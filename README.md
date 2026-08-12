@@ -17,15 +17,15 @@ bubblegum-kingdom/
 ├── assets/               # 游戏资源（Cocos Creator 创建后生成）
 ├── settings/             # 项目设置（Cocos Creator 创建后生成）
 ├── project.json          # Cocos 项目配置（创建后生成）
-├── dev-docs/             # 开发规范文档
+├── dev-docs/             # 所有文档（详见 dev-docs/文档规范.md）
+│   ├── 文档规范.md        # 文档组织管理
 │   ├── 项目工程规范.md
-│   └── 测试与验证规范.md
-├── GDD游戏设计文档.md
-├── 技术方案设计文档.md
-├── MVP开发执行计划.md
-├── 配表设计文档.md
-├── 像素风格规范.md
-└── 立项讨论文档.md
+│   ├── 测试与验证规范.md
+│   ├── design/           # 设计文档（GDD/技术方案/配表/美术规范）
+│   ├── proposal/         # 立项文档（立项讨论/世界观/命名/调研）
+│   ├── plan/             # 项目计划（全景事项/执行计划）
+│   └── modules/          # 模块开发文档（按需创建）
+└── __tests__/            # 测试目录
 ```
 
 ## 快速开始

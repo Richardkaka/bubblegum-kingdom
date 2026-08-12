@@ -10,17 +10,17 @@
 
 | # | 产出 | 文档路径 | 状态 |
 |---|------|---------|------|
-| 1 | 12项立项决策 | `bubblegum-kingdom/立项讨论文档.md` | ✅ 全部确认 |
-| 2 | 89项全景事项清单 + 15个微版本拆分 | `bubblegum-kingdom/全景事项清单.md` | ✅ 框架完整 |
-| 3 | 项目工程规范 v1.2 | `bubblegum-kingdom/dev-docs/项目工程规范.md` | ✅ 含AI协作专章 |
-| 4 | 测试与验证规范 v1.1 | `bubblegum-kingdom/dev-docs/测试与验证规范.md` | ✅ 含微版本验证节点 |
-| 5 | 世界观方向确认：糖果王国 | `bubblegum-kingdom/世界观方向提案.md` | ✅ 用户已选 |
-| 6 | 产品命名确认：泡泡糖王国 | `bubblegum-kingdom/产品命名查重报告.md` | ✅ 查重通过 |
-| 7 | GDD游戏设计文档 v0.1 | `bubblegum-kingdom/GDD游戏设计文档.md` | ✅ 初稿完成 |
+| 1 | 12项立项决策 | `dev-docs/proposal/立项讨论文档.md` | ✅ 全部确认 |
+| 2 | 89项全景事项清单 + 15个微版本拆分 | `dev-docs/plan/全景事项清单.md` | ✅ 框架完整 |
+| 3 | 项目工程规范 v1.2 | `dev-docs/项目工程规范.md` | ✅ 含AI协作专章 |
+| 4 | 测试与验证规范 v1.1 | `dev-docs/测试与验证规范.md` | ✅ 含微版本验证节点 |
+| 5 | 世界观方向确认：糖果王国 | `dev-docs/proposal/世界观方向提案.md` | ✅ 用户已选 |
+| 6 | 产品命名确认：泡泡糖王国 | `dev-docs/proposal/产品命名查重报告.md` | ✅ 查重通过 |
+| 7 | GDD游戏设计文档 v0.1 | `dev-docs/design/GDD游戏设计文档.md` | ✅ 初稿完成 |
 | 8 | 微信小游戏账号 | — | ✅ 已注册+企业认证 |
-| 9 | 技术方案设计文档 v0.3 | `bubblegum-kingdom/技术方案设计文档.md` | ✅ 无伪代码，表格+步骤描述 |
-| 10 | 配表设计文档 v0.1 | `bubblegum-kingdom/配表设计文档.md` | ✅ 9张配表结构定义 |
-| 11 | 像素风格规范 v0.1 | `bubblegum-kingdom/像素风格规范.md` | ✅ 16色板+尺寸标准+动画帧数 |
+| 9 | 技术方案设计文档 v0.3 | `dev-docs/design/技术方案设计文档.md` | ✅ 无伪代码，表格+步骤描述 |
+| 10 | 配表设计文档 v0.1 | `dev-docs/design/配表设计文档.md` | ✅ 9张配表结构定义 |
+| 11 | 像素风格规范 v0.1 | `dev-docs/design/像素风格规范.md` | ✅ 16色板+尺寸标准+动画帧数 |
 | 12 | Git仓库名确定 | bubblegum-kingdom | ✅ 用户交开发同学创建 |
 
 ### GDD已覆盖的设计事项
@@ -59,11 +59,11 @@ GDD初稿已涵盖以下全景事项清单中的设计内容：
 
 | # | 事项 | 状态 | 产出 |
 |---|------|------|------|
-| A3 | 像素风格规范 | ✅ | `bubblegum-kingdom/像素风格规范.md` |
-| C1 | 网格系统技术设计 | ✅ | `bubblegum-kingdom/技术方案设计文档.md` §一 |
-| C2 | 炸弹爆炸逻辑技术设计 | ✅ | `bubblegum-kingdom/技术方案设计文档.md` §二 |
-| C3 | 角色移动系统技术设计 | ✅ | `bubblegum-kingdom/技术方案设计文档.md` §三 |
-| 1.5.2 | 配表设计 | ✅ | `bubblegum-kingdom/配表设计文档.md` |
+| A3 | 像素风格规范 | ✅ | `dev-docs/design/像素风格规范.md` |
+| C1 | 网格系统技术设计 | ✅ | `dev-docs/design/技术方案设计文档.md` §一 |
+| C2 | 炸弹爆炸逻辑技术设计 | ✅ | `dev-docs/design/技术方案设计文档.md` §二 |
+| C3 | 角色移动系统技术设计 | ✅ | `dev-docs/design/技术方案设计文档.md` §三 |
+| 1.5.2 | 配表设计 | ✅ | `dev-docs/design/配表设计文档.md` |
 | D2 | Git仓库创建 | ✅ | 仓库名bubblegum-kingdom，用户交开发同学创建 |
 
 **v0.1开工前的设计文档体系完整，可以进入开发阶段。**
@@ -74,11 +74,11 @@ GDD初稿已涵盖以下全景事项清单中的设计内容：
 
 ### 🔴 v0.1开工前设计事项（全部完成 ✅）
 
-- [x] A3 像素风格规范 → `bubblegum-kingdom/像素风格规范.md`
-- [x] C1 网格系统技术设计 → `bubblegum-kingdom/技术方案设计文档.md` §一
-- [x] C2 炸弹爆炸逻辑技术设计 → `bubblegum-kingdom/技术方案设计文档.md` §二
-- [x] C3 角色移动系统技术设计 → `bubblegum-kingdom/技术方案设计文档.md` §三
-- [x] 1.5.2 配表设计 → `bubblegum-kingdom/配表设计文档.md`
+- [x] A3 像素风格规范 → `dev-docs/design/像素风格规范.md`
+- [x] C1 网格系统技术设计 → `dev-docs/design/技术方案设计文档.md` §一
+- [x] C2 炸弹爆炸逻辑技术设计 → `dev-docs/design/技术方案设计文档.md` §二
+- [x] C3 角色移动系统技术设计 → `dev-docs/design/技术方案设计文档.md` §三
+- [x] 1.5.2 配表设计 → `dev-docs/design/配表设计文档.md`
 - [x] D2 Git仓库创建 → bubblegum-kingdom（用户自行创建）
 
 ### 🟢 v0.1开工后、v0.2-v0.3前
