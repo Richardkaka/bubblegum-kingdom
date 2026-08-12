@@ -1,0 +1,23 @@
+# Cocos Creator
+library/
+temp/
+local/
+build/
+profiles/
+
+# Node.js
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# WeChat DevTools
+project.private.config.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.swp
+.swo
