@@ -4,6 +4,7 @@ temp/
 local/
 build/
 profiles/
+.creator/
 
 # Node.js
 node_modules/
@@ -19,5 +20,6 @@ Thumbs.db
 
 # IDE
 .idea/
-.swp
-.swo
+.vscode/
+*.swp
+*.swo
