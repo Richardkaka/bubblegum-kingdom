@@ -1,0 +1,16 @@
+{
+  "name": "bubblegum-kingdom",
+  "platform": "wechatgame",
+  "buildPath": "build",
+  "debug": true,
+  "startScene": "cde98084-393f-4278-ab7e-404a5f0729ec",
+  "packages": {
+    "wechatgame": {
+      "appid": "wxf998d4d15d9ce873",
+      "orientation": {
+        "portrait": false,
+        "landscape": true
+      }
+    }
+  }
+}

@@ -20,7 +20,7 @@
         "__id__": 2
       },
       {
-        "__id__": 6
+        "__id__": 5
       }
     ],
     "_active": true,
@@ -54,9 +54,6 @@
       "z": 0
     },
     "autoReleaseAssets": false,
-    "_globals": {
-      "__id__": 10
-    },
     "_id": "cde98084-393f-4278-ab7e-404a5f0729ec"
   },
   {
@@ -72,9 +69,6 @@
     "_components": [
       {
         "__id__": 3
-      },
-      {
-        "__id__": 4
       }
     ],
     "_prefab": null,
@@ -115,7 +109,6 @@
       "__id__": 2
     },
     "_enabled": true,
-    "__id__": 3,
     "_projection": 1,
     "_priority": 1073741824,
     "_fov": 45,
@@ -146,16 +139,6 @@
     "_visibility": 41943040
   },
   {
-    "__type__": "8cd5bBZrTNN75rjYnWZpCQn",
-    "_name": "",
-    "_objFlags": 0,
-    "__editorExtras__": {},
-    "node": {
-      "__id__": 2
-    },
-    "_enabled": true
-  },
-  {
     "__type__": "cc.Node",
     "_name": "Canvas",
     "_objFlags": 0,
@@ -167,10 +150,10 @@
     "_active": true,
     "_components": [
       {
-        "__id__": 7
+        "__id__": 5
       },
       {
-        "__id__": 8
+        "__id__": 6
       }
     ],
     "_prefab": null,
@@ -208,7 +191,7 @@
     "_objFlags": 0,
     "__editorExtras__": {},
     "node": {
-      "__id__": 6
+      "__id__": 4
     },
     "_enabled": true,
     "_cameraComponent": {
@@ -222,10 +205,9 @@
     "_objFlags": 0,
     "__editorExtras__": {},
     "node": {
-      "__id__": 6
+      "__id__": 4
     },
     "_enabled": true,
-    "__id__": 8,
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 960,
