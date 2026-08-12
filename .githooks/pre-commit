@@ -1,0 +1,138 @@
+#!/usr/bin/env bash
+#
+# pre-commit hook - 自动执行项目工程规范检查
+# 对应 dev-docs/项目工程规范.md §7 禁止行为清单 + §8.2 AI 代码审查标准
+#
+# 检查项：
+#   1. .ts 文件中禁止无注释 any 类型（§3.4 / §7 第2条）
+#   2. 业务脚本中禁止直接调用 wx.* API（§7 第1条，必须经 wx-bridge.ts 封装）
+#   3. 如果存在 tsconfig.json，执行 tsc --noEmit 编译验证（§8.2 类型安全）
+#
+# 跳过检查：提交时设置 SKIP_SPEC_CHECK=1 git commit ...（不推荐日常使用）
+
+set -euo pipefail
+
+# 允许跳过（紧急情况）
+if [ "${SKIP_SPEC_CHECK:-0}" = "1" ]; then
+  echo "⚠️  已跳过规范检查（SKIP_SPEC_CHECK=1）"
+  exit 0
+fi
+
+# 只检查暂存区的 .ts 文件
+STAGED_TS=$(git diff --cached --name-only --diff-filter=ACM -- '*.ts' || true)
+
+if [ -z "$STAGED_TS" ]; then
+  # 没有 .ts 文件变更，直接通过
+  exit 0
+fi
+
+HAS_ERROR=0
+
+echo "🔍 执行项目规范检查（dev-docs/项目工程规范.md §7 + §8.2）"
+echo ""
+
+# ---------------------------------------------------------------
+# 检查 1：禁止无注释 any 类型（§3.4 / §7 第2条）
+# 允许的写法：any  /* ... */  或 any  // ...  （行内有注释说明）
+# ---------------------------------------------------------------
+check_any_type() {
+  local file="$1"
+  local violations=0
+
+  # 逐行检查含 "any" 的行
+  # 排除：行内有 // 或 /* 注释的（视为已说明）
+  while IFS= read -r line; do
+    # 提取行号
+    local lineno
+    lineno=$(echo "$line" | cut -d: -f1)
+    local content
+    content=$(echo "$line" | cut -d: -f2-)
+
+    # 如果行内有注释（// 或 /*），认为已说明，跳过
+    if echo "$content" | grep -qE '//|/\*'; then
+      continue
+    fi
+    # 排除 import/type-only 中的合理用法，如 as any（测试 mock）
+    # 这里只做基础检查：含 ": any" 或 "<any>" 或 "as any" 且无注释
+    violations=$((violations + 1))
+    echo "  ❌ $file:$lineno  使用 any 类型但无注释说明"
+    echo "     $content" | sed 's/^/       /'
+  done < <(grep -nE ':\s*any\b|<any>|as\s+any' "$file" 2>/dev/null || true)
+
+  return $violations
+}
+
+# ---------------------------------------------------------------
+# 检查 2：业务脚本中禁止直接调用 wx.* API（§7 第1条）
+# 允许的文件：scripts/system/wx-bridge.ts
+# ---------------------------------------------------------------
+check_wx_api() {
+  local file="$1"
+  local violations=0
+
+  # wx-bridge.ts 是封装层，允许调用 wx.*
+  if echo "$file" | grep -q 'wx-bridge\.ts$'; then
+    return 0
+  fi
+
+  # 检查是否直接调用 wx.xxx(
+  while IFS= read -r line; do
+    local lineno
+    lineno=$(echo "$line" | cut -d: -f1)
+    local content
+    content=$(echo "$line" | cut -d: -f2-)
+    violations=$((violations + 1))
+    echo "  ❌ $file:$lineno  直接调用 wx.* API，须经 wx-bridge.ts 封装"
+    echo "     $content" | sed 's/^/       /'
+  done < <(grep -nE '\bwx\.[a-zA-Z]' "$file" 2>/dev/null || true)
+
+  return $violations
+}
+
+# ---------------------------------------------------------------
+# 执行检查
+# ---------------------------------------------------------------
+echo "检查 1/2: any 类型 & wx.* API 违规"
+echo "-----------------------------------"
+
+for file in $STAGED_TS; do
+  if [ ! -f "$file" ]; then
+    continue
+  fi
+
+  check_any_type "$file" || HAS_ERROR=1
+  check_wx_api "$file" || HAS_ERROR=1
+done
+
+echo ""
+
+# ---------------------------------------------------------------
+# 检查 3：tsc --noEmit（如果 tsconfig.json 存在）
+# ---------------------------------------------------------------
+if [ -f "tsconfig.json" ]; then
+  echo "检查 3: TypeScript 编译验证 (tsc --noEmit)"
+  echo "-----------------------------------"
+  if npx tsc --noEmit 2>&1; then
+    echo "  ✅ 编译通过"
+  else
+    echo "  ❌ 编译失败，请修复类型错误后再提交"
+    HAS_ERROR=1
+  fi
+  echo ""
+else
+  echo "检查 3: 跳过（tsconfig.json 不存在，Cocos 项目创建后自动生成）"
+  echo ""
+fi
+
+# ---------------------------------------------------------------
+# 结果
+# ---------------------------------------------------------------
+if [ "$HAS_ERROR" -eq 1 ]; then
+  echo "❌ 规范检查未通过，提交已阻止。"
+  echo "   修复后重新 git add + git commit"
+  echo "   紧急情况可跳过：SKIP_SPEC_CHECK=1 git commit ..."
+  exit 1
+else
+  echo "✅ 规范检查通过"
+  exit 0
+fi
