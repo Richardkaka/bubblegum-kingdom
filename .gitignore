@@ -13,6 +13,8 @@ yarn-error.log
 
 # WeChat DevTools
 project.private.config.json
+project.config.json
+.cloudbase/
 
 # OS
 .DS_Store
