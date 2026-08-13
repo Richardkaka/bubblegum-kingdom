@@ -3,5 +3,11 @@
   "uuid": "d06dd0a2-2dc2-4808-916d-8344572efc9d",
   "creator": {
     "version": "3.8.8"
+  },
+  "scripts": {
+    "tsc": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.5"
   }
 }
