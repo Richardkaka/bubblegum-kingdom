@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+#
+# 微信小游戏构建后修复脚本
+# 修复 Cocos Creator 3.8.8 构建的 game.json 中 deviceOrientation 格式问题
+# Cocos 输出对象格式 {"portrait": false, "landscape": true}
+# 微信要求字符串格式 "landscape" | "portrait"
+#
+# 用法：构建后执行 ./fix-wechat-build.sh
+
+set -euo pipefail
+
+GAME_JSON="build/wechatgame/game.json"
+
+if [ ! -f "$GAME_JSON" ]; then
+  echo "❌ 找不到 $GAME_JSON，请先构建微信小游戏"
+  exit 1
+fi
+
+# 用 Python 修复 deviceOrientation 格式
+python3 -c "
+import json
+
+path = '$GAME_JSON'
+with open(path, 'r') as f:
+    data = json.load(f)
+
+ori = data.get('deviceOrientation')
+if isinstance(ori, dict):
+    # 对象格式 -> 字符串格式
+    if ori.get('landscape'):
+        data['deviceOrientation'] = 'landscape'
+    elif ori.get('portrait'):
+        data['deviceOrientation'] = 'portrait'
+    else:
+        data['deviceOrientation'] = 'landscape'
+    with open(path, 'w') as f:
+        json.dump(data, f, indent=4)
+    print(f'✅ 已修复 deviceOrientation: {ori} -> {data[\"deviceOrientation\"]}')
+else:
+    print(f'✅ deviceOrientation 已是正确格式: {ori}')
+"
