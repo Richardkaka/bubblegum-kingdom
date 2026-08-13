@@ -8,8 +8,8 @@
     "wechatgame": {
       "appid": "wxf998d4d15d9ce873",
       "orientation": {
-        "portrait": false,
-        "landscape": true,
+        "portrait": true,
+        "landscape": false,
         "upsideDown": false
       }
     }
