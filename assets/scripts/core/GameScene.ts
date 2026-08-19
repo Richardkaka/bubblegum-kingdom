@@ -28,6 +28,8 @@ import {
   input,
   Input,
   EventTarget,
+  JsonAsset,
+  resources,
 } from 'cc';
 import { GridSystem, CellType } from './GridSystem';
 import {
@@ -96,24 +98,11 @@ export class GameScene extends Component {
 
   // ==================== 生命周期 ====================
   onLoad(): void {
-    // 1. 加载配表 (静态 import,v0.2 阶段直接 require)
-    this._loadPlayerConfig();
-
-    // 2. 初始化网格
-    this._grid = new GridSystem();
-    this._grid.initV02Map(this._playerState.gridCol, this._playerState.gridRow);
-
-    // 3. 创建网格可视化 (49 个 tile)
-    this._createGridNodes();
-
-    // 4. 创建角色节点
-    this._createPlayerNode();
-
-    // 5. 同步初始位置
-    this._syncPlayerNode();
-
-    // 6. 注册输入事件
+    // 1. 注册输入事件 (不依赖配表,可提前注册)
     this._registerInput();
+
+    // 2. 异步加载配表,加载完成后再构建场景 (resources.load 为异步)
+    this._loadPlayerConfig();
   }
 
   onDestroy(): void {
@@ -139,21 +128,41 @@ export class GameScene extends Component {
 
   // ==================== 私有方法 ====================
   private _loadPlayerConfig(): void {
-    try {
-      // @ts-ignore — Cocos 资源系统,运行时可读
-      const cfg = require('db://assets/config/player-config.json') as PlayerConfigFile;
-      const p = cfg.player;
-      this._playerState = createPlayerState({
-        baseHp: p.baseHp,
-        moveSpeed: p.moveSpeed,
-        invincibleDuration: p.invincibleDuration,
-        startCol: p.startCol,
-        startRow: p.startRow,
-        cellPixelSize: p.cellPixelSize,
-      });
-    } catch (e) {
-      console.warn('[GameScene] 加载 player-config.json 失败,使用默认值', e);
-    }
+    // 官方做法:JSON 需置于 assets/resources/ 下,运行时用 resources.load 异步加载 JsonAsset
+    resources.load('config/player-config', JsonAsset, (err, asset) => {
+      if (err) {
+        console.warn('[GameScene] 加载 player-config.json 失败,使用默认值', err);
+      } else {
+        const cfg = asset.json as PlayerConfigFile;
+        const p = cfg.player;
+        this._playerState = createPlayerState({
+          baseHp: p.baseHp,
+          moveSpeed: p.moveSpeed,
+          invincibleDuration: p.invincibleDuration,
+          startCol: p.startCol,
+          startRow: p.startRow,
+          cellPixelSize: p.cellPixelSize,
+        });
+      }
+      // 配表就绪 (或降级) 后再构建场景,避免 onLoad 阶段使用未加载数据
+      this._buildScene();
+    });
+  }
+
+  // 依赖配表的场景构建 (网格 + 角色节点),在配表异步加载完成后调用
+  private _buildScene(): void {
+    // 初始化网格
+    this._grid = new GridSystem();
+    this._grid.initV02Map(this._playerState.gridCol, this._playerState.gridRow);
+
+    // 创建网格可视化 (49 个 tile)
+    this._createGridNodes();
+
+    // 创建角色节点
+    this._createPlayerNode();
+
+    // 同步初始位置
+    this._syncPlayerNode();
   }
 
   private _createGridNodes(): void {

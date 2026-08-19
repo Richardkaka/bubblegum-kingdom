@@ -7,5 +7,15 @@
     "strict": true,
     /* 跳过引擎声明文件（.d.ts）的类型检查，strict 仍作用于项目代码 */
     "skipLibCheck": true
-  }
+  },
+
+  /* 排除第三方/生成目录，避免 tsc 扫描 extensions 等开发依赖源码
+     （extensions/cocos-creator-mcp 为本地安装的 AI 工具扩展，其类型检查由扩展自身构建负责） */
+  "exclude": [
+    "extensions/**",
+    "node_modules/**",
+    "temp/**",
+    "library/**",
+    "build/**"
+  ]
 }
