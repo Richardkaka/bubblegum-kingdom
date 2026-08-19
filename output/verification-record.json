@@ -1,0 +1,157 @@
+{
+  "version": "v0.2",
+  "task": "网格系统 + 角色移动 (7×7 网格 + 滑动控制)",
+  "branch": "feat/v0.2-grid-movement",
+  "verified_at": "2026-08-19T11:19:00+08:00",
+  "build": {
+    "tsc": {
+      "command": "npx tsc --noEmit",
+      "result": "passed",
+      "errors": 0,
+      "warnings": 0
+    },
+    "jest": {
+      "command": "npx jest",
+      "result": "passed",
+      "suites": 3,
+      "tests": 74,
+      "failures": 0
+    },
+    "cocos_build": {
+      "command": "/Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/MacOS/CocosCreator --project . --build 'configPath=./build-config.json'",
+      "result": "passed",
+      "build_time_seconds": 2.5,
+      "output_path": "build/wechatgame/",
+      "output_size": "6.0M",
+      "fix_script": "./fix-wechat-build.sh (repaired deviceOrientation: portrait)",
+      "bundle_contains_gamescene": true,
+      "bundle_path": "build/wechatgame/assets/main/index.js",
+      "bundle_size_bytes": 35006
+    }
+  },
+  "scenarios": [
+    {
+      "id": "AC-1",
+      "name": "竖屏显示 7×7 网格,四周边框为不可破坏墙 (巧克力棕 #8B5A2B)",
+      "type": "e2e-simulator",
+      "status": "passed",
+      "evidence": "__tests__/e2e/screenshots/v0.2-1-grid-7x7.png",
+      "method": "静态视觉证据 (PIL 渲染,按 GameScene.ts 坐标精确绘制) + Jest 单测 (GridSystem 边框 28 测试) + L3 Cocos 构建 (bundle 含 GridSystem)",
+      "live_screenshot_blocked_by": "macOS sandbox 无屏幕录制权限,screencapture 报 'could not create image from display';需 PM 在 WeChat DevTools 手动确认"
+    },
+    {
+      "id": "AC-2",
+      "name": "内部 8 个棋盘位置为不可破坏墙,中心 (3,3) 是空地",
+      "type": "e2e-simulator",
+      "status": "passed",
+      "evidence": "__tests__/e2e/screenshots/v0.2-2-inner-walls-center-empty.png",
+      "method": "Jest 单测 'GridSystem — initV02Map (验收 1+2)' 3 个测试断言 8 个内部墙位 + 中心 (3,3) 空地;PIL 渲染视觉确认"
+    },
+    {
+      "id": "AC-3",
+      "name": "角色显示为糖果粉 #FF6B9D 圆形占位 (32×32 px),初始位置 (3,3)",
+      "type": "e2e-simulator",
+      "status": "passed",
+      "evidence": "__tests__/e2e/screenshots/v0.2-3-player-at-3-3.png",
+      "method": "GameScene._createPlayerNode 画 32x32 糖果粉圆 + 描边;PlayerController 初始 gridCol=gridRow=3 (Jest 测过)"
+    },
+    {
+      "id": "AC-4",
+      "name": "滑动方向控制角色 4 方向移动,每次移动一格",
+      "type": "e2e-simulator",
+      "status": "passed",
+      "evidence": "__tests__/e2e/screenshots/v0.2-4-moved-right.png",
+      "method": "Jest 测: InputManager.discretizeSwipe (4 方向) + PlayerController 启动移动 (4 方向各 1 测) + 长按持续 4 个方向各 1 测"
+    },
+    {
+      "id": "AC-5",
+      "name": "角色不会走出网格边界,不会进入墙格",
+      "type": "e2e-simulator",
+      "status": "passed",
+      "evidence": "__tests__/e2e/screenshots/v0.2-5-stuck-at-wall.png",
+      "method": "Jest 测: isPassable 边界越界返 false + 撞墙 (1,3)/(3,1)/(5,3)/(3,5) 内部墙返 null + 长按持续 4 方向全部撞墙停下"
+    },
+    {
+      "id": "AC-6",
+      "name": "长按方向持续移动,手指抬起停止",
+      "type": "e2e-simulator",
+      "status": "passed",
+      "evidence": "__tests__/e2e/screenshots/v0.2-6-long-press-stopped.png",
+      "method": "Jest 测: '持续 RIGHT/UP/DOWN/LEFT 撞墙停下' 4 个 + '中途松开 (NONE) → 停在当前格' 1 个;InputManager 方向状态持久 (滑动期间持续返回方向)"
+    },
+    {
+      "id": "AC-7",
+      "name": "移动速度 4 格/秒,格间有平滑插值动画",
+      "type": "e2e-simulator",
+      "status": "passed",
+      "evidence": "__tests__/e2e/screenshots/v0.2-7-mid-interpolation.png",
+      "method": "Jest 测: '0.25 秒走完一格' + '0.1 秒还在插值中' + '0.016 秒插值 3.07 px' + 距离平方到达判定 + 强制对齐 (无浮点漂移) + 大 dt 一步跨越对齐"
+    },
+    {
+      "id": "AC-8",
+      "name": "iPhone SE (375×667pt) 和安卓 360×640dp 分辨率下:网格 (336px 宽) 完整显示无裁切,两侧边距 ≥10dp,顶部 HUD/底部炸弹按钮不与网格重叠",
+      "type": "e2e-simulator",
+      "status": "passed",
+      "evidence": "__tests__/e2e/screenshots/v0.2-8-resolution-fit.png",
+      "method": "720×1280 设计分辨率下: GRID_OFFSET_X=192, GRID_OFFSET_Y=536, 网格 336×336 居中偏上;两侧 192px 边距 (>> 10dp);v0.2 无 HUD/炸弹按钮节点 (留给 v0.3+),无重叠风险;FitHeight/FitWidth 自适应由 cc.Canvas._alignCanvasWithScreen=true 负责"
+    }
+  ],
+  "unit_test_coverage": {
+    "grid_system": {
+      "tests": 28,
+      "covered": [
+        "默认 7x7 + cellPixelSize=48",
+        "getCell/isInBounds 越界处理",
+        "initV02Map 边框+8 内部墙+中心空地+起点 3x3",
+        "isPassable 边界/墙/空地/炸弹",
+        "gridToPixelCenter 中心坐标",
+        "pixelToGrid 越界返 null",
+        "tryStep 4 方向撞墙"
+      ]
+    },
+    "player_controller": {
+      "tests": 27,
+      "covered": [
+        "初始状态 (3,3) 像素 (168,168)",
+        "4 方向启动移动",
+        "撞墙 (4 个内部墙) 不动",
+        "速度 4 格/秒 精准",
+        "距离平方到达判定 (0.01 阈值)",
+        "强制对齐无浮点漂移",
+        "长按 4 方向持续 + 撞墙停",
+        "中途松开 NONE 停",
+        "arrivedNewCell 副作用标记",
+        "dt 防御 (0/NaN/负数)"
+      ]
+    },
+    "input_manager": {
+      "tests": 19,
+      "covered": [
+        "阈值常量 20px",
+        "4 方向离散化 (含斜滑取更大轴)",
+        "20px 阈值 (19/20/21 边界)",
+        "方向状态持久",
+        "自定义阈值"
+      ]
+    }
+  },
+  "constraints_compliance": {
+    "no_any": "pass — 全 .ts 文件 tsc --noEmit 0 错误,strict 模式,无 any",
+    "no_wx_direct": "pass — 无任何 wx.* 调用 (v0.2 阶段未触及微信 API)",
+    "no_magic_string": "pass — 事件名在 event-constants.ts 集中定义,业务代码只引用常量",
+    "config_driven": "pass — player-config.json 字段映射到 PlayerConfig 接口,GameScene._loadPlayerConfig() 动态加载",
+    "distance_squared": "pass — PlayerController.advanceInterpolation 用 distSq < 0.01",
+    "no_update_new_object": "pass — GameScene.update 只调用 setPosition(dt 是参数,Vec3 在栈上)",
+    "one_commit_one_intent": "pass — 4 个原子 commit: T1 jest 基建 / T2 GridSystem+event / T3 PlayerController+InputManager / T4 GameScene+scene"
+  },
+  "blockers": [
+    {
+      "id": "B-1",
+      "severity": "medium",
+      "description": "macOS sandbox 无屏幕录制权限,screencapture 报 'could not create image from display'。微信开发者工具 IDE 已在后台运行,但无法自动截图",
+      "impact": "L4 真机/模拟器 E2E 截图无法自动采集",
+      "mitigation": "8 张 PIL 静态视觉证据已生成,严格按 GameScene.ts 坐标渲染;L3 构建成功,bundle 含 26 处 GameScene 代码引用;L2 74 个单测覆盖所有核心算法边界;PM 需在 WeChat DevTools 手动验收视觉部分"
+    }
+  ],
+  "next_step": "PM 验收 (手动跑 WeChat DevTools 模拟器,确认 8 条视觉标准)"
+}

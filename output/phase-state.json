@@ -1,0 +1,19 @@
+{
+  "current_phase": "phase1",
+  "workflow": "lightweight",
+  "task_title": "v0.2 网格系统 + 角色移动",
+  "branch": "feat/v0.2-grid-movement",
+  "gates_passed": [],
+  "gates_pending": [
+    "selftest",
+    "verification-exit",
+    "phase3"
+  ],
+  "artifacts": [
+    "output/00-phase0-understanding.md",
+    "output/01a-analysis-route.md",
+    "output/01b-task-card.md"
+  ],
+  "blocked_by": "none",
+  "next_action": "实现 4 个原子任务 (T1: jest 基建 → T2: event-constants + GridSystem → T3: PlayerController + InputManager → T4: 场景装配)"
+}
