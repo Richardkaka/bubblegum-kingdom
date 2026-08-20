@@ -25,3 +25,16 @@ Thumbs.db
 .vscode/
 *.swp
 *.swo
+
+# ---- harness 多 Agent 工作流（符号链接，本地生成不入库） ----
+harness
+.harness
+
+# ---- AI 工具本地配置 ----
+.workbuddy/
+.cursor/
+.windsurfrules
+
+# ---- Cocos Creator 编辑器扩展（第三方/本地开发工具，非游戏源码，不入库） ----
+extensions/
+settings/cocos-creator-mcp.json

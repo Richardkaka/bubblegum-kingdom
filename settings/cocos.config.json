@@ -1,0 +1,48 @@
+{
+    "builder": {},
+    "engine": {
+        "configs": {
+            "defaultConfig": {
+                "name": "Default Config",
+                "includeModules": [
+                    "2d",
+                    "affine-transform",
+                    "animation",
+                    "audio",
+                    "base",
+                    "custom-pipeline",
+                    "dragon-bones",
+                    "gfx-webgl",
+                    "gfx-webgl2",
+                    "graphics",
+                    "intersection-2d",
+                    "mask",
+                    "particle-2d",
+                    "physics-2d-box2d",
+                    "profiler",
+                    "rich-text",
+                    "spine-3.8",
+                    "tiled-map",
+                    "tween",
+                    "ui",
+                    "video",
+                    "webview"
+                ],
+                "noDeprecatedFeatures": {
+                    "value": false,
+                    "version": ""
+                },
+                "flags": {}
+            }
+        },
+        "globalConfigKey": "defaultConfig",
+        "designResolution": {
+            "width": 720,
+            "height": 1280,
+            "fitWidth": true,
+            "fitHeight": true
+        }
+    },
+    "version": "1.0.0",
+    "$schema": "../temp/cocos.config.schema.json"
+}
