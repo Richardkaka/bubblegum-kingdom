@@ -1,13 +1,24 @@
 {
-  "name": "bubblegum-kingdom",
-  "uuid": "d06dd0a2-2dc2-4808-916d-8344572efc9d",
-  "creator": {
-    "version": "3.8.8"
-  },
-  "scripts": {
-    "tsc": "tsc --noEmit"
-  },
-  "devDependencies": {
-    "typescript": "^5.4.5"
-  }
+    "name": "bubblegum-kingdom",
+    "type": "3d",
+    "version": "unknow",
+    "uuid": "d06dd0a2-2dc2-4808-916d-8344572efc9d",
+    "creator": {
+        "version": "3.8.8",
+        "registry": {
+            "remote": {}
+        },
+        "dependencies": {
+            "localization-editor": "1.0.4"
+        }
+    },
+    "scripts": {
+        "tsc": "tsc --noEmit"
+    },
+    "devDependencies": {
+        "@types/jest": "^30.0.0",
+        "jest": "^30.4.2",
+        "ts-jest": "^29.4.12",
+        "typescript": "^5.4.5"
+    }
 }
