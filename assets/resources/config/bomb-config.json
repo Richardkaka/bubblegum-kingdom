@@ -1,0 +1,10 @@
+{
+  "bomb": {
+    "fuseTime": 2.0,
+    "baseRange": 2,
+    "baseDamage": 1,
+    "maxBombs": 1,
+    "placeCooldown": 0.3,
+    "chainDelay": 0.1
+  }
+}

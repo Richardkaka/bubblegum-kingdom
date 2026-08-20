@@ -48,6 +48,10 @@ export interface PlayerState {
   maxHp: number;
   /** 受击无敌剩余时间 (秒) */
   invincibleRemaining: number;
+  /** 受击无敌持续时间 (秒,从 config.invincibleDuration 复制,保持 state 自包含) */
+  invincibleDuration: number;
+  /** 放弹冷却剩余时间 (秒) — 0 表示可放弹 */
+  bombCooldownRemaining: number;
 }
 
 /** 玩家配置 (从 player-config.json 读) */
@@ -91,6 +95,8 @@ export function createPlayerState(config: PlayerConfig): PlayerState {
     hp: config.baseHp,
     maxHp: config.baseHp,
     invincibleRemaining: 0,
+    invincibleDuration: config.invincibleDuration,
+    bombCooldownRemaining: 0,
   };
 }
 
@@ -177,6 +183,7 @@ export function tick(
   let next: PlayerState = {
     ...state,
     invincibleRemaining: Math.max(0, state.invincibleRemaining - dt),
+    bombCooldownRemaining: Math.max(0, state.bombCooldownRemaining - dt),
   };
 
   // 标记: 第一步插值时是否刚到达新格 (供后续返回值使用)
@@ -237,4 +244,32 @@ function import_directionDelta(dir: Direction): { colDelta: number; rowDelta: nu
     case Direction.NONE:
     default:              return { colDelta: 0,  rowDelta: 0 };
   }
+}
+
+/**
+ * 角色受击 (纯函数)
+ *
+ * 设计输入: 技术方案 §2.5 自伤判定
+ * - 受击无敌期间 (invincibleRemaining > 0) 不扣血,原样返回
+ * - 否则扣血,并进入 invincibleDuration 秒受击无敌
+ * - hp 归 0 → died = true (触发死亡流程)
+ *
+ * 事件由调用方 (GameScene) 根据返回值发出,本纯逻辑层不触碰事件总线。
+ *
+ * @returns 新状态 + 本次是否致死
+ */
+export function takeDamage(state: PlayerState, amount: number): { state: PlayerState; died: boolean } {
+  if (state.invincibleRemaining > 0) {
+    return { state, died: false };
+  }
+  const newHp = state.hp - amount;
+  const died = newHp <= 0;
+  return {
+    state: {
+      ...state,
+      hp: Math.max(0, newHp),
+      invincibleRemaining: state.invincibleDuration,
+    },
+    died,
+  };
 }

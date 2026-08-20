@@ -49,6 +49,9 @@ const V02_INNER_WALLS: ReadonlyArray<readonly [number, number]> = [
   [1, 5], [3, 5], [5, 5],
 ];
 
+/** v0.3 第 1 层可破坏墙参数 (设计文档 §1.5 密度表: 71% / 12 个) */
+const V03_LAYER1_BREAKABLE_COUNT = 12;
+
 export class GridSystem {
   readonly width: number;
   readonly height: number;
@@ -181,5 +184,54 @@ export class GridSystem {
     const nextRow = fromRow + rowDelta;
     if (!this.isPassable(nextCol, nextRow)) return null;
     return { col: nextCol, row: nextRow };
+  }
+
+  /**
+   * 初始化 v0.3 第 1 层地图:
+   * - 在 v0.2 骨架 (边框 + 内部棋盘 + 起点 3×3 清空) 之上
+   * - 按 §1.5 步骤 4-5 散布可破坏墙:
+   *   - 候选格 = 范围内 + 当前是空地 + 非起点 3×3 周围
+   *   - 起点 3×3 (9 格) 与棋盘 8 个 SOLID_WALL 不重叠 → 实际候选 49 - 32 - 9 = 8 格
+   *   - v0.3 第 1 层放 12 个 (文档密度 71%) — 但候选不足 12 时放够为止 (实际 8)
+   *
+   * 注: §1.5 文档基于"17 格候选"是把起点 3×3 也算入候选池;此处为了"保证开局活动空间"排除起点 3×3,
+   *     实际候选 8 格,第 1 层放 8 个 (≈100% 候选密度,文档 71% 数字是按 17 候选计算)
+   *
+   * @param startCol 起点列 (默认 3)
+   * @param startRow 起点行 (默认 3)
+   * @param rng 随机数生成器 (默认 Math.random,可注入用于单测)
+   */
+  initV03Map(
+    startCol: number = 3,
+    startRow: number = 3,
+    rng: () => number = Math.random,
+  ): void {
+    // 1-3. 先按 v0.2 规则建好骨架 (initV02Map 内部已含起点 3×3 清空)
+    this.initV02Map(startCol, startRow);
+
+    // 4. 收集候选格 (§1.5: "剩余空地按密度参数随机放置可破坏墙")
+    //    起点 3×3 周围不参与 (保证开局活动空间 — §1.5 步骤 5)
+    const candidates: Array<{ col: number; row: number }> = [];
+    for (let r = 0; r < this.height; r++) {
+      for (let c = 0; c < this.width; c++) {
+        const cell = this.cells[r][c];
+        if (cell.type !== CellType.EMPTY) continue;
+        if (Math.abs(c - startCol) <= 1 && Math.abs(r - startRow) <= 1) continue;
+        candidates.push({ col: c, row: r });
+      }
+    }
+
+    // 5. Fisher-Yates 洗牌 + 取前 N 个
+    for (let i = candidates.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      const tmp = candidates[i];
+      candidates[i] = candidates[j];
+      candidates[j] = tmp;
+    }
+    const count = Math.min(V03_LAYER1_BREAKABLE_COUNT, candidates.length);
+    for (let i = 0; i < count; i++) {
+      const { col, row } = candidates[i];
+      this.cells[row][col].type = CellType.BREAKABLE_WALL;
+    }
   }
 }
