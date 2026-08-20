@@ -102,7 +102,9 @@ export class ExplosionEffect extends Component {
       this.node.addChild(flame);
       this._flameNodes.push(flame);
       // 闪烁渐隐通过 UIOpacity 组件 — Cocos 3.x 的 Node 没有 opacity 属性
-      this._flameOpacities.push(flame.getComponent(UIOpacity)!);
+      // 必须先 addComponent(UIOpacity) 才能 getComponent 取到
+      const uiOpacity = flame.addComponent(UIOpacity);
+      this._flameOpacities.push(uiOpacity);
     }
   }
 

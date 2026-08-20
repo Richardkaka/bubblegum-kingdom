@@ -476,13 +476,16 @@ export class GameScene extends Component {
       });
       // 在对应格画炸弹占位圆 (待 §2.3 步骤0 预清除后再移除)
       // v0.3 占位: 在 tile 上画个小黑圆点表示炸弹
+      // 注意: tileNode 已有 Graphics 组件 (画格子用),不能重复 addComponent — 必须复用
       const tileKey = `${bomb.col}_${bomb.row}`;
       const tileNode = this._tileNodes.get(tileKey);
       if (tileNode !== undefined) {
-        const g = tileNode.addComponent(Graphics);
-        g.fillColor = new Color(20, 20, 20, 255);
-        g.circle(TILE_PIXEL_SIZE / 2, TILE_PIXEL_SIZE / 2, 12);
-        g.fill();
+        const g = tileNode.getComponent(Graphics);
+        if (g !== null) {
+          g.circle(TILE_PIXEL_SIZE / 2, TILE_PIXEL_SIZE / 2, 12);
+          g.fillColor = new Color(20, 20, 20, 255);
+          g.fill();
+        }
       }
     } else if (result.failureReason !== undefined) {
       // 失败: 可加提示 UI (v0.3 留日志,后续接 HUD)
@@ -552,9 +555,11 @@ export class GameScene extends Component {
   private _paintDropIndicator(col: number, row: number, kind: 'item' | 'coin'): void {
     const tileNode = this._tileNodes.get(`${col}_${row}`);
     if (tileNode === undefined) return;
-    const g = tileNode.addComponent(Graphics);
-    g.fillColor = kind === 'coin' ? new Color(255, 215, 0, 255) : new Color(140, 230, 140, 255);
+    // 复用 tile 已有的 Graphics — 不能重复 addComponent
+    const g = tileNode.getComponent(Graphics);
+    if (g === null) return;
     g.circle(TILE_PIXEL_SIZE / 2, TILE_PIXEL_SIZE / 2, 10);
+    g.fillColor = kind === 'coin' ? new Color(255, 215, 0, 255) : new Color(140, 230, 140, 255);
     g.fill();
   }
 
