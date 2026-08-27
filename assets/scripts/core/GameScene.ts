@@ -160,8 +160,38 @@ export class GameScene extends Component {
 
   // ==================== 生命周期 ====================
   onLoad(): void {
+    // 关掉 cocos 自带 FPS 性能调试面板 — 它会遮挡右下角放弹按钮 (v0.3 真机验证根因)
+    // 试两路 API 兜底:cc.debug.setDisplayStats + cc.director._showFPS (cocos 3.x 不同小版本位置不同)
+    type _CocosNS = { debug?: { setDisplayStats?: (b: boolean) => void }; director?: { _showFPS?: boolean } };
+    const ccNS: _CocosNS | undefined = (cc as any); // ts-strict bypass: cocos 全局命名空间结构在 3.8 类型未声明完整
+    try { ccNS?.debug?.setDisplayStats?.(false); } catch (e) { /* ignore */ }
+    try { if (ccNS?.director && typeof ccNS.director._showFPS !== 'undefined') { ccNS.director._showFPS = false; } } catch (e) { /* ignore */ }
+
     this._registerInput();
     this._loadAllConfigs();
+  }
+
+  /**
+   * 启动后延迟再关一次 — 部分 cocos 3.x 子版本 onLoad 时尚未创建 stats 节点,
+   * 会在 start 后延迟创建导致 FPS 重新出现。scheduleOnce 兜底。
+   */
+  start(): void {
+    if (this.scheduleOnce) {
+      this.scheduleOnce(() => {
+        type _CocosNS2 = { debug?: { setDisplayStats?: (b: boolean) => void } };
+        const ccNS2: _CocosNS2 | undefined = (cc as any); // ts-strict bypass: 启动后再兜底
+        try { ccNS2?.debug?.setDisplayStats?.(false); } catch (e) { /* ignore */ }
+        try {
+          // 兜底:递归把所有 stats 节点从 runtime 场景树里找出来禁用
+          if (this.node && this.node.scene) {
+            this.node.scene.walk((n: any) => { // ts-strict bypass: cocos Node.name 类型未含 walk 显式回调签名
+              if (n && n.name && /stats/i.test(n.name)) { n.active = false; n.removeFromParent && n.removeFromParent(); }
+              return true;
+            });
+          }
+        } catch (e) { /* ignore */ }
+      }, 0.1);
+    }
   }
 
   onDestroy(): void {
