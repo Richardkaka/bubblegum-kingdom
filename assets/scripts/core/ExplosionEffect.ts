@@ -83,14 +83,16 @@ export class ExplosionEffect extends Component {
   }
 
   private _initFlames(grid: GridSystem, cells: ReadonlyArray<FlameCoord>): void {
+    // ⚠️ BugFix v0.3: parent 是 GridRoot (锚点 0.5,0.5),子节点需扣掉 GRID_HALF 才能与 tile 坐标系对齐
+    // (参 _createOneTileNode: setPosition(c * cellPixelSize - GRID_HALF, r * cellPixelSize - GRID_HALF))
+    const half = grid.width * grid.cellPixelSize / 2;
     for (const { col, row } of cells) {
       const flame = new Node(`Flame_${col}_${row}`);
       const t = flame.addComponent(UITransform);
       t.setContentSize(grid.cellPixelSize, grid.cellPixelSize);
       t.setAnchorPoint(0, 0);
-      // 格子左上角在 grid 局部坐标 = (col * cellPixelSize, row * cellPixelSize)
-      // (grid 根节点期望已 setAnchorPoint(0.5, 0.5),子节点 0,0 锚点 = 格子左上角)
-      flame.setPosition(col * grid.cellPixelSize, row * grid.cellPixelSize, 0);
+      // 格子左上角在 grid 局部坐标 = (col * cellPixelSize - GRID_HALF, row * cellPixelSize - GRID_HALF)
+      flame.setPosition(col * grid.cellPixelSize - half, row * grid.cellPixelSize - half, 0);
       const g = flame.addComponent(Graphics);
       g.fillColor = COLOR_FLAME;
       g.rect(0, 0, grid.cellPixelSize, grid.cellPixelSize);
