@@ -79,6 +79,7 @@ import {
   createEnemyState,
   tickEnemies,
   applyDamageToEnemy,
+  knockbackEnemy,
 } from '../system/EnemySystem';
 import { SaveData } from '../system/SaveSystem';
 import { Rng } from '../system/Rng';
@@ -426,7 +427,8 @@ export class GameScene extends Component {
   private _applyExplosionToEnemies(ex: import('./BombSystem').ExplosionResult): void {
     const hit = new Set(ex.damagedCells.map((c) => `${c.col}_${c.row}`));
     hit.add(`${ex.sourceCol}_${ex.sourceRow}`);
-    const dmg = this._bombConfig.baseDamage;
+    const dmg = ex.playerDamage > 0 ? ex.playerDamage : this._bombConfig.baseDamage;
+    const fx = this._bombSystem?.skillEffects;
     const next: EnemyState[] = [];
     for (const e of this._enemies) {
       if (!e.alive) continue;
@@ -434,7 +436,11 @@ export class GameScene extends Component {
         next.push(e);
         continue;
       }
-      const damaged = applyDamageToEnemy(e, dmg);
+      let damaged = applyDamageToEnemy(e, dmg);
+      if (damaged.alive && fx?.knockback) {
+        // 14号 Q3：沿爆炸方向推 1 格，撞墙停
+        damaged = knockbackEnemy(damaged, ex.sourceCol, ex.sourceRow, this._grid);
+      }
       if (!damaged.alive) {
         gameEventBus.emit(EVT_ENEMY_KILLED, { enemyId: damaged.id });
         const n = this._enemyNodes.get(damaged.id);
@@ -513,6 +519,7 @@ export class GameScene extends Component {
     this._createGridNodes();
     this._createPlayerNode();
     this._createHud();
+    this._createMuteButton();
     this._createJoystickHint();
     this._createTutorial();
     const half = VIS_GRID_HALF;
@@ -856,6 +863,7 @@ export class GameScene extends Component {
   }
 
   private _btnPressed = false;
+  private _ignoreSwipe = false;
 
   private _syncBombButtonState(): void {
     if (this._bombBtnGfx2 === null) return;
@@ -877,6 +885,47 @@ export class GameScene extends Component {
     this._joyNode = n;
     this._joyGfx = g;
   }
+
+  private _createMuteButton(): void {
+    if (this._muteBtn) this._muteBtn.destroy();
+    const n = new Node('MuteBtn');
+    setNodeSize(n, 56, 56);
+    n.setPosition(DESIGN_W / 2 - 48, DESIGN_H / 2 - SAFE_TOP - 28, 25);
+    const g = n.addComponent(Graphics);
+    const muted = this._director?.save.settings.bgmMuted === true;
+    g.fillColor = new Color(255, 255, 255, 160);
+    g.circle(0, 0, 26);
+    g.fill();
+    g.strokeColor = VC.stroke;
+    g.lineWidth = 2;
+    g.circle(0, 0, 26);
+    g.stroke();
+    g.fillColor = VC.text;
+    g.circle(0, 0, 10);
+    g.fill();
+    if (muted) {
+      g.strokeColor = VC.berry;
+      g.lineWidth = 4;
+      g.moveTo(-14, -14);
+      g.lineTo(14, 14);
+      g.stroke();
+    }
+    n.on(Node.EventType.TOUCH_END, () => {
+      const d = this._director;
+      if (!d) return;
+      const cur = d.save.settings.bgmMuted;
+      d.setBgmMuted(!cur);
+      d.setSfxMuted(!cur);
+      this._createMuteButton();
+      console.log(`[GameScene] mute=${!cur}`);
+    }, this);
+    this.node.addChild(n);
+    this._muteBtn = n;
+    this._muteGfx = g;
+  }
+
+  private _muteBtn: Node | null = null;
+  private _muteGfx: Graphics | null = null;
 
   private _createHud(): void {
     if (this._hudNode) this._hudNode.destroy();
@@ -1038,7 +1087,11 @@ export class GameScene extends Component {
   private _onBombButtonTap = (): void => {
     if (!this._ready || this._bombSystem === null || !this._battleActive) return;
     if (this._director?.ui?.isBlockingBattleInput()) return;
+    this._ignoreSwipe = true;
     this._tryPlaceBomb();
+    this._btnPressed = false;
+    this._syncBombButtonState();
+    this._ignoreSwipe = false;
   };
 
   /** 尝试在玩家当前格放弹 — §3.5 流程 */
@@ -1241,6 +1294,10 @@ export class GameScene extends Component {
   private _onTouchStart(ev: EventTouch): void {
     if (this._director?.ui?.isBlockingBattleInput()) return;
     if (!this._battleActive) return;
+    if (this._btnPressed) {
+      this._ignoreSwipe = true;
+      return;
+    }
     const loc = ev.getUILocation();
     this._touchStartX = loc.x;
     this._touchStartY = loc.y;
@@ -1248,6 +1305,7 @@ export class GameScene extends Component {
   }
 
   private _onTouchMove(ev: EventTouch): void {
+    if (this._ignoreSwipe) return;
     if (!this._touchActive) return;
     const loc = ev.getUILocation();
     const dir = discretizeSwipe(
@@ -1262,6 +1320,7 @@ export class GameScene extends Component {
 
   private _onTouchEnd(_ev: EventTouch): void {
     this._touchActive = false;
+    this._ignoreSwipe = false;
     this._emitDirectionIfChanged(Direction.NONE);
     // 注: 放弹按钮的点击由按钮自身的 Node.EventType.TOUCH_END 监听 (Cocos UI 节点 hit test)
   }
