@@ -389,7 +389,10 @@ export class GameDirector {
 
   confirmSettle(): void {
     this._persistSettlementOnce();
-    this.runController.confirmSettlement();
+    // 仅当状态机处于 SETTLEMENT 时推进 SM；菜单态直接开成长，避免 UI/SM 分裂
+    if (this.runController.sm.state === 'SETTLEMENT') {
+      this.runController.confirmSettlement();
+    }
     this.openMeta();
   }
 
