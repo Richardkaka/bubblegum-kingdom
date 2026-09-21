@@ -13,3 +13,15 @@ console：`run_start`（safeArea top=47 bottom=34）、`layer loaded … enemies
 
 ## 追加：技能/结算自动化截图 20-26
 见 20-refresh.jpg ~ 26-meta-or-next.jpg；console 以 Director/GameScene grep 为准。
+
+
+## 40-45 微信闭环日志（bf2b606）
+
+- skill_pick=cooldown；build_stats
+- player_died settle coins=20
+- **audio_dump**: bgm_menu, bgm_battle, sfx_level_clear, sfx_skill_pick
+- **settle_persisted 20→40**
+- **confirmSettle → openMeta META_SHOP**
+- 截图 40-45 已入库
+
+音频链路在微信模拟器 **有 triggerLog 证据**（Null 播放器，无真实 wav 波形）。
