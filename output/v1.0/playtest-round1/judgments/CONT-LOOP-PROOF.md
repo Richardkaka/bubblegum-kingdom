@@ -22,3 +22,19 @@ typesafe：settle_then_meta 0.51 / restart_stats 0.41（偏严）；**数字链�
 - restart: **BATTLE bombs=2 hp=4**（成长生效）
 
 微信：`confirmSettle -> openMeta` 日志；HUD 显示 **范围2 / LV.2 / HP+0**（死亡后战斗残留画面，已记录异常）。
+
+
+## 微信模拟器完整链（mimo/v1.0-day-20260921）
+
+```
+showSkillPick n=3 → click skill_caramel → skill_pick=caramel
+build_stats dmg=1→2
+player_died settle=20
+audio_dump bgm/sfx
+settle_persisted 60→80
+showSettlement → showMeta → click buy_rangeLevel coins 80→10
+confirmSettle → META_SHOP
+```
+
+截图：wechat-sim/60-62.jpg  
+分支纪律：日更枝开发，未在 main 上继续堆开发提交。
