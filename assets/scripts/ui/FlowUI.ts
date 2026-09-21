@@ -107,12 +107,14 @@ export class FlowUI {
     this._payloadSkill = choices;
     this._mode = 'skill';
     this._render();
+    console.log(`[FlowUI] showSkillPick n=${choices.length}`);
   }
 
   showSettlement(v: SettleView): void {
     this._payloadSettle = v;
     this._mode = 'settle';
     this._render();
+    console.log(`[FlowUI] showSettlement coins=${v.coins} mode=${this._mode}`);
   }
 
   showMeta(offers: MetaOfferView[], coins: number): void {
@@ -120,6 +122,7 @@ export class FlowUI {
     this._payloadCoins = coins;
     this._mode = 'meta';
     this._render();
+    console.log(`[FlowUI] showMeta coins=${coins} n=${offers.length}`);
   }
 
   showMessage(text: string): void {
@@ -245,6 +248,7 @@ export class FlowUI {
     lab.string='泡泡糖王国'; lab.fontSize=40; lab.color=new Color(255,248,231,255); lab.isBold=true;
     lab.horizontalAlign=Label.HorizontalAlign.CENTER; lab.verticalAlign=Label.VerticalAlign.CENTER;
     root.addChild(title);
+    title.active = true;
     this._addLabel(root, '炸弹人 × 闯关拿技能', 160, 20, TEXT_DIM);
     this._addLabel(root, `金币：${this._payloadCoins}`, 90, 26);
     this._addButton(root, 'start', '开始游戏', 10, 360, 88, BTN_PRIMARY);

@@ -1610,17 +1610,20 @@ System.register("chunks:///_virtual/FlowUI.ts", ['./rollupPluginModLoBabelHelper
           this._payloadSkill = choices;
           this._mode = 'skill';
           this._render();
+          console.log("[FlowUI] showSkillPick n=" + choices.length);
         };
         _proto.showSettlement = function showSettlement(v) {
           this._payloadSettle = v;
           this._mode = 'settle';
           this._render();
+          console.log("[FlowUI] showSettlement coins=" + v.coins + " mode=" + this._mode);
         };
         _proto.showMeta = function showMeta(offers, coins) {
           this._payloadMeta = offers;
           this._payloadCoins = coins;
           this._mode = 'meta';
           this._render();
+          console.log("[FlowUI] showMeta coins=" + coins + " n=" + offers.length);
         };
         _proto.showMessage = function showMessage(text) {
           this._payloadMessage = text;
@@ -1767,6 +1770,7 @@ System.register("chunks:///_virtual/FlowUI.ts", ['./rollupPluginModLoBabelHelper
           lab.horizontalAlign = Label.HorizontalAlign.CENTER;
           lab.verticalAlign = Label.VerticalAlign.CENTER;
           root.addChild(title);
+          title.active = true;
           this._addLabel(root, '炸弹人 × 闯关拿技能', 160, 20, TEXT_DIM);
           this._addLabel(root, "\u91D1\u5E01\uFF1A" + this._payloadCoins, 90, 26);
           this._addButton(root, 'start', '开始游戏', 10, 360, 88, BTN_PRIMARY);
