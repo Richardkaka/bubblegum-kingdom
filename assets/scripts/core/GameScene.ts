@@ -148,6 +148,8 @@ export class GameScene extends Component {
   private _bombButton: Node | null = null;
   private _bombButtonOpacity: UIOpacity | null = null;
   private _bombButtonGfx: Graphics | null = null;
+  // v0.3: 炸弹占位节点 (col_row → Node), 独立节点避免和 tile Graphics 混叠
+  private _bombMarkers = new Map<string, Node>();
 
   // 输入状态
   private _touchStartX = 0;
@@ -201,8 +203,15 @@ export class GameScene extends Component {
   update(dt: number): void {
     if (!this._ready || this._bombSystem === null) return;
 
+    // wechatgame 模拟器/真机传入的 update dt 可能为毫秒(实测约 16),
+    // 而游戏逻辑(移动速度/炸弹引信/无敌时间)均按秒设计。
+    // 这里做运行时归一化: dt > 10 时按毫秒处理,否则保持秒。
+    const dtSec = dt > 10 ? dt * 0.001 : dt;
+    // 单帧安全上限 0.1s,防止异常大 dt 穿墙/跳引信
+    const safeDt = Math.min(dtSec, 0.1);
+
     // 1. 玩家移动 tick
-    const moveResult = tick(this._playerState, dt, this._currentDirection, this._grid);
+    const moveResult = tick(this._playerState, safeDt, this._currentDirection, this._grid);
     this._playerState = moveResult.state;
     this._syncPlayerNode();
     if (moveResult.arrivedNewCell) {
@@ -212,8 +221,8 @@ export class GameScene extends Component {
       });
     }
 
-    // 2. 炸弹系统 tick (引信 + 爆炸)
-    const bombResult = this._bombSystem.tick(dt, this._grid, this._playerState);
+    // 2. 炸弹系统 tick (引信 + 爆炸) — 必须用 safeDt, 不能用原始 dt
+    const bombResult = this._bombSystem.tick(safeDt, this._grid, this._playerState);
     // 3. 应用玩家伤害 (爆炸内 takeDamage 返回的新状态)
     if (bombResult.playerDamageApplied !== null) {
       const dmg = bombResult.playerDamageApplied;
@@ -504,22 +513,54 @@ export class GameScene extends Component {
         row: bomb.row,
         owner: bomb.owner,
       });
-      // 在对应格画炸弹占位圆 (待 §2.3 步骤0 预清除后再移除)
-      // v0.3 占位: 在 tile 上画个小黑圆点表示炸弹
-      // 注意: tileNode 已有 Graphics 组件 (画格子用),不能重复 addComponent — 必须复用
-      const tileKey = `${bomb.col}_${bomb.row}`;
-      const tileNode = this._tileNodes.get(tileKey);
-      if (tileNode !== undefined) {
-        const g = tileNode.getComponent(Graphics);
-        if (g !== null) {
-          g.circle(TILE_PIXEL_SIZE / 2, TILE_PIXEL_SIZE / 2, 12);
-          g.fillColor = new Color(20, 20, 20, 255);
-          g.fill();
-        }
-      }
+      // 在玩家当前格显示炸弹占位黑点 (独立节点, 方便 zIndex 控制 + 爆炸后销毁)
+      this._createBombMarker(bomb.col, bomb.row);
+      console.log(`[GameScene] bomb placed col=${bomb.col} row=${bomb.row}`);
     } else if (result.failureReason !== undefined) {
       // 失败: 可加提示 UI (v0.3 留日志,后续接 HUD)
       console.log(`[GameScene] 放弹失败: ${result.failureReason}`);
+    }
+  }
+
+  /** 创建炸弹占位黑点节点 (放在 grid 对应格中心, 在 tile 之上) */
+  private _createBombMarker(col: number, row: number): void {
+    if (this._gridRoot === null || this._grid === null) return;
+    const key = `${col}_${row}`;
+    // 避免重复创建
+    if (this._bombMarkers.has(key)) return;
+
+    const marker = new Node(`BombMarker_${col}_${row}`);
+    const t = marker.addComponent(UITransform);
+    t.setContentSize(24, 24);
+    t.setAnchorPoint(0.5, 0.5);
+
+    // 坐标: 格子中心 (同 _syncPlayerNode 算法)
+    const half = this._grid.width * this._grid.cellPixelSize / 2;
+    marker.setPosition(
+      col * this._grid.cellPixelSize + this._grid.cellPixelSize / 2 - half,
+      row * this._grid.cellPixelSize + this._grid.cellPixelSize / 2 - half,
+      1,
+    );
+    // Cocos UI 2D 排序以 zIndex + 兄弟顺序为准;addChild 已追加到末尾(渲染在最上),
+    // 这里再显式 setSiblingIndex 强制置顶,确保炸弹占位盖住 tile / flame / player,永不被遮挡
+    marker.setSiblingIndex(9999);
+
+    const g = marker.addComponent(Graphics);
+    g.fillColor = new Color(30, 30, 30, 255);
+    g.circle(0, 0, 10);
+    g.fill();
+
+    this._gridRoot.addChild(marker);
+    this._bombMarkers.set(key, marker);
+  }
+
+  /** 移除指定格的炸弹占位黑点 */
+  private _clearBombMarker(col: number, row: number): void {
+    const key = `${col}_${row}`;
+    const marker = this._bombMarkers.get(key);
+    if (marker !== undefined) {
+      marker.destroy();
+      this._bombMarkers.delete(key);
     }
   }
 
@@ -570,7 +611,10 @@ export class GameScene extends Component {
         targetRow: c.targetRow,
       });
     }
-    // 5. 清除中心格的炸弹占位 (BombSystem 步骤0 已清 grid.hasBomb,此处清可视化)
+    // 5. 清除中心格的炸弹占位
+    //   - 销毁独立节点 (BombSystem 步骤0 已清 grid.hasBomb, 可视化占位需此处销毁, 否则残留)
+    //   - 重绘 tile (还原中心格地板 / 若有掉落物补画占位)
+    this._clearBombMarker(ex.sourceCol, ex.sourceRow);
     this._clearBombIndicator(ex.sourceCol, ex.sourceRow);
   }
 

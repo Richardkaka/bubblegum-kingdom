@@ -61,6 +61,7 @@ export class ExplosionEffect extends Component {
   private _lifetime = 0;
   private _flameNodes: Node[] = [];
   private _flameOpacities: UIOpacity[] = [];
+  private _destroyTimer: ReturnType<typeof setTimeout> | null = null;
 
   /**
    * 工厂方法: 在爆炸范围每个格子上画一个火焰方块,附加到 parent 节点下
@@ -79,6 +80,10 @@ export class ExplosionEffect extends Component {
     parent.addChild(fxNode);
     const fx = fxNode.addComponent(ExplosionEffect);
     fx._initFlames(grid, cells);
+    // 兜底销毁: 真实定时器, 即使引擎逐帧 dt 异常(空闲帧 dt<=0 / 模拟器不推进)也能按时销毁, 避免特效卡死在屏幕
+    fx._destroyTimer = setTimeout(() => {
+      if (fx.node && fx.node.isValid) fx.node.destroy();
+    }, EFFECT_DURATION_S * 1000);
     return fx;
   }
 
@@ -111,12 +116,17 @@ export class ExplosionEffect extends Component {
   }
 
   update(dt: number): void {
-    if (!Number.isFinite(dt) || dt <= 0) return;
-    this._lifetime += dt;
+    if (!Number.isFinite(dt)) return;
+    // 与 GameScene 保持一致: wechatgame 下 dt 可能为毫秒,按秒归一化。
+    // 额外上限 0.05s: 若单帧 dt 异常大(如模拟器卡顿/只在交互时推进), 防止 0.3s 火焰被一帧跳过。
+    // 注意: 不拦截 dt<=0, 否则空闲帧 dt=0 会让 lifetime 永远不前进 → 特效卡死在屏幕(用户实测"始终显示")。负值/0 仅本帧不推进。
+    const raw = dt > 10 ? dt * 0.001 : dt;
+    const dtSec = Math.max(0, Math.min(raw, 0.05));
+    this._lifetime += dtSec;
 
     const t = this._lifetime / EFFECT_DURATION_S; // 0 → 1
     if (t >= 1) {
-      this.destroy();
+      this.node.destroy();
       return;
     }
 
@@ -133,6 +143,10 @@ export class ExplosionEffect extends Component {
 
   /** 立即销毁 (caller 主动取消时用) */
   destroyNow(): void {
-    this.destroy();
+    if (this._destroyTimer !== null) {
+      clearTimeout(this._destroyTimer);
+      this._destroyTimer = null;
+    }
+    this.node.destroy();
   }
 }
