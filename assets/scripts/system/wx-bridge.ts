@@ -45,3 +45,32 @@ export function wxGetStorage(key: string): string | null {
     return null;
   }
 }
+
+export interface SafeInsets {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+}
+
+/** 微信安全区（逻辑像素）；非微信返回 0 */
+export function getSafeInsets(): SafeInsets {
+  const wx = getWx() as {
+    getSystemInfoSync?: () => { safeArea?: { top?: number; bottom?: number; left?: number; right?: number }; screenHeight?: number; windowWidth?: number };
+  } | null;
+  if (!wx || typeof wx.getSystemInfoSync !== 'function') return { top: 0, bottom: 0, left: 0, right: 0 };
+  try {
+    const info = wx.getSystemInfoSync();
+    const sa = info.safeArea;
+    if (!sa) return { top: 0, bottom: 0, left: 0, right: 0 };
+    const h = info.screenHeight || 0;
+    return {
+      top: sa.top ?? 0,
+      bottom: h > 0 && sa.bottom !== undefined ? Math.max(0, h - sa.bottom) : 0,
+      left: sa.left ?? 0,
+      right: sa.right !== undefined && info.windowWidth ? Math.max(0, info.windowWidth - sa.right) : 0,
+    };
+  } catch {
+    return { top: 0, bottom: 0, left: 0, right: 0 };
+  }
+}

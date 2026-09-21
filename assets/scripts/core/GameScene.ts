@@ -73,6 +73,7 @@ import {
   EVT_ENEMY_KILLED,
 } from '../utils/event-constants';
 import { GameDirector } from '../system/GameDirector';
+import { getSafeInsets } from '../system/wx-bridge';
 import { GeneratedLevel, applyLevelToGrid } from '../system/LevelGenerator';
 import {
   EnemyState,
@@ -267,6 +268,13 @@ export class GameScene extends Component {
       H,
       this.node,
     );
+    // e2e/自动化取证钩子（?e2e=1 时暴露，默认关闭）
+    try {
+      if (/[?&]e2e=1/.test(globalThis.location?.search ?? '')) {
+        (globalThis as unknown as { __game?: GameDirector }).__game = this._director;
+        console.log('[GameScene] e2e hook enabled');
+      }
+    } catch { /* ignore */ }
     this._loadAllConfigs();
   }
 
@@ -841,12 +849,13 @@ export class GameScene extends Component {
   // ==================== 放弹按钮 (v0.3 新增) ====================
 
   private _createBombButton(W: number, H: number): void {
+    const ins = getSafeInsets();
     if (this._bombButton) this._bombButton.destroy();
     const btn = new Node('BombButton');
     setNodeSize(btn, BOMB_BUTTON_SIZE, BOMB_BUTTON_SIZE);
     btn.setPosition(
-      DESIGN_W / 2 - BOMB_BUTTON_SIZE / 2 - BOMB_BUTTON_MARGIN,
-      -DESIGN_H / 2 + BOMB_BUTTON_SIZE / 2 + SAFE_BOTTOM + 12,
+      DESIGN_W / 2 - BOMB_BUTTON_SIZE / 2 - BOMB_BUTTON_MARGIN - Math.min(20, ins.right * (DESIGN_W / 430)),
+      -DESIGN_H / 2 + BOMB_BUTTON_SIZE / 2 + SAFE_BOTTOM + 12 + Math.min(30, ins.bottom * (DESIGN_H / 932)),
       20,
     );
     const g = btn.addComponent(Graphics);
@@ -932,7 +941,9 @@ export class GameScene extends Component {
     this._hudLabels = [];
     const n = new Node('HUD');
     setNodeSize(n, DESIGN_W, HUD_H + 20);
-    n.setPosition(0, DESIGN_H / 2 - SAFE_TOP - HUD_H / 2, 20);
+    const ins = getSafeInsets();
+    const insTop = Math.min(80, ins.top * (DESIGN_H / 932));
+    n.setPosition(0, DESIGN_H / 2 - SAFE_TOP - insTop - HUD_H / 2, 20);
     const g = n.addComponent(Graphics);
     this.node.addChild(n);
     this._hudNode = n;
