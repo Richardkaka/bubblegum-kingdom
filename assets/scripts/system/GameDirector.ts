@@ -253,6 +253,28 @@ export class GameDirector {
     this._host.setDropTable?.({ none, item, coin });
   }
 
+  /** e2e：清层→技能面板（不点）/直接选技 */
+  e2e_clearLayerAndPick(skillId = 'strawberry'): boolean {
+    this.onBattleCleared();
+    this.pickSkill(skillId);
+    return this.runController.run !== null;
+  }
+
+  /** e2e：强制死亡进结算 */
+  e2e_forceDeath(): boolean {
+    this.onPlayerDied();
+    return this.smState() === 'SETTLEMENT';
+  }
+
+  e2e_confirmSettle(): { coins: number; saveCoins: number } {
+    this.confirmSettle();
+    return { coins: this.runController.settlement?.coins ?? 0, saveCoins: this._save.coins };
+  }
+
+  smState(): string {
+    return this.runController.sm.state;
+  }
+
   /** Q-WD-02：踩格拾取 */
   applyPickup(itemId: string): void {
     const run = this.runController.run;
