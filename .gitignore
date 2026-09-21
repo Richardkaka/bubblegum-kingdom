@@ -42,3 +42,12 @@ extensions/
 settings/cocos-creator-mcp.json
 
 .playwright-mcp/
+
+# 运行期日志/临时证据（保留 e2e-evidence 图片入库）
+output/v1.0/*.log
+output/v1.0/*.pid
+output/v1.0/e2e-*-notes.txt
+output/v1.0/typesafe-*.json
+output/v1.0/web-index.sha256
+output/v1.0/*identity.txt
+.playwright-mcp/
