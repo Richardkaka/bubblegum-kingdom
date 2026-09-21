@@ -1,0 +1,20 @@
+{
+  "skills": [
+    { "id": "strawberry", "name": "草莓酱", "rarity": "common", "maxLevel": 3 },
+    { "id": "poprocks", "name": "跳跳糖", "rarity": "common", "maxLevel": 3 },
+    { "id": "mint", "name": "薄荷糖", "rarity": "common", "maxLevel": 2 },
+    { "id": "caramel", "name": "焦糖", "rarity": "common", "maxLevel": 2 },
+    { "id": "lollipop", "name": "棒棒糖", "rarity": "rare", "maxLevel": 2 },
+    { "id": "quickfuse", "name": "引信缩短", "rarity": "common", "maxLevel": 2 },
+    { "id": "cooldown", "name": "冷却缩短", "rarity": "common", "maxLevel": 2 },
+    { "id": "coin_greed", "name": "金币贪婪", "rarity": "common", "maxLevel": 2 },
+    { "id": "item_greed", "name": "道具贪婪", "rarity": "common", "maxLevel": 2 },
+    { "id": "knockback", "name": "推力增强", "rarity": "rare", "maxLevel": 1 },
+    { "id": "chain", "name": "连锁引爆", "rarity": "rare", "maxLevel": 1 },
+    { "id": "pierce", "name": "穿墙爆炸", "rarity": "rare", "maxLevel": 1 },
+    { "id": "no_self", "name": "自伤减免", "rarity": "epic", "maxLevel": 1 },
+    { "id": "double", "name": "双重爆炸", "rarity": "epic", "maxLevel": 1 },
+    { "id": "rage", "name": "满血狂暴", "rarity": "epic", "maxLevel": 1 }
+  ],
+  "rarityWeights": { "common": 70, "rare": 25, "epic": 5 }
+}

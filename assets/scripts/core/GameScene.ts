@@ -48,6 +48,7 @@ import { GridSystem, CellType } from './GridSystem';
 import {
   createPlayerState,
   tick,
+  takeDamage,
   PlayerState,
   PlayerConfig,
 } from './PlayerController';
@@ -63,35 +64,76 @@ import {
   EVT_INPUT_DIRECTION_CHANGED,
   EVT_PLAYER_GRID_CHANGED,
   EVT_PLAYER_DAMAGED,
+  EVT_PLAYER_DIED,
   EVT_BOMB_PLACED,
   EVT_BOMB_EXPLODED,
   EVT_BOMB_CHAIN_TRIGGERED,
   EVT_GRID_CELL_DESTROYED,
   EVT_GRID_ITEM_DROPPED,
+  EVT_ENEMY_KILLED,
 } from '../utils/event-constants';
+import { GameDirector } from '../system/GameDirector';
+import { GeneratedLevel, applyLevelToGrid } from '../system/LevelGenerator';
+import {
+  EnemyState,
+  createEnemyState,
+  tickEnemies,
+  applyDamageToEnemy,
+} from '../system/EnemySystem';
+import { SaveData } from '../system/SaveSystem';
+import { Rng } from '../system/Rng';
+import { CellType as CellTypeEnum } from './GridSystem';
 
 const { ccclass } = _decorator;
 
 // 全局事件总线 (单例) — 整个游戏共享一个 EventTarget
 const gameEventBus = new EventTarget();
 
-// ==================== 像素风格规范色板 (来源: dev-docs/design/像素风格规范.md §二) ====================
-const COLOR_BG = new Color(40, 34, 64, 255);          // 背景深紫
-const COLOR_EMPTY = new Color(255, 248, 231, 255);    // 奶白 #FFF8E7 — 空地
-const COLOR_BREAKABLE_WALL = new Color(214, 154, 88, 255); // 浅咖 #D69A58 — 可破坏墙
-const COLOR_SOLID_WALL = new Color(139, 90, 43, 255); // 巧克力棕 #8B5A2B — 不可破坏墙
-const COLOR_PLAYER = new Color(255, 107, 157, 255);   // 糖果粉 #FF6B9D — 角色
-const COLOR_STROKE = new Color(93, 58, 26, 255);      // 深棕描边 #5D3A1A
-const COLOR_BOMB_BUTTON = new Color(120, 90, 220, 255); // 蓝紫 — 放弹按钮
-const COLOR_BOMB_BUTTON_DISABLED = new Color(80, 80, 100, 180); // 灰半透 — 冷却中
+// ==================== 视觉主题（第一屏急救）====================
+import {
+  DESIGN_W,
+  DESIGN_H,
+  HUD_H,
+  CELL as VIS_CELL,
+  GRID_W as VIS_GRID_W,
+  GRID_HALF as VIS_GRID_HALF,
+  GRID_HALF_Y as VIS_GRID_HALF_Y,
+  GRID_COLS as VIS_COLS,
+  GRID_ROWS as VIS_ROWS,
+  gridCenterY as themeGridCenterY,
+  BOARD_PAD_Y,
+  BOMB_BTN as VIS_BOMB_BTN,
+  BOMB_BTN_MARGIN as VIS_BOMB_MARGIN,
+  SAFE_BOTTOM,
+  SAFE_TOP,
+  C as VC,
+  cellToWorld,
+  paintBackground,
+  paintHudFrame,
+  paintHeart,
+  paintBombIcon,
+  paintTile,
+  paintPlayer,
+  paintEnemy,
+  paintBomb,
+  paintBombButton,
+  paintJoystickHint,
+  paintTutorialBanner,
+  setNodeSize,
+  breatheScale,
+} from '../ui/VisualTheme';
+import { Label } from 'cc';
 
-// ==================== 布局常量 ====================
-const TILE_PIXEL_SIZE = 48;        // 单格 48px (GDD §1.1)
-const GRID_PIXEL_SIZE = 7 * 48;    // 网格 336px
-const GRID_HALF = GRID_PIXEL_SIZE / 2; // 168,网格中心相对网格根节点原点的偏移
-const PLAYER_VISUAL_SIZE = 32;     // 角色视觉尺寸 32×32 (像素风格规范 §一)
-const BOMB_BUTTON_SIZE = 96;       // 放弹按钮 96×96 (HUD 操作按钮,非图标)
-const BOMB_BUTTON_MARGIN = 24;     // 按钮距屏幕边缘 24px
+// 兼容旧常量名（新逻辑一律用 VisualTheme）
+const TILE_PIXEL_SIZE = VIS_CELL;
+const GRID_PIXEL_SIZE = VIS_GRID_W;
+const GRID_HALF = VIS_GRID_HALF;
+const PLAYER_VISUAL_SIZE = Math.floor(VIS_CELL * 0.7);
+const BOMB_BUTTON_SIZE = VIS_BOMB_BTN;
+const BOMB_BUTTON_MARGIN = VIS_BOMB_MARGIN;
+const COLOR_STROKE = VC.stroke;
+const COLOR_BOMB_BUTTON = VC.bombBtn;
+const COLOR_BOMB_BUTTON_DISABLED = VC.bombBtnCool;
 
 // ==================== 配表文件包装 ====================
 interface PlayerConfigFile {
@@ -160,6 +202,40 @@ export class GameScene extends Component {
   // 防崩守卫:场景构建完成前 update 不推进逻辑
   private _ready = false;
 
+  // v1.0 产品流程
+  private _director: GameDirector | null = null;
+  private _battleActive = false;
+  private _enemies: EnemyState[] = [];
+  private _enemyNodes = new Map<string, Node>();
+  private _enemyGfx = new Map<string, Graphics>();
+  private _levelSeedShown = '';
+  private _layerClearedNotified = false;
+
+  // 视觉急救状态
+  private _time = 0;
+  private _bgNode: Node | null = null;
+  private _bgGfx: Graphics | null = null;
+  private _hudNode: Node | null = null;
+  private _hudGfx: Graphics | null = null;
+  private _hudLabels: Label[] = [];
+  private _playerGfx: Graphics | null = null;
+  private _bombGfxMap = new Map<string, Graphics>();
+  private _bombNodeMap = new Map<string, Node>();
+  private _bombBtnGfx2: Graphics | null = null;
+  private _joyNode: Node | null = null;
+  private _joyGfx: Graphics | null = null;
+  private _tutorialNode: Node | null = null;
+  private _tutorialLabel: Label | null = null;
+  private _tutorialMode: 'none' | 'move' | 'bomb' = 'move';
+  private _tutorialMoveDone = false;
+  private _tutorialBombDone = false;
+  private _battleStartMs = 0;
+  private _bombHintPulse = 0;
+  private _enemySway = new Map<string, number>();
+  private _enemyDying = new Map<string, number>();
+  private _exitCell: { c: number; r: number } | null = null;
+  private _exitPulseNode: Node | null = null;
+
   // ==================== 生命周期 ====================
   onLoad(): void {
     // 关掉 cocos 自带 FPS 性能调试面板 — 它会遮挡右下角放弹按钮 (v0.3 真机验证根因)
@@ -170,6 +246,25 @@ export class GameScene extends Component {
     try { if (ccNS?.director && typeof ccNS.director._showFPS !== 'undefined') { ccNS.director._showFPS = false; } } catch (e) { /* ignore */ }
 
     this._registerInput();
+    // 先建背景与流程 UI，进入主菜单；配表异步就绪后再允许开局
+    const design = view.getDesignResolutionSize();
+    const W = design.width || 720;
+    const H = design.height || 1280;
+    this._createBackground(W, H);
+    this._director = new GameDirector(
+      {
+        onLevelLoaded: (level) => this._onLevelLoaded(level),
+        getPlayerHp: () => this._playerState.hp,
+        onRunStarted: (playerCfg, bombCfg) => this._onRunStarted(playerCfg, bombCfg),
+        onRunEnded: () => this._onRunEnded(),
+        getSave: (): SaveData => this._director?.save ?? ({} as SaveData),
+        setSave: () => { /* save handled inside director */ },
+        applySkillEffects: (fx) => this._applySkillEffects(fx),
+      },
+      W,
+      H,
+      this.node,
+    );
     this._loadAllConfigs();
   }
 
@@ -196,19 +291,34 @@ export class GameScene extends Component {
     }
   }
 
+  private _tryPickupAtPlayer(): void {
+    const cell = this._grid.getCell(this._playerState.gridCol, this._playerState.gridRow);
+    if (!cell || !cell.hasItem || !cell.itemId) return;
+    const id = cell.itemId;
+    cell.hasItem = false;
+    cell.itemId = null;
+    this._repaintTile(this._playerState.gridCol, this._playerState.gridRow);
+    console.log(`[GameScene] pickup ${id}`);
+  }
+
   onDestroy(): void {
     this._unregisterInput();
   }
 
   update(dt: number): void {
-    if (!this._ready || this._bombSystem === null) return;
+    if (!this._ready) return;
+    const dtSec0 = !Number.isFinite(dt) || dt < 0 ? 0 : dt > 10 ? dt * 0.001 : dt;
+    const safeDt0 = Math.min(dtSec0, 0.1);
+    this._time += safeDt0;
+    this._repaintAmbient();
 
-    // wechatgame 模拟器/真机传入的 update dt 可能为毫秒(实测约 16),
-    // 而游戏逻辑(移动速度/炸弹引信/无敌时间)均按秒设计。
-    // 这里做运行时归一化: dt > 10 时按毫秒处理,否则保持秒。
-    const dtSec = dt > 10 ? dt * 0.001 : dt;
-    // 单帧安全上限 0.1s,防止异常大 dt 穿墙/跳引信
-    const safeDt = Math.min(dtSec, 0.1);
+    const blocked = this._director?.ui?.isBlockingBattleInput() === true;
+    if (!this._battleActive || this._bombSystem === null || blocked) {
+      this._syncBombButtonState();
+      return;
+    }
+
+    const safeDt = safeDt0;
 
     // 1. 玩家移动 tick
     const moveResult = tick(this._playerState, safeDt, this._currentDirection, this._grid);
@@ -219,9 +329,63 @@ export class GameScene extends Component {
         col: this._playerState.gridCol,
         row: this._playerState.gridRow,
       });
+      this._tutorialMoveDone = true;
+      this._refreshTutorial();
     }
 
-    // 2. 炸弹系统 tick (引信 + 爆炸) — 必须用 safeDt, 不能用原始 dt
+    // 2. 敌人 tick
+    const enemyRng = new Rng(`${Date.now()}:${safeDt}`);
+    const er = tickEnemies(this._enemies, {
+      grid: this._grid,
+      playerCol: this._playerState.gridCol,
+      playerRow: this._playerState.gridRow,
+      dt: safeDt,
+      rng: enemyRng,
+      cellPixelSize: TILE_PIXEL_SIZE,
+    });
+    this._enemies = er.enemies;
+    this._syncEnemyNodes();
+    for (const dmg of er.contactDamages) {
+      const d = takeDamage(this._playerState, dmg.damage);
+      this._playerState = d.state;
+      gameEventBus.emit(EVT_PLAYER_DAMAGED, { damage: dmg.damage, currentHp: this._playerState.hp });
+      if (d.died) {
+        gameEventBus.emit(EVT_PLAYER_DIED, { finalCol: this._playerState.gridCol, finalRow: this._playerState.gridRow });
+        this._battleActive = false;
+        this._director?.onPlayerDied();
+        return;
+      }
+    }
+    // Q-EN-01：远程弹命中（网格化，弹逻辑坐标=发射格；推进 1 格/次向玩家）
+    for (const pr of er.projectiles) {
+      const towardC = pr.col + Math.sign(this._playerState.gridCol - pr.col);
+      const towardR = pr.row + Math.sign(this._playerState.gridRow - pr.row);
+      const cell = this._grid.getCell(towardC, towardR);
+      if (cell && cell.type !== CellType.SOLID_WALL) {
+        if (towardC === this._playerState.gridCol && towardR === this._playerState.gridRow) {
+          const d = takeDamage(this._playerState, pr.damage);
+          this._playerState = d.state;
+          gameEventBus.emit(EVT_PLAYER_DAMAGED, { damage: pr.damage, currentHp: this._playerState.hp });
+          if (d.died) {
+            gameEventBus.emit(EVT_PLAYER_DIED, { finalCol: this._playerState.gridCol, finalRow: this._playerState.gridRow });
+            this._battleActive = false;
+            this._director?.onPlayerDied();
+            return;
+          }
+        }
+      }
+    }
+    // Q-EN-02：Boss 逻辑炸弹入场
+    if (this._bombSystem) {
+      for (const eb of er.enemyBombs) {
+        this._bombSystem.place(eb.col, eb.row, 'enemy', this._grid, this._playerState);
+        this._createBombMarker(eb.col, eb.row);
+      }
+    }
+    // Q-WD-02：踩格拾取
+    this._tryPickupAtPlayer();
+
+    // 3. 炸弹系统 tick (引信 + 爆炸) — 必须用 safeDt, 不能用原始 dt
     const bombResult = this._bombSystem.tick(safeDt, this._grid, this._playerState);
     // 3. 应用玩家伤害 (爆炸内 takeDamage 返回的新状态)
     if (bombResult.playerDamageApplied !== null) {
@@ -233,14 +397,213 @@ export class GameScene extends Component {
           currentHp: dmg.newPlayerState.hp,
         });
       }
+      if (dmg.died) {
+        gameEventBus.emit(EVT_PLAYER_DIED, { finalCol: this._playerState.gridCol, finalRow: this._playerState.gridRow });
+        this._battleActive = false;
+        this._director?.onPlayerDied();
+        return;
+      }
     }
-    // 4. 分发爆炸结果
+    // 4. 分发爆炸结果（含敌人伤害）
     for (const ex of bombResult.explosions) {
+      this._applyExplosionToEnemies(ex);
       this._dispatchExplosion(ex);
     }
+    this._syncEnemyNodes();
+    this._checkLayerProgress();
 
     // 5. 同步放弹按钮可用态 (冷却中变灰)
     this._syncBombButtonState();
+  }
+
+  /** 爆炸范围对敌人造成伤害 */
+  private _applyExplosionToEnemies(ex: import('./BombSystem').ExplosionResult): void {
+    const hit = new Set(ex.damagedCells.map((c) => `${c.col}_${c.row}`));
+    hit.add(`${ex.sourceCol}_${ex.sourceRow}`);
+    const dmg = this._bombConfig.baseDamage;
+    const next: EnemyState[] = [];
+    for (const e of this._enemies) {
+      if (!e.alive) continue;
+      if (!hit.has(`${e.col}_${e.row}`)) {
+        next.push(e);
+        continue;
+      }
+      const damaged = applyDamageToEnemy(e, dmg);
+      if (!damaged.alive) {
+        gameEventBus.emit(EVT_ENEMY_KILLED, { enemyId: damaged.id });
+        const n = this._enemyNodes.get(damaged.id);
+        if (n) {
+          n.destroy();
+          this._enemyNodes.delete(damaged.id);
+        }
+      } else {
+        next.push(damaged);
+      }
+    }
+    this._enemies = next;
+  }
+
+  private _checkLayerProgress(): void {
+    if (!this._battleActive || this._layerClearedNotified) return;
+    const alive = this._enemies.filter((e) => e.alive);
+    if (alive.length > 0) return;
+    this._layerClearedNotified = true;
+    // 出口提示：在随机空地画出口占位
+    const rng = new Rng(`${this._levelSeedShown}:exit`);
+    this._spawnExitVisual(rng);
+    this._battleActive = false;
+    this._director?.onBattleCleared();
+  }
+
+  private _spawnExitVisual(rng: Rng): void {
+    const spots: Array<{ c: number; r: number }> = [];
+    for (let r = 0; r < this._grid.height; r++) {
+      for (let c = 0; c < this._grid.width; c++) {
+        const cell = this._grid.getCell(c, r);
+        if (cell && cell.type === CellType.EMPTY && !cell.hasBomb) spots.push({ c, r });
+      }
+    }
+    if (spots.length === 0) return;
+    const p = spots[Math.floor(rng.next() * spots.length)];
+    const cell = this._grid.getCell(p.c, p.r);
+    if (cell) cell.type = CellType.EXIT;
+    this._repaintTile(p.c, p.r);
+    if (this._gridRoot) {
+      const n = new Node('ExitMark');
+      const t = n.addComponent(UITransform);
+      t.setContentSize(28, 28);
+      t.setAnchorPoint(0.5, 0.5);
+      n.setPosition(
+        p.c * TILE_PIXEL_SIZE - GRID_HALF + TILE_PIXEL_SIZE / 2,
+        p.r * TILE_PIXEL_SIZE - GRID_HALF + TILE_PIXEL_SIZE / 2,
+        2,
+      );
+      const g = n.addComponent(Graphics);
+      g.fillColor = new Color(80, 220, 120, 255);
+      g.circle(0, 0, 12);
+      g.fill();
+      this._gridRoot.addChild(n);
+    }
+  }
+
+  private _onLevelLoaded(level: GeneratedLevel): void {
+    this._grid = new GridSystem({ width: VIS_COLS, height: VIS_ROWS, cellPixelSize: VIS_CELL });
+    applyLevelToGrid(this._grid, level);
+    this._levelSeedShown = `${String(level.seed)}:L${level.layerIndex}:${level.layerSeed}`;
+    this._layerClearedNotified = false;
+    this._battleStartMs = Date.now();
+    this._tutorialMoveDone = false;
+    this._tutorialBombDone = false;
+
+    if (this._gridRoot) {
+      this._gridRoot.destroy();
+      this._gridRoot = null;
+    }
+    this._tileNodes.clear();
+    this._bombMarkers.clear();
+    this._clearEnemyNodes();
+    this._enemies = level.enemies.map((s) => createEnemyState(s, VIS_CELL));
+
+    this._createGridNodes();
+    this._createPlayerNode();
+    this._createHud();
+    this._createJoystickHint();
+    this._createTutorial();
+    const half = VIS_GRID_HALF;
+    const startPixelX = level.startCol * VIS_CELL + VIS_CELL / 2;
+    const startPixelY = level.startRow * VIS_CELL + VIS_CELL / 2;
+    const maxHp = this._playerState.maxHp || 3;
+    this._playerState = {
+      ...this._playerState,
+      gridCol: level.startCol,
+      gridRow: level.startRow,
+      pixelX: startPixelX,
+      pixelY: startPixelY,
+      targetCol: level.startCol,
+      targetRow: level.startRow,
+      targetPixelX: startPixelX,
+      targetPixelY: startPixelY,
+      isMoving: false,
+      invincibleRemaining: 0,
+      bombCooldownRemaining: 0,
+      maxHp,
+      hp: this._playerState.hp > 0 ? this._playerState.hp : maxHp,
+    };
+    this._syncPlayerNode();
+    this._spawnEnemyNodes();
+    if (this._bombSystem === null) {
+      this._bombSystem = new BombSystem(this._bombConfig, this._dropTable);
+    }
+    if (this._bombButton === null) {
+      this._createBombButton(DESIGN_W, DESIGN_H);
+    }
+    this._battleActive = true;
+    this._director?.ui?.hide();
+    const epos = this._enemies.map((e) => `${e.id}@${e.col},${e.row}`).join(' | ');
+    console.log(`[GameScene] layer loaded seed=${this._levelSeedShown} enemies=${this._enemies.length} pos=${epos} cell=${VIS_CELL}`);
+    this._refreshHud();
+    this._refreshTutorial();
+  }
+
+  private _onRunStarted(playerCfg: PlayerConfig, bombCfg: BombConfig): void {
+    this._bombConfig = bombCfg;
+    const prevSkills = this._bombSystem?.skillEffects ?? null;
+    this._playerState = createPlayerState(playerCfg);
+    this._bombSystem = new BombSystem(bombCfg, this._dropTable);
+    if (prevSkills) this._bombSystem.setSkillEffects(prevSkills);
+  }
+
+  private _applySkillEffects(fx: import('../system/SkillSystem').SkillEffects): void {
+    if (this._bombSystem) this._bombSystem.setSkillEffects(fx);
+  }
+
+  private _onRunEnded(): void {
+    this._battleActive = false;
+    this._enemies = [];
+    this._clearEnemyNodes();
+  }
+
+  private _spawnEnemyNodes(): void {
+    if (this._gridRoot === null) return;
+    for (const e of this._enemies) {
+      if (!e.alive) continue;
+      const n = new Node(`Enemy_${e.id}`);
+      setNodeSize(n, VIS_CELL, VIS_CELL);
+      const g = n.addComponent(Graphics);
+      paintEnemy(g, e.kind, 0, false);
+      this._gridRoot.addChild(n);
+      this._enemyNodes.set(e.id, n);
+      this._enemyGfx.set(e.id, g);
+      this._enemySway.set(e.id, Math.random() * 10);
+    }
+    this._syncEnemyNodes();
+  }
+
+  private _syncEnemyNodes(): void {
+    for (const e of this._enemies) {
+      const n = this._enemyNodes.get(e.id);
+      if (!n) continue;
+      if (!e.alive) {
+        if (!this._enemyDying.has(e.id)) {
+          this._enemyDying.set(e.id, this._time);
+          const g = this._enemyGfx.get(e.id);
+          if (g) {
+            g.clear();
+            paintEnemy(g, e.kind, 0, true);
+          }
+        }
+        continue;
+      }
+      n.setPosition(e.pixelX - VIS_GRID_HALF, VIS_GRID_HALF_Y - e.pixelY, 4);
+    }
+  }
+
+  private _clearEnemyNodes(): void {
+    for (const n of this._enemyNodes.values()) n.destroy();
+    this._enemyNodes.clear();
+    this._enemyGfx.clear();
+    this._enemySway.clear();
+    this._enemyDying.clear();
   }
 
   // ==================== 配表加载 ====================
@@ -269,8 +632,9 @@ export class GameScene extends Component {
                 this._dropTable = (json as DropTableFile).drop;
               },
               () => {
-                this._buildScene();
+                // 不再自动进入战斗：配置就绪后展示主菜单
                 this._ready = true;
+                this._director?.boot();
               },
             );
           },
@@ -311,7 +675,7 @@ export class GameScene extends Component {
     this._createBackground(W, H);
 
     // v0.3: 用 initV03Map (含可破坏墙) 而非 v0.2 的 initV02Map
-    this._grid = new GridSystem();
+    this._grid = new GridSystem({ width: VIS_COLS, height: VIS_ROWS, cellPixelSize: VIS_CELL });
     this._grid.initV03Map(this._playerState.gridCol, this._playerState.gridRow);
 
     this._createGridNodes();
@@ -323,27 +687,30 @@ export class GameScene extends Component {
     this._createBombButton(W, H);
   }
 
-  /** 背景节点 */
+  /** 背景节点（糖果浅色，禁止大面积深紫） */
   private _createBackground(W: number, H: number): void {
+    if (this._bgNode) this._bgNode.destroy();
     const bg = new Node('Background');
-    const t = bg.addComponent(UITransform);
-    t.setContentSize(W, H);
-    t.setAnchorPoint(0.5, 0.5);
+    setNodeSize(bg, DESIGN_W, DESIGN_H);
     bg.setPosition(0, 0, -2);
     const g = bg.addComponent(Graphics);
-    g.fillColor = COLOR_BG;
-    g.rect(-W / 2, -H / 2, W, H);
-    g.fill();
+    paintBackground(g, DESIGN_W, DESIGN_H);
     this.node.addChild(bg);
+    this._bgNode = bg;
+    this._bgGfx = g;
+    void W;
+    void H;
   }
 
-  /** 创建 49 个 tile,记录 (col,row) → Node 映射 (爆炸后用于重绘格子) */
+  /** 创建 49 个 tile，棋盘 85% 屏宽 */
   private _createGridNodes(): void {
+    if (this._gridRoot) this._gridRoot.destroy();
+    this._tileNodes.clear();
     const gridRoot = new Node('GridRoot');
-    const gridRootTransform = gridRoot.addComponent(UITransform);
-    gridRootTransform.setContentSize(GRID_PIXEL_SIZE, GRID_PIXEL_SIZE);
-    gridRootTransform.setAnchorPoint(0.5, 0.5);
-    gridRoot.setPosition(0, 0, 0);
+    setNodeSize(gridRoot, VIS_GRID_W, VIS_GRID_W);
+    // 棋盘中心：紧贴 HUD 下沿展开，宽度 85% 屏宽
+    const gridCy = themeGridCenterY();
+    gridRoot.setPosition(0, gridCy, 0);
     this.node.addChild(gridRoot);
     this._gridRoot = gridRoot;
 
@@ -357,38 +724,63 @@ export class GameScene extends Component {
     }
   }
 
-  /** 创建单个 tile (按 CellType 着色),供初次构建和爆炸后重绘复用 */
   private _createOneTileNode(c: number, r: number, type: CellType): Node {
     const tileNode = new Node(`Tile_${c}_${r}`);
-    const tileTransform = tileNode.addComponent(UITransform);
-    tileTransform.setContentSize(TILE_PIXEL_SIZE, TILE_PIXEL_SIZE);
-    tileTransform.setAnchorPoint(0, 0);
+    setNodeSize(tileNode, VIS_CELL, VIS_CELL);
+    // 网格根锚点 0.5，格子本地：左上原点
     tileNode.setPosition(
-      new Vec3(c * TILE_PIXEL_SIZE - GRID_HALF, r * TILE_PIXEL_SIZE - GRID_HALF, 0),
+      new Vec3(c * VIS_CELL - VIS_GRID_HALF + VIS_CELL / 2, VIS_GRID_HALF_Y - r * VIS_CELL - VIS_CELL / 2, 0),
     );
     const gfx = tileNode.addComponent(Graphics);
-    this._paintTile(gfx, type);
+    // paintTile 使用左下原点 rect(0,0) — 为中心锚点改为画在 -CELL/2
+    this._paintTileCentered(gfx, type, c, r);
     return tileNode;
   }
 
-  /** 按格子类型画矩形 + 描边 */
-  private _paintTile(gfx: Graphics, type: CellType): void {
-    let fillColor: Color;
-    switch (type) {
-      case CellType.SOLID_WALL:     fillColor = COLOR_SOLID_WALL; break;
-      case CellType.BREAKABLE_WALL: fillColor = COLOR_BREAKABLE_WALL; break;
-      case CellType.EXIT:           fillColor = COLOR_EMPTY; break;       // v0.3 不生成出口,fallback 同空地
-      case CellType.TREASURE:       fillColor = COLOR_BREAKABLE_WALL; break; // v0.3 跳过,fallback
-      case CellType.EMPTY:
-      default:                      fillColor = COLOR_EMPTY;
-    }
-    gfx.fillColor = fillColor;
-    gfx.rect(0, 0, TILE_PIXEL_SIZE, TILE_PIXEL_SIZE);
+  private _paintTileCentered(gfx: Graphics, type: CellType, c: number, r: number): void {
+    gfx.clear();
+    const w = VIS_CELL;
+    const half = w / 2;
+    let fill = VC.floor;
+    if (type === CellType.SOLID_WALL) fill = VC.solid;
+    else if (type === CellType.BREAKABLE_WALL) fill = VC.breakable;
+    else if ((c + r) % 2 === 0) fill = VC.floorAlt;
+    gfx.fillColor = fill;
+    gfx.roundRect(-half + 2, -half + 2, w - 4, w - 4, 10);
     gfx.fill();
-    gfx.strokeColor = COLOR_STROKE;
-    gfx.lineWidth = 1;
-    gfx.rect(0, 0, TILE_PIXEL_SIZE, TILE_PIXEL_SIZE);
+    gfx.strokeColor = new Color(93, 58, 26, 70);
+    gfx.lineWidth = 2;
+    gfx.roundRect(-half + 2, -half + 2, w - 4, w - 4, 10);
     gfx.stroke();
+    if (type === CellType.SOLID_WALL) {
+      gfx.fillColor = VC.solidIn;
+      gfx.roundRect(-half + 10, -half + 10, w - 20, w - 20, 8);
+      gfx.fill();
+    } else if (type === CellType.BREAKABLE_WALL) {
+      gfx.fillColor = VC.breakableIn;
+      gfx.roundRect(-half + 10, -half + 10, w - 20, w - 20, 8);
+      gfx.fill();
+      gfx.strokeColor = VC.stroke;
+      gfx.lineWidth = 2;
+      gfx.moveTo(-half + 16, half - 16);
+      gfx.lineTo(0, 0);
+      gfx.lineTo(half - 16, -half + 16);
+      gfx.stroke();
+    } else if (type === CellType.EXIT) {
+      const pulse = 0.7 + 0.3 * Math.sin(this._time * 6);
+      gfx.fillColor = new Color(107, 203, 119, Math.floor(200 * pulse));
+      gfx.circle(0, 0, w * 0.32);
+      gfx.fill();
+      gfx.fillColor = VC.cream;
+      gfx.circle(0, 0, w * 0.16);
+      gfx.fill();
+    }
+  }
+
+  /** 按格子类型画矩形 + 描边（兼容旧调用） */
+  private _paintTile(gfx: Graphics, type: CellType): void {
+    gfx.clear();
+    this._paintTileCentered(gfx, type, 0, 0);
   }
 
   /** 重绘指定格子 (爆炸销毁可破坏墙后调用) */
@@ -400,93 +792,246 @@ export class GameScene extends Component {
     if (cell === null) return;
     const gfx = node.getComponent(Graphics);
     if (gfx === null) return;
-    gfx.clear();
-    this._paintTile(gfx, cell.type);
+    this._paintTileCentered(gfx, cell.type, c, r);
   }
 
   private _createPlayerNode(): void {
+    if (this._playerNode) this._playerNode.destroy();
     const node = new Node('Player');
-    const transform = node.addComponent(UITransform);
-    transform.setContentSize(PLAYER_VISUAL_SIZE, PLAYER_VISUAL_SIZE);
-    transform.setAnchorPoint(0.5, 0.5);
+    setNodeSize(node, VIS_CELL, VIS_CELL);
     const gfx = node.addComponent(Graphics);
-    gfx.fillColor = COLOR_PLAYER;
-    gfx.circle(0, 0, PLAYER_VISUAL_SIZE / 2);
-    gfx.fill();
-    gfx.strokeColor = COLOR_STROKE;
-    gfx.lineWidth = 1;
-    gfx.circle(0, 0, PLAYER_VISUAL_SIZE / 2);
-    gfx.stroke();
-    if (this._gridRoot) {
-      this._gridRoot.addChild(node);
-    } else {
-      this.node.addChild(node);
-    }
+    paintPlayer(gfx, this._playerState.facing, 1, false);
+    if (this._gridRoot) this._gridRoot.addChild(node);
+    else this.node.addChild(node);
     this._playerNode = node;
+    this._playerGfx = gfx;
   }
 
   private _syncPlayerNode(): void {
     if (this._playerNode === null || this._gridRoot === null) return;
+    const half = VIS_GRID_HALF;
     this._playerNode.setPosition(
       new Vec3(
-        this._playerState.pixelX - GRID_HALF,
-        this._playerState.pixelY - GRID_HALF,
-        1,
+        this._playerState.pixelX - VIS_GRID_HALF,
+        VIS_GRID_HALF_Y - this._playerState.pixelY,
+        5,
       ),
     );
+    if (this._playerGfx) {
+      this._playerGfx.clear();
+      const inv = this._playerState.invincibleRemaining > 0;
+      const flash = inv && Math.floor(this._time * 12) % 2 === 0;
+      paintPlayer(this._playerGfx, this._playerState.facing, breatheScale(this._time), flash);
+    }
   }
 
   // ==================== 放弹按钮 (v0.3 新增) ====================
 
   private _createBombButton(W: number, H: number): void {
+    if (this._bombButton) this._bombButton.destroy();
     const btn = new Node('BombButton');
-    const t = btn.addComponent(UITransform);
-    t.setContentSize(BOMB_BUTTON_SIZE, BOMB_BUTTON_SIZE);
-    t.setAnchorPoint(0.5, 0.5);
-    // 右下角:Canvas 设计分辨率下,锚点 0.5,0.5 中心原点
-    // 右下角位置 = (W/2 - BOMB_BUTTON_SIZE/2 - margin, -H/2 + BOMB_BUTTON_SIZE/2 + margin)
+    setNodeSize(btn, BOMB_BUTTON_SIZE, BOMB_BUTTON_SIZE);
     btn.setPosition(
-      W / 2 - BOMB_BUTTON_SIZE / 2 - BOMB_BUTTON_MARGIN,
-      -H / 2 + BOMB_BUTTON_SIZE / 2 + BOMB_BUTTON_MARGIN,
-      10,
+      DESIGN_W / 2 - BOMB_BUTTON_SIZE / 2 - BOMB_BUTTON_MARGIN,
+      -DESIGN_H / 2 + BOMB_BUTTON_SIZE / 2 + SAFE_BOTTOM + 12,
+      20,
     );
     const g = btn.addComponent(Graphics);
-    g.fillColor = COLOR_BOMB_BUTTON;
-    g.circle(0, 0, BOMB_BUTTON_SIZE / 2);
-    g.fill();
-    g.strokeColor = COLOR_STROKE;
-    g.lineWidth = 2;
-    g.circle(0, 0, BOMB_BUTTON_SIZE / 2);
-    g.stroke();
-    // 中心黑色圆点 (炸弹占位符)
-    g.fillColor = new Color(40, 30, 50, 255);
-    g.circle(0, 0, BOMB_BUTTON_SIZE / 4);
-    g.fill();
+    paintBombButton(g, false, false, 0);
     btn.addComponent(UIOpacity);
     this.node.addChild(btn);
-
     this._bombButton = btn;
     this._bombButtonOpacity = btn.getComponent(UIOpacity);
     this._bombButtonGfx = g;
-
-    // 监听按钮自身的 TOUCH_END (Cocos 3.x: UI 节点在 UITransform contentSize 内可接事件)
+    this._bombBtnGfx2 = g;
+    btn.on(Node.EventType.TOUCH_START, () => { this._btnPressed = true; this._syncBombButtonState(); }, this);
     btn.on(Node.EventType.TOUCH_END, this._onBombButtonTap, this);
+    btn.on(Node.EventType.TOUCH_CANCEL, () => { this._btnPressed = false; this._syncBombButtonState(); }, this);
   }
 
-  /**
-   * 同步放弹按钮视觉态 (冷却中变灰)
-   * - 可放弹 (cooldown=0): 蓝紫色 + 满不透明
-   * - 冷却中 (cooldown>0): 灰色 + 半透明
-   */
+  private _btnPressed = false;
+
   private _syncBombButtonState(): void {
-    if (this._bombButton === null || this._bombButtonOpacity === null || this._bombButtonGfx === null) return;
+    if (this._bombBtnGfx2 === null) return;
     const cooling = this._playerState.bombCooldownRemaining > 0;
-    this._bombButtonGfx.fillColor = cooling ? COLOR_BOMB_BUTTON_DISABLED : COLOR_BOMB_BUTTON;
-    this._bombButtonOpacity.opacity = cooling ? 140 : 255;
+    this._bombBtnGfx2.clear();
+    paintBombButton(this._bombBtnGfx2, this._btnPressed, cooling, this._bombHintPulse);
+    if (this._bombButtonOpacity) this._bombButtonOpacity.opacity = cooling ? 160 : 255;
+    this._btnPressed = false;
+  }
+
+  private _createJoystickHint(): void {
+    if (this._joyNode) this._joyNode.destroy();
+    const n = new Node('JoyHint');
+    setNodeSize(n, 160, 160);
+    n.setPosition(-DESIGN_W / 2 + 100, -DESIGN_H / 2 + 100 + SAFE_BOTTOM, 15);
+    const g = n.addComponent(Graphics);
+    paintJoystickHint(g);
+    this.node.addChild(n);
+    this._joyNode = n;
+    this._joyGfx = g;
+  }
+
+  private _createHud(): void {
+    if (this._hudNode) this._hudNode.destroy();
+    this._hudLabels = [];
+    const n = new Node('HUD');
+    setNodeSize(n, DESIGN_W, HUD_H + 20);
+    n.setPosition(0, DESIGN_H / 2 - SAFE_TOP - HUD_H / 2, 20);
+    const g = n.addComponent(Graphics);
+    this.node.addChild(n);
+    this._hudNode = n;
+    this._hudGfx = g;
+    const mk = (text: string, x: number, y: number, size: number) => {
+      const ln = new Node('HL');
+      setNodeSize(ln, 200, size + 10);
+      ln.setPosition(x, y, 0);
+      const lab = ln.addComponent(Label);
+      lab.string = text;
+      lab.fontSize = size;
+      lab.color = VC.text;
+      lab.lineHeight = size + 4;
+      lab.isBold = true;
+      lab.horizontalAlign = Label.HorizontalAlign.CENTER;
+      lab.verticalAlign = Label.VerticalAlign.CENTER;
+      n.addChild(ln);
+      this._hudLabels.push(lab);
+      return lab;
+    };
+    // 左：生命（图标另画）+ 数字在图标旁
+    mk('HP', -DESIGN_W / 2 + 200, -10, 22);
+    // 中：炸弹
+    mk('×1', -20, -10, 28);
+    // 右：层数
+    mk('LV.1', DESIGN_W / 2 - 120, -10, 30);
+    this._refreshHud();
+  }
+
+  private _refreshHud(): void {
+    if (!this._hudGfx) return;
+    this._hudGfx.clear();
+    // HUD 背景（相对节点中心）
+    this._hudGfx.fillColor = VC.hudBg;
+    this._hudGfx.roundRect(-DESIGN_W / 2 + 8, -HUD_H / 2 - 4, DESIGN_W - 16, HUD_H - 4, 18);
+    this._hudGfx.fill();
+    this._hudGfx.strokeColor = VC.stroke;
+    this._hudGfx.lineWidth = 3;
+    this._hudGfx.roundRect(-DESIGN_W / 2 + 8, -HUD_H / 2 - 4, DESIGN_W - 16, HUD_H - 4, 18);
+    this._hudGfx.stroke();
+    // 生命心
+    const hp = this._playerState.hp;
+    const maxHp = this._playerState.maxHp;
+    for (let i = 0; i < maxHp; i++) {
+      paintHeart(this._hudGfx, -DESIGN_W / 2 + 70 + i * 42, 0, 34, i < hp);
+    }
+    // 炸弹图标
+    paintBombIcon(this._hudGfx, -70, 0, 16);
+    if (this._hudLabels[0]) this._hudLabels[0].string = `${hp}/${maxHp}`;
+    if (this._hudLabels[1]) this._hudLabels[1].string = `×${this._bombConfig.maxBombs}`;
+    if (this._hudLabels[2]) {
+      const layer = (this._director as unknown as { runController?: { run?: { layerIndex?: number } } })?.runController?.run?.layerIndex ?? 0;
+      this._hudLabels[2].string = `LV.${layer + 1}`;
+    }
+  }
+
+  private _createTutorial(): void {
+    if (this._tutorialNode) this._tutorialNode.destroy();
+    const n = new Node('Tutorial');
+    setNodeSize(n, DESIGN_W, 90);
+    n.setPosition(0, 40, 30);
+    const g = n.addComponent(Graphics);
+    paintTutorialBanner(g, 280);
+    const ln = new Node('T');
+    setNodeSize(ln, DESIGN_W, 72);
+    const lab = ln.addComponent(Label);
+    lab.string = '滑动移动';
+    lab.fontSize = 32;
+    lab.color = new Color(255, 248, 231, 255);
+    lab.isBold = true;
+    lab.horizontalAlign = Label.HorizontalAlign.CENTER;
+    lab.verticalAlign = Label.VerticalAlign.CENTER;
+    n.addChild(ln);
+    this.node.addChild(n);
+    this._tutorialNode = n;
+    this._tutorialLabel = lab;
+    this._refreshTutorial();
+  }
+
+  private _refreshTutorial(): void {
+    if (!this._tutorialNode || !this._tutorialLabel) return;
+    if (!this._battleActive) {
+      this._tutorialNode.active = false;
+      return;
+    }
+    if (!this._tutorialMoveDone) {
+      this._tutorialMode = 'move';
+      this._tutorialLabel.string = '滑动移动';
+      this._tutorialNode.active = true;
+    } else if (!this._tutorialBombDone) {
+      const elapsed = Date.now() - this._battleStartMs;
+      if (elapsed > 800 && !this._tutorialBombDone) {
+        this._tutorialMode = 'bomb';
+        this._tutorialLabel.string = '点右下按钮放炸弹';
+        this._tutorialNode.active = true;
+        this._bombHintPulse = 1;
+      } else {
+        this._tutorialNode.active = false;
+      }
+    } else {
+      this._tutorialNode.active = false;
+      this._bombHintPulse = 0;
+    }
+  }
+
+  /** 每帧重绘氛围：背景/HUD/教程脉冲/炸弹引信/敌人摇摆 */
+  private _repaintAmbient(): void {
+    this._bombHintPulse = Math.max(0, this._bombHintPulse - 0.008);
+    if (this._tutorialNode?.active && this._tutorialLabel) {
+      if (this._tutorialMode === 'bomb' && !this._tutorialBombDone) {
+        if (Date.now() - this._battleStartMs < 15000) {
+          this._tutorialLabel.string = '点右下按钮放炸弹';
+        }
+      }
+    }
+    this._refreshHud();
+    this._syncBombButtonState();
+    // 敌人视觉
+    for (const e of this._enemies) {
+      const gfx = this._enemyGfx.get(e.id);
+      if (!gfx) continue;
+      const sway = (this._enemySway.get(e.id) ?? 0) + 0.08;
+      this._enemySway.set(e.id, sway);
+      const dying = this._enemyDying.has(e.id);
+      gfx.clear();
+      paintEnemy(gfx, e.kind, sway, dying);
+      const n = this._enemyNodes.get(e.id);
+      if (n && this._gridRoot) {
+        n.setPosition(e.pixelX - VIS_GRID_HALF, VIS_GRID_HALF_Y - e.pixelY, 4);
+      }
+    }
+    // 炸弹视觉
+    for (const b of this._bombSystem?.bombs ?? []) {
+      const key = `${b.col}_${b.row}`;
+      const gfx = this._bombGfxMap.get(key);
+      const n = this._bombNodeMap.get(key);
+      if (n && this._gridRoot) {
+        const half = VIS_GRID_HALF;
+        n.setPosition(b.col * this._grid.cellPixelSize + this._grid.cellPixelSize / 2 - VIS_GRID_HALF,
+          VIS_GRID_HALF_Y - (b.row * this._grid.cellPixelSize + this._grid.cellPixelSize / 2), 6);
+      }
+      if (gfx) {
+        gfx.clear();
+        const fuseT = 1 - Math.max(0, Math.min(1, b.fuseRemaining / (this._bombConfig.fuseTime || 2)));
+        paintBomb(gfx, fuseT);
+      }
+    }
+    this._syncPlayerNode();
+    // 出口脉冲已由 tile 绘制
   }
 
   private _onBombButtonTap = (): void => {
-    if (!this._ready || this._bombSystem === null) return;
+    if (!this._ready || this._bombSystem === null || !this._battleActive) return;
+    if (this._director?.ui?.isBlockingBattleInput()) return;
     this._tryPlaceBomb();
   };
 
@@ -502,7 +1047,9 @@ export class GameScene extends Component {
     );
     if (result.success && result.bomb !== undefined) {
       const bomb = result.bomb;
-      // 设置放弹冷却 (caller 责任 — PlayerController.tick 自动递减)
+      this._tutorialBombDone = true;
+      this._bombHintPulse = 0;
+      this._refreshTutorial();
       this._playerState = {
         ...this._playerState,
         bombCooldownRemaining: this._bombConfig.placeCooldown,
@@ -515,6 +1062,38 @@ export class GameScene extends Component {
       });
       // 在玩家当前格显示炸弹占位黑点 (独立节点, 方便 zIndex 控制 + 爆炸后销毁)
       this._createBombMarker(bomb.col, bomb.row);
+      // 墙钟兜底：页面后台/rAF 停滞时 dt 可能长期为 0，引信不会推进
+      const fuseMs = Math.max(400, this._bombConfig.fuseTime * 1000);
+      const expectedId = bomb.id;
+      setTimeout(() => {
+        if (!this._ready || !this._battleActive || this._bombSystem === null) return;
+        const still = this._bombSystem.bombs.some((b) => b.id === expectedId);
+        if (!still) return;
+        // 用足够大的 dt 触发该炸弹到期爆炸
+        const r = this._bombSystem.tick(fuseMs / 1000 + 0.05, this._grid, this._playerState);
+        if (r.playerDamageApplied) {
+          this._playerState = r.playerDamageApplied.newPlayerState;
+          if (r.playerDamageApplied.didDmg) {
+            gameEventBus.emit(EVT_PLAYER_DAMAGED, {
+              damage: r.playerDamageApplied.amount,
+              currentHp: this._playerState.hp,
+            });
+          }
+          if (r.playerDamageApplied.died) {
+            gameEventBus.emit(EVT_PLAYER_DIED, { finalCol: this._playerState.gridCol, finalRow: this._playerState.gridRow });
+            this._battleActive = false;
+            this._director?.onPlayerDied();
+            return;
+          }
+        }
+        for (const ex of r.explosions) {
+          this._applyExplosionToEnemies(ex);
+          this._dispatchExplosion(ex);
+        }
+        this._syncEnemyNodes();
+        this._checkLayerProgress();
+        this._syncBombButtonState();
+      }, fuseMs);
       console.log(`[GameScene] bomb placed col=${bomb.col} row=${bomb.row}`);
     } else if (result.failureReason !== undefined) {
       // 失败: 可加提示 UI (v0.3 留日志,后续接 HUD)
@@ -522,39 +1101,25 @@ export class GameScene extends Component {
     }
   }
 
-  /** 创建炸弹占位黑点节点 (放在 grid 对应格中心, 在 tile 之上) */
+  /** 创建炸弹占位（引信可视化） */
   private _createBombMarker(col: number, row: number): void {
-    if (this._gridRoot === null || this._grid === null) return;
+    if (this._gridRoot === null) return;
     const key = `${col}_${row}`;
-    // 避免重复创建
     if (this._bombMarkers.has(key)) return;
-
     const marker = new Node(`BombMarker_${col}_${row}`);
-    const t = marker.addComponent(UITransform);
-    t.setContentSize(24, 24);
-    t.setAnchorPoint(0.5, 0.5);
-
-    // 坐标: 格子中心 (同 _syncPlayerNode 算法)
-    const half = this._grid.width * this._grid.cellPixelSize / 2;
-    marker.setPosition(
-      col * this._grid.cellPixelSize + this._grid.cellPixelSize / 2 - half,
-      row * this._grid.cellPixelSize + this._grid.cellPixelSize / 2 - half,
-      1,
-    );
-    // Cocos UI 2D 排序以 zIndex + 兄弟顺序为准;addChild 已追加到末尾(渲染在最上),
-    // 这里再显式 setSiblingIndex 强制置顶,确保炸弹占位盖住 tile / flame / player,永不被遮挡
-    marker.setSiblingIndex(9999);
-
+    setNodeSize(marker, VIS_CELL, VIS_CELL);
+    const px = col * VIS_CELL + VIS_CELL / 2;
+    const py = row * VIS_CELL + VIS_CELL / 2;
+    marker.setPosition(px - VIS_GRID_HALF, VIS_GRID_HALF_Y - py, 6);
     const g = marker.addComponent(Graphics);
-    g.fillColor = new Color(30, 30, 30, 255);
-    g.circle(0, 0, 10);
-    g.fill();
-
+    paintBomb(g, 0);
     this._gridRoot.addChild(marker);
     this._bombMarkers.set(key, marker);
+    this._bombNodeMap.set(key, marker);
+    this._bombGfxMap.set(key, g);
   }
 
-  /** 移除指定格的炸弹占位黑点 */
+  /** 移除指定格的炸弹占位 */
   private _clearBombMarker(col: number, row: number): void {
     const key = `${col}_${row}`;
     const marker = this._bombMarkers.get(key);
@@ -562,6 +1127,8 @@ export class GameScene extends Component {
       marker.destroy();
       this._bombMarkers.delete(key);
     }
+    this._bombNodeMap.delete(key);
+    this._bombGfxMap.delete(key);
   }
 
   // ==================== 爆炸结果分发 ====================
@@ -666,6 +1233,8 @@ export class GameScene extends Component {
   }
 
   private _onTouchStart(ev: EventTouch): void {
+    if (this._director?.ui?.isBlockingBattleInput()) return;
+    if (!this._battleActive) return;
     const loc = ev.getUILocation();
     this._touchStartX = loc.x;
     this._touchStartY = loc.y;

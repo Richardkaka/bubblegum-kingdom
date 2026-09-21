@@ -1,0 +1,323 @@
+/**
+ * GameDirector.ts — 场景编排门面：把 RunController / Save / Audio / Platform / Analytics 接到 UI 与战斗
+ */
+
+import { LevelConfigFile, GeneratedLevel, applyLevelToGrid } from '../system/LevelGenerator';
+import { RunController } from '../system/RunController';
+import { SaveSystem, SaveData, MemoryStorage } from '../system/SaveSystem';
+import { Analytics } from '../system/Analytics';
+import { AudioManager, NullAudioPlayer } from '../system/AudioManager';
+import { createPlatformAdapter, PlatformAdapter } from '../system/PlatformAdapter';
+import { rollSkillChoices, computeSkillEffects } from '../system/SkillSystem';
+import { listUpgradeOffers, applyUpgrade, defaultMetaConfig, upgradeCost } from '../system/MetaProgression';
+import { Rng } from '../system/Rng';
+import { PlayerConfig } from '../core/PlayerController';
+import { BombConfig } from '../core/BombSystem';
+import { resolveRunConfigs } from '../system/MetaProgression';
+import { FlowUI, SkillChoiceView, SettleView, MetaOfferView } from '../ui/FlowUI';
+
+const DEFAULT_LEVEL_CONFIG: LevelConfigFile = {
+  startCol: 3,
+  startRow: 9,
+  enemyBase: {
+    patrol: { hp: 1, speed: 2, damage: 1 },
+    chase: { hp: 2, speed: 2.5, damage: 1 },
+    ranged: { hp: 1, speed: 1.5, damage: 1 },
+    boss: { hp: 8, speed: 2, damage: 2 },
+  },
+  // 18号§3：面积×1.71 后敌人数上浮，L1 仍 1 敌教学
+  layers: [
+    { layerIndex: 0, wallDensity: 0.25, breakableCount: 14, enemies: [{ kind: 'patrol', count: 1 }], hpMult: 1, speedMult: 0, damage: 1, isBossLayer: false },
+    { layerIndex: 1, wallDensity: 0.3, breakableCount: 18, enemies: [{ kind: 'patrol', count: 3 }], hpMult: 1, speedMult: 1, damage: 1, isBossLayer: false },
+    { layerIndex: 2, wallDensity: 0.35, breakableCount: 20, enemies: [{ kind: 'patrol', count: 3 }, { kind: 'chase', count: 2 }], hpMult: 1.2, speedMult: 1, damage: 1, isBossLayer: false },
+    { layerIndex: 3, wallDensity: 0.38, breakableCount: 22, enemies: [{ kind: 'patrol', count: 3 }, { kind: 'chase', count: 2 }, { kind: 'ranged', count: 1 }], hpMult: 1.5, speedMult: 1.2, damage: 1, isBossLayer: false },
+    { layerIndex: 4, wallDensity: 0.4, breakableCount: 24, enemies: [{ kind: 'patrol', count: 3 }, { kind: 'chase', count: 2 }, { kind: 'ranged', count: 2 }], hpMult: 1.8, speedMult: 1.3, damage: 1, isBossLayer: false },
+    { layerIndex: 5, wallDensity: 0.3, breakableCount: 12, enemies: [{ kind: 'boss', count: 1 }, { kind: 'patrol', count: 2 }], hpMult: 1, speedMult: 1, damage: 2, isBossLayer: true },
+  ],
+};
+
+const DEFAULT_ECONOMY = { coinPerLayer: 10, coinPerKill: 3, bossBonus: 50, coinPerHpLeft: 5 };
+
+export interface DirectorHost {
+  onLevelLoaded(level: GeneratedLevel): void;
+  getPlayerHp(): number;
+  onRunStarted(playerCfg: PlayerConfig, bombCfg: BombConfig): void;
+  onRunEnded(): void;
+  getSave(): SaveData;
+  setSave(s: SaveData): void;
+  /** 可选：下发 14 号技能效果（爆炸管线用） */
+  applySkillEffects?(fx: import('./SkillSystem').SkillEffects): void;
+}
+
+export class GameDirector {
+  readonly analytics = new Analytics();
+  readonly platform: PlatformAdapter;
+  readonly audio: AudioManager;
+  readonly saveSystem: SaveSystem;
+  readonly runController: RunController;
+  private _save: SaveData;
+  private _ui: FlowUI | null = null;
+  private _host: DirectorHost;
+  private _levelConfig: LevelConfigFile;
+  private _metaCfg = defaultMetaConfig();
+  private _lastSettleApplied = false;
+
+  constructor(host: DirectorHost, viewW: number, viewH: number, parentNode: import('cc').Node) {
+    this._host = host;
+    this._levelConfig = DEFAULT_LEVEL_CONFIG;
+    // 配置文件优先（若 resources 加载成功由场景注入）；此处同步 L0 教学速
+    this._levelConfig.layers[0] = { ...this._levelConfig.layers[0], speedMult: 0 };
+    this.platform = createPlatformAdapter('browser');
+    const storage = typeof localStorage !== 'undefined'
+      ? localStorage
+      : new MemoryStorage();
+    this.saveSystem = new SaveSystem(storage);
+    const loaded = this.saveSystem.load();
+    this._save = loaded.data;
+    if (!loaded.ok) {
+      console.warn('[Director] save corrupt, recovered shell', loaded.reason, loaded.warnings);
+    }
+    this.audio = new AudioManager(new NullAudioPlayer());
+    this.audio.loadSettings(this._save.settings);
+    this.runController = new RunController({
+      levelConfig: this._levelConfig,
+      economy: DEFAULT_ECONOMY,
+      analytics: this.analytics,
+    });
+    this._ui = new FlowUI(parentNode, viewW, viewH, {
+      onStartRun: () => this.startNewRun(),
+      onOpenMeta: () => this.openMeta(),
+      onPickSkill: (id) => this.pickSkill(id),
+      onSettleConfirm: () => this.confirmSettle(),
+      onBuyUpgrade: (id) => this.buyUpgrade(id),
+      onMetaBack: () => this.backToMenu(),
+      onRestart: () => this.startNewRun(),
+      onMessageOk: () => this.showMenu(),
+    });
+  }
+
+  get ui(): FlowUI | null {
+    return this._ui;
+  }
+
+  get save(): SaveData {
+    return this._save;
+  }
+
+  boot(): void {
+    this.runController.boot();
+    void this.audio.play('bgm_menu', 0);
+    this.showMenu();
+  }
+
+  showMenu(): void {
+    this._ui?.showMenu(this._save.coins);
+  }
+
+  openMeta(): void {
+    const offers = listUpgradeOffers(this._save.meta, this._save.coins, this._metaCfg);
+    this._ui?.showMeta(offers, this._save.coins);
+  }
+
+  backToMenu(): void {
+    this.runController.backToMenu();
+    this._host.onRunEnded();
+    void this.audio.play('bgm_menu', performance.now() / 1000);
+    this.showMenu();
+  }
+
+  startNewRun(): boolean {
+    const seed = new Rng(String(Date.now())).int(1, 1e9);
+    const ok = this.runController.startNewRun(seed);
+    if (!ok) return false;
+    this._lastSettleApplied = false;
+    const run = this.runController.run!;
+    const skillFx = computeSkillEffects(run.skills);
+    const basePlayer: PlayerConfig = {
+      baseHp: 3,
+      moveSpeed: 4,
+      invincibleDuration: 1,
+      startCol: this._levelConfig.startCol,
+      startRow: this._levelConfig.startRow,
+      cellPixelSize: 102,
+      maxBombs: 1,
+      bombRange: 2,
+      bombDamage: 1,
+      bombCooldown: 0.3,
+    };
+    const baseBomb: BombConfig = {
+      fuseTime: 2,
+      baseRange: 2,
+      baseDamage: 1,
+      maxBombs: 1,
+      placeCooldown: 0.3,
+      chainDelay: 0.1,
+    };
+    const resolved = resolveRunConfigs(basePlayer, baseBomb, this._save.meta, skillFx, this._metaCfg);
+    this._ui?.hide();
+    void this.audio.play('bgm_battle', performance.now() / 1000);
+    this._host.onRunStarted(resolved.player, resolved.bomb);
+    this._host.applySkillEffects?.(skillFx);
+    const level = this.runController.level;
+    if (level) this._host.onLevelLoaded(level);
+    console.log(`[Director] run_start id=${this.runController.runId} seed=${seed} layer=${run.layerIndex}`);
+    return true;
+  }
+
+  onBattleLayerReady(): void {
+    const level = this.runController.level;
+    if (level) this._host.onLevelLoaded(level);
+  }
+
+  /** 战斗层清空（敌人死完）时由场景调用 */
+  onBattleCleared(): void {
+    const hp = this._host.getPlayerHp();
+    const r = this.runController.onLayerCleared({ playerHpLeft: hp });
+    void this.audio.play('sfx_level_clear', performance.now() / 1000);
+    console.log(`[Director] layer_cleared hp=${hp} to=${r?.to ?? 'none'} settle=${r && 'settle' in r ? JSON.stringify(r.settle) : ''}`);
+    if (!r) return;
+    if (r.to === 'settlement') {
+      this._showSettle(r.settle);
+      return;
+    }
+    const run = this.runController.run!;
+    const rng = new Rng(`${run.seed}:${run.layerIndex}:skill`);
+    const choices = rollSkillChoices(run.skills, rng, 3);
+    const views: SkillChoiceView[] = choices.map((c) => ({
+      id: c.id,
+      name: c.name,
+      desc: c.desc,
+      rarity: c.rarity,
+    }));
+    void this.audio.play('sfx_skill_pick', performance.now() / 1000);
+    this._ui?.showSkillPick(views);
+  }
+
+  onPlayerDied(): void {
+    const r = this.runController.onPlayerDied({ playerHpLeft: 0 });
+    void this.audio.play('sfx_death', performance.now() / 1000);
+    console.log(`[Director] player_died settle=${JSON.stringify(r?.settle ?? null)}`);
+    if (r) this._showSettle(r.settle);
+  }
+
+  pickSkill(skillId: string): void {
+    console.log(`[Director] skill_pick=${skillId || '(skip)'}`);
+    if (skillId) {
+      this.runController.pickSkill(skillId);
+    } else {
+      const run = this.runController.run;
+      if (run) this.runController.loadLayer(run.layerIndex + 1);
+    }
+    // Q-SK-01：选技/进层后立刻按最新 skills+meta 重算战斗配置
+    this.applyRunBuildToHost();
+    const level = this.runController.level;
+    this._ui?.hide();
+    if (level) this._host.onLevelLoaded(level);
+  }
+
+  /** 把 run.skills + save.meta 合并进 host 的 player/bomb 配置 */
+  applyRunBuildToHost(): void {
+    const run = this.runController.run;
+    if (!run) return;
+    const skillFx = computeSkillEffects(run.skills);
+    const basePlayer: PlayerConfig = {
+      baseHp: 3,
+      moveSpeed: 4,
+      invincibleDuration: 1,
+      startCol: this._levelConfig.startCol,
+      startRow: this._levelConfig.startRow,
+      cellPixelSize: 102,
+      maxBombs: 1,
+      bombRange: 2,
+      bombDamage: 1,
+      bombCooldown: 0.3,
+    };
+    const baseBomb: BombConfig = {
+      fuseTime: 2,
+      baseRange: 2,
+      baseDamage: 1,
+      maxBombs: 1,
+      placeCooldown: 0.3,
+      chainDelay: 0.1,
+    };
+    const resolved = resolveRunConfigs(basePlayer, baseBomb, this._save.meta, skillFx, this._metaCfg);
+    this._host.onRunStarted(resolved.player, resolved.bomb);
+    // 14号：技能效果快照交给爆炸系统
+    this._host.applySkillEffects?.(skillFx);
+  }
+
+  private _showSettle(settle?: import('../system/GameStateMachine').SettleResult): void {
+    const run = this.runController.run;
+    const s = settle ?? this.runController.settlement;
+    if (!s || !run) {
+      this._ui?.showSettlement({
+        coins: 0,
+        layerCoins: 0,
+        killCoins: 0,
+        bossCoins: 0,
+        hpCoins: 0,
+        cleared: false,
+        deaths: 0,
+      });
+      return;
+    }
+    this._ui?.showSettlement({
+      coins: s.coins,
+      layerCoins: s.breakdown.layerCoins,
+      killCoins: s.breakdown.killCoins,
+      bossCoins: s.breakdown.bossCoins,
+      hpCoins: s.breakdown.hpCoins,
+      cleared: run.cleared,
+      deaths: run.deaths,
+    });
+  }
+
+  confirmSettle(): void {
+    if (!this._lastSettleApplied && this.runController.settled) {
+      this._save = this.runController.applySettlementToSave(this._save);
+      this.saveSystem.save(this._save);
+      this._lastSettleApplied = true;
+      console.log(`[Director] settle_applied coins=${this._save.coins} runCoins=${this.runController.settlement?.coins ?? 0}`);
+    }
+    this.runController.confirmSettlement();
+    this.openMeta();
+  }
+
+  buyUpgrade(id: string): void {
+    const def = this._metaCfg.upgrades.find((u) => u.id === id);
+    if (!def) return;
+    const cost = upgradeCost(def, this._save.meta[def.id]);
+    const spent = this.saveSystem.trySpend(this._save, cost);
+    if (!spent.ok) return;
+    const nextMeta = applyUpgrade(spent.data.meta, def);
+    this._save = { ...spent.data, meta: nextMeta };
+    this.saveSystem.save(this._save);
+    const levelAfter = nextMeta[def.id as keyof typeof nextMeta];
+    this.analytics.track('meta_upgraded', this.runController.runId || 'menu', { upgrade: id, level: levelAfter as number }, `${id}:${String(levelAfter)}`);
+    this.audio.play('sfx_ui_click', performance.now() / 1000);
+    this.openMeta();
+  }
+
+  setBgmMuted(m: boolean): void {
+    this.audio.setBgmMuted(m);
+    this._save = { ...this._save, settings: { ...this._save.settings, bgmMuted: m } };
+    this.saveSystem.save(this._save);
+  }
+
+  setSfxMuted(m: boolean): void {
+    this.audio.setSfxMuted(m);
+    this._save = { ...this._save, settings: { ...this._save.settings, sfxMuted: m } };
+    this.saveSystem.save(this._save);
+  }
+}
+
+export function loadLevelConfigFromJson(json: Partial<LevelConfigFile>): LevelConfigFile {
+  return {
+    ...DEFAULT_LEVEL_CONFIG,
+    ...json,
+    layers: json.layers ?? DEFAULT_LEVEL_CONFIG.layers,
+    enemyBase: { ...DEFAULT_LEVEL_CONFIG.enemyBase, ...(json.enemyBase ?? {}) },
+  };
+}
+
+export { DEFAULT_LEVEL_CONFIG, DEFAULT_ECONOMY, applyLevelToGrid };

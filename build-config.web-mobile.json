@@ -1,0 +1,7 @@
+{
+  "name": "bubblegum-kingdom",
+  "platform": "web-mobile",
+  "buildPath": "build",
+  "debug": true,
+  "md5Cache": false
+}

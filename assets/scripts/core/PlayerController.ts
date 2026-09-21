@@ -54,7 +54,7 @@ export interface PlayerState {
   bombCooldownRemaining: number;
 }
 
-/** 玩家配置 (从 player-config.json 读) */
+/** 玩家配置 (从 player-config.json 读；炸弹相关字段供局外成长/技能合并) */
 export interface PlayerConfig {
   baseHp: number;
   moveSpeed: number;
@@ -62,6 +62,11 @@ export interface PlayerConfig {
   startCol: number;
   startRow: number;
   cellPixelSize: number;
+  /** 可选：与 bomb-config 合并后的局内展示/逻辑用 */
+  maxBombs?: number;
+  bombRange?: number;
+  bombDamage?: number;
+  bombCooldown?: number;
 }
 
 /** 到达阈值 (距离平方小于此值视为到达) */

@@ -34,6 +34,7 @@
 
 import { GridSystem, CellType } from './GridSystem';
 import { PlayerState, takeDamage } from './PlayerController';
+import type { SkillEffects } from '../system/SkillSystem';
 
 // ==================== 类型 ====================
 
@@ -66,6 +67,16 @@ export interface BombConfig {
   placeCooldown: number;
   chainDelay: number;
 }
+
+/** 默认炸弹参数（与 assets/resources/config/bomb-config.json 对齐；配置加载失败时的回退） */
+export const DEFAULT_BOMB_CONFIG: BombConfig = {
+  fuseTime: 2.0,
+  baseRange: 2,
+  baseDamage: 1,
+  maxBombs: 1,
+  placeCooldown: 0.3,
+  chainDelay: 0.1,
+};
 
 /** 掉落概率表 (来自 drop-table.json) */
 export interface DropTable {
@@ -175,8 +186,17 @@ export class BombSystem {
    * 内部维护可变 (push / splice 移除),外部应只读 — 通过公共 API (place / tick) 交互。
    */
   readonly bombs: Bomb[] = [];
-  // 注: readonly 是为了向外部承诺"不要直接修改此数组";内部修改通过 push / splice / 整体替换实现
   private _nextBombId = 1;
+  /** 14号：局内技能效果 */
+  private _skills: SkillEffects | null = null;
+
+  setSkillEffects(fx: SkillEffects | null): void {
+    this._skills = fx;
+  }
+
+  get skillEffects(): SkillEffects | null {
+    return this._skills;
+  }
 
   constructor(
     public readonly config: BombConfig,
@@ -231,6 +251,10 @@ export class BombSystem {
     }
 
     // 全部通过 → 放置
+    let dmg = this.config.baseDamage;
+    if (this._skills?.rageWhenFullHp && player.hp >= player.maxHp) {
+      dmg = Math.round(dmg * 1.5 * 100) / 100;
+    }
     const bomb: Bomb = {
       id: this._nextBombId++,
       col,
@@ -238,7 +262,7 @@ export class BombSystem {
       fuseRemaining: this.config.fuseTime,
       owner,
       range: this.config.baseRange,
-      damage: this.config.baseDamage,
+      damage: dmg,
       chainTriggered: false,
     };
     this.bombs.push(bomb);
@@ -281,6 +305,7 @@ export class BombSystem {
     for (const bomb of toExplode) {
       const result = this._explodeOne(bomb, grid, currentPlayerState);
       explosions.push(result.explosion);
+      if (result.extraExplosions) explosions.push(...result.extraExplosions);
       // 若本炸弹命中玩家 → 更新 currentPlayerState (后续炸弹用新状态判定 takeDamage)
       if (result.playerDamageApplied !== null) {
         currentPlayerState = result.playerDamageApplied.newPlayerState;
@@ -302,6 +327,7 @@ export class BombSystem {
   ): {
     explosion: ExplosionResult;
     playerDamageApplied: BombTickResult['playerDamageApplied'];
+    extraExplosions?: ExplosionResult[];
   } {
     // 步骤 0: 预清除 — 避免连锁查到自己
     const centerCell = grid.getCell(bomb.col, bomb.row);
@@ -342,7 +368,7 @@ export class BombSystem {
       if (c.hasBomb) {
         const other = this.bombs.find(b => b.col === col && b.row === row);
         if (other !== undefined && !other.chainTriggered) {
-          other.fuseRemaining = this.config.chainDelay;
+          other.fuseRemaining = this._skills?.chainInstant ? 0 : this.config.chainDelay;
           other.chainTriggered = true;
           chainTriggered.push({
             sourceCol: bomb.col,
@@ -358,16 +384,17 @@ export class BombSystem {
         continue;
       }
 
-      // 可破坏墙 — 销毁 + 掉落判定 (§2.3 步骤2)
+      // 可破坏墙
       if (c.type === CellType.BREAKABLE_WALL) {
+        if (this._skills?.pierceBreakable) {
+          damagedCells.push({ col, row, effect: 'none' });
+          continue;
+        }
         c.type = CellType.EMPTY;
-        // 已有道具 (来自其他可破坏墙) 在被炸时销毁,防无限堆叠 (§2.3 步骤2)
         c.hasItem = false;
         c.itemId = null;
         destroyedWalls.push({ col, row });
         damagedCells.push({ col, row, effect: 'destroyed_wall' });
-
-        // 掉落判定
         const roll = this.rng();
         if (roll < this.dropTable.item) {
           const itemId = PLACEHOLDER_ITEM_IDS[Math.floor(this.rng() * PLACEHOLDER_ITEM_IDS.length)];
@@ -379,41 +406,51 @@ export class BombSystem {
           c.itemId = 'coin';
           droppedItems.push({ col, row, kind: 'coin', itemId: 'coin' });
         }
-        // else: 不掉落 (dropTable.none),格子上不挂 hasItem
         continue;
       }
 
-      // 宝箱 (CellType.TREASURE) — §2.3 标注 v0.3 跳过 (地图不生成)
       if (c.type === CellType.TREASURE) {
+        if (!this._skills?.pierceBreakable) {
+          c.type = CellType.EMPTY;
+          if (this.rng() < 0.5) {
+            const itemId = PLACEHOLDER_ITEM_IDS[Math.floor(this.rng() * PLACEHOLDER_ITEM_IDS.length)];
+            c.hasItem = true;
+            c.itemId = itemId;
+            droppedItems.push({ col, row, kind: 'item', itemId });
+          } else {
+            c.hasItem = true;
+            c.itemId = 'coin';
+            droppedItems.push({ col, row, kind: 'coin', itemId: 'coin' });
+          }
+        }
         damagedCells.push({ col, row, effect: 'none' });
         continue;
       }
 
-      // 空地 / 出口 — 无额外处理
       damagedCells.push({ col, row, effect: 'none' });
     }
 
-    // 步骤 3: 处理玩家 (§2.5 自伤判定)
     let playerDamageApplied: BombTickResult['playerDamageApplied'] = null;
     let hitPlayer = false;
     let playerDamage = 0;
-
     const playerInRange = rangeCells.some(
       ({ col, row }) => col === player.gridCol && row === player.gridRow,
     );
-    if (playerInRange) {
+    if (playerInRange && !this._skills?.noSelfDamage) {
       const prevHp = player.hp;
-      const r = takeDamage(player, this.config.baseDamage);
+      const r = takeDamage(player, bomb.damage || this.config.baseDamage);
       const newHp = r.state.hp;
-      const didDmg = newHp < prevHp; // 无敌中 → hp 不变 → didDmg=false
+      const didDmg = newHp < prevHp;
       hitPlayer = true;
-      playerDamage = this.config.baseDamage;
+      playerDamage = bomb.damage || this.config.baseDamage;
       playerDamageApplied = {
         amount: playerDamage,
         didDmg,
         died: r.died,
         newPlayerState: r.state,
       };
+    } else if (playerInRange) {
+      hitPlayer = true;
     }
 
     const explosion: ExplosionResult = {
@@ -429,7 +466,45 @@ export class BombSystem {
       chainTriggered,
     };
 
-    return { explosion, playerDamageApplied };
+    const extraExplosions: ExplosionResult[] = [];
+    if (this._skills?.doubleExplosion && bomb.owner === 'player') {
+      const sCells = this._computeExplosionRange({ ...bomb, range: 1 }, grid);
+      const sDamaged: ExplosionResult['damagedCells'] = [];
+      let sHit = false;
+      for (const sc of sCells) {
+        const isC = sc.col === bomb.col && sc.row === bomb.row;
+        if (!isC) {
+          const oc = this.bombs.find(b => b.col === sc.col && b.row === sc.row && !b.chainTriggered);
+          if (oc) {
+            oc.fuseRemaining = this._skills?.chainInstant ? 0 : this.config.chainDelay;
+            oc.chainTriggered = true;
+            chainTriggered.push({ sourceCol: bomb.col, sourceRow: bomb.row, targetCol: sc.col, targetRow: sc.row });
+          }
+        }
+        if (!isC && sc.col === player.gridCol && sc.row === player.gridRow && !this._skills?.noSelfDamage) {
+          sHit = true;
+        }
+        sDamaged.push({ col: sc.col, row: sc.row, effect: 'none' });
+      }
+      extraExplosions.push({
+        bombId: bomb.id,
+        sourceCol: bomb.col,
+        sourceRow: bomb.row,
+        range: 1,
+        damagedCells: sDamaged,
+        destroyedWalls: [],
+        droppedItems: [],
+        hitPlayer: sHit,
+        playerDamage: sHit ? bomb.damage : 0,
+        chainTriggered: [],
+      });
+      if (sHit && playerDamageApplied === null) {
+        const r = takeDamage(player, bomb.damage);
+        playerDamageApplied = { amount: bomb.damage, didDmg: r.state.hp < player.hp, died: r.died, newPlayerState: r.state };
+      }
+    }
+
+    return { explosion, playerDamageApplied, extraExplosions };
   }
 
   /**
@@ -445,8 +520,8 @@ export class BombSystem {
     grid: GridSystem,
   ): Array<{ col: number; row: number }> {
     const result: Array<{ col: number; row: number }> = [];
+    const pierce = this._skills?.pierceBreakable === true;
 
-    // 中心格
     if (grid.isInBounds(bomb.col, bomb.row)) {
       result.push({ col: bomb.col, row: bomb.row });
     }
@@ -469,7 +544,7 @@ export class BombSystem {
         if (cell.type === CellType.SOLID_WALL) break; // 不可破坏墙停
         result.push({ col: c, row: r });
         if (cell.type === CellType.BREAKABLE_WALL || cell.type === CellType.TREASURE) {
-          break; // 加入后停
+          if (!this._skills?.pierceBreakable) break; // 无穿墙：加入后停；有穿墙继续延伸
         }
         // EMPTY / EXIT — 加入后继续
       }
