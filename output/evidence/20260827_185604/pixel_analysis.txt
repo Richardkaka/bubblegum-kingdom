@@ -1,0 +1,18 @@
+frame                      dark_px  flame_px
+frame_0_initial.jpg             34350        0
+frame_0b_immediate_after_tap.jpg    34391        0
+frame_10_post_none.jpg          34350        0
+frame_1_very_early.jpg          34350        0
+frame_2_early_dot.jpg           34350        0
+frame_3_dot_stable.jpg          34350        0
+frame_4_pre_dot.jpg             34350        0
+frame_5_pre_dot2.jpg            34350        0
+frame_6_just_before.jpg         34350        0
+frame_7_explosion_peak.jpg      34350        0
+frame_8_flame_mid.jpg           34350        0
+frame_9_flame_late.jpg          34350        0
+
+--- 结论 ---
+✓ 黑点出现过 (峰值 34391 px) —炸弹占位渲染正常
+✗ 火焰从未出现 — 爆炸特效缺失
+timeline CSV: /Users/momo/Documents/projects/bubblegum-kingdom/output/evidence/20260827_185604/frame_timeline.csv

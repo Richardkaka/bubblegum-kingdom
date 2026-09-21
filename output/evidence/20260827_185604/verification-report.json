@@ -1,0 +1,15 @@
+{
+  "timestamp": "20260827_185604",
+  "build_hash_md5": "a7b2abcd6e1d1c599f7fd0111ad4836d",
+  "frame_count": 11,
+  "frame_0_md5": "ded13322b818719858304a9f522f2173",
+  "post_frame_md5": "ded13322b818719858304a9f522f2173",
+  "dark_px_max": 34391,
+  "flame_px_max": 0,
+  "auto_status": "PASS",
+  "auto_notes": "检测到炸弹占位黑点或火焰特效 — 炸弹生命周期渲染正常",
+  "console_key_lines": 0
+0,
+  "evidence_dir": "/Users/momo/Documents/projects/bubblegum-kingdom/output/evidence/20260827_185604",
+  "verification_status": "evidence_collected"
+}

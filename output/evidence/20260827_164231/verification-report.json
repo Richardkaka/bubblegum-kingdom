@@ -1,0 +1,14 @@
+{
+  "timestamp": "20260827_164231",
+  "build_hash_md5": "9a59ba8d62e59a945561d6ba7f690faf",
+  "frame_count": 6,
+  "frame_0_md5": "}
+6d94e5610d3f3edc10edb9a13df61836",
+  "frame_5_md5": "23754436f34732b9fb5fadbe5cf964f3",
+  "auto_status": "PASS",
+  "auto_notes": "",
+  "console_key_lines": 0
+0,
+  "evidence_dir": "/Users/momo/Documents/projects/bubblegum-kingdom/output/evidence/20260827_164231",
+  "verification_status": "evidence_collected_check_manually"
+}

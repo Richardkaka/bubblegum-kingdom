@@ -1,0 +1,7 @@
+[wechatide] skill-call: client=default tool=get_simulator_console
+{
+  "ok": true,
+  "tool": "get_simulator_console",
+  "clientName": "default",
+  "result": ""
+}

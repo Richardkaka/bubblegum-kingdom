@@ -1,0 +1,15 @@
+total 280
+drwxr-xr-x@ 14 momo  staff    448 Aug 27 16:35 .
+drwxr-xr-x@  3 momo  staff     96 Aug 27 16:34 ..
+-rw-r--r--@  1 momo  staff      0 Aug 27 16:35 _index.txt
+-rw-r--r--@  1 momo  staff    128 Aug 27 16:34 build_hash.txt
+-rw-r--r--@  1 momo  staff    161 Aug 27 16:35 console_after_explosion.txt
+-rw-r--r--@  1 momo  staff    161 Aug 27 16:34 console_after_tap.txt
+-rw-r--r--@  1 momo  staff    161 Aug 27 16:34 console_initial.txt
+-rw-r--r--   1 momo  staff  18201 Aug 27 16:34 frame_0_initial.jpg
+-rw-r--r--   1 momo  staff  18201 Aug 27 16:34 frame_1_t0.1s.jpg
+-rw-r--r--   1 momo  staff  18201 Aug 27 16:34 frame_2_t0.3s.jpg
+-rw-r--r--   1 momo  staff  18201 Aug 27 16:34 frame_3_t0.6s.jpg
+-rw-r--r--   1 momo  staff  18201 Aug 27 16:35 frame_4_t1.2s.jpg
+-rw-r--r--   1 momo  staff  18201 Aug 27 16:35 frame_5_t2.5s.jpg
+-rw-r--r--@  1 momo  staff     95 Aug 27 16:35 player_state_diff.txt
