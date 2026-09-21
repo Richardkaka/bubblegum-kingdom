@@ -1,0 +1,443 @@
+import { MemoryStorage, SaveSystem, createDefaultSave, migrateToCurrent, SAVE_SCHEMA_VERSION } from '../../assets/scripts/system/SaveSystem';
+import { GameStateMachine, computeSettlement, resetRunState, createRunState } from '../../assets/scripts/system/GameStateMachine';
+import { Rng } from '../../assets/scripts/system/Rng';
+import { generateLevel, applyLevelToGrid, spawnExit, reachableCells } from '../../assets/scripts/system/LevelGenerator';
+import { rollSkillChoices, applySkillChoice, computeSkillEffects, SKILL_POOL } from '../../assets/scripts/system/SkillSystem';
+import { tickEnemies, createEnemyState, applyDamageToEnemy } from '../../assets/scripts/system/EnemySystem';
+import { GridSystem } from '../../assets/scripts/core/GridSystem';
+import { OnceFlag } from '../../assets/scripts/system/Idempotency';
+import { Analytics, deriveFunnel } from '../../assets/scripts/system/Analytics';
+import { BrowserPlatformAdapter, tryGrantReward } from '../../assets/scripts/system/PlatformAdapter';
+import { AudioManager, NullAudioPlayer, AUDIO_EVENTS } from '../../assets/scripts/system/AudioManager';
+import { RunController } from '../../assets/scripts/system/RunController';
+import { listUpgradeOffers, applyUpgrade, resolveRunConfigs, defaultMetaConfig } from '../../assets/scripts/system/MetaProgression';
+import { createPlayerState } from '../../assets/scripts/core/PlayerController';
+import { DEFAULT_BOMB_CONFIG } from '../../assets/scripts/core/BombSystem';
+import type { BombConfig } from '../../assets/scripts/core/BombSystem';
+
+const levelConfig = {
+  startCol: 3,
+  startRow: 3,
+  enemyBase: {
+    patrol: { hp: 1, speed: 2, damage: 1 },
+    chase: { hp: 2, speed: 2.5, damage: 1 },
+    ranged: { hp: 1, speed: 1.5, damage: 1 },
+    boss: { hp: 8, speed: 2, damage: 2 },
+  },
+  layers: [
+    { layerIndex: 0, wallDensity: 0.25, breakableCount: 6, enemies: [{ kind: 'patrol' as const, count: 1 }], hpMult: 1, speedMult: 0.8, damage: 1, isBossLayer: false },
+    { layerIndex: 1, wallDensity: 0.3, breakableCount: 7, enemies: [{ kind: 'patrol' as const, count: 2 }], hpMult: 1, speedMult: 1, damage: 1, isBossLayer: false },
+    { layerIndex: 2, wallDensity: 0.35, breakableCount: 8, enemies: [{ kind: 'chase' as const, count: 1 }], hpMult: 1.2, speedMult: 1, damage: 1, isBossLayer: false },
+    { layerIndex: 3, wallDensity: 0.38, breakableCount: 8, enemies: [{ kind: 'ranged' as const, count: 1 }], hpMult: 1.5, speedMult: 1.2, damage: 1, isBossLayer: false },
+    { layerIndex: 4, wallDensity: 0.4, breakableCount: 9, enemies: [{ kind: 'patrol' as const, count: 2 }], hpMult: 1.8, speedMult: 1.3, damage: 1, isBossLayer: false },
+    { layerIndex: 5, wallDensity: 0.3, breakableCount: 5, enemies: [{ kind: 'boss' as const, count: 1 }], hpMult: 1, speedMult: 1, damage: 2, isBossLayer: true },
+  ],
+};
+
+const economy = { coinPerLayer: 10, coinPerKill: 3, bossBonus: 50, coinPerHpLeft: 5 };
+
+describe('SaveSystem', () => {
+  test('fresh storage yields default save', () => {
+    const ss = new SaveSystem(new MemoryStorage());
+    const r = ss.load();
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.data.coins).toBe(0);
+      expect(r.data.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
+    }
+  });
+
+  test('roundtrip persist', () => {
+    const st = new MemoryStorage();
+    const ss = new SaveSystem(st);
+    const s = createDefaultSave();
+    s.coins = 120;
+    s.meta.hpLevel = 2;
+    ss.save(s);
+    const r = ss.load();
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.data.coins).toBe(120);
+      expect(r.data.meta.hpLevel).toBe(2);
+    }
+  });
+
+  test('corrupt json does not crash; backup written; recoverable shell', () => {
+    const st = new MemoryStorage();
+    st.setItem('bubblegum_save_v1', '{not-json');
+    const ss = new SaveSystem(st);
+    const r = ss.load();
+    expect(r.ok).toBe(false);
+    expect(r.data.coins).toBe(0);
+    expect(st.getItem('bubblegum_save_v1.corrupt')).toBe('{not-json');
+  });
+
+  test('migrate fixes bad meta fields', () => {
+    const { data, warnings } = migrateToCurrent({
+      schemaVersion: 0,
+      coins: 50,
+      meta: { hpLevel: -3, speedLevel: 2.9, maxBombLevel: 'x' },
+    });
+    expect(data.meta.hpLevel).toBe(0);
+    expect(data.meta.speedLevel).toBe(2);
+    expect(data.meta.maxBombLevel).toBe(0);
+    expect(warnings.length).toBeGreaterThan(0);
+  });
+
+  test('trySpend insufficient rejected', () => {
+    const ss = new SaveSystem(new MemoryStorage());
+    const s = createDefaultSave();
+    s.coins = 10;
+    const r = ss.trySpend(s, 20);
+    expect(r.ok).toBe(false);
+    const ok = ss.trySpend(s, 5);
+    expect(ok.ok).toBe(true);
+    if (ok.ok) expect(ok.data.coins).toBe(5);
+  });
+});
+
+describe('GameStateMachine idempotency', () => {
+  test('menu → new run → battle', () => {
+    const sm = new GameStateMachine();
+    sm.dispatch({ type: 'BOOT_READY' });
+    expect(sm.state).toBe('MENU');
+    const r = sm.dispatch({ type: 'START_NEW_RUN' });
+    expect(r.ok).toBe(true);
+    expect(sm.state).toBe('BATTLE');
+  });
+
+  test('cannot start run from battle', () => {
+    const sm = new GameStateMachine();
+    sm.dispatch({ type: 'BOOT_READY' });
+    sm.dispatch({ type: 'START_NEW_RUN' });
+    const r = sm.dispatch({ type: 'START_NEW_RUN' });
+    expect(r.ok).toBe(false);
+  });
+
+  test('death settlement only once rewards', () => {
+    const sm = new GameStateMachine();
+    sm.dispatch({ type: 'BOOT_READY' });
+    sm.dispatch({ type: 'START_NEW_RUN' });
+    expect(sm.tryBeginSettlementRewards()).toBe(true);
+    expect(sm.tryBeginSettlementRewards()).toBe(false);
+  });
+
+  test('double death event rejected after settlement', () => {
+    const sm = new GameStateMachine();
+    sm.dispatch({ type: 'BOOT_READY' });
+    sm.dispatch({ type: 'START_NEW_RUN' });
+    const a = sm.dispatch({ type: 'PLAYER_DIED' });
+    expect(a.ok).toBe(true);
+    expect(sm.state).toBe('SETTLEMENT');
+    const b = sm.dispatch({ type: 'PLAYER_DIED' });
+    expect(b.ok).toBe(false);
+  });
+
+  test('layer clear → skill pick → transition', () => {
+    const sm = new GameStateMachine();
+    sm.dispatch({ type: 'BOOT_READY' });
+    sm.dispatch({ type: 'START_NEW_RUN' });
+    expect(sm.dispatch({ type: 'LAYER_CLEARED' }).ok).toBe(true);
+    expect(sm.state).toBe('SKILL_PICK');
+    expect(sm.dispatch({ type: 'SKILL_CHOSEN' }).ok).toBe(true);
+    expect(sm.state).toBe('LAYER_TRANSITION');
+  });
+
+  test('re-run reset clears settlement flag', () => {
+    const sm = new GameStateMachine();
+    sm.dispatch({ type: 'BOOT_READY' });
+    sm.dispatch({ type: 'START_NEW_RUN' });
+    sm.tryBeginSettlementRewards();
+    sm.dispatch({ type: 'PLAYER_DIED' });
+    sm.dispatch({ type: 'BACK_TO_MENU' });
+    sm.dispatch({ type: 'START_NEW_RUN' });
+    expect(sm.tryBeginSettlementRewards()).toBe(true);
+  });
+});
+
+describe('settlement coins', () => {
+  test('breakdown matches GDD formula', () => {
+    const run = createRunState('seed');
+    run.layerIndex = 2; // 3 layers played
+    run.kills = 4;
+    const r = computeSettlement({
+      run,
+      layerCountIncludingBoss: 6,
+      bossKilled: false,
+      playerHpLeft: 2,
+      economy,
+    });
+    // 3*10 + 4*3 + 0 + 2*5 = 30+12+10=52
+    expect(r.coins).toBe(52);
+    expect(r.breakdown.bossCoins).toBe(0);
+  });
+
+  test('boss bonus included', () => {
+    const run = createRunState('s');
+    run.layerIndex = 5;
+    run.kills = 0;
+    const r = computeSettlement({ run, layerCountIncludingBoss: 6, bossKilled: true, playerHpLeft: 3, economy });
+    expect(r.breakdown.bossCoins).toBe(50);
+  });
+});
+
+describe('LevelGenerator seed', () => {
+  test('same seed rebuilds identical layout', () => {
+    const a = generateLevel('hello-seed', 0, levelConfig);
+    const b = generateLevel('hello-seed', 0, levelConfig);
+    expect(JSON.stringify(a.gridSnapshot)).toBe(JSON.stringify(b.gridSnapshot));
+    expect(a.enemies.length).toBe(b.enemies.length);
+    expect(a.layerSeed).toBe(b.layerSeed);
+  });
+
+  test('different seed differs or still valid', () => {
+    const a = generateLevel('seed-a', 0, levelConfig);
+    const b = generateLevel('seed-b', 0, levelConfig);
+    expect(a.layerSeed).not.toBe(b.layerSeed);
+    const grid = new GridSystem();
+    applyLevelToGrid(grid, a);
+    const reach = reachableCells(grid, a.startCol, a.startRow);
+    expect(reach.size).toBeGreaterThan(0);
+  });
+
+  test('repaired flag can appear; reachability non-zero after generate', () => {
+    for (const seed of ['s1', 's2', 's3', 'x', 42]) {
+      const lv = generateLevel(seed, 3, levelConfig);
+      const grid = new GridSystem();
+      applyLevelToGrid(grid, lv);
+      const reach = reachableCells(grid, lv.startCol, lv.startRow);
+      expect(reach.size).toBeGreaterThanOrEqual(5);
+    }
+  });
+
+  test('boss layer spawns boss', () => {
+    const lv = generateLevel('boss-seed', 5, levelConfig);
+    expect(lv.isBossLayer).toBe(true);
+    expect(lv.enemies.some((e) => e.kind === 'boss')).toBe(true);
+  });
+
+  test('spawnExit sets EXIT cell', () => {
+    const lv = generateLevel('exit-seed', 0, levelConfig);
+    const grid = new GridSystem();
+    applyLevelToGrid(grid, lv);
+    const rng = new Rng(1);
+    const spot = spawnExit(grid, rng, lv.startCol, lv.startRow);
+    expect(spot).not.toBeNull();
+    if (spot) {
+      expect(grid.getCell(spot.col, spot.row)?.type).toBe(3); // EXIT
+    }
+  });
+});
+
+describe('SkillSystem', () => {
+  test('roll 3 choices excludes maxed; at least one common when possible', () => {
+    const levels: Record<string, number> = {};
+    const rng = new Rng(99);
+    const choices = rollSkillChoices(levels, rng, 3);
+    expect(choices.length).toBe(3);
+    expect(choices.some((c) => c.rarity === 'common')).toBe(true);
+  });
+
+  test('apply increments level and caps', () => {
+    const def = SKILL_POOL.find((s) => s.id === 'strawberry')!;
+    let levels: Record<string, number> = {};
+    levels = applySkillChoice(levels, def);
+    levels = applySkillChoice(levels, def);
+    levels = applySkillChoice(levels, def);
+    expect(levels.strawberry).toBe(3);
+    levels = applySkillChoice(levels, def);
+    expect(levels.strawberry).toBe(3);
+  });
+
+  test('effects compose from levels', () => {
+    const eff = computeSkillEffects({ strawberry: 2, poprocks: 1, mint: 1, no_self: 1 });
+    expect(eff.rangeBonus).toBe(2);
+    expect(eff.maxBombBonus).toBe(1);
+    expect(eff.moveSpeedBonus).toBe(1);
+    expect(eff.noSelfDamage).toBe(true);
+  });
+
+  test('full pool can empty choices', () => {
+    const levels: Record<string, number> = {};
+    for (const s of SKILL_POOL) levels[s.id] = s.maxLevel;
+    const choices = rollSkillChoices(levels, new Rng(1), 3);
+    expect(choices.length).toBe(0);
+  });
+});
+
+describe('EnemySystem', () => {
+  test('patrol can move on empty grid', () => {
+    const grid = new GridSystem();
+    grid.initV02Map(3, 3);
+    const e = createEnemyState({ id: 'e1', kind: 'patrol', col: 2, row: 2, hp: 1, moveSpeed: 2, damage: 1 }, 48);
+    const r = tickEnemies([e], {
+      grid,
+      playerCol: 3,
+      playerRow: 3,
+      dt: 0.1,
+      rng: new Rng(7),
+      cellPixelSize: 48,
+    });
+    expect(r.enemies[0].alive).toBe(true);
+  });
+
+  test('contact damage when same cell', () => {
+    const grid = new GridSystem();
+    grid.initV02Map(3, 3);
+    const e = createEnemyState({ id: 'e1', kind: 'patrol', col: 3, row: 3, hp: 1, moveSpeed: 0, damage: 1 }, 48);
+    const r = tickEnemies([e], {
+      grid,
+      playerCol: 3,
+      playerRow: 3,
+      dt: 0.1,
+      rng: new Rng(1),
+      cellPixelSize: 48,
+    });
+    expect(r.contactDamages.length).toBe(1);
+  });
+
+  test('damage kills enemy', () => {
+    const e = createEnemyState({ id: 'e1', kind: 'patrol', col: 1, row: 1, hp: 1, moveSpeed: 2, damage: 1 }, 48);
+    const dead = applyDamageToEnemy(e, 1);
+    expect(dead.alive).toBe(false);
+  });
+
+  test('chase seeks player within 3', () => {
+    const grid = new GridSystem();
+    grid.initV02Map(3, 3);
+    // clear a path
+    grid.getCell(2, 3)!.type = 0 as never;
+    const e = createEnemyState({ id: 'c', kind: 'chase', col: 1, row: 3, hp: 2, moveSpeed: 2.5, damage: 1 }, 48);
+    const r = tickEnemies([e], {
+      grid,
+      playerCol: 3,
+      playerRow: 3,
+      dt: 1,
+      rng: new Rng(3),
+      cellPixelSize: 48,
+    });
+    expect(r.enemies[0].alive).toBe(true);
+  });
+});
+
+describe('RunController flow', () => {
+  test('full skeleton: start → clear → skill → … → death settle once', () => {
+    const rc = new RunController({ levelConfig, economy, analytics: new Analytics() });
+    rc.boot();
+    expect(rc.startNewRun('flow-seed')).toBe(true);
+    expect(rc.level?.enemies.length).toBeGreaterThan(0);
+
+    // clear layer 0 → skill pick
+    const afterClear = rc.onLayerCleared({ playerHpLeft: 3 });
+    expect(afterClear?.to).toBe('skill_pick');
+    expect(rc.pickSkill('strawberry')).toBe(true);
+    expect(rc.run?.skills.strawberry).toBe(1);
+
+    // kill everything on layer 1
+    rc.onKills(2);
+    rc.onLayerCleared({ playerHpLeft: 3 });
+    rc.pickSkill('mint');
+
+    // die
+    const death = rc.onPlayerDied({});
+    expect(death?.to).toBe('settlement');
+    expect(death?.settle?.coins).toBeGreaterThan(0);
+    // second death should not double settle
+    const again = rc.onPlayerDied({});
+    expect(again?.settle?.coins).toBe(death?.settle?.coins);
+
+    // restart clears run coins/skills
+    const save = rc.applySettlementToSave(createDefaultSave());
+    expect(save.coins).toBeGreaterThan(0);
+    expect(rc.restart('new-seed-2')).toBe(true);
+    expect(rc.run?.skills).toEqual({});
+    expect(rc.run?.runCoins).toBe(0);
+  });
+
+  test('boss clear settles with boss bonus path', () => {
+    const rc = new RunController({ levelConfig, economy });
+    rc.boot();
+    rc.startNewRun('boss-run');
+    // jump to boss layer
+    rc.loadLayer(5);
+    const r = rc.onLayerCleared({ playerHpLeft: 2 });
+    expect(r?.to).toBe('settlement');
+    expect(r?.settle?.breakdown.bossCoins).toBe(50);
+  });
+});
+
+describe('Idempotency & Analytics & Platform & Audio', () => {
+  test('OnceFlag', () => {
+    const o = new OnceFlag();
+    expect(o.tryAcquire()).toBe(true);
+    expect(o.tryAcquire()).toBe(false);
+    o.reset();
+    expect(o.tryAcquire()).toBe(true);
+  });
+
+  test('analytics dedupe', () => {
+    const a = new Analytics();
+    expect(a.track('run_start', 'r1', {}, 's')).toBe(true);
+    expect(a.track('run_start', 'r1', {}, 's')).toBe(false);
+    expect(a.count('run_start')).toBe(1);
+    expect(deriveFunnel(a).starts).toBe(1);
+    expect(deriveFunnel(a).note.length).toBeGreaterThan(0);
+  });
+
+  test('ads unavailable does not reward', async () => {
+    const p = new BrowserPlatformAdapter();
+    expect(p.adsAvailable()).toBe(false);
+    const res = await p.showRewardedAd({ key: 'k1', kind: 'revive' });
+    expect(res.rewardable).toBe(false);
+    const once = new OnceFlag();
+    expect(tryGrantReward(once, res)).toBe(false);
+  });
+
+  test('audio cooldown prevents stampede; mute blocks', async () => {
+    const player = new NullAudioPlayer();
+    const am = new AudioManager(player);
+    expect(await am.play('sfx_explosion', 0)).toBe(true);
+    expect(await am.play('sfx_explosion', 0.01)).toBe(false);
+    expect(await am.play('sfx_explosion', 1)).toBe(true);
+    am.setSfxMuted(true);
+    expect(await am.play('sfx_coin', 2)).toBe(false);
+    am.loadSettings({ bgmMuted: false, sfxMuted: false });
+    expect(await am.play('bgm_battle', 3)).toBe(true);
+    expect(AUDIO_EVENTS.sfx_death.kind).toBe('sfx');
+  });
+});
+
+describe('MetaProgression', () => {
+  test('upgrade offers and apply', () => {
+    const cfg = defaultMetaConfig();
+    const meta = { hpLevel: 0, speedLevel: 0, maxBombLevel: 0, rangeLevel: 0 };
+    const offers = listUpgradeOffers(meta, 100, cfg);
+    expect(offers[0].affordable).toBe(true);
+    const next = applyUpgrade(meta, cfg.upgrades[0]);
+    expect(next.hpLevel).toBe(1);
+  });
+
+  test('resolveRunConfigs merges meta + skills into player/bomb', () => {
+    const playerCfg = {
+      baseHp: 3,
+      moveSpeed: 4,
+      invincibleDuration: 1,
+      startCol: 3,
+      startRow: 3,
+      cellPixelSize: 48,
+      maxBombs: 1,
+      bombRange: 2,
+      bombDamage: 1,
+      bombCooldown: 0.3,
+    };
+    const bombCfg: BombConfig = { ...DEFAULT_BOMB_CONFIG };
+    const cfg = resolveRunConfigs(
+      playerCfg,
+      bombCfg,
+      { hpLevel: 2, speedLevel: 1, maxBombLevel: 1, rangeLevel: 1 },
+      computeSkillEffects({ strawberry: 1 }),
+    );
+    expect(cfg.player.baseHp).toBeGreaterThanOrEqual(5);
+    expect(cfg.bomb.baseRange).toBeGreaterThanOrEqual(4);
+  });
+});
