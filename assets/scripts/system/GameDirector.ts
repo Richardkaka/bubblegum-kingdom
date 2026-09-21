@@ -279,6 +279,24 @@ export class GameDirector {
     return this.smState() === 'SETTLEMENT';
   }
 
+  e2e_buyAndRestart(upgradeId = 'hpLevel'): { ok: boolean; coins: number; meta: unknown; run: unknown } {
+    this._persistSettlementOnce();
+    // e2e：保证可购买，验证扣款与重开清理（真实对局需先攒够金币）
+    this._save = { ...this._save, coins: this._save.coins + 100 };
+    this.saveSystem.save(this._save);
+    this.buyUpgrade(upgradeId);
+    this.backToMenu();
+    const seed = 20260922;
+    const started = this._startRun(seed);
+    const r = this.runController.run;
+    return {
+      ok: started,
+      coins: this._save.coins,
+      meta: this._save.meta,
+      run: r ? { skills: r.skills, layer: r.layerIndex, runCoins: r.runCoins } : null,
+    };
+  }
+
   e2e_confirmSettle(): { coins: number; saveCoins: number } {
     this.confirmSettle();
     return { coins: this.runController.settlement?.coins ?? 0, saveCoins: this._save.coins };

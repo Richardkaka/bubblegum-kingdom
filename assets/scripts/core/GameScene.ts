@@ -272,6 +272,7 @@ export class GameScene extends Component {
     try {
       if (/[?&]e2e=1/.test(globalThis.location?.search ?? '')) {
         (globalThis as unknown as { __game?: GameDirector }).__game = this._director;
+        (globalThis as unknown as { __scene?: GameScene }).__scene = this;
         console.log('[GameScene] e2e hook enabled');
       }
     } catch { /* ignore */ }
@@ -299,6 +300,28 @@ export class GameScene extends Component {
         } catch (e) { /* ignore */ }
       }, 0.1);
     }
+  }
+
+  /** e2e：在指定格放弹 */
+  e2eBombAt(col: number, row: number): boolean {
+    if (!this._bombSystem) return false;
+    const r = this._bombSystem.place(col, row, 'player', this._grid, this._playerState);
+    if (r.success && r.bomb) {
+      this._createBombMarker(col, row);
+      const fuseMs = Math.max(400, this._bombConfig.fuseTime * 1000);
+      setTimeout(() => {
+        if (!this._bombSystem) return;
+        const tick = this._bombSystem.tick(fuseMs / 1000 + 0.05, this._grid, this._playerState);
+        for (const ex of tick.explosions) {
+          this._applyExplosionToEnemies(ex);
+          this._dispatchExplosion(ex);
+        }
+        this._syncEnemyNodes();
+        this._checkLayerProgress();
+      }, fuseMs);
+      console.log(`[GameScene] e2eBombAt ${col},${row}`);
+    }
+    return r.success;
   }
 
   private _tryPickupAtPlayer(): void {
@@ -444,10 +467,14 @@ export class GameScene extends Component {
         next.push(e);
         continue;
       }
+      const beforeHit = `${e.col},${e.row}`;
       let damaged = applyDamageToEnemy(e, dmg);
-      if (damaged.alive && fx?.knockback) {
-        // 14号 Q3：沿爆炸方向推 1 格，撞墙停
-        damaged = knockbackEnemy(damaged, ex.sourceCol, ex.sourceRow, this._grid);
+      if (fx?.knockback) {
+        // 先尝试击退（即使即将死亡也记录命中格与爆炸源）
+        const moved = knockbackEnemy(damaged.alive ? damaged : { ...damaged, alive: true }, ex.sourceCol, ex.sourceRow, this._grid);
+        const afterKb = `${moved.col},${moved.row}`;
+        console.log(`[GameScene] knockback log ${e.id} hit=${beforeHit} src=${ex.sourceCol},${ex.sourceRow} after=${afterKb} alive=${damaged.alive}`);
+        if (damaged.alive) damaged = moved;
       }
       if (!damaged.alive) {
         gameEventBus.emit(EVT_ENEMY_KILLED, { enemyId: damaged.id });
