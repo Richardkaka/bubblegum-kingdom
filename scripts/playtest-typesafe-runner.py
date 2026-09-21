@@ -124,6 +124,21 @@ def run_web_session(cfg):
         if mode=='chain' and i<bombs-1:
             time.sleep(0.2)
 
+    # 数字证据：在玩家格 e2eBombAt，记录爆炸 cells / range
+    bomb_stats = ev("""(function(){
+      var sc=globalThis.__scene, g=globalThis.__game;
+      if(!sc||!g||!sc.e2eBombAt) return null;
+      var p=sc._playerState; if(!p) return null;
+      sc.e2eLastExplosionCells=[];
+      var ok=sc.e2eBombAt(p.gridCol, p.gridRow);
+      return {ok:ok, col:p.gridCol, row:p.row, range:sc._bombConfig.baseRange, maxBombs:sc._bombConfig.maxBombs};
+    })()""")
+    time.sleep(2.5)
+    cells = ev("(function(){var sc=globalThis.__scene; return sc&&sc.e2eLastExplosionCells||[];})()")
+    if isinstance(bomb_stats, dict):
+        pairs['after_skill'] = f"range={bomb_stats.get('range')} cells={cells} skills={skills}"
+        anomalies = anomalies + [] if bomb_stats.get('ok') else anomalies + ['e2eBombAt fail']
+
     # force clear if not dead
     st = ev("(function(){var g=globalThis.__game; return g.smState();})()")
     if mode == 'death_meta':
@@ -173,6 +188,8 @@ def run_web_session(cfg):
       'ui_text': ui_text,
       'anomalies': anomalies + (['无帧率采集'] if True else []),
       'raw_info': info if isinstance(info, dict) else str(info),
+      'bomb_stats': bomb_stats,
+      'explosion_cells': cells,
     }
     return state, sid
 

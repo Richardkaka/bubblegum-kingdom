@@ -1,0 +1,41 @@
+{
+  "session": {
+    "device": "430x932",
+    "seed": "pt-cells430-base",
+    "build_commit": "5ad8fd3",
+    "build": "web",
+    "mode": "basic",
+    "id": "cells430-base"
+  },
+  "numbers": {
+    "fuse_ms": 2000,
+    "place_to_explosion_ms": 2299,
+    "fps_avg": null,
+    "layer_reached": 0,
+    "died_at": null,
+    "kill_count": 0,
+    "swipes": 4
+  },
+  "skills_taken": [],
+  "pairs": {
+    "before_skill": "—",
+    "after_skill": "—"
+  },
+  "player_quote": "自动化对局（无真人玩家原话）",
+  "ui_text": [],
+  "anomalies": [
+    "无帧率采集"
+  ],
+  "raw_info": "{\n  \"ok\": true,\n  \"tab_id\": 2091370737,\n  \"value\": \"{\\\"sm\\\":\\\"SKILL_PICK\\\",\\\"skills\\\":{},\\\"layer\\\":0,\\\"kills\\\":0,\\\"coins\\\":150,\\\"meta\\\":{\\\"hpLevel\\\":1,\\\"speedLevel\\\":0,\\\"maxBombLevel\\\":0,\\\"rangeLevel\\\":0},\\\"hp\\\":4,\\\"enemies\\\":0,\\\"bombRange\\\":2,\\\"maxBombs\\\":1,\\\"cells\\\":8}\"\n}\n",
+  "bomb_stats": "{\n  \"ok\": true,\n  \"tab_id\": 2091370737,\n  \"value\": {\n    \"col\": 3,\n    \"maxBombs\": 1,\n    \"ok\": true,\n    \"range\": 2\n  }\n}\n",
+  "explosion_cells": [
+    "3,9",
+    "3,8",
+    "3,7",
+    "3,10",
+    "2,9",
+    "1,9",
+    "4,9",
+    "5,9"
+  ]
+}
