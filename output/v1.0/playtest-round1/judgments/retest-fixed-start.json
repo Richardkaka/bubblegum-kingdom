@@ -1,0 +1,70 @@
+[
+  {
+    "id": "re375-basic",
+    "sm": "MENU",
+    "skills": null,
+    "range": 2,
+    "cells": 0,
+    "meta": {
+      "hpLevel": 1,
+      "speedLevel": 0,
+      "maxBombLevel": 0,
+      "rangeLevel": 0
+    },
+    "skill_pair": 0.04,
+    "stack": 0.06,
+    "explode": 0.13,
+    "replay": 1.63
+  },
+  {
+    "id": "re375-chain",
+    "sm": "MENU",
+    "skills": null,
+    "range": 2,
+    "cells": 0,
+    "meta": {
+      "hpLevel": 1,
+      "speedLevel": 0,
+      "maxBombLevel": 0,
+      "rangeLevel": 0
+    },
+    "skill_pair": 0.72,
+    "stack": 0.12,
+    "explode": 0.21,
+    "replay": 1.73
+  },
+  {
+    "id": "re430-basic",
+    "sm": "MENU",
+    "skills": null,
+    "range": 2,
+    "cells": 0,
+    "meta": {
+      "hpLevel": 1,
+      "speedLevel": 0,
+      "maxBombLevel": 0,
+      "rangeLevel": 0
+    },
+    "skill_pair": 0.04,
+    "stack": 0.07,
+    "explode": 0.1,
+    "replay": 1.75
+  },
+  {
+    "id": "re430-death",
+    "sm": "MENU",
+    "skills": null,
+    "range": 2,
+    "cells": 0,
+    "meta": {
+      "hpLevel": 1,
+      "speedLevel": 0,
+      "maxBombLevel": 0,
+      "rangeLevel": 0
+    },
+    "skill_pair": 0.47,
+    "stack": 0.07,
+    "explode": 0.1,
+    "replay": 3.69
+  }
+]
