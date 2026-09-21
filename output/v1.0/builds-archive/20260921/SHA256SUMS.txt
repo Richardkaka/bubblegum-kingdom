@@ -1,0 +1,2 @@
+68c6aa425fdddf232d1987443401e8d6bb1aef749a755f5062c2493539dc016a  /Users/momo/Documents/projects/bubblegum-kingdom/build/web-mobile/index.html
+1dd04f420ea6cf6ca35093d88bda0fa9a3b266f033104809bc46cac3126164fb  /Users/momo/Documents/projects/bubblegum-kingdom/build/wechatgame/game.json

@@ -92964,7 +92964,7 @@ System.register([], (function (exports, module) {
             depth: true,
             stencil: true,
             premultipliedAlpha: false,
-            preserveDrawingBuffer: false,
+            preserveDrawingBuffer: true,
             powerPreference: 'default',
             failIfMajorPerformanceCaveat: false
           };
@@ -97679,7 +97679,7 @@ System.register([], (function (exports, module) {
             depth: true,
             stencil: true,
             premultipliedAlpha: false,
-            preserveDrawingBuffer: false,
+            preserveDrawingBuffer: true,
             powerPreference: 'default',
             failIfMajorPerformanceCaveat: false
           };
