@@ -99,15 +99,19 @@ export function resolveRunConfigs(
       maxBombs: maxBombs,
       bombRange: range,
       bombDamage: playerDamage + skills.damageBonus,
-      bombCooldown: Math.max(0.05, playerCd + skills.cooldownBonus),
+      // 14号：冷却下限 0.1s
+      bombCooldown: Math.max(0.1, playerCd + skills.cooldownBonus),
     },
     bomb: {
       ...baseBomb,
       maxBombs: maxBombs,
       baseRange: range,
       baseDamage: baseBomb.baseDamage + skills.damageBonus,
-      fuseTime: Math.max(0.4, baseBomb.fuseTime + skills.fuseBonus),
-      placeCooldown: Math.max(0.05, baseBomb.placeCooldown + skills.cooldownBonus),
+      // 14号：引信下限 0.8s
+      fuseTime: Math.max(0.8, baseBomb.fuseTime + skills.fuseBonus),
+      placeCooldown: Math.max(0.1, baseBomb.placeCooldown + skills.cooldownBonus),
+      // 连锁立即
+      chainDelay: skills.chainInstant ? 0 : baseBomb.chainDelay,
     },
   };
 }

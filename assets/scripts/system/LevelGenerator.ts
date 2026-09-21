@@ -148,6 +148,15 @@ export function generateLevel(
     grid.cells[row][col].type = CellType.BREAKABLE_WALL;
   }
 
+  // D-GAP-05：L1 必 1 宝箱
+  if (layerIndex === 0) {
+    const tSpots = emptySpots(grid, rng, avoid).filter((p) => p.row < startRow - 2);
+    if (tSpots[0]) {
+      const tc = grid.getCell(tSpots[0].col, tSpots[0].row);
+      if (tc) tc.type = CellType.TREASURE;
+    }
+  }
+
   const reach = reachableCells(grid, startCol, startRow);
   if (reach.size < 12) {
     repaired = true;

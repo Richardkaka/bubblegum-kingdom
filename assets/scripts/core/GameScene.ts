@@ -259,6 +259,7 @@ export class GameScene extends Component {
         onRunEnded: () => this._onRunEnded(),
         getSave: (): SaveData => this._director?.save ?? ({} as SaveData),
         setSave: () => { /* save handled inside director */ },
+        applySkillEffects: (fx) => this._applySkillEffects(fx),
       },
       W,
       H,
@@ -288,6 +289,16 @@ export class GameScene extends Component {
         } catch (e) { /* ignore */ }
       }, 0.1);
     }
+  }
+
+  private _tryPickupAtPlayer(): void {
+    const cell = this._grid.getCell(this._playerState.gridCol, this._playerState.gridRow);
+    if (!cell || !cell.hasItem || !cell.itemId) return;
+    const id = cell.itemId;
+    cell.hasItem = false;
+    cell.itemId = null;
+    this._repaintTile(this._playerState.gridCol, this._playerState.gridRow);
+    console.log(`[GameScene] pickup ${id}`);
   }
 
   onDestroy(): void {
@@ -345,6 +356,34 @@ export class GameScene extends Component {
         return;
       }
     }
+    // Q-EN-01：远程弹命中（网格化，弹逻辑坐标=发射格；推进 1 格/次向玩家）
+    for (const pr of er.projectiles) {
+      const towardC = pr.col + Math.sign(this._playerState.gridCol - pr.col);
+      const towardR = pr.row + Math.sign(this._playerState.gridRow - pr.row);
+      const cell = this._grid.getCell(towardC, towardR);
+      if (cell && cell.type !== CellType.SOLID_WALL) {
+        if (towardC === this._playerState.gridCol && towardR === this._playerState.gridRow) {
+          const d = takeDamage(this._playerState, pr.damage);
+          this._playerState = d.state;
+          gameEventBus.emit(EVT_PLAYER_DAMAGED, { damage: pr.damage, currentHp: this._playerState.hp });
+          if (d.died) {
+            gameEventBus.emit(EVT_PLAYER_DIED, { finalCol: this._playerState.gridCol, finalRow: this._playerState.gridRow });
+            this._battleActive = false;
+            this._director?.onPlayerDied();
+            return;
+          }
+        }
+      }
+    }
+    // Q-EN-02：Boss 逻辑炸弹入场
+    if (this._bombSystem) {
+      for (const eb of er.enemyBombs) {
+        this._bombSystem.place(eb.col, eb.row, 'enemy', this._grid, this._playerState);
+        this._createBombMarker(eb.col, eb.row);
+      }
+    }
+    // Q-WD-02：踩格拾取
+    this._tryPickupAtPlayer();
 
     // 3. 炸弹系统 tick (引信 + 爆炸) — 必须用 safeDt, 不能用原始 dt
     const bombResult = this._bombSystem.tick(safeDt, this._grid, this._playerState);
@@ -508,8 +547,14 @@ export class GameScene extends Component {
 
   private _onRunStarted(playerCfg: PlayerConfig, bombCfg: BombConfig): void {
     this._bombConfig = bombCfg;
+    const prevSkills = this._bombSystem?.skillEffects ?? null;
     this._playerState = createPlayerState(playerCfg);
     this._bombSystem = new BombSystem(bombCfg, this._dropTable);
+    if (prevSkills) this._bombSystem.setSkillEffects(prevSkills);
+  }
+
+  private _applySkillEffects(fx: import('../system/SkillSystem').SkillEffects): void {
+    if (this._bombSystem) this._bombSystem.setSkillEffects(fx);
   }
 
   private _onRunEnded(): void {

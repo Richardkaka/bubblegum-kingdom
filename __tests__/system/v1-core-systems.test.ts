@@ -441,3 +441,17 @@ describe('MetaProgression', () => {
     expect(cfg.bomb.baseRange).toBeGreaterThanOrEqual(4);
   });
 });
+
+describe('14号下限', () => {
+  test('引信>=0.8s 冷却>=0.1s', () => {
+    const bombCfg: BombConfig = { ...DEFAULT_BOMB_CONFIG, fuseTime: 2, placeCooldown: 0.3 };
+    const cfg = resolveRunConfigs(
+      { baseHp: 3, moveSpeed: 4, invincibleDuration: 1, startCol: 3, startRow: 9, cellPixelSize: 102, maxBombs: 1, bombRange: 2, bombDamage: 1, bombCooldown: 0.3 },
+      bombCfg,
+      { hpLevel: 0, speedLevel: 0, maxBombLevel: 0, rangeLevel: 0 },
+      computeSkillEffects({ quickfuse: 2, cooldown: 2 }),
+    );
+    expect(cfg.bomb.fuseTime).toBeGreaterThanOrEqual(0.8);
+    expect(cfg.bomb.placeCooldown).toBeGreaterThanOrEqual(0.1);
+  });
+});

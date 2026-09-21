@@ -39,14 +39,14 @@ const DEFAULT_LEVEL_CONFIG: LevelConfigFile = {
 const DEFAULT_ECONOMY = { coinPerLayer: 10, coinPerKill: 3, bossBonus: 50, coinPerHpLeft: 5 };
 
 export interface DirectorHost {
-  /** 当前关卡应用到网格与节点 */
   onLevelLoaded(level: GeneratedLevel): void;
-  /** 展示技能选项 */
   getPlayerHp(): number;
   onRunStarted(playerCfg: PlayerConfig, bombCfg: BombConfig): void;
   onRunEnded(): void;
   getSave(): SaveData;
   setSave(s: SaveData): void;
+  /** 可选：下发 14 号技能效果（爆炸管线用） */
+  applySkillEffects?(fx: import('./SkillSystem').SkillEffects): void;
 }
 
 export class GameDirector {
@@ -157,6 +157,7 @@ export class GameDirector {
     this._ui?.hide();
     void this.audio.play('bgm_battle', performance.now() / 1000);
     this._host.onRunStarted(resolved.player, resolved.bomb);
+    this._host.applySkillEffects?.(skillFx);
     const level = this.runController.level;
     if (level) this._host.onLevelLoaded(level);
     console.log(`[Director] run_start id=${this.runController.runId} seed=${seed} layer=${run.layerIndex}`);
@@ -204,13 +205,45 @@ export class GameDirector {
     if (skillId) {
       this.runController.pickSkill(skillId);
     } else {
-      // skip: 直接进下一层
       const run = this.runController.run;
       if (run) this.runController.loadLayer(run.layerIndex + 1);
     }
+    // Q-SK-01：选技/进层后立刻按最新 skills+meta 重算战斗配置
+    this.applyRunBuildToHost();
     const level = this.runController.level;
     this._ui?.hide();
     if (level) this._host.onLevelLoaded(level);
+  }
+
+  /** 把 run.skills + save.meta 合并进 host 的 player/bomb 配置 */
+  applyRunBuildToHost(): void {
+    const run = this.runController.run;
+    if (!run) return;
+    const skillFx = computeSkillEffects(run.skills);
+    const basePlayer: PlayerConfig = {
+      baseHp: 3,
+      moveSpeed: 4,
+      invincibleDuration: 1,
+      startCol: this._levelConfig.startCol,
+      startRow: this._levelConfig.startRow,
+      cellPixelSize: 102,
+      maxBombs: 1,
+      bombRange: 2,
+      bombDamage: 1,
+      bombCooldown: 0.3,
+    };
+    const baseBomb: BombConfig = {
+      fuseTime: 2,
+      baseRange: 2,
+      baseDamage: 1,
+      maxBombs: 1,
+      placeCooldown: 0.3,
+      chainDelay: 0.1,
+    };
+    const resolved = resolveRunConfigs(basePlayer, baseBomb, this._save.meta, skillFx, this._metaCfg);
+    this._host.onRunStarted(resolved.player, resolved.bomb);
+    // 14号：技能效果快照交给爆炸系统
+    this._host.applySkillEffects?.(skillFx);
   }
 
   private _showSettle(settle?: import('../system/GameStateMachine').SettleResult): void {
