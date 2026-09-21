@@ -2880,6 +2880,8 @@ System.register("chunks:///_virtual/GameScene.ts", ['./rollupPluginModLoBabelHel
                 finalRow: this._playerState.gridRow
               });
               this._battleActive = false;
+              if (this._tutorialNode) this._tutorialNode.active = false;
+              if (this._joyNode) this._joyNode.active = false;
               (_this$_director5 = this._director) == null || _this$_director5.onPlayerDied();
               // 确保结算 UI 出现（防止 host 漏调）
               if (this._director && this._director.ui && this._director.ui.mode !== 'settle') {
@@ -2967,6 +2969,8 @@ System.register("chunks:///_virtual/GameScene.ts", ['./rollupPluginModLoBabelHel
                 finalRow: this._playerState.gridRow
               });
               this._battleActive = false;
+              if (this._tutorialNode) this._tutorialNode.active = false;
+              if (this._joyNode) this._joyNode.active = false;
               (_this$_director4 = this._director) == null || _this$_director4.onPlayerDied();
               // 确保结算 UI 出现（防止 host 漏调）
               if (this._director && this._director.ui && this._director.ui.mode !== 'settle') {
