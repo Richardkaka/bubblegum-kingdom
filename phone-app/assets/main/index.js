@@ -1595,8 +1595,10 @@ System.register("chunks:///_virtual/FlowUI.ts", ['./rollupPluginModLoBabelHelper
           var t = this._root.addComponent(UITransform);
           t.setContentSize(viewW, viewH);
           t.setAnchorPoint(0.5, 0.5);
-          this._root.setPosition(0, 0, 100);
+          this._root.setPosition(0, 0, 1000);
           this.parent.addChild(this._root);
+          // zIndexFix: 浮层始终在战斗 HUD 之上
+          this._root.setSiblingIndex(9999);
         }
         var _proto = FlowUI.prototype;
         _proto.showMenu = function showMenu(coins) {
@@ -2225,6 +2227,7 @@ System.register("chunks:///_virtual/GameDirector.ts", ['./rollupPluginModLoBabel
           });
           void this.audio.play('sfx_death', performance.now() / 1000);
           console.log("[Director] player_died settle=" + JSON.stringify((_r$settle = r == null ? void 0 : r.settle) != null ? _r$settle : null));
+          console.log('[Director] audio_dump ' + JSON.stringify(this.audio.triggerLog.slice(-12)));
           this._persistSettlementOnce();
           if (r) this._showSettle(r.settle);
         }

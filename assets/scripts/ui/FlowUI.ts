@@ -87,8 +87,10 @@ export class FlowUI {
     const t = this._root.addComponent(UITransform);
     t.setContentSize(viewW, viewH);
     t.setAnchorPoint(0.5, 0.5);
-    this._root.setPosition(0, 0, 100);
+    this._root.setPosition(0, 0, 1000);
     this.parent.addChild(this._root);
+    // zIndexFix: 浮层始终在战斗 HUD 之上
+    this._root.setSiblingIndex(9999);
   }
 
   get mode(): FlowUIMode {

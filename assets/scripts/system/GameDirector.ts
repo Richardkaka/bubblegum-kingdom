@@ -229,6 +229,7 @@ export class GameDirector {
     const r = this.runController.onPlayerDied({ playerHpLeft: 0 });
     void this.audio.play('sfx_death', performance.now() / 1000);
     console.log(`[Director] player_died settle=${JSON.stringify(r?.settle ?? null)}`);
+    console.log('[Director] audio_dump '+JSON.stringify(this.audio.triggerLog.slice(-12)));
     this._persistSettlementOnce();
     if (r) this._showSettle(r.settle);
   }
