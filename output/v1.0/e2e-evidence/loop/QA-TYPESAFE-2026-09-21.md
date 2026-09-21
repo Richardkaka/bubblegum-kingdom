@@ -12,3 +12,10 @@
 | 微信门禁 | 0.10 | **不能进入微信最终验证** |
 
 下一优先（Jev）：knockback_proof。
+
+
+## 复评补录（typesafe kb-proof）
+
+- 击退：`hit=3,7 → after=4,7 alive=true` — **PASS**
+- 技能数值：`strawberry=3 → bombRange=5` — **PASS**
+- 微信门禁：仍未过
