@@ -260,6 +260,7 @@ export class GameScene extends Component {
         getSave: (): SaveData => this._director?.save ?? ({} as SaveData),
         setSave: () => { /* save handled inside director */ },
         applySkillEffects: (fx) => this._applySkillEffects(fx),
+        setDropTable: (d) => this._setDropTable(d),
       },
       W,
       H,
@@ -298,7 +299,12 @@ export class GameScene extends Component {
     cell.hasItem = false;
     cell.itemId = null;
     this._repaintTile(this._playerState.gridCol, this._playerState.gridRow);
+    this._director?.applyPickup?.(id);
     console.log(`[GameScene] pickup ${id}`);
+  }
+
+  private _setDropTable(drop: { none: number; item: number; coin: number }): void {
+    this._dropTable = drop;
   }
 
   onDestroy(): void {

@@ -28,6 +28,10 @@ export interface EnemyState {
   alive: boolean;
   /** 撞击冷却，防止贴脸每帧伤害 */
   touchCd: number;
+  /** Boss P2 受击无敌剩余 */
+  invulnRemaining: number;
+  /** 巡逻速度（追击型双档） */
+  patrolSpeed: number;
 }
 
 export interface EnemyTickContext {
@@ -68,6 +72,8 @@ export function createEnemyState(spawn: EnemySpawn, cellPixelSize: number): Enem
     phase: 1,
     alive: true,
     touchCd: 0,
+    invulnRemaining: 0,
+    patrolSpeed: (spawn as { patrolSpeed?: number }).patrolSpeed ?? spawn.moveSpeed,
   };
 }
 
@@ -136,6 +142,7 @@ function advanceEnemy(e: EnemyState, dt: number, grid: GridSystem): EnemyState {
   if (!e.alive) return e;
   let next = { ...e };
   next.touchCd = Math.max(0, next.touchCd - dt);
+  next.invulnRemaining = Math.max(0, next.invulnRemaining - dt);
   next.cooldown = Math.max(0, next.cooldown - dt);
 
   if (!next.isMoving) return next;
@@ -146,7 +153,9 @@ function advanceEnemy(e: EnemyState, dt: number, grid: GridSystem): EnemyState {
   const dx = tx - next.pixelX;
   const dy = ty - next.pixelY;
   const distSq = dx * dx + dy * dy;
-  const step = next.moveSpeed * cellPx * dt;
+  const spd = next.kind === 'chase' && !next.isMoving ? next.patrolSpeed : next.moveSpeed;
+  const step = (next.isMoving ? next.moveSpeed : next.patrolSpeed || next.moveSpeed) * cellPx * dt;
+  void spd;
   if (distSq < 0.01 || step * step >= distSq) {
     next.pixelX = tx;
     next.pixelY = ty;
@@ -294,10 +303,17 @@ export function tickEnemies(list: EnemyState[], ctx: EnemyTickContext): EnemyTic
   return { enemies: nextList, contactDamages, projectiles, enemyBombs };
 }
 
-export function applyDamageToEnemy(e: EnemyState, amount: number): EnemyState {
+export function applyDamageToEnemy(e: EnemyState, amount: number, now = 0): EnemyState {
   if (!e.alive) return e;
+  // Q-EN-03：Boss P2 受击无敌 0.5s
+  if (e.kind === 'boss' && e.phase === 2 && e.invulnRemaining > 0) return e;
   const hp = e.hp - amount;
-  return { ...e, hp: Math.max(0, hp), alive: hp > 0 };
+  const next = { ...e, hp: Math.max(0, hp), alive: hp > 0 };
+  if (e.kind === 'boss' && e.phase === 2 && next.alive) {
+    next.invulnRemaining = 0.5;
+    void now;
+  }
+  return next;
 }
 
 /** 简单击退：向远离玩家方向一格 */

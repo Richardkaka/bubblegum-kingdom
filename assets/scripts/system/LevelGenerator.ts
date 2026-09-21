@@ -16,6 +16,7 @@ export interface EnemySpawn {
   hp: number;
   moveSpeed: number;
   damage: number;
+  patrolSpeed?: number;
 }
 
 export interface LevelLayerConfig {
@@ -221,6 +222,7 @@ export function generateLevel(
           row: spot.row,
           hp: Math.max(1, Math.ceil(base.hp * layerCfg.hpMult)),
           moveSpeed: base.speed * layerCfg.speedMult,
+          patrolSpeed: spec.kind === 'chase' ? 1.5 * layerCfg.speedMult : undefined,
           damage: layerCfg.damage,
         });
       }
@@ -271,11 +273,22 @@ export function spawnExit(
   startRow: number,
 ): { col: number; row: number } | null {
   const spots = emptySpots(grid, rng, new Set([`${startCol}_${startRow}`]));
+  const reach = reachableCells(grid, startCol, startRow);
   for (const s of spots) {
-    if (grid.isPassable(s.col, s.row)) {
+    if (grid.isPassable(s.col, s.row) && reach.has(`${s.col}_${s.row}`)) {
       const cell = grid.getCell(s.col, s.row);
       if (cell) cell.type = CellType.EXIT;
       return s;
+    }
+  }
+  // 兜底：任意可达空地
+  for (const s of spots) {
+    if (reach.has(`${s.col}_${s.row}`)) {
+      const cell = grid.getCell(s.col, s.row);
+      if (cell) {
+        cell.type = CellType.EXIT;
+        return s;
+      }
     }
   }
   return null;
