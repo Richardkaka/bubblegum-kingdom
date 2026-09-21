@@ -211,7 +211,13 @@ export class FlowUI {
     label.verticalAlign = Label.VerticalAlign.CENTER;
     n.addChild(ln);
     parent.addChild(n);
-    n.on(Node.EventType.TOUCH_END, () => this._onHotspot(id), this);
+    const fire = () => this._onHotspot(id);
+    n.on(Node.EventType.TOUCH_END, fire, this);
+    // 子 Label 会挡 hit-test，事件不一定冒泡到父节点 → 子节点也绑定
+    n.children.forEach((ch) => {
+      ch.on(Node.EventType.TOUCH_END, fire, this);
+      ch.children?.forEach((gch) => gch.on(Node.EventType.TOUCH_END, fire, this));
+    });
     this._hotspots.push({ node: n, id });
   }
 
@@ -269,7 +275,7 @@ export class FlowUI {
     this._addLabel(root, `Boss 奖励 +${s.bossCoins}`, 70, 22);
     this._addLabel(root, `剩余生命 +${s.hpCoins}`, 30, 22);
     this._addLabel(root, `本局共获得 ${s.coins} 金币`, -20, 26);
-    this._addButton(root, 'settle_ok', '确认并进入成长', -100, 320, 68, BTN_PRIMARY);
+    this._addButton(root, 'settle_ok', '确认并进入成长', -80, 360, 88, BTN_PRIMARY);
   }
 
   private _renderMeta(): void {
@@ -305,6 +311,7 @@ export class FlowUI {
   }
 
   private _onHotspot(id: string): void {
+    console.log(`[FlowUI] click ${id} mode=${this._mode}`);
     if (id === 'start') this.cb.onStartRun();
     else if (id === 'meta') this.cb.onOpenMeta();
     else if (id === 'settle_ok') this.cb.onSettleConfirm();

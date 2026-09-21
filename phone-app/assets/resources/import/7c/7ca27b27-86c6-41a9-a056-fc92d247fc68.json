@@ -1,0 +1,1 @@
+[1,0,0,[["cc.JsonAsset",["_name","json"],1]],[[0,0,1,3]],[[0,"economy-config",{"economy":{"coinPerLayer":10,"coinPerKill":3,"bossBonus":50,"coinPerHpLeft":5,"coinDropBaseMin":1,"coinDropBaseMax":3,"bossCoinDropMin":10,"bossCoinDropMax":20},"dropRateByLayer":[0.3,0.25,0.22,0.2,0.18,0]}]],0,0,[],[],[]]

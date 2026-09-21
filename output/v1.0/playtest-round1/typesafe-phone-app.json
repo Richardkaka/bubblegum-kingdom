@@ -1,0 +1,1 @@
+{"model":"jev-1.13.0","answers":{"app_ready_phone":{"type":"noul","noul":0.78},"still_can_release":{"type":"noul","noul":0.18},"next_efficient":{"type":"choice","choice":"ui_hotfix","confidence":0.28,"probabilities":{"wechat_token":0.33,"audio_real":0.01,"ship_web":0.2,"ui_hotfix":0.46}}},"usage":{"input_tokens":597,"output_tokens":93}}

@@ -1,0 +1,69 @@
+{
+    "importBase": "import",
+    "nativeBase": "native",
+    "name": "resources",
+    "deps": [],
+    "uuids": [
+        "16572575-8156-422b-b40f-c64c0d44d7b9",
+        "7895f314-7902-47aa-bfff-c7b1f594da1a",
+        "7ca27b27-86c6-41a9-a056-fc92d247fc68",
+        "8559eddf-c2e1-4b19-a2da-993f6e3e0725",
+        "8ecb292d-f550-412d-9626-4e4f0555927b",
+        "a0b0c0d0-0007-0000-0000-000000000007",
+        "bc18053c-a327-4c88-9501-adeefdbe0710",
+        "e2e2b946-ef2f-4059-ae58-0720e3b47928"
+    ],
+    "paths": {
+        "e2e2b946-ef2f-4059-ae58-0720e3b47928": [
+            "config/bomb-config",
+            "cc.JsonAsset",
+            1
+        ],
+        "16572575-8156-422b-b40f-c64c0d44d7b9": [
+            "config/drop-table",
+            "cc.JsonAsset",
+            1
+        ],
+        "7ca27b27-86c6-41a9-a056-fc92d247fc68": [
+            "config/economy-config",
+            "cc.JsonAsset",
+            1
+        ],
+        "7895f314-7902-47aa-bfff-c7b1f594da1a": [
+            "config/enemy-level-config",
+            "cc.JsonAsset",
+            1
+        ],
+        "8ecb292d-f550-412d-9626-4e4f0555927b": [
+            "config/level-config",
+            "cc.JsonAsset",
+            1
+        ],
+        "bc18053c-a327-4c88-9501-adeefdbe0710": [
+            "config/meta-config",
+            "cc.JsonAsset",
+            1
+        ],
+        "a0b0c0d0-0007-0000-0000-000000000007": [
+            "config/player-config",
+            "cc.JsonAsset",
+            1
+        ],
+        "8559eddf-c2e1-4b19-a2da-993f6e3e0725": [
+            "config/skill-config",
+            "cc.JsonAsset",
+            1
+        ]
+    },
+    "scenes": {},
+    "packs": {},
+    "versions": {
+        "import": [],
+        "native": []
+    },
+    "redirect": [],
+    "debug": true,
+    "extensionMap": {},
+    "hasPreloadScript": true,
+    "dependencyRelationships": {}
+}
