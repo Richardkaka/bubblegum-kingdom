@@ -2181,7 +2181,7 @@ System.register("chunks:///_virtual/GameDirector.ts", ['./rollupPluginModLoBabel
           void this.audio.play('bgm_battle', performance.now() / 1000);
           this._host.onRunStarted(resolved.player, resolved.bomb);
           (_this$_host$applySkil = (_this$_host = this._host).applySkillEffects) == null || _this$_host$applySkil.call(_this$_host, skillFx);
-          console.log("[Director] build_stats range=" + resolved.bomb.baseRange + " bombs=" + resolved.bomb.maxBombs + " fuse=" + resolved.bomb.fuseTime + " hp=" + resolved.player.baseHp);
+          console.log("[Director] build_stats range=" + resolved.bomb.baseRange + " dmg=" + resolved.bomb.baseDamage + " bombs=" + resolved.bomb.maxBombs + " fuse=" + resolved.bomb.fuseTime + " hp=" + resolved.player.baseHp);
           var level = this.runController.level;
           this._syncDropForLayer(run.layerIndex);
           if (level) this._host.onLevelLoaded(level);
@@ -2384,7 +2384,7 @@ System.register("chunks:///_virtual/GameDirector.ts", ['./rollupPluginModLoBabel
           this._host.onRunStarted(resolved.player, resolved.bomb);
           // 14号：技能效果快照交给爆炸系统
           (_this$_host$applySkil2 = (_this$_host3 = this._host).applySkillEffects) == null || _this$_host$applySkil2.call(_this$_host3, skillFx);
-          console.log("[Director] build_stats range=" + resolved.bomb.baseRange + " bombs=" + resolved.bomb.maxBombs + " fuse=" + resolved.bomb.fuseTime + " hp=" + resolved.player.baseHp);
+          console.log("[Director] build_stats range=" + resolved.bomb.baseRange + " dmg=" + resolved.bomb.baseDamage + " bombs=" + resolved.bomb.maxBombs + " fuse=" + resolved.bomb.fuseTime + " hp=" + resolved.player.baseHp);
         };
         _proto._showSettle = function _showSettle(settle) {
           var _this$_ui7;

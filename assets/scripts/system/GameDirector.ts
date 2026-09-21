@@ -185,7 +185,7 @@ export class GameDirector {
     void this.audio.play('bgm_battle', performance.now() / 1000);
     this._host.onRunStarted(resolved.player, resolved.bomb);
     this._host.applySkillEffects?.(skillFx);
-    console.log(`[Director] build_stats range=${resolved.bomb.baseRange} bombs=${resolved.bomb.maxBombs} fuse=${resolved.bomb.fuseTime} hp=${resolved.player.baseHp}`);
+    console.log(`[Director] build_stats range=${resolved.bomb.baseRange} dmg=${resolved.bomb.baseDamage} bombs=${resolved.bomb.maxBombs} fuse=${resolved.bomb.fuseTime} hp=${resolved.player.baseHp}`);
     const level = this.runController.level;
     this._syncDropForLayer(run.layerIndex);
     if (level) this._host.onLevelLoaded(level);
@@ -361,7 +361,7 @@ export class GameDirector {
     this._host.onRunStarted(resolved.player, resolved.bomb);
     // 14号：技能效果快照交给爆炸系统
     this._host.applySkillEffects?.(skillFx);
-    console.log(`[Director] build_stats range=${resolved.bomb.baseRange} bombs=${resolved.bomb.maxBombs} fuse=${resolved.bomb.fuseTime} hp=${resolved.player.baseHp}`);
+    console.log(`[Director] build_stats range=${resolved.bomb.baseRange} dmg=${resolved.bomb.baseDamage} bombs=${resolved.bomb.maxBombs} fuse=${resolved.bomb.fuseTime} hp=${resolved.player.baseHp}`);
   }
 
   private _showSettle(settle?: import('../system/GameStateMachine').SettleResult): void {
