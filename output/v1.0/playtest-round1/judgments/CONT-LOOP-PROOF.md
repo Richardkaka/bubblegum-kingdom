@@ -38,3 +38,15 @@ confirmSettle → META_SHOP
 
 截图：wechat-sim/60-62.jpg  
 分支纪律：日更枝开发，未在 main 上继续堆开发提交。
+
+
+## 微信成长重开（日更枝 f2a465f / 8d7eae5）
+
+```
+click buy_hpLevel → coins 30→0
+click meta_back
+build_stats range=3 dmg=1 bombs=1 hp=4
+run_start seed=577357347
+```
+
+基线 hp3 range2 → **重开后 hp4 range3**（成长生效）。
