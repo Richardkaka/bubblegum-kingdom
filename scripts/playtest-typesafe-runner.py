@@ -80,24 +80,18 @@ def run_web_session(cfg):
     def ckD(dx, dyD):
         ev(f"var c=document.querySelector('canvas');var b=c.getBoundingClientRect();var s=b.width/720;var x=b.x+b.width/2+({dx})*s;var y=b.y+b.height/2+({dyD})*s;['pointerdown','mousedown','pointerup','mouseup','click'].forEach(function(t){{c.dispatchEvent(new MouseEvent(t,{{bubbles:true,clientX:x,clientY:y,button:0}}))}});1")
     t0 = time.time()
-    # 等菜单真正起来再点开始（避免上一局结算态吃不到点击）
-    for _ in range(20):
-        sm = ev("(function(){var g=globalThis.__game; return g&&g.smState?g.smState():null;})()")
-        if sm in ('MENU','BOOT') or sm is None:
-            break
-        # 若卡在 SETTLEMENT 先回菜单
-        ev("(function(){var g=globalThis.__game; if(g&&g.smState()!=='MENU') g.backToMenu(); return g&&g.smState&&g.smState();})()")
-        time.sleep(0.4)
-    time.sleep(0.5)
-    ck(0,10)  # start
-    time.sleep(2.2)
-    # 确认进入 BATTLE
-    for _ in range(15):
+    # 先回菜单，再 API 开局（UI 点击作辅助），保证进入 BATTLE
+    ev("(function(){var g=globalThis.__game; if(!g) return 'no'; if(g.smState()!=='MENU') g.backToMenu(); return g.startRunWithSeed('%s')||g.startNewRun();})()" % seed)
+    time.sleep(2.0)
+    ck(0,10)
+    time.sleep(0.6)
+    for _ in range(10):
         sm = ev("(function(){var g=globalThis.__game; return g&&g.smState?g.smState():null;})()")
         if sm == 'BATTLE':
             break
-        ck(0,10)
-        time.sleep(0.8)
+        ev("(function(){var g=globalThis.__game; return g&&g.startNewRun&&g.startNewRun();})()")
+        time.sleep(1.0)
+
     mode = cfg['mode']
     skills = []
     anomalies = []

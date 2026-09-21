@@ -1,0 +1,56 @@
+[
+  {
+    "id": "ok375-basic",
+    "sm": "BATTLE",
+    "skills": {},
+    "range": 2,
+    "cells": 0,
+    "hp": 4,
+    "pair": 0.04,
+    "stack": 0.07,
+    "explode": 0.12,
+    "meta": 0.07
+  },
+  {
+    "id": "ok375-chain",
+    "sm": "BATTLE",
+    "skills": {
+      "chain": 1,
+      "poprocks": 2
+    },
+    "range": 2,
+    "cells": 0,
+    "hp": 4,
+    "pair": 0.74,
+    "stack": 0.12,
+    "explode": 0.24,
+    "meta": 0.39
+  },
+  {
+    "id": "ok430-pierce",
+    "sm": "BATTLE",
+    "skills": {
+      "pierce": 1,
+      "strawberry": 2
+    },
+    "range": 4,
+    "cells": 0,
+    "hp": 4,
+    "pair": 0.7,
+    "stack": 0.12,
+    "explode": 0.21,
+    "meta": 0.33
+  },
+  {
+    "id": "ok430-death",
+    "sm": "SETTLEMENT",
+    "skills": {},
+    "range": 2,
+    "cells": 0,
+    "hp": 4,
+    "pair": 0.51,
+    "stack": 0.07,
+    "explode": 0.1,
+    "meta": 0.18
+  }
+]
