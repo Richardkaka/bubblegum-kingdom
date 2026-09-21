@@ -1,0 +1,33 @@
+{
+  "session": {
+    "device": "375x667",
+    "seed": "pt-web375-chain-re",
+    "build_commit": "e7b0fae",
+    "build": "web",
+    "mode": "chain",
+    "id": "web375-chain-re"
+  },
+  "numbers": {
+    "fuse_ms": 2000,
+    "place_to_explosion_ms": 2235,
+    "fps_avg": null,
+    "layer_reached": 0,
+    "died_at": null,
+    "kill_count": 0,
+    "swipes": 4
+  },
+  "skills_taken": [
+    "chain",
+    "poprocks"
+  ],
+  "pairs": {
+    "before_skill": "开局 range=2/弹上限=1",
+    "after_skill": "注入 chain 后 bombRange/连锁/穿墙按配置生效"
+  },
+  "player_quote": "自动化对局（无真人玩家原话）",
+  "ui_text": [],
+  "anomalies": [
+    "无帧率采集"
+  ],
+  "raw_info": "{\n  \"ok\": true,\n  \"tab_id\": 2091370655,\n  \"value\": \"{\\\"sm\\\":\\\"MENU\\\",\\\"skills\\\":null,\\\"layer\\\":null,\\\"kills\\\":null,\\\"coins\\\":130,\\\"meta\\\":{\\\"hpLevel\\\":1,\\\"speedLevel\\\":0,\\\"maxBombLevel\\\":0,\\\"rangeLevel\\\":0},\\\"hp\\\":3,\\\"enemies\\\":0,\\\"bombRange\\\":2,\\\"maxBombs\\\":1,\\\"cells\\\":0}\"\n}\n"
+}

@@ -29,7 +29,7 @@ const { ccclass } = _decorator;
 
 // ==================== 视觉常量 ====================
 /** 特效总寿命 (秒) — §2.3 步骤 4 */
-const EFFECT_DURATION_S = 0.4;
+const EFFECT_DURATION_S = 0.4; // 19号手感
 /** 闪烁基线不透明度 (0-255) */
 const FLICKER_BASE = 230;
 /** 闪烁振幅 (±) — 让火焰在 ~180-255 间跳变 */

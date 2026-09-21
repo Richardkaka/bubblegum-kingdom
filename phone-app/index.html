@@ -1,9 +1,8 @@
-<!-- AI生成 -->
 <!DOCTYPE html>
 <html>
 <head>
-<style>html,body{margin:0;background:#FFE0EC;width:100%;height:100%}canvas{width:100%!important;height:100%!important;background:#FFE0EC}</style>
-<script>(function(){var o=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,a){if(t==='webgl'||t==='webgl2'){a=Object.assign({},a||{},{preserveDrawingBuffer:true});}return o.call(this,t,a);};})();</script>
+<script>(function(){var o=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,a){if(t==="webgl"||t==="webgl2"){a=Object.assign({},a||{},{preserveDrawingBuffer:true});}return o.call(this,t,a);};})();</script>
+<style>html,body{margin:0;background:#FFE0EC}canvas{width:100%!important;height:100%!important;background:#FFE0EC}</style>
   <meta charset="utf-8">
 
   <title>Cocos Creator | bubblegum-kingdom</title>
@@ -41,8 +40,6 @@
 
 </head>
 <body>
-<p data-aigc-mark="1" style="margin:0 0 8px;font-size:10px;line-height:1.3;color:#6b6560;font-weight:400;">AI生成</p>
-
   <div id="GameDiv" cc_exact_fit_screen="true">
       <div id="Cocos3dGameContainer">
         <canvas id="GameCanvas" oncontextmenu="event.preventDefault()" tabindex="99"></canvas>

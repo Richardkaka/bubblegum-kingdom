@@ -318,7 +318,7 @@ export class GameScene extends Component {
           this._applyExplosionToEnemies(ex);
           this._dispatchExplosion(ex);
           this.e2eLastExplosionCells = ex.damagedCells.map((d) => `${d.col},${d.row}`);
-          console.log(`[GameScene] explosion cells n=${this.e2eLastExplosionCells.length} src=${ex.sourceCol},${ex.sourceRow} cells=${this.e2eLastExplosionCells.join('|')}`);
+          console.log(`[GameScene] explosion feedback n=${this.e2eLastExplosionCells.length} src=${ex.sourceCol},${ex.sourceRow} cells=${this.e2eLastExplosionCells.join('|')}`);
         }
         this._syncEnemyNodes();
         this._checkLayerProgress();
@@ -998,9 +998,9 @@ export class GameScene extends Component {
     // 左：生命（图标另画）+ 数字在图标旁
     mk('HP', -DESIGN_W / 2 + 200, -10, 22);
     // 中：炸弹
-    mk('×1', -20, -10, 28);
+    mk('💣', -20, -10, 22);
     // 右：层数
-    mk('LV.1', DESIGN_W / 2 - 120, -10, 30);
+    mk('LV.1', DESIGN_W / 2 - 100, -10, 26);
     this._refreshHud();
   }
 
@@ -1024,10 +1024,14 @@ export class GameScene extends Component {
     // 炸弹图标
     paintBombIcon(this._hudGfx, -70, 0, 16);
     if (this._hudLabels[0]) this._hudLabels[0].string = `${hp}/${maxHp}`;
-    if (this._hudLabels[1]) this._hudLabels[1].string = `×${this._bombConfig.maxBombs}`;
+    if (this._hudLabels[1]) {
+      this._hudLabels[1].string = `💣${this._bombConfig.maxBombs} 范围${this._bombConfig.baseRange}`;
+    }
     if (this._hudLabels[2]) {
       const layer = (this._director as unknown as { runController?: { run?: { layerIndex?: number } } })?.runController?.run?.layerIndex ?? 0;
-      this._hudLabels[2].string = `LV.${layer + 1}`;
+      const meta = this._director?.save.meta;
+      const metaHint = meta ? ` HP+${meta.hpLevel}` : '';
+      this._hudLabels[2].string = `LV.${layer + 1}${metaHint}`;
     }
   }
 

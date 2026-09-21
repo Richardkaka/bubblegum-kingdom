@@ -1429,7 +1429,7 @@ System.register("chunks:///_virtual/ExplosionEffect.ts", ['./rollupPluginModLoBa
 
       // ==================== 视觉常量 ====================
       /** 特效总寿命 (秒) — §2.3 步骤 4 */
-      var EFFECT_DURATION_S = 0.4;
+      var EFFECT_DURATION_S = 0.4; // 19号手感
       /** 闪烁基线不透明度 (0-255) */
       var FLICKER_BASE = 230;
       /** 闪烁振幅 (±) — 让火焰在 ~180-255 间跳变 */
@@ -2152,6 +2152,7 @@ System.register("chunks:///_virtual/GameDirector.ts", ['./rollupPluginModLoBabel
           void this.audio.play('bgm_battle', performance.now() / 1000);
           this._host.onRunStarted(resolved.player, resolved.bomb);
           (_this$_host$applySkil = (_this$_host = this._host).applySkillEffects) == null || _this$_host$applySkil.call(_this$_host, skillFx);
+          console.log("[Director] build_stats range=" + resolved.bomb.baseRange + " bombs=" + resolved.bomb.maxBombs + " fuse=" + resolved.bomb.fuseTime + " hp=" + resolved.player.baseHp);
           var level = this.runController.level;
           this._syncDropForLayer(run.layerIndex);
           if (level) this._host.onLevelLoaded(level);
@@ -2353,6 +2354,7 @@ System.register("chunks:///_virtual/GameDirector.ts", ['./rollupPluginModLoBabel
           this._host.onRunStarted(resolved.player, resolved.bomb);
           // 14号：技能效果快照交给爆炸系统
           (_this$_host$applySkil2 = (_this$_host3 = this._host).applySkillEffects) == null || _this$_host$applySkil2.call(_this$_host3, skillFx);
+          console.log("[Director] build_stats range=" + resolved.bomb.baseRange + " bombs=" + resolved.bomb.maxBombs + " fuse=" + resolved.bomb.fuseTime + " hp=" + resolved.player.baseHp);
         };
         _proto._showSettle = function _showSettle(settle) {
           var _this$_ui7;
@@ -2774,7 +2776,7 @@ System.register("chunks:///_virtual/GameScene.ts", ['./rollupPluginModLoBabelHel
                 _this4.e2eLastExplosionCells = ex.damagedCells.map(function (d) {
                   return d.col + "," + d.row;
                 });
-                console.log("[GameScene] explosion cells n=" + _this4.e2eLastExplosionCells.length + " src=" + ex.sourceCol + "," + ex.sourceRow + " cells=" + _this4.e2eLastExplosionCells.join('|'));
+                console.log("[GameScene] explosion feedback n=" + _this4.e2eLastExplosionCells.length + " src=" + ex.sourceCol + "," + ex.sourceRow + " cells=" + _this4.e2eLastExplosionCells.join('|'));
               }
               _this4._syncEnemyNodes();
               _this4._checkLayerProgress();
@@ -3451,9 +3453,9 @@ System.register("chunks:///_virtual/GameScene.ts", ['./rollupPluginModLoBabelHel
           // 左：生命（图标另画）+ 数字在图标旁
           mk('HP', -DESIGN_W / 2 + 200, -10, 22);
           // 中：炸弹
-          mk('×1', -20, -10, 28);
+          mk('💣', -20, -10, 22);
           // 右：层数
-          mk('LV.1', DESIGN_W / 2 - 120, -10, 30);
+          mk('LV.1', DESIGN_W / 2 - 100, -10, 26);
           this._refreshHud();
         };
         _proto._refreshHud = function _refreshHud() {
@@ -3476,11 +3478,15 @@ System.register("chunks:///_virtual/GameScene.ts", ['./rollupPluginModLoBabelHel
           // 炸弹图标
           paintBombIcon(this._hudGfx, -70, 0, 16);
           if (this._hudLabels[0]) this._hudLabels[0].string = hp + "/" + maxHp;
-          if (this._hudLabels[1]) this._hudLabels[1].string = "\xD7" + this._bombConfig.maxBombs;
+          if (this._hudLabels[1]) {
+            this._hudLabels[1].string = "\uD83D\uDCA3" + this._bombConfig.maxBombs + " \u8303\u56F4" + this._bombConfig.baseRange;
+          }
           if (this._hudLabels[2]) {
-            var _runController$run$la, _this$_director10;
+            var _runController$run$la, _this$_director10, _this$_director11;
             var layer = (_runController$run$la = (_this$_director10 = this._director) == null || (_this$_director10 = _this$_director10.runController) == null || (_this$_director10 = _this$_director10.run) == null ? void 0 : _this$_director10.layerIndex) != null ? _runController$run$la : 0;
-            this._hudLabels[2].string = "LV." + (layer + 1);
+            var meta = (_this$_director11 = this._director) == null ? void 0 : _this$_director11.save.meta;
+            var metaHint = meta ? " HP+" + meta.hpLevel : '';
+            this._hudLabels[2].string = "LV." + (layer + 1) + metaHint;
           }
         };
         _proto._createTutorial = function _createTutorial() {
@@ -3776,8 +3782,8 @@ System.register("chunks:///_virtual/GameScene.ts", ['./rollupPluginModLoBabelHel
           input.off(Input.EventType.TOUCH_CANCEL, this._onTouchEnd, this);
         };
         _proto._onTouchStart = function _onTouchStart(ev) {
-          var _this$_director11;
-          if ((_this$_director11 = this._director) != null && (_this$_director11 = _this$_director11.ui) != null && _this$_director11.isBlockingBattleInput()) return;
+          var _this$_director12;
+          if ((_this$_director12 = this._director) != null && (_this$_director12 = _this$_director12.ui) != null && _this$_director12.isBlockingBattleInput()) return;
           if (!this._battleActive) return;
           if (this._btnPressed) {
             this._ignoreSwipe = true;
