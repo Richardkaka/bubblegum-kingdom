@@ -50,7 +50,9 @@ def sh(cmd, timeout=120):
     return subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=timeout)
 
 def bsk_evaluate(sid, expr):
-    r = sh(f"bsk evaluate --session {sid} --json '{expr}'", timeout=40)
+    import json as _json
+    payload = _json.dumps(expr)
+    r = sh(f"bsk evaluate --session {sid} --json {payload}", timeout=40)
     # parse last json
     txt = r.stdout
     try:
