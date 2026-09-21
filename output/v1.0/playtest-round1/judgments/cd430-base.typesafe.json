@@ -1,0 +1,142 @@
+{
+  "model": "jev-1.13.0",
+  "answers": {
+    "fuse_under_1s": {
+      "type": "noul",
+      "noul": 0.1
+    },
+    "swipe_responsive": {
+      "type": "score",
+      "score": 2.08,
+      "confidence": 0.58,
+      "legend": {
+        "0": "1延迟半格+",
+        "1": "2明显迟滞",
+        "2": "3偶发迟滞",
+        "3": "4基本跟手",
+        "4": "5指哪走哪"
+      },
+      "probabilities": {
+        "0": 0.09,
+        "1": 0.03,
+        "2": 0.68,
+        "3": 0.1,
+        "4": 0.1
+      }
+    },
+    "explosion_visible": {
+      "type": "noul",
+      "noul": 0.11
+    },
+    "skill_pair_visible": {
+      "type": "noul",
+      "noul": 0.04
+    },
+    "skill_stack_numbers": {
+      "type": "noul",
+      "noul": 0.07
+    },
+    "skill_pick_desire": {
+      "type": "score",
+      "score": 0.21,
+      "confidence": 0.82,
+      "legend": {
+        "0": "1无感",
+        "1": "2弱",
+        "2": "3一般",
+        "3": "4想选",
+        "4": "5必须选"
+      },
+      "probabilities": {
+        "0": 0.89,
+        "1": 0.02,
+        "2": 0.08,
+        "3": 0.01,
+        "4": 0.0
+      }
+    },
+    "difficulty_curve": {
+      "type": "score",
+      "score": 1.3,
+      "confidence": 0.0,
+      "legend": {
+        "0": "1数值墙",
+        "1": "2偏难不公平",
+        "2": "3略卡能学",
+        "3": "4可进步",
+        "4": "5越打越会"
+      },
+      "probabilities": {
+        "0": 0.45,
+        "1": 0.05,
+        "2": 0.35,
+        "3": 0.03,
+        "4": 0.12
+      }
+    },
+    "death_cause": {
+      "type": "choice",
+      "choice": "not_died",
+      "confidence": 0.8,
+      "probabilities": {
+        "invisible_ranged": 0.0,
+        "fuse": 0.16,
+        "not_died": 0.84,
+        "surrounded": 0.0,
+        "clip": 0.0,
+        "movement": 0.0,
+        "stuck": 0.0
+      }
+    },
+    "want_replay": {
+      "type": "score",
+      "score": 1.64,
+      "confidence": 0.49,
+      "legend": {
+        "0": "1完全不想",
+        "1": "2不想",
+        "2": "3一般",
+        "3": "4想",
+        "4": "5非常想"
+      },
+      "probabilities": {
+        "0": 0.21,
+        "1": 0.07,
+        "2": 0.63,
+        "3": 0.07,
+        "4": 0.02
+      }
+    },
+    "meta_powerup": {
+      "type": "noul",
+      "noul": 0.07
+    },
+    "hud_readable": {
+      "type": "score",
+      "score": 0.3,
+      "confidence": 0.75,
+      "legend": {
+        "0": "1看不懂",
+        "1": "2模糊",
+        "2": "3一般",
+        "3": "4较清楚",
+        "4": "5一眼懂"
+      },
+      "probabilities": {
+        "0": 0.91,
+        "1": 0.01,
+        "2": 0.03,
+        "3": 0.0,
+        "4": 0.05
+      }
+    },
+    "ui_no_block": {
+      "type": "noul",
+      "noul": 0.64
+    }
+  },
+  "usage": {
+    "input_tokens": 1397,
+    "output_tokens": 273
+  }
+}

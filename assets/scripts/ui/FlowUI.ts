@@ -213,6 +213,7 @@ export class FlowUI {
     parent.addChild(n);
     const fire = () => this._onHotspot(id);
     n.on(Node.EventType.TOUCH_END, fire, this);
+    n.on(Node.EventType.TOUCH_START, fire, this);
     // 子 Label 会挡 hit-test，事件不一定冒泡到父节点 → 子节点也绑定
     n.children.forEach((ch) => {
       ch.on(Node.EventType.TOUCH_END, fire, this);

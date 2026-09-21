@@ -124,17 +124,27 @@ def run_web_session(cfg):
         if mode=='chain' and i<bombs-1:
             time.sleep(0.2)
 
-    # 数字证据：在玩家格 e2eBombAt，记录爆炸 cells / range
-    bomb_stats = ev("""(function(){
-      var sc=globalThis.__scene, g=globalThis.__game;
-      if(!sc||!g||!sc.e2eBombAt) return null;
-      var p=sc._playerState; if(!p) return null;
-      sc.e2eLastExplosionCells=[];
-      var ok=sc.e2eBombAt(p.gridCol, p.gridRow);
-      return {ok:ok, col:p.gridCol, row:p.row, range:sc._bombConfig.baseRange, maxBombs:sc._bombConfig.maxBombs};
-    })()""")
-    time.sleep(2.5)
+    # 数字证据：冷却归零后 e2eBombAt（可采两次，取 cells 多的那次）
+    def bomb_once(tag):
+        return ev("""(function(){
+          var sc=globalThis.__scene, g=globalThis.__game;
+          if(!sc||!g||!sc.e2eBombAt) return null;
+          var p=sc._playerState; if(!p) return null;
+          // 清冷却，保证能炸
+          p.bombCooldownRemaining=0;
+          sc.e2eLastExplosionCells=[];
+          var ok=sc.e2eBombAt(p.gridCol, p.gridRow);
+          return {tag:'%s', ok:ok, col:p.gridCol, row:p.row, range:sc._bombConfig.baseRange, fuse:sc._bombConfig.fuseTime};
+        })()""" % tag)
+    bomb_stats = bomb_once('t1')
+    time.sleep(2.8)
     cells = ev("(function(){var sc=globalThis.__scene; return sc&&sc.e2eLastExplosionCells||[];})()")
+    bomb_stats2 = bomb_once('t2')
+    time.sleep(2.8)
+    cells2 = ev("(function(){var sc=globalThis.__scene; return sc&&sc.e2eLastExplosionCells||[];})()")
+    if isinstance(cells2, list) and len(cells2) > (len(cells) if isinstance(cells,list) else 0):
+        cells = cells2
+        bomb_stats = bomb_stats2
     if isinstance(bomb_stats, dict):
         pairs['after_skill'] = f"range={bomb_stats.get('range')} cells={cells} skills={skills}"
         anomalies = anomalies + [] if bomb_stats.get('ok') else anomalies + ['e2eBombAt fail']

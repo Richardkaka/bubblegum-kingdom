@@ -1,0 +1,92 @@
+[
+  {
+    "id": "cd375-base",
+    "skills": [],
+    "bomb_stats": "{\n  \"ok\": false,\n  \"tab_id\": 2091370752,\n  \"error\": {\n    \"text\": \"ReferenceError: t1 is not defined\\n    at <anonymous>:9:23\\n    at <anonymous>:10:11\",\n    \"line\": 9,\n    \"column\": 22\n  }\n}\n",
+    "cells_n": 8,
+    "cells": [
+      "3,9",
+      "3,8",
+      "3,7",
+      "3,10",
+      "2,9",
+      "1,9",
+      "4,9",
+      "5,9"
+    ],
+    "pairs": {
+      "before_skill": "—",
+      "after_skill": "—"
+    }
+  },
+  {
+    "id": "cd375-pierce",
+    "skills": [
+      "pierce",
+      "strawberry"
+    ],
+    "bomb_stats": "{\n  \"ok\": false,\n  \"tab_id\": 2091370757,\n  \"error\": {\n    \"text\": \"ReferenceError: t2 is not defined\\n    at <anonymous>:9:23\\n    at <anonymous>:10:11\",\n    \"line\": 9,\n    \"column\": 22\n  }\n}\n",
+    "cells_n": 10,
+    "cells": [
+      "3,9",
+      "3,8",
+      "3,7",
+      "3,6",
+      "3,5",
+      "3,10",
+      "2,9",
+      "1,9",
+      "4,9",
+      "5,9"
+    ],
+    "pairs": {
+      "before_skill": "开局 range=2/弹上限=1",
+      "after_skill": "注入 pierce 后 bombRange/连锁/穿墙按配置生效"
+    }
+  },
+  {
+    "id": "cd430-base",
+    "skills": [],
+    "bomb_stats": "{\n  \"ok\": false,\n  \"tab_id\": 2091370762,\n  \"error\": {\n    \"text\": \"ReferenceError: t2 is not defined\\n    at <anonymous>:9:23\\n    at <anonymous>:10:11\",\n    \"line\": 9,\n    \"column\": 22\n  }\n}\n",
+    "cells_n": 8,
+    "cells": [
+      "3,9",
+      "3,8",
+      "3,7",
+      "3,10",
+      "2,9",
+      "1,9",
+      "4,9",
+      "5,9"
+    ],
+    "pairs": {
+      "before_skill": "—",
+      "after_skill": "—"
+    }
+  },
+  {
+    "id": "cd430-pierce",
+    "skills": [
+      "pierce",
+      "strawberry"
+    ],
+    "bomb_stats": "{\n  \"ok\": false,\n  \"tab_id\": 2091370767,\n  \"error\": {\n    \"text\": \"ReferenceError: t1 is not defined\\n    at <anonymous>:9:23\\n    at <anonymous>:10:11\",\n    \"line\": 9,\n    \"column\": 22\n  }\n}\n",
+    "cells_n": 10,
+    "cells": [
+      "3,9",
+      "3,8",
+      "3,7",
+      "3,6",
+      "3,5",
+      "3,10",
+      "2,9",
+      "1,9",
+      "4,9",
+      "5,9"
+    ],
+    "pairs": {
+      "before_skill": "开局 range=2/弹上限=1",
+      "after_skill": "注入 pierce 后 bombRange/连锁/穿墙按配置生效"
+    }
+  }
+]

@@ -395,6 +395,11 @@ export class GameScene extends Component {
         gameEventBus.emit(EVT_PLAYER_DIED, { finalCol: this._playerState.gridCol, finalRow: this._playerState.gridRow });
         this._battleActive = false;
         this._director?.onPlayerDied();
+        // 确保结算 UI 出现（防止 host 漏调）
+        if (this._director && this._director.ui && this._director.ui.mode !== 'settle') {
+          const s = this._director.runController.settlement;
+          if (s) this._director.ui.showSettlement({ coins: s.coins, layerCoins: s.breakdown.layerCoins, killCoins: s.breakdown.killCoins, bossCoins: s.breakdown.bossCoins, hpCoins: s.breakdown.hpCoins, cleared: false, deaths: 1 });
+        }
         return;
       }
     }
@@ -412,6 +417,11 @@ export class GameScene extends Component {
             gameEventBus.emit(EVT_PLAYER_DIED, { finalCol: this._playerState.gridCol, finalRow: this._playerState.gridRow });
             this._battleActive = false;
             this._director?.onPlayerDied();
+        // 确保结算 UI 出现（防止 host 漏调）
+        if (this._director && this._director.ui && this._director.ui.mode !== 'settle') {
+          const s = this._director.runController.settlement;
+          if (s) this._director.ui.showSettlement({ coins: s.coins, layerCoins: s.breakdown.layerCoins, killCoins: s.breakdown.killCoins, bossCoins: s.breakdown.bossCoins, hpCoins: s.breakdown.hpCoins, cleared: false, deaths: 1 });
+        }
             return;
           }
         }
@@ -443,6 +453,11 @@ export class GameScene extends Component {
         gameEventBus.emit(EVT_PLAYER_DIED, { finalCol: this._playerState.gridCol, finalRow: this._playerState.gridRow });
         this._battleActive = false;
         this._director?.onPlayerDied();
+        // 确保结算 UI 出现（防止 host 漏调）
+        if (this._director && this._director.ui && this._director.ui.mode !== 'settle') {
+          const s = this._director.runController.settlement;
+          if (s) this._director.ui.showSettlement({ coins: s.coins, layerCoins: s.breakdown.layerCoins, killCoins: s.breakdown.killCoins, bossCoins: s.breakdown.bossCoins, hpCoins: s.breakdown.hpCoins, cleared: false, deaths: 1 });
+        }
         return;
       }
     }
@@ -1188,6 +1203,11 @@ export class GameScene extends Component {
             gameEventBus.emit(EVT_PLAYER_DIED, { finalCol: this._playerState.gridCol, finalRow: this._playerState.gridRow });
             this._battleActive = false;
             this._director?.onPlayerDied();
+        // 确保结算 UI 出现（防止 host 漏调）
+        if (this._director && this._director.ui && this._director.ui.mode !== 'settle') {
+          const s = this._director.runController.settlement;
+          if (s) this._director.ui.showSettlement({ coins: s.coins, layerCoins: s.breakdown.layerCoins, killCoins: s.breakdown.killCoins, bossCoins: s.breakdown.bossCoins, hpCoins: s.breakdown.hpCoins, cleared: false, deaths: 1 });
+        }
             return;
           }
         }
