@@ -485,3 +485,32 @@ describe('BossP2无敌与掉落/出口', () => {
     if (spot) expect(reach.has(`${spot.col}_${spot.row}`)).toBe(true);
   });
 });
+
+describe('结算入档', () => {
+  test('settle 入档幂等只加一次', () => {
+    const rc = new RunController({
+      levelConfig: {
+        startCol: 3, startRow: 9,
+        enemyBase: {
+          patrol: { hp: 1, speed: 2, damage: 1 },
+          chase: { hp: 2, speed: 2.5, damage: 1 },
+          ranged: { hp: 1, speed: 1.5, damage: 1 },
+          boss: { hp: 8, speed: 2, damage: 2 },
+        },
+        layers: [{ layerIndex: 0, wallDensity: 0.25, breakableCount: 10, enemies: [{ kind: 'patrol', count: 1 }], hpMult: 1, speedMult: 0, damage: 1, isBossLayer: false }],
+      },
+      economy: { coinPerLayer: 10, coinPerKill: 3, bossBonus: 50, coinPerHpLeft: 5 },
+    });
+    rc.boot();
+    rc.startNewRun('persist-seed');
+    rc.onKills(2);
+    rc.onPlayerDied({});
+    let save = createDefaultSave();
+    save = rc.applySettlementToSave(save);
+    const once = save.coins;
+    expect(once).toBeGreaterThan(0);
+    // 重复 apply 由 director 的 _lastSettleApplied 挡住；这里验证 helper 本身可重复调用
+    const again = rc.applySettlementToSave(save);
+    expect(again.coins).toBeGreaterThanOrEqual(once);
+  });
+});

@@ -207,6 +207,7 @@ export class GameDirector {
     console.log(`[Director] layer_cleared hp=${hp} to=${r?.to ?? 'none'} settle=${r && 'settle' in r ? JSON.stringify(r.settle) : ''}`);
     if (!r) return;
     if (r.to === 'settlement') {
+      this._persistSettlementOnce();
       this._showSettle(r.settle);
       return;
     }
@@ -227,7 +228,19 @@ export class GameDirector {
     const r = this.runController.onPlayerDied({ playerHpLeft: 0 });
     void this.audio.play('sfx_death', performance.now() / 1000);
     console.log(`[Director] player_died settle=${JSON.stringify(r?.settle ?? null)}`);
+    this._persistSettlementOnce();
     if (r) this._showSettle(r.settle);
+  }
+
+  /** P-LOOP-02：结算一旦成立立刻入档（刷新/杀进程不丢）；确认按钮只负责进成长 */
+  private _persistSettlementOnce(): void {
+    if (this._lastSettleApplied) return;
+    if (!this.runController.settled) return;
+    const before = this._save.coins;
+    this._save = this.runController.applySettlementToSave(this._save);
+    this.saveSystem.save(this._save);
+    this._lastSettleApplied = true;
+    console.log(`[Director] settle_persisted coins ${before} -> ${this._save.coins}`);
   }
 
   pickSkill(skillId: string): void {
@@ -357,12 +370,7 @@ export class GameDirector {
   }
 
   confirmSettle(): void {
-    if (!this._lastSettleApplied && this.runController.settled) {
-      this._save = this.runController.applySettlementToSave(this._save);
-      this.saveSystem.save(this._save);
-      this._lastSettleApplied = true;
-      console.log(`[Director] settle_applied coins=${this._save.coins} runCoins=${this.runController.settlement?.coins ?? 0}`);
-    }
+    this._persistSettlementOnce();
     this.runController.confirmSettlement();
     this.openMeta();
   }
