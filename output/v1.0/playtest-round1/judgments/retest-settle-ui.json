@@ -1,0 +1,5 @@
+{
+  "after_settle_click": "{\n  \"ok\": true,\n  \"tab_id\": 2091370772,\n  \"value\": \"{\\\"sm\\\":\\\"SETTLEMENT\\\",\\\"ui\\\":\\\"settle\\\",\\\"coins\\\":180,\\\"meta\\\":{\\\"hpLevel\\\":1,\\\"speedLevel\\\":0,\\\"maxBombLevel\\\":0,\\\"rangeLevel\\\":0}}\"\n}\n",
+  "after_confirmSettle": "{\n  \"ok\": true,\n  \"tab_id\": 2091370772,\n  \"value\": \"{\\\"sm\\\":\\\"META_SHOP\\\",\\\"ui\\\":\\\"meta\\\"}\"\n}\n",
+  "after_buy_click": "{\n  \"ok\": true,\n  \"tab_id\": 2091370772,\n  \"value\": \"{\\\"sm\\\":\\\"META_SHOP\\\",\\\"ui\\\":\\\"meta\\\",\\\"coins\\\":180,\\\"meta\\\":{\\\"hpLevel\\\":1,\\\"speedLevel\\\":0,\\\"maxBombLevel\\\":0,\\\"rangeLevel\\\":0}}\"\n}\n"
+}

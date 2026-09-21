@@ -9,3 +9,13 @@
 typesafe：cells_collected 0.31（仅基础局有）；skill_widens **0.83**（range 2→4）；release **0.29**。
 
 结论：**技能改 range 有数字**；穿墙局的爆炸格子需冷却结束后再 e2eBombAt，下轮补。
+
+
+## 复测补录（cdb7e0d 后）
+
+| 条件 | cells | 含义 |
+|------|-------|------|
+| base range2 | **8** | 标准十字+墙挡 |
+| pierce+strawberry range4 | **10**（多 3,6 3,5） | **穿墙+范围扩大已被格子集证明** |
+
+结算 UI：`confirmSettle` → **META_SHOP**；纯 UI 点击热区仍弱（FlowUI 事件）。
