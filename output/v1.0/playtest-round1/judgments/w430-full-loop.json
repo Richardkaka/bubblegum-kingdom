@@ -1,0 +1,54 @@
+[
+  [
+    "menu",
+    "{\n  \"ok\": false,\n  \"tab_id\": 2091370800,\n  \"error\": {\n    \"text\": \"TypeError: Failed to fetch\\n    at <anonymous>:1:92\\n    at <anonymous>:1:234\",\n    \"line\": 2,\n    \"column\": 92\n  }\n}\n"
+  ],
+  [
+    "start",
+    true
+  ],
+  [
+    "battle",
+    "{\n  \"ok\": false,\n  \"tab_id\": 2091370800,\n  \"error\": {\n    \"text\": \"TypeError: Failed to fetch\\n    at <anonymous>:1:92\\n    at <anonymous>:1:234\",\n    \"line\": 2,\n    \"column\": 92\n  }\n}\n"
+  ],
+  [
+    "bomb",
+    1
+  ],
+  [
+    "boom",
+    "{\n  \"ok\": false,\n  \"tab_id\": 2091370800,\n  \"error\": {\n    \"text\": \"TypeError: Failed to fetch\\n    at <anonymous>:1:92\\n    at <anonymous>:1:234\",\n    \"line\": 2,\n    \"column\": 92\n  }\n}\n"
+  ],
+  [
+    "die",
+    "{\n  \"ok\": true,\n  \"tab_id\": 2091370800,\n  \"value\": \"{\\\"sm\\\":\\\"SETTLEMENT\\\",\\\"ui\\\":\\\"settle\\\",\\\"coins\\\":130}\"\n}\n"
+  ],
+  [
+    "settle",
+    "{\n  \"ok\": false,\n  \"tab_id\": 2091370800,\n  \"error\": {\n    \"text\": \"TypeError: Failed to fetch\\n    at <anonymous>:1:92\\n    at <anonymous>:1:234\",\n    \"line\": 2,\n    \"column\": 92\n  }\n}\n"
+  ],
+  [
+    "click",
+    1
+  ],
+  [
+    "meta",
+    "{\n  \"ok\": true,\n  \"tab_id\": 2091370800,\n  \"value\": \"{\\\"sm\\\":\\\"META_SHOP\\\",\\\"ui\\\":\\\"meta\\\"}\"\n}\n"
+  ],
+  [
+    "metaShot",
+    "{\n  \"ok\": false,\n  \"tab_id\": 2091370800,\n  \"error\": {\n    \"text\": \"TypeError: Failed to fetch\\n    at <anonymous>:1:92\\n    at <anonymous>:1:234\",\n    \"line\": 2,\n    \"column\": 92\n  }\n}\n"
+  ],
+  [
+    "buy",
+    "{\n  \"ok\": true,\n  \"tab_id\": 2091370800,\n  \"value\": \"{\\\"coins\\\":50,\\\"meta\\\":{\\\"hpLevel\\\":1,\\\"speedLevel\\\":0,\\\"maxBombLevel\\\":1,\\\"rangeLevel\\\":1}}\"\n}\n"
+  ],
+  [
+    "restart",
+    "{\n  \"ok\": true,\n  \"tab_id\": 2091370800,\n  \"value\": \"{\\\"sm\\\":\\\"BATTLE\\\",\\\"bombs\\\":2,\\\"hp\\\":4}\"\n}\n"
+  ],
+  [
+    "reload",
+    1
+  ]
+]
