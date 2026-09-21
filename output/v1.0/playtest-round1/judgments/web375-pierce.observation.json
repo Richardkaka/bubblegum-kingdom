@@ -1,0 +1,33 @@
+{
+  "session": {
+    "device": "375x667",
+    "seed": "pt-web375-pierce",
+    "build_commit": "8c024db",
+    "build": "web",
+    "mode": "pierce",
+    "id": "web375-pierce"
+  },
+  "numbers": {
+    "fuse_ms": 2000,
+    "place_to_explosion_ms": 2315,
+    "fps_avg": null,
+    "layer_reached": 0,
+    "died_at": null,
+    "kill_count": 0,
+    "swipes": 4
+  },
+  "skills_taken": [
+    "pierce",
+    "strawberry"
+  ],
+  "pairs": {
+    "before_skill": "开局 range=2/弹上限=1",
+    "after_skill": "注入 pierce 后 bombRange/连锁/穿墙按配置生效"
+  },
+  "player_quote": "自动化对局（无真人玩家原话）",
+  "ui_text": [],
+  "anomalies": [
+    "无帧率采集"
+  ],
+  "raw_info": "None"
+}

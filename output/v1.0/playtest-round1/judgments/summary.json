@@ -1,0 +1,1737 @@
+{
+  "build_commit": "8c024db",
+  "n_sessions": 15,
+  "means": {
+    "fuse": 0.093,
+    "swipe": 1.995,
+    "explode": 0.151,
+    "pair": 0.567,
+    "stack": 0.097,
+    "pick": 0.641,
+    "diff": 1.653,
+    "replay": 1.742,
+    "meta": 0.187,
+    "hud": 0.25,
+    "ui": 0.522
+  },
+  "weighted": {
+    "手感": 1.995,
+    "技能": 0.332,
+    "难度": 1.653,
+    "留存": 1.742
+  },
+  "defects": [
+    {
+      "session": "web375-basic",
+      "q": "fuse_under_1s",
+      "noul": 0.05,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2230,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web375-basic",
+      "q": "explosion_visible",
+      "noul": 0.11,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2230,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web375-basic",
+      "q": "skill_pair_visible",
+      "noul": 0.04,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2230,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web375-basic",
+      "q": "skill_stack_numbers",
+      "noul": 0.06,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2230,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web375-basic",
+      "q": "meta_powerup",
+      "noul": 0.07,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2230,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web375-basic",
+      "q": "ui_no_block",
+      "noul": 0.55,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2230,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web375-basic",
+      "q": "skill_pick_desire",
+      "score": 0.2,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web375-basic",
+      "q": "difficulty_curve",
+      "score": 1.14,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web375-basic",
+      "q": "want_replay",
+      "score": 1.63,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web375-basic",
+      "q": "hud_readable",
+      "score": 0.28,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web375-chain",
+      "q": "fuse_under_1s",
+      "noul": 0.04,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2231,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web375-chain",
+      "q": "explosion_visible",
+      "noul": 0.23,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2231,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web375-chain",
+      "q": "skill_stack_numbers",
+      "noul": 0.12,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2231,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web375-chain",
+      "q": "meta_powerup",
+      "noul": 0.33,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2231,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web375-chain",
+      "q": "skill_pick_desire",
+      "score": 1.1,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web375-chain",
+      "q": "difficulty_curve",
+      "score": 1.98,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web375-chain",
+      "q": "want_replay",
+      "score": 1.76,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web375-chain",
+      "q": "hud_readable",
+      "score": 0.29,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web375-pierce",
+      "q": "fuse_under_1s",
+      "noul": 0.11,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2315,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web375-pierce",
+      "q": "explosion_visible",
+      "noul": 0.2,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2315,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web375-pierce",
+      "q": "skill_stack_numbers",
+      "noul": 0.12,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2315,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web375-pierce",
+      "q": "meta_powerup",
+      "noul": 0.32,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2315,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web375-pierce",
+      "q": "skill_pick_desire",
+      "score": 1.12,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web375-pierce",
+      "q": "difficulty_curve",
+      "score": 1.89,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web375-pierce",
+      "q": "want_replay",
+      "score": 1.81,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web375-pierce",
+      "q": "hud_readable",
+      "score": 0.37,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web375-boss",
+      "q": "fuse_under_1s",
+      "noul": 0.06,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2221,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web375-boss",
+      "q": "explosion_visible",
+      "noul": 0.23,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2221,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web375-boss",
+      "q": "skill_stack_numbers",
+      "noul": 0.14,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2221,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web375-boss",
+      "q": "meta_powerup",
+      "noul": 0.29,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2221,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web375-boss",
+      "q": "skill_pick_desire",
+      "score": 1.36,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web375-boss",
+      "q": "difficulty_curve",
+      "score": 1.64,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web375-boss",
+      "q": "want_replay",
+      "score": 1.79,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web375-boss",
+      "q": "hud_readable",
+      "score": 0.35,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web375-death-meta",
+      "q": "fuse_under_1s",
+      "noul": 0.04,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2227,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": "LNone",
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web375-death-meta",
+      "q": "explosion_visible",
+      "noul": 0.09,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2227,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": "LNone",
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web375-death-meta",
+      "q": "skill_pair_visible",
+      "noul": 0.43,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2227,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": "LNone",
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web375-death-meta",
+      "q": "skill_stack_numbers",
+      "noul": 0.07,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2227,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": "LNone",
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web375-death-meta",
+      "q": "meta_powerup",
+      "noul": 0.19,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2227,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": "LNone",
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web375-death-meta",
+      "q": "skill_pick_desire",
+      "score": 0.35,
+      "quote": "自动化：死亡→结算入档→升级→重开"
+    },
+    {
+      "session": "web375-death-meta",
+      "q": "difficulty_curve",
+      "score": 1.86,
+      "quote": "自动化：死亡→结算入档→升级→重开"
+    },
+    {
+      "session": "web375-death-meta",
+      "q": "hud_readable",
+      "score": 0.38,
+      "quote": "自动化：死亡→结算入档→升级→重开"
+    },
+    {
+      "session": "web430-basic",
+      "q": "fuse_under_1s",
+      "noul": 0.07,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2240,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web430-basic",
+      "q": "explosion_visible",
+      "noul": 0.11,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2240,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web430-basic",
+      "q": "skill_pair_visible",
+      "noul": 0.04,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2240,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web430-basic",
+      "q": "skill_stack_numbers",
+      "noul": 0.07,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2240,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web430-basic",
+      "q": "meta_powerup",
+      "noul": 0.07,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2240,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web430-basic",
+      "q": "skill_pick_desire",
+      "score": 0.23,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web430-basic",
+      "q": "difficulty_curve",
+      "score": 1.21,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web430-basic",
+      "q": "want_replay",
+      "score": 1.69,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web430-basic",
+      "q": "hud_readable",
+      "score": 0.3,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web430-chain",
+      "q": "fuse_under_1s",
+      "noul": 0.05,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2271,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web430-chain",
+      "q": "explosion_visible",
+      "noul": 0.23,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2271,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web430-chain",
+      "q": "skill_stack_numbers",
+      "noul": 0.12,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2271,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web430-chain",
+      "q": "meta_powerup",
+      "noul": 0.32,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2271,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web430-chain",
+      "q": "skill_pick_desire",
+      "score": 1.14,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web430-chain",
+      "q": "want_replay",
+      "score": 1.68,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web430-chain",
+      "q": "hud_readable",
+      "score": 0.31,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web430-pierce",
+      "q": "fuse_under_1s",
+      "noul": 0.09,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2273,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web430-pierce",
+      "q": "explosion_visible",
+      "noul": 0.21,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2273,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web430-pierce",
+      "q": "skill_stack_numbers",
+      "noul": 0.13,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2273,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web430-pierce",
+      "q": "meta_powerup",
+      "noul": 0.35,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2273,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web430-pierce",
+      "q": "skill_pick_desire",
+      "score": 1.1,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web430-pierce",
+      "q": "difficulty_curve",
+      "score": 1.85,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web430-pierce",
+      "q": "want_replay",
+      "score": 1.75,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web430-pierce",
+      "q": "hud_readable",
+      "score": 0.35,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web430-boss",
+      "q": "fuse_under_1s",
+      "noul": 0.58,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2645,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web430-boss",
+      "q": "explosion_visible",
+      "noul": 0.22,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2645,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web430-boss",
+      "q": "skill_stack_numbers",
+      "noul": 0.13,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2645,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web430-boss",
+      "q": "meta_powerup",
+      "noul": 0.26,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2645,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web430-boss",
+      "q": "skill_pick_desire",
+      "score": 1.31,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web430-boss",
+      "q": "difficulty_curve",
+      "score": 1.66,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web430-boss",
+      "q": "want_replay",
+      "score": 1.71,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web430-boss",
+      "q": "hud_readable",
+      "score": 0.4,
+      "quote": "自动化对局（无真人玩家原话）"
+    },
+    {
+      "session": "web430-death-meta",
+      "q": "fuse_under_1s",
+      "noul": 0.05,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2243,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": "LNone",
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web430-death-meta",
+      "q": "explosion_visible",
+      "noul": 0.1,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2243,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": "LNone",
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web430-death-meta",
+      "q": "skill_pair_visible",
+      "noul": 0.53,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2243,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": "LNone",
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web430-death-meta",
+      "q": "skill_stack_numbers",
+      "noul": 0.07,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2243,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": "LNone",
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web430-death-meta",
+      "q": "meta_powerup",
+      "noul": 0.18,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2243,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": "LNone",
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web430-death-meta",
+      "q": "ui_no_block",
+      "noul": 0.59,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": 2243,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": "LNone",
+        "kill_count": 0,
+        "swipes": 4
+      },
+      "anomalies": [
+        "无帧率采集"
+      ]
+    },
+    {
+      "session": "web430-death-meta",
+      "q": "skill_pick_desire",
+      "score": 0.36,
+      "quote": "自动化：死亡→结算入档→升级→重开"
+    },
+    {
+      "session": "web430-death-meta",
+      "q": "difficulty_curve",
+      "score": 1.93,
+      "quote": "自动化：死亡→结算入档→升级→重开"
+    },
+    {
+      "session": "web430-death-meta",
+      "q": "hud_readable",
+      "score": 0.43,
+      "quote": "自动化：死亡→结算入档→升级→重开"
+    },
+    {
+      "session": "wx-basic",
+      "q": "fuse_under_1s",
+      "noul": 0.05,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": null,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "bombs": 0,
+        "layers": 0,
+        "cleared": false,
+        "safe_area": null
+      },
+      "anomalies": [
+        "safeArea 未在日志出现"
+      ]
+    },
+    {
+      "session": "wx-basic",
+      "q": "explosion_visible",
+      "noul": 0.1,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": null,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "bombs": 0,
+        "layers": 0,
+        "cleared": false,
+        "safe_area": null
+      },
+      "anomalies": [
+        "safeArea 未在日志出现"
+      ]
+    },
+    {
+      "session": "wx-basic",
+      "q": "skill_stack_numbers",
+      "noul": 0.07,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": null,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "bombs": 0,
+        "layers": 0,
+        "cleared": false,
+        "safe_area": null
+      },
+      "anomalies": [
+        "safeArea 未在日志出现"
+      ]
+    },
+    {
+      "session": "wx-basic",
+      "q": "meta_powerup",
+      "noul": 0.07,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": null,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "bombs": 0,
+        "layers": 0,
+        "cleared": false,
+        "safe_area": null
+      },
+      "anomalies": [
+        "safeArea 未在日志出现"
+      ]
+    },
+    {
+      "session": "wx-basic",
+      "q": "ui_no_block",
+      "noul": 0.24,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": null,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "bombs": 0,
+        "layers": 0,
+        "cleared": false,
+        "safe_area": null
+      },
+      "anomalies": [
+        "safeArea 未在日志出现"
+      ]
+    },
+    {
+      "session": "wx-basic",
+      "q": "swipe_responsive",
+      "score": 1.54,
+      "quote": "微信模拟器自动化（无真人玩家原话）"
+    },
+    {
+      "session": "wx-basic",
+      "q": "skill_pick_desire",
+      "score": 0.22,
+      "quote": "微信模拟器自动化（无真人玩家原话）"
+    },
+    {
+      "session": "wx-basic",
+      "q": "difficulty_curve",
+      "score": 1.72,
+      "quote": "微信模拟器自动化（无真人玩家原话）"
+    },
+    {
+      "session": "wx-basic",
+      "q": "want_replay",
+      "score": 1.0,
+      "quote": "微信模拟器自动化（无真人玩家原话）"
+    },
+    {
+      "session": "wx-basic",
+      "q": "hud_readable",
+      "score": 0.07,
+      "quote": "微信模拟器自动化（无真人玩家原话）"
+    },
+    {
+      "session": "wx-chain",
+      "q": "fuse_under_1s",
+      "noul": 0.05,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": null,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "bombs": 0,
+        "layers": 0,
+        "cleared": false,
+        "safe_area": null
+      },
+      "anomalies": [
+        "safeArea 未在日志出现"
+      ]
+    },
+    {
+      "session": "wx-chain",
+      "q": "explosion_visible",
+      "noul": 0.11,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": null,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "bombs": 0,
+        "layers": 0,
+        "cleared": false,
+        "safe_area": null
+      },
+      "anomalies": [
+        "safeArea 未在日志出现"
+      ]
+    },
+    {
+      "session": "wx-chain",
+      "q": "skill_stack_numbers",
+      "noul": 0.1,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": null,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "bombs": 0,
+        "layers": 0,
+        "cleared": false,
+        "safe_area": null
+      },
+      "anomalies": [
+        "safeArea 未在日志出现"
+      ]
+    },
+    {
+      "session": "wx-chain",
+      "q": "meta_powerup",
+      "noul": 0.09,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": null,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "bombs": 0,
+        "layers": 0,
+        "cleared": false,
+        "safe_area": null
+      },
+      "anomalies": [
+        "safeArea 未在日志出现"
+      ]
+    },
+    {
+      "session": "wx-chain",
+      "q": "ui_no_block",
+      "noul": 0.26,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": null,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "bombs": 0,
+        "layers": 0,
+        "cleared": false,
+        "safe_area": null
+      },
+      "anomalies": [
+        "safeArea 未在日志出现"
+      ]
+    },
+    {
+      "session": "wx-chain",
+      "q": "swipe_responsive",
+      "score": 1.54,
+      "quote": "微信模拟器自动化（无真人玩家原话）"
+    },
+    {
+      "session": "wx-chain",
+      "q": "skill_pick_desire",
+      "score": 0.28,
+      "quote": "微信模拟器自动化（无真人玩家原话）"
+    },
+    {
+      "session": "wx-chain",
+      "q": "difficulty_curve",
+      "score": 1.49,
+      "quote": "微信模拟器自动化（无真人玩家原话）"
+    },
+    {
+      "session": "wx-chain",
+      "q": "want_replay",
+      "score": 1.01,
+      "quote": "微信模拟器自动化（无真人玩家原话）"
+    },
+    {
+      "session": "wx-chain",
+      "q": "hud_readable",
+      "score": 0.06,
+      "quote": "微信模拟器自动化（无真人玩家原话）"
+    },
+    {
+      "session": "wx-pierce",
+      "q": "fuse_under_1s",
+      "noul": 0.05,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": null,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "bombs": 0,
+        "layers": 0,
+        "cleared": false,
+        "safe_area": null
+      },
+      "anomalies": [
+        "safeArea 未在日志出现"
+      ]
+    },
+    {
+      "session": "wx-pierce",
+      "q": "explosion_visible",
+      "noul": 0.12,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": null,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "bombs": 0,
+        "layers": 0,
+        "cleared": false,
+        "safe_area": null
+      },
+      "anomalies": [
+        "safeArea 未在日志出现"
+      ]
+    },
+    {
+      "session": "wx-pierce",
+      "q": "skill_stack_numbers",
+      "noul": 0.08,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": null,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "bombs": 0,
+        "layers": 0,
+        "cleared": false,
+        "safe_area": null
+      },
+      "anomalies": [
+        "safeArea 未在日志出现"
+      ]
+    },
+    {
+      "session": "wx-pierce",
+      "q": "meta_powerup",
+      "noul": 0.1,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": null,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "bombs": 0,
+        "layers": 0,
+        "cleared": false,
+        "safe_area": null
+      },
+      "anomalies": [
+        "safeArea 未在日志出现"
+      ]
+    },
+    {
+      "session": "wx-pierce",
+      "q": "ui_no_block",
+      "noul": 0.24,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": null,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "bombs": 0,
+        "layers": 0,
+        "cleared": false,
+        "safe_area": null
+      },
+      "anomalies": [
+        "safeArea 未在日志出现"
+      ]
+    },
+    {
+      "session": "wx-pierce",
+      "q": "swipe_responsive",
+      "score": 1.66,
+      "quote": "微信模拟器自动化（无真人玩家原话）"
+    },
+    {
+      "session": "wx-pierce",
+      "q": "skill_pick_desire",
+      "score": 0.33,
+      "quote": "微信模拟器自动化（无真人玩家原话）"
+    },
+    {
+      "session": "wx-pierce",
+      "q": "difficulty_curve",
+      "score": 1.54,
+      "quote": "微信模拟器自动化（无真人玩家原话）"
+    },
+    {
+      "session": "wx-pierce",
+      "q": "want_replay",
+      "score": 1.08,
+      "quote": "微信模拟器自动化（无真人玩家原话）"
+    },
+    {
+      "session": "wx-pierce",
+      "q": "hud_readable",
+      "score": 0.06,
+      "quote": "微信模拟器自动化（无真人玩家原话）"
+    },
+    {
+      "session": "wx-boss",
+      "q": "fuse_under_1s",
+      "noul": 0.05,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": null,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "bombs": 0,
+        "layers": 0,
+        "cleared": false,
+        "safe_area": null
+      },
+      "anomalies": [
+        "safeArea 未在日志出现"
+      ]
+    },
+    {
+      "session": "wx-boss",
+      "q": "explosion_visible",
+      "noul": 0.1,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": null,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "bombs": 0,
+        "layers": 0,
+        "cleared": false,
+        "safe_area": null
+      },
+      "anomalies": [
+        "safeArea 未在日志出现"
+      ]
+    },
+    {
+      "session": "wx-boss",
+      "q": "skill_stack_numbers",
+      "noul": 0.08,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": null,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "bombs": 0,
+        "layers": 0,
+        "cleared": false,
+        "safe_area": null
+      },
+      "anomalies": [
+        "safeArea 未在日志出现"
+      ]
+    },
+    {
+      "session": "wx-boss",
+      "q": "meta_powerup",
+      "noul": 0.09,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": null,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "bombs": 0,
+        "layers": 0,
+        "cleared": false,
+        "safe_area": null
+      },
+      "anomalies": [
+        "safeArea 未在日志出现"
+      ]
+    },
+    {
+      "session": "wx-boss",
+      "q": "ui_no_block",
+      "noul": 0.23,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": null,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "bombs": 0,
+        "layers": 0,
+        "cleared": false,
+        "safe_area": null
+      },
+      "anomalies": [
+        "safeArea 未在日志出现"
+      ]
+    },
+    {
+      "session": "wx-boss",
+      "q": "swipe_responsive",
+      "score": 1.61,
+      "quote": "微信模拟器自动化（无真人玩家原话）"
+    },
+    {
+      "session": "wx-boss",
+      "q": "skill_pick_desire",
+      "score": 0.25,
+      "quote": "微信模拟器自动化（无真人玩家原话）"
+    },
+    {
+      "session": "wx-boss",
+      "q": "difficulty_curve",
+      "score": 1.33,
+      "quote": "微信模拟器自动化（无真人玩家原话）"
+    },
+    {
+      "session": "wx-boss",
+      "q": "want_replay",
+      "score": 1.01,
+      "quote": "微信模拟器自动化（无真人玩家原话）"
+    },
+    {
+      "session": "wx-boss",
+      "q": "hud_readable",
+      "score": 0.05,
+      "quote": "微信模拟器自动化（无真人玩家原话）"
+    },
+    {
+      "session": "wx-death-meta",
+      "q": "fuse_under_1s",
+      "noul": 0.05,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": null,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "bombs": 0,
+        "layers": 0,
+        "cleared": false,
+        "safe_area": null
+      },
+      "anomalies": [
+        "safeArea 未在日志出现"
+      ]
+    },
+    {
+      "session": "wx-death-meta",
+      "q": "explosion_visible",
+      "noul": 0.11,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": null,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "bombs": 0,
+        "layers": 0,
+        "cleared": false,
+        "safe_area": null
+      },
+      "anomalies": [
+        "safeArea 未在日志出现"
+      ]
+    },
+    {
+      "session": "wx-death-meta",
+      "q": "skill_stack_numbers",
+      "noul": 0.09,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": null,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "bombs": 0,
+        "layers": 0,
+        "cleared": false,
+        "safe_area": null
+      },
+      "anomalies": [
+        "safeArea 未在日志出现"
+      ]
+    },
+    {
+      "session": "wx-death-meta",
+      "q": "meta_powerup",
+      "noul": 0.08,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": null,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "bombs": 0,
+        "layers": 0,
+        "cleared": false,
+        "safe_area": null
+      },
+      "anomalies": [
+        "safeArea 未在日志出现"
+      ]
+    },
+    {
+      "session": "wx-death-meta",
+      "q": "ui_no_block",
+      "noul": 0.22,
+      "numbers": {
+        "fuse_ms": 2000,
+        "place_to_explosion_ms": null,
+        "fps_avg": null,
+        "layer_reached": 0,
+        "died_at": null,
+        "kill_count": 0,
+        "bombs": 0,
+        "layers": 0,
+        "cleared": false,
+        "safe_area": null
+      },
+      "anomalies": [
+        "safeArea 未在日志出现"
+      ]
+    },
+    {
+      "session": "wx-death-meta",
+      "q": "swipe_responsive",
+      "score": 1.6,
+      "quote": "微信模拟器自动化（无真人玩家原话）"
+    },
+    {
+      "session": "wx-death-meta",
+      "q": "skill_pick_desire",
+      "score": 0.27,
+      "quote": "微信模拟器自动化（无真人玩家原话）"
+    },
+    {
+      "session": "wx-death-meta",
+      "q": "difficulty_curve",
+      "score": 1.38,
+      "quote": "微信模拟器自动化（无真人玩家原话）"
+    },
+    {
+      "session": "wx-death-meta",
+      "q": "want_replay",
+      "score": 0.94,
+      "quote": "微信模拟器自动化（无真人玩家原话）"
+    },
+    {
+      "session": "wx-death-meta",
+      "q": "hud_readable",
+      "score": 0.05,
+      "quote": "微信模拟器自动化（无真人玩家原话）"
+    }
+  ],
+  "uncertain_0.35_0.65": [
+    {
+      "session": "web375-basic",
+      "q": "ui_no_block",
+      "noul": 0.55
+    },
+    {
+      "session": "web375-death-meta",
+      "q": "skill_pair_visible",
+      "noul": 0.43
+    },
+    {
+      "session": "web375-death-meta",
+      "q": "ui_no_block",
+      "noul": 0.61
+    },
+    {
+      "session": "web430-basic",
+      "q": "ui_no_block",
+      "noul": 0.61
+    },
+    {
+      "session": "web430-pierce",
+      "q": "meta_powerup",
+      "noul": 0.35
+    },
+    {
+      "session": "web430-boss",
+      "q": "fuse_under_1s",
+      "noul": 0.58
+    },
+    {
+      "session": "web430-death-meta",
+      "q": "skill_pair_visible",
+      "noul": 0.53
+    },
+    {
+      "session": "web430-death-meta",
+      "q": "ui_no_block",
+      "noul": 0.59
+    },
+    {
+      "session": "wx-basic",
+      "q": "skill_pair_visible",
+      "noul": 0.6
+    },
+    {
+      "session": "wx-chain",
+      "q": "skill_pair_visible",
+      "noul": 0.61
+    },
+    {
+      "session": "wx-boss",
+      "q": "skill_pair_visible",
+      "noul": 0.63
+    }
+  ],
+  "gate": "暂不能进入微信最终验证（完整验收未齐）"
+}

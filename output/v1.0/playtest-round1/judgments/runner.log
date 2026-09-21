@@ -1,0 +1,17 @@
+RUN web375-basic
+RUN web375-chain
+RUN web375-pierce
+RUN web375-boss
+RUN web375-death-meta
+RUN web430-basic
+RUN web430-chain
+RUN web430-pierce
+RUN web430-boss
+RUN web430-death-meta
+RUN wx-basic
+RUN wx-chain
+RUN wx-pierce
+RUN wx-boss
+RUN wx-death-meta
+SUMMARY {"fuse": 0.093, "swipe": 1.995, "explode": 0.151, "pair": 0.567, "stack": 0.097, "pick": 0.641, "diff": 1.653, "replay": 1.742, "meta": 0.187, "hud": 0.25, "ui": 0.522}
+DEFECTS 133 UNCERTAIN 11

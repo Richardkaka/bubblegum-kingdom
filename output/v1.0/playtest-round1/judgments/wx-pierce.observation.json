@@ -1,0 +1,35 @@
+{
+  "session": {
+    "device": "390x844",
+    "seed": "n/a-wechat",
+    "build_commit": "8c024db",
+    "build": "simulator",
+    "mode": "pierce",
+    "id": "wx-pierce"
+  },
+  "numbers": {
+    "fuse_ms": 2000,
+    "place_to_explosion_ms": null,
+    "fps_avg": null,
+    "layer_reached": 0,
+    "died_at": null,
+    "kill_count": 0,
+    "bombs": 0,
+    "layers": 0,
+    "cleared": false,
+    "safe_area": null
+  },
+  "skills_taken": [],
+  "pairs": {
+    "before_skill": "—",
+    "after_skill": "pierce"
+  },
+  "player_quote": "微信模拟器自动化（无真人玩家原话）",
+  "ui_text": [
+    "(未OCR)"
+  ],
+  "anomalies": [
+    "safeArea 未在日志出现"
+  ],
+  "console_excerpt": "mulator_console: --project\",\n  \"source\": \"input\",\n  \"missing\": [\n    \"--project\"\n  ],\n  \"reason\": \"missing_required\",\n  \"tool\": \"get_simulator_console\",\n  \"clientName\": \"mimocode\",\n  \"suggestions\": \"查看该工具完整参数, wechatide -c mimocode get_simulator_console -h\\n示例调用, wechatide -c mimocode get_simulator_console --project <project> --command <command>\"\n}\n{\n  \"ok\": false,\n  \"errorType\": \"INPUT_ERROR\",\n  \"message\": \"missing required arguments for get_simulator_console: --project\",\n  \"source\": \"input\",\n  \"missing\": [\n    \"--project\"\n  ],\n  \"reason\": \"missing_required\",\n  \"tool\": \"get_simulator_console\",\n  \"clientName\": \"mimocode\",\n  \"suggestions\": \"查看该工具完整参数, wechatide -c mimocode get_simulator_console -h\\n示例调用, wechatide -c mimocode get_simulator_console --project <project> --command <command>\"\n}\n"
+}
