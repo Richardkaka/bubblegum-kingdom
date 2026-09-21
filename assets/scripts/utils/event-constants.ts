@@ -43,6 +43,12 @@ export const EVT_BOMB_CHAIN_TRIGGERED = 'bomb:chain_triggered';
 /** 敌人被击杀 (参数: { enemyId }) */
 export const EVT_ENEMY_KILLED = 'enemy:killed';
 
+// ==================== v1.0 流程 ====================
+export const EVT_FLOW_STATE_CHANGED = 'flow:state_changed';
+export const EVT_RUN_SETTLED = 'flow:run_settled';
+export const EVT_SKILL_CHOICES = 'flow:skill_choices';
+export const EVT_META_CHANGED = 'meta:changed';
+
 /** 所有事件名常量数组 (供类型检查 / 调试遍历) */
 export const ALL_EVENTS = [
   EVT_INPUT_DIRECTION_CHANGED,
@@ -56,6 +62,10 @@ export const ALL_EVENTS = [
   EVT_BOMB_EXPLODED,
   EVT_BOMB_CHAIN_TRIGGERED,
   EVT_ENEMY_KILLED,
+  EVT_FLOW_STATE_CHANGED,
+  EVT_RUN_SETTLED,
+  EVT_SKILL_CHOICES,
+  EVT_META_CHANGED,
 ] as const;
 
 /** 事件名联合类型 (编译期检查) */

@@ -5,7 +5,7 @@
     "invincibleDuration": 1.0,
     "startCol": 3,
     "startRow": 3,
-    "cellPixelSize": 48,
+    "cellPixelSize": 87,
     "bombCooldown": 0.3,
     "maxBombs": 1,
     "bombRange": 2,

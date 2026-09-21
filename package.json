@@ -1,24 +1,27 @@
 {
-    "name": "bubblegum-kingdom",
-    "type": "3d",
-    "version": "unknow",
-    "uuid": "d06dd0a2-2dc2-4808-916d-8344572efc9d",
-    "creator": {
-        "version": "3.8.8",
-        "registry": {
-            "remote": {}
-        },
-        "dependencies": {
-            "localization-editor": "1.0.4"
-        }
-    },
-    "scripts": {
-        "tsc": "tsc --noEmit"
-    },
-    "devDependencies": {
-        "@types/jest": "^30.0.0",
-        "jest": "^30.4.2",
-        "ts-jest": "^29.4.12",
-        "typescript": "^5.4.5"
+  "name": "bubblegum-kingdom",
+  "type": "3d",
+  "version": "1.0.0-candidate",
+  "uuid": "d06dd0a2-2dc2-4808-916d-8344572efc9d",
+  "creator": {
+    "version": "3.8.8",
+    "registry": { "remote": {} },
+    "dependencies": {
+      "localization-editor": "1.0.4"
     }
+  },
+  "scripts": {
+    "tsc": "tsc --noEmit",
+    "test": "jest --runInBand",
+    "test:watch": "jest --watch",
+    "build:web": "/Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/MacOS/CocosCreator --project . --build \"configPath=./build-config.web-mobile.json\"",
+    "build:wechat": "/Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/MacOS/CocosCreator --project . --build \"configPath=./build-config.json\" && ./fix-wechat-build.sh",
+    "serve:web": "python3 -m http.server 8788 --directory build/web-mobile"
+  },
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "jest": "^30.4.2",
+    "ts-jest": "^29.4.12",
+    "typescript": "^5.4.5"
+  }
 }

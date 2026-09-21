@@ -67,6 +67,16 @@ export interface BombConfig {
   chainDelay: number;
 }
 
+/** 默认炸弹参数（与 assets/resources/config/bomb-config.json 对齐；配置加载失败时的回退） */
+export const DEFAULT_BOMB_CONFIG: BombConfig = {
+  fuseTime: 2.0,
+  baseRange: 2,
+  baseDamage: 1,
+  maxBombs: 1,
+  placeCooldown: 0.3,
+  chainDelay: 0.1,
+};
+
 /** 掉落概率表 (来自 drop-table.json) */
 export interface DropTable {
   /** 不掉落概率 */
