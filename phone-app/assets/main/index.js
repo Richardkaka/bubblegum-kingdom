@@ -1721,6 +1721,7 @@ System.register("chunks:///_virtual/FlowUI.ts", ['./rollupPluginModLoBabelHelper
             return _this._onHotspot(id);
           };
           n.on(Node.EventType.TOUCH_END, fire, this);
+          n.on(Node.EventType.TOUCH_START, fire, this);
           // 子 Label 会挡 hit-test，事件不一定冒泡到父节点 → 子节点也绑定
           n.children.forEach(function (ch) {
             var _ch$children;
@@ -2857,6 +2858,19 @@ System.register("chunks:///_virtual/GameScene.ts", ['./rollupPluginModLoBabelHel
               });
               this._battleActive = false;
               (_this$_director5 = this._director) == null || _this$_director5.onPlayerDied();
+              // 确保结算 UI 出现（防止 host 漏调）
+              if (this._director && this._director.ui && this._director.ui.mode !== 'settle') {
+                var _s = this._director.runController.settlement;
+                if (_s) this._director.ui.showSettlement({
+                  coins: _s.coins,
+                  layerCoins: _s.breakdown.layerCoins,
+                  killCoins: _s.breakdown.killCoins,
+                  bossCoins: _s.breakdown.bossCoins,
+                  hpCoins: _s.breakdown.hpCoins,
+                  cleared: false,
+                  deaths: 1
+                });
+              }
               return;
             }
           }
@@ -2882,6 +2896,19 @@ System.register("chunks:///_virtual/GameScene.ts", ['./rollupPluginModLoBabelHel
                   });
                   this._battleActive = false;
                   (_this$_director6 = this._director) == null || _this$_director6.onPlayerDied();
+                  // 确保结算 UI 出现（防止 host 漏调）
+                  if (this._director && this._director.ui && this._director.ui.mode !== 'settle') {
+                    var _s2 = this._director.runController.settlement;
+                    if (_s2) this._director.ui.showSettlement({
+                      coins: _s2.coins,
+                      layerCoins: _s2.breakdown.layerCoins,
+                      killCoins: _s2.breakdown.killCoins,
+                      bossCoins: _s2.breakdown.bossCoins,
+                      hpCoins: _s2.breakdown.hpCoins,
+                      cleared: false,
+                      deaths: 1
+                    });
+                  }
                   return;
                 }
               }
@@ -2918,6 +2945,19 @@ System.register("chunks:///_virtual/GameScene.ts", ['./rollupPluginModLoBabelHel
               });
               this._battleActive = false;
               (_this$_director4 = this._director) == null || _this$_director4.onPlayerDied();
+              // 确保结算 UI 出现（防止 host 漏调）
+              if (this._director && this._director.ui && this._director.ui.mode !== 'settle') {
+                var s = this._director.runController.settlement;
+                if (s) this._director.ui.showSettlement({
+                  coins: s.coins,
+                  layerCoins: s.breakdown.layerCoins,
+                  killCoins: s.breakdown.killCoins,
+                  bossCoins: s.breakdown.bossCoins,
+                  hpCoins: s.breakdown.hpCoins,
+                  cleared: false,
+                  deaths: 1
+                });
+              }
               return;
             }
           }
@@ -3633,6 +3673,19 @@ System.register("chunks:///_virtual/GameScene.ts", ['./rollupPluginModLoBabelHel
                   });
                   _this9._battleActive = false;
                   (_this9$_director = _this9._director) == null || _this9$_director.onPlayerDied();
+                  // 确保结算 UI 出现（防止 host 漏调）
+                  if (_this9._director && _this9._director.ui && _this9._director.ui.mode !== 'settle') {
+                    var s = _this9._director.runController.settlement;
+                    if (s) _this9._director.ui.showSettlement({
+                      coins: s.coins,
+                      layerCoins: s.breakdown.layerCoins,
+                      killCoins: s.breakdown.killCoins,
+                      bossCoins: s.breakdown.bossCoins,
+                      hpCoins: s.breakdown.hpCoins,
+                      cleared: false,
+                      deaths: 1
+                    });
+                  }
                   return;
                 }
               }
