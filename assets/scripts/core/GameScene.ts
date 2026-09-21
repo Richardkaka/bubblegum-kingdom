@@ -302,6 +302,8 @@ export class GameScene extends Component {
     }
   }
 
+  e2eLastExplosionCells: string[] = [];
+
   /** e2e：在指定格放弹 */
   e2eBombAt(col: number, row: number): boolean {
     if (!this._bombSystem) return false;
@@ -315,6 +317,8 @@ export class GameScene extends Component {
         for (const ex of tick.explosions) {
           this._applyExplosionToEnemies(ex);
           this._dispatchExplosion(ex);
+          this.e2eLastExplosionCells = ex.damagedCells.map((d) => `${d.col},${d.row}`);
+          console.log(`[GameScene] explosion cells n=${this.e2eLastExplosionCells.length} src=${ex.sourceCol},${ex.sourceRow} cells=${this.e2eLastExplosionCells.join('|')}`);
         }
         this._syncEnemyNodes();
         this._checkLayerProgress();
