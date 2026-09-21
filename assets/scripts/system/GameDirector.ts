@@ -8,7 +8,7 @@ import { SaveSystem, SaveData, MemoryStorage } from '../system/SaveSystem';
 import { Analytics } from '../system/Analytics';
 import { AudioManager, NullAudioPlayer } from '../system/AudioManager';
 import { createPlatformAdapter, PlatformAdapter } from '../system/PlatformAdapter';
-import { rollSkillChoices, computeSkillEffects } from '../system/SkillSystem';
+import { rollSkillChoices, computeSkillEffects, findSkillDef, applySkillChoice } from '../system/SkillSystem';
 import { listUpgradeOffers, applyUpgrade, defaultMetaConfig, upgradeCost } from '../system/MetaProgression';
 import { Rng } from '../system/Rng';
 import { PlayerConfig } from '../core/PlayerController';
@@ -36,7 +36,13 @@ const DEFAULT_LEVEL_CONFIG: LevelConfigFile = {
   ],
 };
 
-const DEFAULT_ECONOMY = { coinPerLayer: 10, coinPerKill: 3, bossBonus: 50, coinPerHpLeft: 5 };
+const DEFAULT_ECONOMY = {
+  coinPerLayer: 10,
+  coinPerKill: 3,
+  bossBonus: 50,
+  coinPerHpLeft: 5,
+  dropRateByLayer: [0.3, 0.25, 0.22, 0.2, 0.18, 0],
+};
 
 export interface DirectorHost {
   onLevelLoaded(level: GeneratedLevel): void;
@@ -47,6 +53,8 @@ export interface DirectorHost {
   setSave(s: SaveData): void;
   /** 可选：下发 14 号技能效果（爆炸管线用） */
   applySkillEffects?(fx: import('./SkillSystem').SkillEffects): void;
+  /** 可选：按层更新掉落概率（economy.dropRateByLayer） */
+  setDropTable?(drop: { none: number; item: number; coin: number }): void;
 }
 
 export class GameDirector {
@@ -60,6 +68,7 @@ export class GameDirector {
   private _host: DirectorHost;
   private _levelConfig: LevelConfigFile;
   private _metaCfg = defaultMetaConfig();
+  private _economy = { coinPerLayer: 10, coinPerKill: 3, bossBonus: 50, coinPerHpLeft: 5, dropRateByLayer: [0.3, 0.25, 0.22, 0.2, 0.18, 0] };
   private _lastSettleApplied = false;
 
   constructor(host: DirectorHost, viewW: number, viewH: number, parentNode: import('cc').Node) {
@@ -159,6 +168,7 @@ export class GameDirector {
     this._host.onRunStarted(resolved.player, resolved.bomb);
     this._host.applySkillEffects?.(skillFx);
     const level = this.runController.level;
+    this._syncDropForLayer(run.layerIndex);
     if (level) this._host.onLevelLoaded(level);
     console.log(`[Director] run_start id=${this.runController.runId} seed=${seed} layer=${run.layerIndex}`);
     return true;
@@ -208,11 +218,43 @@ export class GameDirector {
       const run = this.runController.run;
       if (run) this.runController.loadLayer(run.layerIndex + 1);
     }
-    // Q-SK-01：选技/进层后立刻按最新 skills+meta 重算战斗配置
     this.applyRunBuildToHost();
+    this._syncDropForLayer(this.runController.run?.layerIndex ?? 0);
     const level = this.runController.level;
     this._ui?.hide();
     if (level) this._host.onLevelLoaded(level);
+  }
+
+  private _syncDropForLayer(layerIndex: number): void {
+    const rates = this._economy.dropRateByLayer;
+    const item = rates[Math.min(layerIndex, rates.length - 1)] ?? 0.2;
+    const coin = 0.15;
+    const none = Math.max(0, 1 - item - coin);
+    this._host.setDropTable?.({ none, item, coin });
+  }
+
+  /** Q-WD-02：踩格拾取 */
+  applyPickup(itemId: string): void {
+    const run = this.runController.run;
+    if (!run) return;
+    if (itemId === 'coin') {
+      run.runCoins += 1;
+      return;
+    }
+    const map: Record<string, string> = {
+      item_range_up: 'strawberry',
+      item_bomb_up: 'poprocks',
+      item_speed_up: 'mint',
+      item_damage_up: 'caramel',
+      item_heart: 'lollipop',
+    };
+    const skillId = map[itemId];
+    if (!skillId) return;
+    const def = findSkillDef(skillId);
+    if (!def) return;
+    run.skills = applySkillChoice(run.skills, def);
+    this.analytics.track('skill_chosen', this.runController.runId || 'run', { skillId, source: 'pickup' }, `p_${itemId}_${String(run.skills[skillId])}`);
+    this.applyRunBuildToHost();
   }
 
   /** 把 run.skills + save.meta 合并进 host 的 player/bomb 配置 */

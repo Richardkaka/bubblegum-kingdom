@@ -455,3 +455,33 @@ describe('14号下限', () => {
     expect(cfg.bomb.placeCooldown).toBeGreaterThanOrEqual(0.1);
   });
 });
+
+describe('BossP2无敌与掉落/出口', () => {
+  test('P2 无敌帧内不再扣血', () => {
+    const e = createEnemyState({ id: 'b', kind: 'boss', col: 1, row: 1, hp: 3, moveSpeed: 2, damage: 2 }, 102);
+    let boss = { ...e, phase: 2 as 1 | 2, invulnRemaining: 0.5 };
+    const blocked = applyDamageToEnemy(boss, 1);
+    expect(blocked.hp).toBe(3);
+    boss = { ...boss, invulnRemaining: 0 };
+    const hit = applyDamageToEnemy(boss, 1);
+    expect(hit.hp).toBe(2);
+  });
+  test('spawnExit 只落在可达格', () => {
+    const lv = generateLevel('exit-seed', 0, {
+      startCol: 3, startRow: 9,
+      enemyBase: {
+        patrol: { hp: 1, speed: 2, damage: 1 },
+        chase: { hp: 2, speed: 2.5, damage: 1 },
+        ranged: { hp: 1, speed: 1.5, damage: 1 },
+        boss: { hp: 8, speed: 2, damage: 2 },
+      },
+      layers: [{ layerIndex: 0, wallDensity: 0.25, breakableCount: 14, enemies: [{ kind: 'patrol', count: 1 }], hpMult: 1, speedMult: 0, damage: 1, isBossLayer: false }],
+    });
+    const grid = new GridSystem({ width: 7, height: 12, cellPixelSize: 102 });
+    applyLevelToGrid(grid, lv);
+    const spot = spawnExit(grid, new Rng(9), lv.startCol, lv.startRow);
+    expect(spot).not.toBeNull();
+    const reach = reachableCells(grid, lv.startCol, lv.startRow);
+    if (spot) expect(reach.has(`${spot.col}_${spot.row}`)).toBe(true);
+  });
+});
