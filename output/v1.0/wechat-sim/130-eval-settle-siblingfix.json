@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "tool": "automation_evaluate",
+  "clientName": "mimocode",
+  "result": {
+    "success": true,
+    "result": {
+      "err": "no scene"
+    }
+  }
+}

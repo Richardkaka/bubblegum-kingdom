@@ -1,0 +1,73 @@
+{
+  "state": {
+    "branch": "mimo/v1.0-day-20260921",
+    "date": "2026-09-21",
+    "fix": "FlowUI 每次 _render 将 root 抬到 Canvas 最后 sibling，修复结算/成长被 Grid/HUD/Tutorial 盖住",
+    "code": "assets/scripts/ui/FlowUI.ts",
+    "tests": "tsc OK; jest 5 suites / 138 tests OK",
+    "builds": {
+      "web-mobile/index.html": "68c6aa425fdddf232d1987443401e8d6bb1aef749a755f5062c2493539dc016a",
+      "wechatgame/game.json": "1dd04f420ea6cf6ca35093d88bda0fa9a3b266f033104809bc46cac3126164fb",
+      "archive": "output/v1.0/builds-archive/20260921/SHA256SUMS.txt",
+      "note": "日更枝从当前工程重跑 web-mobile + wechatgame 构建；fix-wechat-build.sh 已执行"
+    },
+    "web_evidence": {
+      "430_settle_visible": "output/v1.0/e2e-evidence/day-20260921/web430-settle-fixed.png 本局结束/层数奖励+10/确认并进入成长",
+      "430_meta_visible": "web430-meta-fixed.png 局外成长 金币/升级/返回主菜单",
+      "430_growth": "confirm 后 e2e_buyAndRestart → player.hp=5 maxHp=5（meta.hpLevel↑）",
+      "375": "web375-settle-fixed 尝试中；配置未就绪时 startRun 失败需重试"
+    },
+    "wechat_eval": {
+      "entry": "GameGlobal.__gameContextWindow.cc → GameScene._director",
+      "settle": "mode=settle SETTLEMENT coins=10 layerCoins=10 (116-eval-settle.json)",
+      "meta": "mode=meta META_SHOP meta.hpLevel=2 rangeLevel=1 (121-eval-meta.json)",
+      "growth": "buy hpLevel → hpLevel=3 player.hp=6 bomb.baseRange=3 (122-eval-growth.json)",
+      "screenshot": "simulator_screenshot 缓冲常与 UI 状态不同步；以 evaluate JSON 数字链为准"
+    },
+    "player_quote": "自动化样本（evaluate/playwright），无真人试玩原话",
+    "release_doc": "11-发布清单仍须写：暂不能进入微信最终验证"
+  },
+  "model": "jev-latest",
+  "questions": {
+    "settle_panel_visible": {
+      "type": "noul",
+      "instructions": "正式构建中结算面板是否已可见？依据 web430-settle-fixed.png 与 FlowUI sibling 修复。",
+      "criteria": {
+        "true": "Web 截图出现「本局结束/进入成长」且修复已进构建",
+        "false": "仍只见战斗棋盘或无截图"
+      }
+    },
+    "core_loop_numbers": {
+      "type": "noul",
+      "instructions": "结算→成长→重开属性变强是否有数字链？依据 web hp=5 与微信 evaluate hp6/range3。",
+      "criteria": {
+        "true": "两侧至少有一侧完整数字且方向正确",
+        "false": "仅有 UI 无属性变化"
+      }
+    },
+    "day_progress": {
+      "type": "score",
+      "instructions": "整体进度 0-4：0骨架 1局部可玩 2核心闭环可验 3接近候选 4可发布",
+      "criteria": ["0骨架", "1局部可玩", "2核心闭环可验", "3接近候选", "4可发布"]
+    },
+    "release": {
+      "type": "noul",
+      "instructions": "可否写进入微信最终验证？",
+      "criteria": {
+        "true": "门禁全绿（含真人双尺寸+微信完整验收）",
+        "false": "仍缺人类试玩/微信视觉验收/正式音频等"
+      }
+    },
+    "next_focus": {
+      "type": "choice",
+      "instructions": "下一步最优先？",
+      "criteria": {
+        "human_playtest": "真人双尺寸试玩原话",
+        "wechat_visual": "微信端稳定结算截图串",
+        "audio_wav": "正式音频素材",
+        "fuse_decision": "引信口径产品拍板",
+        "merge_main": "合入 main 并 push"
+      }
+    }
+  }
+}

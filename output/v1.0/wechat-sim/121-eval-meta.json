@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "tool": "automation_evaluate",
+  "clientName": "mimocode",
+  "result": {
+    "success": true,
+    "result": {
+      "mode": "meta",
+      "state": "BOOT",
+      "saveCoins": 70,
+      "meta": {
+        "hpLevel": 2,
+        "speedLevel": 0,
+        "maxBombLevel": 0,
+        "rangeLevel": 1
+      }
+    }
+  }
+}

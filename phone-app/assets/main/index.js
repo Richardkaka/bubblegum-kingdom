@@ -1648,6 +1648,12 @@ System.register("chunks:///_virtual/FlowUI.ts", ['./rollupPluginModLoBabelHelper
         };
         _proto._render = function _render() {
           if (this._root === null) return;
+          // 战斗节点（Grid/HUD/Tutorial 等）在开局后追加，会盖住早期创建的 FlowUI；
+          // 每次重绘都把自己抬到 Canvas 最上层。
+          try {
+            var p = this._root.parent;
+            if (p) this._root.setSiblingIndex(Math.max(0, p.children.length - 1));
+          } catch (_unused) {/* ignore */}
           this._clear();
           if (this._mode === 'hidden') return;
 
