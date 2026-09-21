@@ -8,6 +8,7 @@ import { SaveSystem, SaveData, MemoryStorage } from '../system/SaveSystem';
 import { Analytics } from '../system/Analytics';
 import { AudioManager, NullAudioPlayer } from '../system/AudioManager';
 import { createPlatformAdapter, PlatformAdapter } from '../system/PlatformAdapter';
+import { getSafeInsets } from './wx-bridge';
 import { rollSkillChoices, computeSkillEffects, findSkillDef, applySkillChoice } from '../system/SkillSystem';
 import { listUpgradeOffers, applyUpgrade, defaultMetaConfig, upgradeCost } from '../system/MetaProgression';
 import { Rng } from '../system/Rng';
@@ -135,8 +136,25 @@ export class GameDirector {
     this.showMenu();
   }
 
+  /** e2e：固定 seed 开局（?seed= 或显式传入） */
+  startRunWithSeed(seed: number | string): boolean {
+    return this._startRun(seed);
+  }
+
   startNewRun(): boolean {
-    const seed = new Rng(String(Date.now())).int(1, 1e9);
+    let seed: number | string = new Rng(String(Date.now())).int(1, 1e9);
+    try {
+      const m = /[?&]seed=([^&]+)/.exec(globalThis.location?.search ?? '');
+      if (m && m[1]) seed = decodeURIComponent(m[1]);
+    } catch { /* ignore */ }
+    return this._startRun(seed);
+  }
+
+  private _startRun(seed: number | string): boolean {
+    const st = this.runController.sm.state;
+    if (st === 'BATTLE' || st === 'SKILL_PICK' || st === 'LAYER_TRANSITION') {
+      this.backToMenu();
+    }
     const ok = this.runController.startNewRun(seed);
     if (!ok) return false;
     this._lastSettleApplied = false;
@@ -170,7 +188,9 @@ export class GameDirector {
     const level = this.runController.level;
     this._syncDropForLayer(run.layerIndex);
     if (level) this._host.onLevelLoaded(level);
-    console.log(`[Director] run_start id=${this.runController.runId} seed=${seed} layer=${run.layerIndex}`);
+    const ins = getSafeInsets();
+    console.log(`[Director] run_start id=${this.runController.runId} seed=${seed} layer=${run.layerIndex} safe=${JSON.stringify(ins)}`);
+    console.log(`[Audio] settings=${JSON.stringify(this.audio.settings)} log_n=${this.audio.triggerLog.length}`);
     return true;
   }
 
