@@ -97,6 +97,11 @@ import {
   CELL as VIS_CELL,
   GRID_W as VIS_GRID_W,
   GRID_HALF as VIS_GRID_HALF,
+  GRID_HALF_Y as VIS_GRID_HALF_Y,
+  GRID_COLS as VIS_COLS,
+  GRID_ROWS as VIS_ROWS,
+  gridCenterY as themeGridCenterY,
+  BOARD_PAD_Y,
   BOMB_BTN as VIS_BOMB_BTN,
   BOMB_BTN_MARGIN as VIS_BOMB_MARGIN,
   SAFE_BOTTOM,
@@ -443,7 +448,7 @@ export class GameScene extends Component {
   }
 
   private _onLevelLoaded(level: GeneratedLevel): void {
-    this._grid = new GridSystem({ width: 7, height: 7, cellPixelSize: VIS_CELL });
+    this._grid = new GridSystem({ width: VIS_COLS, height: VIS_ROWS, cellPixelSize: VIS_CELL });
     applyLevelToGrid(this._grid, level);
     this._levelSeedShown = `${String(level.seed)}:L${level.layerIndex}:${level.layerSeed}`;
     this._layerClearedNotified = false;
@@ -544,7 +549,7 @@ export class GameScene extends Component {
         }
         continue;
       }
-      n.setPosition(e.pixelX - VIS_GRID_HALF, VIS_GRID_HALF - e.pixelY, 4);
+      n.setPosition(e.pixelX - VIS_GRID_HALF, VIS_GRID_HALF_Y - e.pixelY, 4);
     }
   }
 
@@ -625,7 +630,7 @@ export class GameScene extends Component {
     this._createBackground(W, H);
 
     // v0.3: 用 initV03Map (含可破坏墙) 而非 v0.2 的 initV02Map
-    this._grid = new GridSystem({ width: 7, height: 7, cellPixelSize: VIS_CELL });
+    this._grid = new GridSystem({ width: VIS_COLS, height: VIS_ROWS, cellPixelSize: VIS_CELL });
     this._grid.initV03Map(this._playerState.gridCol, this._playerState.gridRow);
 
     this._createGridNodes();
@@ -659,7 +664,7 @@ export class GameScene extends Component {
     const gridRoot = new Node('GridRoot');
     setNodeSize(gridRoot, VIS_GRID_W, VIS_GRID_W);
     // 棋盘中心：紧贴 HUD 下沿展开，宽度 85% 屏宽
-    const gridCy = (DESIGN_H / 2 - SAFE_TOP - HUD_H - 16) - VIS_GRID_W / 2;
+    const gridCy = themeGridCenterY();
     gridRoot.setPosition(0, gridCy, 0);
     this.node.addChild(gridRoot);
     this._gridRoot = gridRoot;
@@ -679,7 +684,7 @@ export class GameScene extends Component {
     setNodeSize(tileNode, VIS_CELL, VIS_CELL);
     // 网格根锚点 0.5，格子本地：左上原点
     tileNode.setPosition(
-      new Vec3(c * VIS_CELL - VIS_GRID_HALF + VIS_CELL / 2, VIS_GRID_HALF - r * VIS_CELL - VIS_CELL / 2, 0),
+      new Vec3(c * VIS_CELL - VIS_GRID_HALF + VIS_CELL / 2, VIS_GRID_HALF_Y - r * VIS_CELL - VIS_CELL / 2, 0),
     );
     const gfx = tileNode.addComponent(Graphics);
     // paintTile 使用左下原点 rect(0,0) — 为中心锚点改为画在 -CELL/2
@@ -762,8 +767,8 @@ export class GameScene extends Component {
     const half = VIS_GRID_HALF;
     this._playerNode.setPosition(
       new Vec3(
-        this._playerState.pixelX - half,
-        half - this._playerState.pixelY,
+        this._playerState.pixelX - VIS_GRID_HALF,
+        VIS_GRID_HALF_Y - this._playerState.pixelY,
         5,
       ),
     );
@@ -827,7 +832,7 @@ export class GameScene extends Component {
     this._hudLabels = [];
     const n = new Node('HUD');
     setNodeSize(n, DESIGN_W, HUD_H + 20);
-    n.setPosition(0, DESIGN_H / 2 - SAFE_TOP - HUD_H / 2, 12);
+    n.setPosition(0, DESIGN_H / 2 - SAFE_TOP - HUD_H / 2, 20);
     const g = n.addComponent(Graphics);
     this.node.addChild(n);
     this._hudNode = n;
@@ -956,7 +961,7 @@ export class GameScene extends Component {
       paintEnemy(gfx, e.kind, sway, dying);
       const n = this._enemyNodes.get(e.id);
       if (n && this._gridRoot) {
-        n.setPosition(e.pixelX - VIS_GRID_HALF, VIS_GRID_HALF - e.pixelY, 4);
+        n.setPosition(e.pixelX - VIS_GRID_HALF, VIS_GRID_HALF_Y - e.pixelY, 4);
       }
     }
     // 炸弹视觉
@@ -966,8 +971,8 @@ export class GameScene extends Component {
       const n = this._bombNodeMap.get(key);
       if (n && this._gridRoot) {
         const half = VIS_GRID_HALF;
-        n.setPosition(b.col * this._grid.cellPixelSize + this._grid.cellPixelSize / 2 - half,
-          half - (b.row * this._grid.cellPixelSize + this._grid.cellPixelSize / 2), 6);
+        n.setPosition(b.col * this._grid.cellPixelSize + this._grid.cellPixelSize / 2 - VIS_GRID_HALF,
+          VIS_GRID_HALF_Y - (b.row * this._grid.cellPixelSize + this._grid.cellPixelSize / 2), 6);
       }
       if (gfx) {
         gfx.clear();
@@ -1058,10 +1063,9 @@ export class GameScene extends Component {
     if (this._bombMarkers.has(key)) return;
     const marker = new Node(`BombMarker_${col}_${row}`);
     setNodeSize(marker, VIS_CELL, VIS_CELL);
-    const half = VIS_GRID_HALF;
     const px = col * VIS_CELL + VIS_CELL / 2;
     const py = row * VIS_CELL + VIS_CELL / 2;
-    marker.setPosition(px - half, half - py, 6);
+    marker.setPosition(px - VIS_GRID_HALF, VIS_GRID_HALF_Y - py, 6);
     const g = marker.addComponent(Graphics);
     paintBomb(g, 0);
     this._gridRoot.addChild(marker);

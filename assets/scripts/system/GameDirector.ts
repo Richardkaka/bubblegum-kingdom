@@ -18,20 +18,21 @@ import { FlowUI, SkillChoiceView, SettleView, MetaOfferView } from '../ui/FlowUI
 
 const DEFAULT_LEVEL_CONFIG: LevelConfigFile = {
   startCol: 3,
-  startRow: 3,
+  startRow: 9,
   enemyBase: {
     patrol: { hp: 1, speed: 2, damage: 1 },
     chase: { hp: 2, speed: 2.5, damage: 1 },
     ranged: { hp: 1, speed: 1.5, damage: 1 },
     boss: { hp: 8, speed: 2, damage: 2 },
   },
+  // 18号§3：面积×1.71 后敌人数上浮，L1 仍 1 敌教学
   layers: [
-    { layerIndex: 0, wallDensity: 0.25, breakableCount: 6, enemies: [{ kind: 'patrol', count: 1 }], hpMult: 1, speedMult: 0, damage: 1, isBossLayer: false },
-    { layerIndex: 1, wallDensity: 0.3, breakableCount: 7, enemies: [{ kind: 'patrol', count: 2 }], hpMult: 1, speedMult: 1, damage: 1, isBossLayer: false },
-    { layerIndex: 2, wallDensity: 0.35, breakableCount: 8, enemies: [{ kind: 'patrol', count: 2 }, { kind: 'chase', count: 1 }], hpMult: 1.2, speedMult: 1, damage: 1, isBossLayer: false },
-    { layerIndex: 3, wallDensity: 0.38, breakableCount: 8, enemies: [{ kind: 'patrol', count: 2 }, { kind: 'chase', count: 1 }, { kind: 'ranged', count: 1 }], hpMult: 1.5, speedMult: 1.2, damage: 1, isBossLayer: false },
-    { layerIndex: 4, wallDensity: 0.4, breakableCount: 9, enemies: [{ kind: 'patrol', count: 2 }, { kind: 'chase', count: 1 }, { kind: 'ranged', count: 1 }], hpMult: 1.8, speedMult: 1.3, damage: 1, isBossLayer: false },
-    { layerIndex: 5, wallDensity: 0.3, breakableCount: 5, enemies: [{ kind: 'boss', count: 1 }], hpMult: 1, speedMult: 1.0, damage: 2, isBossLayer: true },
+    { layerIndex: 0, wallDensity: 0.25, breakableCount: 14, enemies: [{ kind: 'patrol', count: 1 }], hpMult: 1, speedMult: 0, damage: 1, isBossLayer: false },
+    { layerIndex: 1, wallDensity: 0.3, breakableCount: 18, enemies: [{ kind: 'patrol', count: 3 }], hpMult: 1, speedMult: 1, damage: 1, isBossLayer: false },
+    { layerIndex: 2, wallDensity: 0.35, breakableCount: 20, enemies: [{ kind: 'patrol', count: 3 }, { kind: 'chase', count: 2 }], hpMult: 1.2, speedMult: 1, damage: 1, isBossLayer: false },
+    { layerIndex: 3, wallDensity: 0.38, breakableCount: 22, enemies: [{ kind: 'patrol', count: 3 }, { kind: 'chase', count: 2 }, { kind: 'ranged', count: 1 }], hpMult: 1.5, speedMult: 1.2, damage: 1, isBossLayer: false },
+    { layerIndex: 4, wallDensity: 0.4, breakableCount: 24, enemies: [{ kind: 'patrol', count: 3 }, { kind: 'chase', count: 2 }, { kind: 'ranged', count: 2 }], hpMult: 1.8, speedMult: 1.3, damage: 1, isBossLayer: false },
+    { layerIndex: 5, wallDensity: 0.3, breakableCount: 12, enemies: [{ kind: 'boss', count: 1 }, { kind: 'patrol', count: 2 }], hpMult: 1, speedMult: 1, damage: 2, isBossLayer: true },
   ],
 };
 
@@ -138,7 +139,7 @@ export class GameDirector {
       invincibleDuration: 1,
       startCol: this._levelConfig.startCol,
       startRow: this._levelConfig.startRow,
-      cellPixelSize: 87,
+      cellPixelSize: 102,
       maxBombs: 1,
       bombRange: 2,
       bombDamage: 1,

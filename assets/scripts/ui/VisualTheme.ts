@@ -5,38 +5,53 @@
 
 import { Color, Graphics, Node, UITransform, Vec3 } from 'cc';
 import { Direction } from '../utils/direction';
+import {
+  DESIGN_W,
+  DESIGN_H,
+  GRID_COLS,
+  GRID_ROWS,
+  CELL,
+  GRID_W,
+  GRID_H,
+  GRID_HALF,
+  GRID_HALF_Y,
+  BOARD_PAD_Y,
+} from '../system/grid-layout';
 
-export const DESIGN_W = 720;
-export const DESIGN_H = 1280;
+export {
+  DESIGN_W,
+  DESIGN_H,
+  GRID_COLS,
+  GRID_ROWS,
+  CELL,
+  GRID_W,
+  GRID_H,
+  GRID_HALF,
+  GRID_HALF_Y,
+  BOARD_PAD_Y,
+};
 
-/** 顶部 HUD ≈ 12% 高度 */
-export const HUD_H = Math.round(DESIGN_H * 0.12); // 154
-/** 棋盘宽度 = 屏幕宽度 85% */
-export const BOARD_W = Math.round(DESIGN_W * 0.85); // 612
-export const CELL = Math.floor(BOARD_W / 7); // 87
-export const GRID_W = CELL * 7; // 609
-export const GRID_HALF = GRID_W / 2;
-/** 放弹按钮直径 ≥ 22% 屏宽 */
-export const BOMB_BTN = Math.round(DESIGN_W * 0.22); // 158
-export const BOMB_BTN_MARGIN = 28;
-/** 安全区底部留白 */
-export const SAFE_BOTTOM = 36;
-export const SAFE_TOP = 24;
+/** HUD 悬浮高度，半透明压在场上 */
+export const HUD_H = 88;
+export const BOMB_BTN = Math.round(DESIGN_W * 0.22);
+export const BOMB_BTN_MARGIN = 24;
+export const SAFE_BOTTOM = 22;
+export const SAFE_TOP = 22;
 
 export const C = {
-  bgTop: new Color(255, 224, 236, 255),      // #FFE0EC
-  bgBottom: new Color(255, 248, 231, 255),   // #FFF8E7
+  bgTop: new Color(255, 224, 236, 255),
+  bgBottom: new Color(255, 248, 231, 255),
   panel: new Color(255, 248, 231, 245),
-  hudBg: new Color(255, 236, 244, 255),
-  stroke: new Color(93, 58, 26, 255),        // #5D3A1A
+  hudBg: new Color(255, 236, 244, 180),
+  stroke: new Color(93, 58, 26, 255),
   text: new Color(93, 58, 26, 255),
   textSub: new Color(64, 64, 64, 255),
-  candyPink: new Color(255, 107, 157, 255),  // #FF6B9D
-  sky: new Color(77, 150, 255, 255),         // #4D96FF
+  candyPink: new Color(255, 107, 157, 255),
+  sky: new Color(77, 150, 255, 255),
   grape: new Color(155, 89, 182, 255),
-  lemon: new Color(255, 217, 61, 255),       // #FFD93D
-  berry: new Color(232, 67, 74, 255),        // #E8434A
-  mint: new Color(107, 203, 119, 255),       // #6BCB77
+  lemon: new Color(255, 217, 61, 255),
+  berry: new Color(232, 67, 74, 255),
+  mint: new Color(107, 203, 119, 255),
   cream: new Color(255, 248, 231, 255),
   floor: new Color(255, 250, 240, 255),
   floorAlt: new Color(255, 242, 230, 255),
@@ -47,7 +62,7 @@ export const C = {
   exitGlow: new Color(107, 203, 119, 255),
   bombBody: new Color(40, 40, 55, 255),
   fuse: new Color(243, 156, 18, 255),
-  playerBody: new Color(94, 199, 160, 255),  // 薄荷蓝绿
+  playerBody: new Color(94, 199, 160, 255),
   playerCloth: new Color(74, 144, 217, 255),
   enemyBody: new Color(180, 230, 80, 255),
   eyeWhite: new Color(255, 255, 255, 255),
@@ -61,27 +76,24 @@ export const C = {
   tutorialBg: new Color(40, 30, 40, 140),
 };
 
+/** 棋盘顶边 y（Cocos 中心原点）— 顶/底各留 BOARD_PAD_Y，整场铺满安全区 */
 export function gridOriginTopY(): number {
-  // 设计稿坐标系：y 向下为正时棋盘顶边；Cocos 中心原点下棋盘顶边 y = 下式
-  return DESIGN_H / 2 - SAFE_TOP - HUD_H - 16;
+  return DESIGN_H / 2 - BOARD_PAD_Y;
 }
 
 export function gridCenterY(): number {
-  // Cocos Canvas 中心原点：棋盘中心 y
-  return gridOriginTopY() - GRID_W / 2;
+  return gridOriginTopY() - GRID_HALF_Y;
 }
 
 export function gridCenterX(): number {
-  return 0; // 设计稿中心
+  return 0;
 }
 
 /** 格中心 → 世界（Canvas 中心原点） */
 export function cellToWorld(col: number, row: number): { x: number; y: number } {
-  const left = gridCenterX() - GRID_HALF;
-  const top = gridOriginTopY();
   return {
-    x: left + col * CELL + CELL / 2,
-    y: top - row * CELL - CELL / 2,
+    x: gridCenterX() - GRID_HALF + col * CELL + CELL / 2,
+    y: gridCenterY() + GRID_HALF_Y - row * CELL - CELL / 2,
   };
 }
 
@@ -112,14 +124,15 @@ export function paintBackground(g: Graphics, w = DESIGN_W, h = DESIGN_H): void {
 }
 
 export function paintHudFrame(g: Graphics): void {
-  const yTop = DESIGN_H / 2 - SAFE_TOP;
+  // 悬浮半透明条，不占固定高度黑带
+  const yTop = DESIGN_H / 2 - SAFE_TOP - 4;
   const h = HUD_H;
-  g.fillColor = C.hudBg;
-  g.roundRect(-DESIGN_W / 2 + 8, yTop - h, DESIGN_W - 16, h - 8, 18);
+  g.fillColor = new Color(255, 236, 244, 150);
+  g.roundRect(-DESIGN_W / 2 + 8, yTop - h, DESIGN_W - 16, h - 6, 16);
   g.fill();
-  g.strokeColor = C.stroke;
-  g.lineWidth = 3;
-  g.roundRect(-DESIGN_W / 2 + 8, yTop - h, DESIGN_W - 16, h - 8, 18);
+  g.strokeColor = new Color(93, 58, 26, 120);
+  g.lineWidth = 2;
+  g.roundRect(-DESIGN_W / 2 + 8, yTop - h, DESIGN_W - 16, h - 6, 16);
   g.stroke();
 }
 

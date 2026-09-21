@@ -1,0 +1,15 @@
+{
+  "startCol": 3,
+  "startRow": 9,
+  "gridCols": 7,
+  "gridRows": 12,
+  "note": "D16 7x12 竖长场；墙密度/敌人数见 enemy-level-config（18号§3）",
+  "layers": [
+    { "layerIndex": 0, "wallDensity": 0.25, "breakableRatio": 0.25, "enemyCount": 1, "isBossLayer": false },
+    { "layerIndex": 1, "wallDensity": 0.30, "breakableRatio": 0.30, "enemyCount": 3, "isBossLayer": false },
+    { "layerIndex": 2, "wallDensity": 0.35, "breakableRatio": 0.35, "enemyCount": 5, "isBossLayer": false },
+    { "layerIndex": 3, "wallDensity": 0.38, "breakableRatio": 0.38, "enemyCount": 6, "isBossLayer": false },
+    { "layerIndex": 4, "wallDensity": 0.40, "breakableRatio": 0.40, "enemyCount": 7, "isBossLayer": false },
+    { "layerIndex": 5, "wallDensity": 0.30, "breakableRatio": 0.30, "enemyCount": 3, "isBossLayer": true }
+  ]
+}

@@ -1,9 +1,10 @@
 /**
- * LevelGenerator.ts — 带 seed 的多层关卡生成 + 可达性兜底
+ * LevelGenerator.ts — 7列×12行 竖长关卡生成
  */
 
 import { CellType, GridSystem } from '../core/GridSystem';
 import { Rng, makeRunSeed } from './Rng';
+import { GRID_COLS, GRID_ROWS, CELL } from './grid-layout';
 
 export type EnemyKind = 'patrol' | 'chase' | 'ranged' | 'boss';
 
@@ -18,8 +19,8 @@ export interface EnemySpawn {
 }
 
 export interface LevelLayerConfig {
-  layerIndex: number; // 0-based
-  wallDensity: number; // 0-1 目标（相对候选）
+  layerIndex: number;
+  wallDensity: number;
   breakableCount: number;
   enemies: Array<{ kind: EnemyKind; count: number }>;
   hpMult: number;
@@ -44,12 +45,10 @@ export interface GeneratedLevel {
   startCol: number;
   startRow: number;
   isBossLayer: boolean;
-  /** 生成时是否经过兜底修复 */
   repaired: boolean;
   repairNotes: string[];
 }
 
-/** BFS 可达格 */
 export function reachableCells(grid: GridSystem, startCol: number, startRow: number): Set<string> {
   const seen = new Set<string>();
   if (!grid.isInBounds(startCol, startRow)) return seen;
@@ -57,21 +56,13 @@ export function reachableCells(grid: GridSystem, startCol: number, startRow: num
   seen.add(`${startCol}_${startRow}`);
   while (q.length) {
     const [c, r] = q.shift() as [number, number];
-    const dirs = [
-      [0, -1],
-      [0, 1],
-      [-1, 0],
-      [1, 0],
-    ];
-    for (const [dc, dr] of dirs) {
+    for (const [dc, dr] of [[0, -1], [0, 1], [-1, 0], [1, 0]] as Array<[number, number]>) {
       const nc = c + dc;
       const nr = r + dr;
       const key = `${nc}_${nr}`;
       if (seen.has(key)) continue;
-      if (!grid.isInBounds(nc, nr)) continue;
       const cell = grid.getCell(nc, nr);
       if (!cell) continue;
-      // 可破坏墙视为可炸开，从可达性角度玩家可以清出路径 → 将 BREAKABLE 也算可达
       if (cell.type === CellType.EMPTY || cell.type === CellType.EXIT || cell.type === CellType.BREAKABLE_WALL) {
         seen.add(key);
         q.push([nc, nr]);
@@ -107,13 +98,17 @@ export function generateLevel(
   const layerCfg = config.layers[Math.min(layerIndex, config.layers.length - 1)];
   const layerSeed = makeRunSeed(runSeed, layerIndex);
   const rng = new Rng(layerSeed);
-  const grid = new GridSystem();
-  const startCol = config.startCol;
-  const startRow = config.startRow;
+  const grid = new GridSystem({
+    width: GRID_COLS,
+    height: GRID_ROWS,
+    cellPixelSize: CELL,
+  });
+  const startCol = Math.min(config.startCol, GRID_COLS - 2);
+  const startRow = Math.min(config.startRow, GRID_ROWS - 2);
   const notes: string[] = [];
   let repaired = false;
 
-  // 骨架：边框 SOLID
+  // 边框 SOLID
   for (let i = 0; i < grid.width; i++) {
     grid.cells[0][i].type = CellType.SOLID_WALL;
     grid.cells[grid.height - 1][i].type = CellType.SOLID_WALL;
@@ -123,16 +118,15 @@ export function generateLevel(
     grid.cells[i][grid.width - 1].type = CellType.SOLID_WALL;
   }
 
-  // 内部棋盘墙（奇数行列棋盘格）——与 v0.2 类似但按层可调
-  for (let r = 1; r < grid.height - 1; r++) {
-    for (let c = 1; c < grid.width - 1; c++) {
-      if (c % 2 === 1 && r % 2 === 1) {
-        grid.cells[r][c].type = CellType.SOLID_WALL;
-      }
+  // 竖长场：不使用 7×7 棋盘格密墙，仅少量内柱（偶数列/偶数行稀疏）
+  for (let r = 2; r < grid.height - 2; r += 3) {
+    for (let c = 2; c < grid.width - 2; c += 3) {
+      if (Math.abs(c - startCol) <= 1 && Math.abs(r - startRow) <= 1) continue;
+      if (rng.chance(0.45)) grid.cells[r][c].type = CellType.SOLID_WALL;
     }
   }
 
-  // 起点 3x3 清空
+  // 出生点 3×3 清空
   for (let dr = -1; dr <= 1; dr++) {
     for (let dc = -1; dc <= 1; dc++) {
       const cell = grid.getCell(startCol + dc, startRow + dr);
@@ -140,24 +134,24 @@ export function generateLevel(
     }
   }
 
-  // 可破坏墙
-  const avoidWall = new Set<string>();
+  const avoid = new Set<string>();
   for (let dr = -1; dr <= 1; dr++) {
-    for (let dc = -1; dc <= 1; dc++) avoidWall.add(`${startCol + dc}_${startRow + dr}`);
+    for (let dc = -1; dc <= 1; dc++) avoid.add(`${startCol + dc}_${startRow + dr}`);
   }
-  const wallSpots = emptySpots(grid, rng, avoidWall);
-  const wallCount = Math.min(layerCfg.breakableCount, wallSpots.length);
+
+  // 可破坏墙：优先分布在上半场
+  const wallSpots = emptySpots(grid, rng, avoid).filter((p) => p.row < startRow);
+  // 7×12 面积 84：可破坏墙数量 = 配表 breakableCount，上限为候选格
+  const wallCount = Math.min(Math.max(layerCfg.breakableCount, 8), wallSpots.length);
   for (let i = 0; i < wallCount; i++) {
     const { col, row } = wallSpots[i];
     grid.cells[row][col].type = CellType.BREAKABLE_WALL;
   }
 
-  // 可达性检查
   const reach = reachableCells(grid, startCol, startRow);
-  if (reach.size < 9) {
+  if (reach.size < 12) {
     repaired = true;
     notes.push(`reach_small:${reach.size}`);
-    // 兜底：清空起点周围一圈可破坏墙
     for (const key of reach) {
       const [c, r] = key.split('_').map(Number);
       const cell = grid.getCell(c, r);
@@ -165,20 +159,16 @@ export function generateLevel(
     }
   }
 
-  // 敌人落点：可达空地，避开起点 3x3
-  const avoidEnemy = new Set<string>(avoidWall);
-  const enemySpots = emptySpots(grid, rng, avoidEnemy).filter((p) => reach.has(`${p.col}_${p.row}`));
-  if (enemySpots.length === 0) {
-    repaired = true;
-    notes.push('no_enemy_spot');
-  }
+  const enemySpots = emptySpots(grid, rng, avoid)
+    .filter((p) => reach.has(`${p.col}_${p.row}`))
+    .filter((p) => p.row <= startRow - 2 || layerCfg.isBossLayer);
 
   const enemies: EnemySpawn[] = [];
   let eid = 0;
   if (layerCfg.isBossLayer) {
-    const spot = enemySpots[0] ?? { col: startCol + 2, row: startRow + 2 };
+    const spot = enemySpots[0] ?? { col: startCol, row: 2 };
     const cell = grid.getCell(spot.col, spot.row);
-    if (cell && cell.type === CellType.BREAKABLE_WALL) cell.type = CellType.EMPTY;
+    if (cell && cell.type !== CellType.SOLID_WALL) cell.type = CellType.EMPTY;
     const base = config.enemyBase.boss;
     enemies.push({
       id: `boss_${layerIndex}`,
@@ -190,17 +180,20 @@ export function generateLevel(
       damage: layerCfg.damage,
     });
   } else {
-    // 首层教学：优先把巡逻敌人放在起点附近可达空地，便于放弹交互
     let pool = enemySpots;
     if (layerIndex === 0) {
-      const preferOrder: Array<[number, number]> = [
-        [3, 4], [3, 2], [2, 3], [4, 3], [3, 5], [5, 3], [1, 3],
+      // 教学：敌人放在玩家上方 2~3 格
+      const prefer: Array<[number, number]> = [
+        [startCol, startRow - 2],
+        [startCol, startRow - 3],
+        [startCol - 2, startRow - 2],
+        [startCol + 2, startRow - 2],
+        [startCol, startRow - 4],
       ];
       const forced: Array<{ col: number; row: number }> = [];
-      for (const [c, r] of preferOrder) {
+      for (const [c, r] of prefer) {
         const cell = grid.getCell(c, r);
-        if (!cell) continue;
-        if (cell.type === CellType.SOLID_WALL) continue;
+        if (!cell || cell.type === CellType.SOLID_WALL) continue;
         if (cell.type === CellType.BREAKABLE_WALL) cell.type = CellType.EMPTY;
         if (grid.isPassable(c, r)) forced.push({ col: c, row: r });
         if (forced.length >= 1) break;
@@ -225,18 +218,13 @@ export function generateLevel(
     }
   }
 
-  // 可达性最终保证：至少有非 SOLID 的可破坏/空地连通
   const finalReach = reachableCells(grid, startCol, startRow);
-  const hasOpenPath = finalReach.size >= 5;
-  if (!hasOpenPath) {
+  if (finalReach.size < 8) {
     repaired = true;
     notes.push('forced_open_corridor');
-    // 强制打通一条到右侧的走廊
-    for (let c = startCol; c < grid.width - 1; c++) {
+    for (let c = 1; c < grid.width - 1; c++) {
       const cell = grid.getCell(c, startRow);
-      if (cell && cell.type !== CellType.SOLID_WALL) {
-        cell.type = CellType.EMPTY;
-      }
+      if (cell && cell.type !== CellType.SOLID_WALL) cell.type = CellType.EMPTY;
     }
   }
 
@@ -254,7 +242,6 @@ export function generateLevel(
   };
 }
 
-/** 用 snapshot 重建 GridSystem（验证 seed 还原） */
 export function applyLevelToGrid(grid: GridSystem, level: GeneratedLevel): void {
   for (let r = 0; r < grid.height; r++) {
     for (let c = 0; c < grid.width; c++) {
@@ -268,8 +255,12 @@ export function applyLevelToGrid(grid: GridSystem, level: GeneratedLevel): void 
   }
 }
 
-/** 清敌后生成出口 */
-export function spawnExit(grid: GridSystem, rng: Rng, startCol: number, startRow: number): { col: number; row: number } | null {
+export function spawnExit(
+  grid: GridSystem,
+  rng: Rng,
+  startCol: number,
+  startRow: number,
+): { col: number; row: number } | null {
   const spots = emptySpots(grid, rng, new Set([`${startCol}_${startRow}`]));
   for (const s of spots) {
     if (grid.isPassable(s.col, s.row)) {
