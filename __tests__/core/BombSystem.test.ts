@@ -1,0 +1,436 @@
+/// <reference types="jest" />
+/**
+ * BombSystem.test.ts — 炸弹系统单元测试
+ *
+ * 覆盖范围 (对应 v0.3 开发任务 §五 验收标准):
+ * - 放弹三检查 (冷却 / 上限 / 可放置) — §3.5
+ * - 引信归零触发爆炸 — §2.3
+ * - 十字范围遇 SOLID_WALL 停 / BREAKABLE_WALL 加后停 / 中心必入 / 越界停 — §2.2
+ * - 范围内 BREAKABLE_WALL 被销毁 + 按 drop-table 掉落 — §2.3
+ * - 玩家被命中扣血 (didDmg=true) — §2.5
+ * - 玩家无敌中受击 (didDmg=false) — §2.5
+ * - 连锁引爆 (chainTriggered + chainDelay 应用) — §2.4
+ * - 防重复连锁 — §2.4
+ *
+ * 测试策略:
+ * - 范围测试用 newEmptyGrid() (全空,无墙) 让预期可精确算
+ * - 棋盘墙测试用 newGridWithMap() (v0.2 地图) 或手动放墙
+ * - 注入确定性 RNG 或常数 RNG,保证概率测试可重现
+ */
+
+import {
+  BombSystem,
+  BombConfig,
+  DropTable,
+} from '../../assets/scripts/core/BombSystem';
+import {
+  GridSystem,
+  CellType,
+} from '../../assets/scripts/core/GridSystem';
+import {
+  createPlayerState,
+  PlayerConfig,
+  PlayerState,
+} from '../../assets/scripts/core/PlayerController';
+
+// ==================== 测试工具 ====================
+
+/** 确定性 RNG (mulberry32) — 让概率测试可重现 */
+function makeRng(seed: number): () => number {
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const TEST_BOMB_CONFIG: BombConfig = {
+  fuseTime: 2.0,
+  baseRange: 2,
+  baseDamage: 1,
+  maxBombs: 1,
+  placeCooldown: 0.3,
+  chainDelay: 0.1,
+};
+
+const TEST_DROP_TABLE: DropTable = {
+  none: 0.65,
+  item: 0.20,
+  coin: 0.15,
+};
+// 区间: item = [0, 0.20), coin = [0.20, 0.35), none = [0.35, 1.0)
+
+const TEST_PLAYER_CONFIG: PlayerConfig = {
+  baseHp: 3,
+  moveSpeed: 4.0,
+  invincibleDuration: 1.0,
+  startCol: 3,
+  startRow: 3,
+  cellPixelSize: 48,
+};
+
+/** 纯空 7×7 网格 (用于范围测试) — 49 格全 EMPTY,无任何墙 */
+function newEmptyGrid(): GridSystem {
+  const g = new GridSystem();
+  for (let r = 0; r < g.height; r++) {
+    for (let c = 0; c < g.width; c++) {
+      g.cells[r][c].type = CellType.EMPTY;
+      g.cells[r][c].hasBomb = false;
+      g.cells[r][c].hasItem = false;
+      g.cells[r][c].itemId = null;
+    }
+  }
+  return g;
+}
+
+/** v0.2 地图 (边框 + 棋盘 8 墙 + 起点 3×3 空) — 用于受棋盘墙影响的测试 */
+function newGridWithMap(): GridSystem {
+  const g = new GridSystem();
+  g.initV02Map(3, 3);
+  return g;
+}
+
+function newPlayer(): PlayerState {
+  return createPlayerState(TEST_PLAYER_CONFIG);
+}
+
+// ==================== 测试组 ====================
+
+describe('BombSystem — 放弹三检查 (§3.5)', () => {
+  it('冷却中 (bombCooldownRemaining > 0) → 失败 reason=cooldown', () => {
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE);
+    const grid = newEmptyGrid();
+    const player = newPlayer();
+    const r1 = bs.place(3, 3, 'player', grid, player);
+    expect(r1.success).toBe(true);
+    const playerAfterPlace: PlayerState = { ...player, bombCooldownRemaining: 0.3 };
+    const r2 = bs.place(3, 3, 'player', grid, playerAfterPlace);
+    expect(r2.success).toBe(false);
+    expect(r2.failureReason).toBe('cooldown');
+  });
+
+  it('场上炸弹数达到 maxBombs → 失败 reason=max_reached', () => {
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE);
+    const grid = newEmptyGrid();
+    const r1 = bs.place(3, 3, 'player', grid, newPlayer());
+    expect(r1.success).toBe(true);
+    const r2 = bs.place(4, 3, 'player', grid, { ...newPlayer(), bombCooldownRemaining: 0 });
+    expect(r2.success).toBe(false);
+    expect(r2.failureReason).toBe('max_reached');
+  });
+
+  it('当前格是 SOLID_WALL → 失败 reason=unplaceable', () => {
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE);
+    const grid = newGridWithMap(); // v0.2 地图:边框 + 棋盘墙
+    // (0,3) 是左边框 SOLID_WALL
+    const r = bs.place(0, 3, 'player', grid, newPlayer());
+    expect(r.success).toBe(false);
+    expect(r.failureReason).toBe('unplaceable');
+  });
+
+  it('当前格已 hasBomb (上限允许时) → 失败 reason=unplaceable', () => {
+    // 用 maxBombs=2 让第二次 place 不被 max 拦截,才能验证 hasBomb 检查
+    const cfg: BombConfig = { ...TEST_BOMB_CONFIG, maxBombs: 2 };
+    const bs = new BombSystem(cfg, TEST_DROP_TABLE);
+    const grid = newEmptyGrid();
+    const r1 = bs.place(3, 3, 'player', grid, newPlayer());
+    expect(r1.success).toBe(true);
+    const r2 = bs.place(3, 3, 'player', grid, { ...newPlayer(), bombCooldownRemaining: 0 });
+    expect(r2.success).toBe(false);
+    expect(r2.failureReason).toBe('unplaceable');
+  });
+
+  it('三检查全通过 → 成功,bombs.length=1,grid.hasBomb=true', () => {
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE);
+    const grid = newEmptyGrid();
+    const r = bs.place(3, 3, 'player', grid, newPlayer());
+    expect(r.success).toBe(true);
+    expect(bs.bombs.length).toBe(1);
+    const cell = grid.getCell(3, 3);
+    expect(cell?.hasBomb).toBe(true);
+  });
+});
+
+describe('BombSystem — 引信 + 触发爆炸 (§2.1 + §2.3)', () => {
+  it('fuseRemaining > 0 → 不爆炸,返回空 explosions', () => {
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE);
+    const grid = newEmptyGrid();
+    bs.place(3, 3, 'player', grid, newPlayer());
+    const r = bs.tick(0.1, grid, newPlayer());
+    expect(r.explosions.length).toBe(0);
+    expect(r.playerDamageApplied).toBeNull();
+  });
+
+  it('fuseRemaining 归 0 → 触发爆炸,bombs 数组移除该炸弹,grid.hasBomb 清', () => {
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE);
+    const grid = newEmptyGrid();
+    bs.place(3, 3, 'player', grid, newPlayer());
+    expect(bs.bombs.length).toBe(1);
+    const r = bs.tick(2.5, grid, newPlayer());
+    expect(r.explosions.length).toBe(1);
+    expect(bs.bombs.length).toBe(0);
+    expect(grid.getCell(3, 3)?.hasBomb).toBe(false);
+  });
+});
+
+describe('BombSystem — 十字范围 (§2.2)', () => {
+  it('空地地图中心 (3,3), 范围=2 → 9 格 (中心 + 四方向各 2)', () => {
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE, makeRng(1));
+    const grid = newEmptyGrid(); // 全空 — 范围测试纯净
+    const player = newPlayer();
+    bs.place(3, 3, 'player', grid, player);
+    const r = bs.tick(2.5, grid, player);
+    expect(r.explosions.length).toBe(1);
+    expect(r.explosions[0].damagedCells.length).toBe(9);
+    // 中心必入
+    expect(r.explosions[0].damagedCells.find(c => c.col === 3 && c.row === 3)).toBeDefined();
+  });
+
+  it('遇 SOLID_WALL → 停方向, 墙不入范围', () => {
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE, makeRng(1));
+    const grid = newEmptyGrid();
+    const player = newPlayer();
+    // (3,3) 上方 (3,2) 设 SOLID_WALL
+    grid.getCell(3, 2)!.type = CellType.SOLID_WALL;
+    bs.place(3, 3, 'player', grid, player);
+    const r = bs.tick(2.5, grid, player);
+    const ex = r.explosions[0];
+    // 中心 + 下 2 + 左 2 + 右 2 = 7 格, 上 0 格
+    expect(ex.damagedCells.length).toBe(7);
+    expect(ex.damagedCells.find(c => c.col === 3 && c.row === 2)).toBeUndefined();
+  });
+
+  it('遇 BREAKABLE_WALL → 加入范围且停', () => {
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE, makeRng(1));
+    const grid = newEmptyGrid();
+    const player = newPlayer();
+    // (3,2) 设 BREAKABLE_WALL
+    grid.getCell(3, 2)!.type = CellType.BREAKABLE_WALL;
+    bs.place(3, 3, 'player', grid, player);
+    const r = bs.tick(2.5, grid, player);
+    const ex = r.explosions[0];
+    // 中心 + 上 step1 (3,2 加入) + 下 2 + 左 2 + 右 2 = 8 格
+    expect(ex.damagedCells.length).toBe(8);
+    expect(ex.damagedCells.find(c => c.col === 3 && c.row === 2)?.effect).toBe('destroyed_wall');
+  });
+
+  it('越界 → 停方向 (§2.2 表: 越界不加入范围)', () => {
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE, makeRng(1));
+    const grid = newEmptyGrid();
+    const player = newPlayer();
+    // 在 (0,3) 放弹 → 左方向 step1 越界
+    bs.place(0, 3, 'player', grid, player);
+    const r = bs.tick(2.5, grid, player);
+    const ex = r.explosions[0];
+    // 中心 + 上 2 + 下 2 + 右 2 = 7 格, 左 0 格 (越界停)
+    expect(ex.damagedCells.length).toBe(7);
+    expect(ex.damagedCells.find(c => c.col === -1)).toBeUndefined();
+  });
+
+  it('v0.2 棋盘墙遮挡 (1,3)(5,3)(3,1)(3,5) 都挡方向 → 中心 (3,3) 范围受限', () => {
+    // 棋盘墙在 (1,3)(5,3)(3,1)(3,5), 所以中心 (3,3) 四方向 step2 都撞 SOLID_WALL
+    // → 范围 = 中心 + 四方向 step1 (4 格) = 5 格
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE, makeRng(1));
+    const grid = newGridWithMap();
+    const player = newPlayer();
+    bs.place(3, 3, 'player', grid, player);
+    const r = bs.tick(2.5, grid, player);
+    expect(r.explosions[0].damagedCells.length).toBe(5);
+  });
+});
+
+describe('BombSystem — 玩家伤害 (§2.5)', () => {
+  it('玩家在范围内 → 扣 1 血, didDmg=true', () => {
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE);
+    const grid = newEmptyGrid();
+    const player = newPlayer();
+    expect(player.hp).toBe(3);
+    bs.place(3, 3, 'player', grid, player);
+    const r = bs.tick(2.5, grid, player);
+    expect(r.playerDamageApplied).not.toBeNull();
+    expect(r.playerDamageApplied!.didDmg).toBe(true);
+    expect(r.playerDamageApplied!.newPlayerState.hp).toBe(2);
+  });
+
+  it('玩家无敌中 (invincibleRemaining > 0) → didDmg=false, hp 不变', () => {
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE);
+    const grid = newEmptyGrid();
+    const player: PlayerState = { ...newPlayer(), invincibleRemaining: 0.5 };
+    bs.place(3, 3, 'player', grid, player);
+    const r = bs.tick(2.5, grid, player);
+    expect(r.playerDamageApplied).not.toBeNull();
+    expect(r.playerDamageApplied!.didDmg).toBe(false);
+    expect(r.playerDamageApplied!.newPlayerState.hp).toBe(player.hp);
+  });
+
+  it('玩家不在范围内 → playerDamageApplied=null', () => {
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE);
+    const grid = newEmptyGrid();
+    // 玩家在 (0,0),弹在 (6,6), 范围 baseRange=2 → 玩家远在范围外
+    const player: PlayerState = { ...newPlayer(), gridCol: 0, gridRow: 0, pixelX: 24, pixelY: 24 };
+    bs.place(6, 6, 'player', grid, player);
+    const r = bs.tick(2.5, grid, player);
+    expect(r.playerDamageApplied).toBeNull();
+  });
+
+  it('扣血归 0 → died=true', () => {
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE);
+    const grid = newEmptyGrid();
+    const player: PlayerState = { ...newPlayer(), hp: 1 };
+    bs.place(3, 3, 'player', grid, player);
+    const r = bs.tick(2.5, grid, player);
+    expect(r.playerDamageApplied!.died).toBe(true);
+    expect(r.playerDamageApplied!.newPlayerState.hp).toBe(0);
+  });
+});
+
+describe('BombSystem — 连锁引爆 (§2.4)', () => {
+  it('爆炸范围内有其他炸弹 → 触发连锁, 引信被设为 chainDelay', () => {
+    // maxBombs=2, 在 (3,3) 和 (3,4) 各放一颗 (距离 step1),把 (3,3) 引信归零, (3,4) 保持 5.0
+    const cfg: BombConfig = { ...TEST_BOMB_CONFIG, maxBombs: 2 };
+    const bs = new BombSystem(cfg, TEST_DROP_TABLE);
+    const grid = newEmptyGrid(); // 用空网格,避免 v0.2 棋盘墙干扰范围
+    bs.place(3, 3, 'player', grid, newPlayer());
+    bs.place(3, 4, 'player', grid, { ...newPlayer(), bombCooldownRemaining: 0 });
+    expect(bs.bombs.length).toBe(2);
+    // 第一颗 (3,3) 即将爆炸, 第二颗保持
+    bs.bombs[0].fuseRemaining = 0.1;
+    bs.bombs[1].fuseRemaining = 5.0;
+    const r = bs.tick(0.5, grid, newPlayer());
+    expect(r.explosions.length).toBe(1);
+    const ex = r.explosions[0];
+    expect(ex.chainTriggered.length).toBe(1);
+    expect(ex.chainTriggered[0]).toEqual({
+      sourceCol: 3,
+      sourceRow: 3,
+      targetCol: 3,
+      targetRow: 4,
+    });
+    // 第二颗引信被设为 chainDelay=0.1
+    const targetBomb = bs.bombs.find(b => b.col === 3 && b.row === 4);
+    expect(targetBomb).toBeDefined();
+    expect(targetBomb!.fuseRemaining).toBeCloseTo(0.1, 5);
+    expect(targetBomb!.chainTriggered).toBe(true);
+  });
+
+  it('防重复连锁: 已被连锁标记的炸弹不再触发', () => {
+    const cfg: BombConfig = { ...TEST_BOMB_CONFIG, maxBombs: 2 };
+    const bs = new BombSystem(cfg, TEST_DROP_TABLE);
+    const grid = newEmptyGrid();
+    bs.place(3, 3, 'player', grid, newPlayer());
+    bs.place(3, 4, 'player', grid, { ...newPlayer(), bombCooldownRemaining: 0 });
+    bs.bombs[1].chainTriggered = true; // 手动标记为已连锁
+    bs.bombs[0].fuseRemaining = 0.1;
+    bs.bombs[1].fuseRemaining = 5.0;
+    const r = bs.tick(0.5, grid, newPlayer());
+    expect(r.explosions[0].chainTriggered.length).toBe(0);
+  });
+});
+
+describe('BombSystem — 掉落判定 (§2.3) — 区间: item [0, 0.20), coin [0.20, 0.35), none [0.35, 1.0)', () => {
+  it('RNG 命中 item 区间 (roll < 0.20) → 掉落道具', () => {
+    const rng = () => 0.10; // 命中 item
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE, rng);
+    const grid = newEmptyGrid();
+    grid.getCell(3, 2)!.type = CellType.BREAKABLE_WALL;
+    bs.place(3, 3, 'player', grid, newPlayer());
+    const r = bs.tick(2.5, grid, newPlayer());
+    const ex = r.explosions[0];
+    expect(ex.destroyedWalls.length).toBe(1);
+    expect(ex.droppedItems.length).toBe(1);
+    expect(ex.droppedItems[0].kind).toBe('item');
+    expect(grid.getCell(3, 2)?.hasItem).toBe(true);
+    expect(grid.getCell(3, 2)?.type).toBe(CellType.EMPTY);
+  });
+
+  it('RNG 命中 coin 区间 (0.20 ≤ roll < 0.35) → 掉落金币', () => {
+    const rng = () => 0.25; // 命中 coin
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE, rng);
+    const grid = newEmptyGrid();
+    grid.getCell(3, 2)!.type = CellType.BREAKABLE_WALL;
+    bs.place(3, 3, 'player', grid, newPlayer());
+    const r = bs.tick(2.5, grid, newPlayer());
+    const ex = r.explosions[0];
+    expect(ex.destroyedWalls.length).toBe(1);
+    expect(ex.droppedItems.length).toBe(1);
+    expect(ex.droppedItems[0].kind).toBe('coin');
+  });
+
+  it('RNG 命中 none 区间 (roll ≥ 0.35) → 不掉落', () => {
+    const rng = () => 0.90; // 命中 none
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE, rng);
+    const grid = newEmptyGrid();
+    grid.getCell(3, 2)!.type = CellType.BREAKABLE_WALL;
+    bs.place(3, 3, 'player', grid, newPlayer());
+    const r = bs.tick(2.5, grid, newPlayer());
+    const ex = r.explosions[0];
+    expect(ex.destroyedWalls.length).toBe(1);
+    expect(ex.droppedItems.length).toBe(0);
+    expect(grid.getCell(3, 2)?.hasItem).toBe(false);
+  });
+
+  it('被炸格原本 hasItem=true → 销毁后 hasItem/itemId 被清空 (§2.3 防堆叠)', () => {
+    const rng = () => 0.90; // none 命中
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE, rng);
+    const grid = newEmptyGrid();
+    const cell = grid.getCell(3, 2)!;
+    cell.type = CellType.BREAKABLE_WALL;
+    cell.hasItem = true;
+    cell.itemId = 'item_speed_up';
+    bs.place(3, 3, 'player', grid, newPlayer());
+    const r = bs.tick(2.5, grid, newPlayer());
+    expect(r.explosions[0].destroyedWalls.length).toBe(1);
+    expect(grid.getCell(3, 2)?.hasItem).toBe(false);
+    expect(grid.getCell(3, 2)?.itemId).toBeNull();
+  });
+});
+
+describe('BombSystem — 边界情况', () => {
+  it('dt <= 0 或 NaN → 不推进, 返空', () => {
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE);
+    const grid = newEmptyGrid();
+    bs.place(3, 3, 'player', grid, newPlayer());
+    expect(bs.tick(0, grid, newPlayer()).explosions.length).toBe(0);
+    expect(bs.tick(-1, grid, newPlayer()).explosions.length).toBe(0);
+    expect(bs.tick(NaN, grid, newPlayer()).explosions.length).toBe(0);
+  });
+
+  it('同帧多颗炸弹归零 → 逐个爆炸; 后续命中受无敌保护 → didDmg=false', () => {
+    // 3 颗弹同时归零: 第一颗扣血, 后续因无敌 didDmg=false
+    const cfg: BombConfig = { ...TEST_BOMB_CONFIG, maxBombs: 3 };
+    const bs = new BombSystem(cfg, TEST_DROP_TABLE);
+    const grid = newEmptyGrid();
+    bs.place(2, 3, 'player', grid, newPlayer());
+    bs.place(4, 3, 'player', grid, { ...newPlayer(), bombCooldownRemaining: 0 });
+    bs.place(3, 2, 'player', grid, { ...newPlayer(), bombCooldownRemaining: 0 });
+    expect(bs.bombs.length).toBe(3);
+    for (const b of bs.bombs) b.fuseRemaining = 0.1;
+    const r = bs.tick(0.5, grid, newPlayer());
+    expect(r.explosions.length).toBe(3);
+    // 玩家在 (3,3) 中心 — 三颗弹范围都含 (3,3)
+    // 第一颗扣血 (3→2), 后两颗因无敌 didDmg=false
+    // playerDamageApplied 取最后一次 → didDmg=false, hp=2
+    expect(r.playerDamageApplied!.didDmg).toBe(false);
+    expect(r.playerDamageApplied!.newPlayerState.hp).toBe(2);
+  });
+
+  it('爆炸后中心格 hasBomb 被清 (步骤 0 预清除)', () => {
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE);
+    const grid = newEmptyGrid();
+    bs.place(3, 3, 'player', grid, newPlayer());
+    expect(grid.getCell(3, 3)?.hasBomb).toBe(true);
+    bs.tick(2.5, grid, newPlayer());
+    expect(grid.getCell(3, 3)?.hasBomb).toBe(false);
+  });
+
+  it('空炸弹系统 tick → 返空', () => {
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE);
+    const grid = newEmptyGrid();
+    const r = bs.tick(2.5, grid, newPlayer());
+    expect(r.explosions.length).toBe(0);
+    expect(r.playerDamageApplied).toBeNull();
+  });
+});

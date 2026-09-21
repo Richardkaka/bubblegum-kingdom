@@ -1,0 +1,1 @@
+MD5 (/Users/momo/Documents/projects/bubblegum-kingdom/build/wechatgame/assets/main/index.js) = 86aa36caf6f11f0b5a2fbb2e0aa8f31e

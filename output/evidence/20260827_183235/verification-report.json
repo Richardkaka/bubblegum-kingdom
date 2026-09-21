@@ -1,0 +1,13 @@
+{
+  "timestamp": "20260827_183235",
+  "build_hash_md5": "a7b2abcd6e1d1c599f7fd0111ad4836d",
+  "frame_count": 11,
+  "frame_0_md5": "ded13322b818719858304a9f522f2173",
+  "frame_5_md5": "ded13322b818719858304a9f522f2173",
+  "auto_status": "FAIL",
+  "auto_notes": "所有帧 MD5 与初始帧相同: 模拟器未刷新或 tap 未生效",
+  "console_key_lines": 0
+0,
+  "evidence_dir": "/Users/momo/Documents/projects/bubblegum-kingdom/output/evidence/20260827_183235",
+  "verification_status": "evidence_collected_check_manually"
+}

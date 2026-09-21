@@ -1,0 +1,21 @@
+total 520
+drwxr-xr-x@ 20 momo  staff    640 Aug 27 18:53 .
+drwxr-xr-x@ 16 momo  staff    512 Aug 27 18:52 ..
+-rw-r--r--@  1 momo  staff      0 Aug 27 18:53 _index.txt
+-rw-r--r--@  1 momo  staff    128 Aug 27 18:52 build_hash.txt
+-rw-r--r--@  1 momo  staff      1 Aug 27 18:53 console_after_explosion.txt
+-rw-r--r--@  1 momo  staff      1 Aug 27 18:52 console_after_tap.txt
+-rw-r--r--@  1 momo  staff      1 Aug 27 18:52 console_initial.txt
+-rw-r--r--   1 momo  staff  18201 Aug 27 18:52 frame_0_initial.jpg
+-rw-r--r--   1 momo  staff  18326 Aug 27 18:52 frame_0b_immediate_after_tap.jpg
+-rw-r--r--   1 momo  staff  18201 Aug 27 18:53 frame_10_post_none.jpg
+-rw-r--r--   1 momo  staff  18201 Aug 27 18:52 frame_1_very_early.jpg
+-rw-r--r--   1 momo  staff  18201 Aug 27 18:52 frame_2_early_dot.jpg
+-rw-r--r--   1 momo  staff  18201 Aug 27 18:52 frame_3_dot_stable.jpg
+-rw-r--r--   1 momo  staff  18201 Aug 27 18:52 frame_4_pre_dot.jpg
+-rw-r--r--   1 momo  staff  18201 Aug 27 18:52 frame_5_pre_dot2.jpg
+-rw-r--r--   1 momo  staff  18201 Aug 27 18:52 frame_6_just_before.jpg
+-rw-r--r--   1 momo  staff  18201 Aug 27 18:52 frame_7_explosion_peak.jpg
+-rw-r--r--   1 momo  staff  18201 Aug 27 18:52 frame_8_flame_mid.jpg
+-rw-r--r--   1 momo  staff  18201 Aug 27 18:53 frame_9_flame_late.jpg
+-rw-r--r--@  1 momo  staff      1 Aug 27 18:53 player_state_diff.txt

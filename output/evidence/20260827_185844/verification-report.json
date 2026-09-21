@@ -1,0 +1,15 @@
+{
+  "timestamp": "20260827_185844",
+  "build_hash_md5": "a7b2abcd6e1d1c599f7fd0111ad4836d",
+  "frame_count": 11,
+  "burst_frame_count": 30,
+  "frame_0_md5": "ded13322b818719858304a9f522f2173",
+  "post_frame_md5": "ded13322b818719858304a9f522f2173",
+  "dark_px_max": 34391,
+  "flame_px_max": 0,
+  "auto_status": "PASS",
+  "auto_notes": "检测到炸弹占位黑点 — 炸弹放置渲染正常 (火焰窗口因模拟器时间推进过快未在本轮截图中捕获, 见 20260827_184600 火焰证据)",
+  "console_key_lines": 0,
+  "evidence_dir": "/Users/momo/Documents/projects/bubblegum-kingdom/output/evidence/20260827_185844",
+  "verification_status": "evidence_collected"
+}

@@ -24,8 +24,10 @@ export const EVT_PLAYER_DAMAGED = 'player:damaged';
 export const EVT_PLAYER_DIED = 'player:died';
 
 // ==================== 网格 ====================
-/** 可破坏格被摧毁 (参数: { col, row, droppedItem }) */
+/** 可破坏格被摧毁 (参数: { col, row, droppedKind, droppedItemId? }) — 墙被炸毁即发,不管是否掉落 */
 export const EVT_GRID_CELL_DESTROYED = 'grid:cell_destroyed';
+/** 道具被掉落到格子上 (参数: { col, row, kind, itemId? }) — 仅当 drop-table 命中掉落时发; kind: 'item' | 'coin' */
+export const EVT_GRID_ITEM_DROPPED = 'grid:item_dropped';
 /** 出口出现 (参数: { col, row }) */
 export const EVT_GRID_EXIT_APPEARED = 'grid:exit_appeared';
 
@@ -48,6 +50,7 @@ export const ALL_EVENTS = [
   EVT_PLAYER_DAMAGED,
   EVT_PLAYER_DIED,
   EVT_GRID_CELL_DESTROYED,
+  EVT_GRID_ITEM_DROPPED,
   EVT_GRID_EXIT_APPEARED,
   EVT_BOMB_PLACED,
   EVT_BOMB_EXPLODED,
