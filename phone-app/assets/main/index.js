@@ -1722,6 +1722,7 @@ System.register("chunks:///_virtual/FlowUI.ts", ['./rollupPluginModLoBabelHelper
           };
           n.on(Node.EventType.TOUCH_END, fire, this);
           n.on(Node.EventType.TOUCH_START, fire, this);
+          n.on(Node.EventType.MOUSE_UP, fire, this);
           // 子 Label 会挡 hit-test，事件不一定冒泡到父节点 → 子节点也绑定
           n.children.forEach(function (ch) {
             var _ch$children;
@@ -1788,7 +1789,27 @@ System.register("chunks:///_virtual/FlowUI.ts", ['./rollupPluginModLoBabelHelper
           });
         };
         _proto._renderSettle = function _renderSettle() {
+          var _this3 = this;
           var root = this._root;
+          // 全屏遮罩也可确认（防热区偏移）
+          var mask = new Node('SettleMask');
+          var mt = mask.addComponent(UITransform);
+          mt.setContentSize(this.viewW, this.viewH);
+          mt.setAnchorPoint(0.5, 0.5);
+          var mg = mask.addComponent(Graphics);
+          mg.fillColor = new Color(40, 30, 40, 80);
+          mg.rect(-this.viewW / 2, -this.viewH / 2, this.viewW, this.viewH);
+          mg.fill();
+          root.addChild(mask);
+          mask.on(Node.EventType.TOUCH_END, function () {
+            return _this3.cb.onSettleConfirm();
+          }, this);
+          mask.on(Node.EventType.TOUCH_START, function () {
+            return _this3.cb.onSettleConfirm();
+          }, this);
+          mask.on(Node.EventType.MOUSE_UP, function () {
+            return _this3.cb.onSettleConfirm();
+          }, this);
           var s = this._payloadSettle;
           if (!s) return;
           this._addLabel(root, s.cleared ? '通关结算' : '本局结束', 220, 32);
@@ -1797,10 +1818,11 @@ System.register("chunks:///_virtual/FlowUI.ts", ['./rollupPluginModLoBabelHelper
           this._addLabel(root, "Boss \u5956\u52B1 +" + s.bossCoins, 70, 22);
           this._addLabel(root, "\u5269\u4F59\u751F\u547D +" + s.hpCoins, 30, 22);
           this._addLabel(root, "\u672C\u5C40\u5171\u83B7\u5F97 " + s.coins + " \u91D1\u5E01", -20, 26);
-          this._addButton(root, 'settle_ok', '确认并进入成长', -80, 360, 88, BTN_PRIMARY);
+          this._addButton(root, 'settle_ok', '确认并进入成长', -40, 520, 100, BTN_OK);
+          this._addButton(root, 'settle_ok2', '进入成长', -140, 400, 72, BTN_PRIMARY);
         };
         _proto._renderMeta = function _renderMeta() {
-          var _this3 = this;
+          var _this4 = this;
           var root = this._root;
           this._addLabel(root, '局外成长', 240, 32);
           this._addLabel(root, "\u91D1\u5E01\uFF1A" + this._payloadCoins, 200, 24);
@@ -1809,9 +1831,9 @@ System.register("chunks:///_virtual/FlowUI.ts", ['./rollupPluginModLoBabelHelper
             var y = startY - i * 72;
             var title = o.name + " Lv" + o.level + "/" + o.maxLevel;
             var cost = o.level >= o.maxLevel ? '已满级' : "\u82B1\u8D39 " + o.cost;
-            _this3._addLabel(root, title + "  " + cost, y, 20);
+            _this4._addLabel(root, title + "  " + cost, y, 20);
             if (o.level < o.maxLevel) {
-              _this3._addButton(root, "buy_" + o.id, o.affordable ? '升级' : '金币不足', y - 30, 180, 44, o.affordable ? BTN_OK : BTN_DIM);
+              _this4._addButton(root, "buy_" + o.id, o.affordable ? '升级' : '金币不足', y - 30, 180, 44, o.affordable ? BTN_OK : BTN_DIM);
             }
           });
           this._addButton(root, 'meta_back', '返回主菜单', -this.viewH / 2 + 120, 280, 64, BTN_WARN);
@@ -1824,7 +1846,7 @@ System.register("chunks:///_virtual/FlowUI.ts", ['./rollupPluginModLoBabelHelper
         };
         _proto._onHotspot = function _onHotspot(id) {
           console.log("[FlowUI] click " + id + " mode=" + this._mode);
-          if (id === 'start') this.cb.onStartRun();else if (id === 'meta') this.cb.onOpenMeta();else if (id === 'settle_ok') this.cb.onSettleConfirm();else if (id === 'meta_back') this.cb.onMetaBack();else if (id === 'msg_ok') this.cb.onMessageOk();else if (id === 'skill_skip') this.cb.onPickSkill('');else if (id.startsWith('skill_')) this.cb.onPickSkill(id.slice('skill_'.length));else if (id.startsWith('buy_')) this.cb.onBuyUpgrade(id.slice('buy_'.length));
+          if (id === 'start') this.cb.onStartRun();else if (id === 'meta') this.cb.onOpenMeta();else if (id === 'settle_ok' || id === 'settle_ok2') this.cb.onSettleConfirm();else if (id === 'meta_back') this.cb.onMetaBack();else if (id === 'msg_ok') this.cb.onMessageOk();else if (id === 'skill_skip') this.cb.onPickSkill('');else if (id.startsWith('skill_')) this.cb.onPickSkill(id.slice('skill_'.length));else if (id.startsWith('buy_')) this.cb.onBuyUpgrade(id.slice('buy_'.length));
         };
         _proto.destroy = function destroy() {
           if (this._root) {
@@ -2390,6 +2412,7 @@ System.register("chunks:///_virtual/GameDirector.ts", ['./rollupPluginModLoBabel
           if (this.runController.sm.state === 'SETTLEMENT') {
             this.runController.confirmSettlement();
           }
+          console.log('[Director] confirmSettle -> openMeta sm=' + this.runController.sm.state);
           this.openMeta();
         };
         _proto.buyUpgrade = function buyUpgrade(id) {

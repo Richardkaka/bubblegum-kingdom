@@ -395,6 +395,7 @@ export class GameDirector {
     if (this.runController.sm.state === 'SETTLEMENT') {
       this.runController.confirmSettlement();
     }
+    console.log('[Director] confirmSettle -> openMeta sm='+this.runController.sm.state);
     this.openMeta();
   }
 

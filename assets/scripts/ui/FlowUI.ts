@@ -214,6 +214,7 @@ export class FlowUI {
     const fire = () => this._onHotspot(id);
     n.on(Node.EventType.TOUCH_END, fire, this);
     n.on(Node.EventType.TOUCH_START, fire, this);
+    n.on(Node.EventType.MOUSE_UP, fire, this);
     // 子 Label 会挡 hit-test，事件不一定冒泡到父节点 → 子节点也绑定
     n.children.forEach((ch) => {
       ch.on(Node.EventType.TOUCH_END, fire, this);
@@ -268,6 +269,19 @@ export class FlowUI {
 
   private _renderSettle(): void {
     const root = this._root as Node;
+    // 全屏遮罩也可确认（防热区偏移）
+    const mask = new Node('SettleMask');
+    const mt = mask.addComponent(UITransform);
+    mt.setContentSize(this.viewW, this.viewH);
+    mt.setAnchorPoint(0.5, 0.5);
+    const mg = mask.addComponent(Graphics);
+    mg.fillColor = new Color(40, 30, 40, 80);
+    mg.rect(-this.viewW/2, -this.viewH/2, this.viewW, this.viewH);
+    mg.fill();
+    root.addChild(mask);
+    mask.on(Node.EventType.TOUCH_END, () => this.cb.onSettleConfirm(), this);
+    mask.on(Node.EventType.TOUCH_START, () => this.cb.onSettleConfirm(), this);
+    mask.on(Node.EventType.MOUSE_UP, () => this.cb.onSettleConfirm(), this);
     const s = this._payloadSettle;
     if (!s) return;
     this._addLabel(root, s.cleared ? '通关结算' : '本局结束', 220, 32);
@@ -276,7 +290,8 @@ export class FlowUI {
     this._addLabel(root, `Boss 奖励 +${s.bossCoins}`, 70, 22);
     this._addLabel(root, `剩余生命 +${s.hpCoins}`, 30, 22);
     this._addLabel(root, `本局共获得 ${s.coins} 金币`, -20, 26);
-    this._addButton(root, 'settle_ok', '确认并进入成长', -80, 360, 88, BTN_PRIMARY);
+    this._addButton(root, 'settle_ok', '确认并进入成长', -40, 520, 100, BTN_OK);
+    this._addButton(root, 'settle_ok2', '进入成长', -140, 400, 72, BTN_PRIMARY);
   }
 
   private _renderMeta(): void {
@@ -315,7 +330,7 @@ export class FlowUI {
     console.log(`[FlowUI] click ${id} mode=${this._mode}`);
     if (id === 'start') this.cb.onStartRun();
     else if (id === 'meta') this.cb.onOpenMeta();
-    else if (id === 'settle_ok') this.cb.onSettleConfirm();
+    else if (id === 'settle_ok' || id === 'settle_ok2') this.cb.onSettleConfirm();
     else if (id === 'meta_back') this.cb.onMetaBack();
     else if (id === 'msg_ok') this.cb.onMessageOk();
     else if (id === 'skill_skip') this.cb.onPickSkill('');
