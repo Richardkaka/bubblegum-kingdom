@@ -345,6 +345,7 @@ function flushLogs() {
 async function realRun(maxLayers = 6, budgetMs = 600000) {
   const started = Date.now();
   let bombs = 0;
+  let noCandStreak = 0;
   let prevLayer = null;
   let lastExitSignature = '';
   let exitStuck = 0;
@@ -373,11 +374,13 @@ async function realRun(maxLayers = 6, budgetMs = 600000) {
       const skillList = list.filter(x => x.indexOf('Btn_skill_') === 0 && x !== 'Btn_skill_skip');
       if (!skillList.length) throw new Error(`技能选择页没有可点击技能: ${names}`);
       // 自伤减免 > 机动性（移速/冷却）：bot 存活率比单体伤害更关键
-      const skill = skillList.find(x => /no_self/.test(x)) || skillList.find(x => /mint|speed/.test(x)) || skillList.find(x => /cooldown/.test(x)) || skillList[0];
+      // 生存优先：回血(棒棒糖) > 伤害+1(焦糖,追兵一发入魂) > 移速(薄荷) > 弹量(跳跳糖) > 击退
+      const skill = skillList.find(x => /lollipop/.test(x)) || skillList.find(x => /caramel/.test(x)) || skillList.find(x => /mint/.test(x)) || skillList.find(x => /poprocks/.test(x)) || skillList.find(x => /knockback/.test(x)) || skillList[0];
       await tap(skill); logs.push(`[real] skill=${skill} options=${names}`); await sleep(500); continue;
     }
     if (state.sm === 'SETTLEMENT') {
-      const fin = await evaluate(`(() => { const s = window.__game.runController.settlement; return s ? JSON.stringify({victory: !!(window.__game.runController.run && window.__game.runController.run.victory), coins: s.coins, breakdown: s.breakdown, layer: s.layer}) : 'null'; })()`);
+      // 胜利判据：RunController.run.cleared（Boss 层 onLayerCleared 置位）；SettleResult 本身无 victory 字段
+      const fin = await evaluate(`(() => { const rc = window.__game.runController; const s = rc.settlement; if (!s) return 'null'; const v = !!((rc.run && rc.run.cleared) || (s.breakdown && s.breakdown.bossCoins > 0)); return JSON.stringify({victory: v, coins: s.coins, breakdown: s.breakdown, layer: s.layer}); })()`);
       logs.push(`[real] SETTLEMENT settle=${fin}`);
       const layer0 = state.layer ?? 0;
       if (fin !== 'null' && JSON.parse(fin).victory) { logs.push(`[real] final_settle layer=${layer0}`); return; }
@@ -497,9 +500,43 @@ async function realRun(maxLayers = 6, budgetMs = 600000) {
     if (!cand) {
       // 黑名单只作短期偏置：全被拉黑时整体过期重来，防死局误报
       if (banned.size) { missCounts.clear(); logs.push(`[real] blacklist_expired reset n=${banned.size}`); }
-      else throw new Error(`无法找到可达炸弹位: 敌人数=${state.enemies.length} 拉黑=${banned.size}`);
+      else {
+        noCandStreak++;
+        if (noCandStreak % 10 === 1) {
+          const live = [];
+          for (const row of state.cells || []) for (const cell of row) if (cell.hasBomb) live.push(`${cell.col},${cell.row}`);
+          const rg = state.bomb?.range ?? 2;
+          let aligned = 0, blockedByCross = 0, blockedByWall = 0;
+          for (const e of state.enemies || []) {
+            for (let d = -rg; d <= rg; d++) {
+              for (const [c, r] of [[e.col + d, e.row], [e.col, e.row + d]]) {
+                if (!state.cells?.[r]?.[c]) continue;
+                aligned++;
+                if (live.some(k => { const [bc, br] = k.split(',').map(Number); return bc === c || br === r; })) blockedByCross++;
+                else if (state.cells[r][c].type !== 0 && state.cells[r][c].type !== 3) blockedByWall++;
+              }
+            }
+          }
+          logs.push(`[real] nocand_diag e=${JSON.stringify(state.enemies?.map(e=>[e.col,e.row,e.kind]))} live=${JSON.stringify(live)} aligned=${aligned} cross=${blockedByCross} wall=${blockedByWall} banned=${banned.size}`);
+        }
+        // 完全无候选（被弹十字/墙体围死）：朝可达最远格挪一步解围，连续 40 次解不开才判死
+        noCandStreak++;
+        const allN = bfsAll(state);
+        let far = null;
+        for (const [k, v] of allN) {
+          if (v.len < 1 || v.len > 6) continue;
+          const [c, r] = k.split(',').map(Number);
+          const md = Math.min(...(state.enemies || []).map(e => Math.abs(e.col - c) + Math.abs(e.row - r)));
+          if (!far || md > far.md || (md === far.md && v.len < far.len)) far = { md, len: v.len, firstDir: v.firstDir };
+        }
+        if (far) { await swipeDirection(far.firstDir); logs.push(`[real] no_candidate_reposition #${noCandStreak} md=${far.md}`); }
+        else await sleep(300);
+        if (noCandStreak > 40) throw new Error(`无法找到可达炸弹位(连续${noCandStreak}次): 敌人数=${state.enemies.length}`);
+        continue;
+      }
       await sleep(300); continue;
     }
+    noCandStreak = 0;
     // 安全闸：沿路径逐步推演（敌人 ~1 格/我方一步的速度追击），若会在途中或落点被摸到就换目标
     {
       let c0=state.player.col, r0=state.player.row, riskIdx=-1;
