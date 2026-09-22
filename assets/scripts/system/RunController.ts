@@ -33,6 +33,11 @@ export class RunController {
 
   constructor(private deps: RunControllerDeps) {}
 
+  configure(deps: RunControllerDeps): void {
+    if (this.run !== null) throw new Error('cannot_reconfigure_active_run');
+    this.deps = deps;
+  }
+
   get runId(): string {
     return this._runId;
   }
@@ -88,14 +93,17 @@ export class RunController {
 
   /** 清敌后进入技能选择（非 Boss）或结算（Boss） */
   onLayerCleared(options: { playerHpLeft: number }): { to: 'skill_pick' | 'settlement'; settle?: SettleResult } | null {
-    if (!this.run || !this.level) return null;
+    if (!this.run || !this.level || this.sm.state !== 'BATTLE') return null;
     this.deps.analytics?.track('layer_clear', this._runId, { layer: this.run.layerIndex }, `L${this.run.layerIndex}`);
 
     if (this.level.isBossLayer) {
+      this.run.layersCleared += 1;
       this.run.cleared = true;
       return this.enterSettlement({ bossKilled: true, playerHpLeft: options.playerHpLeft });
     }
-    this.sm.dispatch({ type: 'LAYER_CLEARED' });
+    const transition = this.sm.dispatch({ type: 'LAYER_CLEARED' });
+    if (!transition.ok) return null;
+    this.run.layersCleared += 1;
     return { to: 'skill_pick' };
   }
 

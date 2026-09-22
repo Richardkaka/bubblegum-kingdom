@@ -147,6 +147,7 @@ export class GameStateMachine {
 /** 局内 / 局外数据边界 */
 export interface RunState {
   layerIndex: number;
+  layersCleared: number;
   seed: string | number;
   runCoins: number;
   kills: number;
@@ -158,6 +159,7 @@ export interface RunState {
 export function createRunState(seed: string | number): RunState {
   return {
     layerIndex: 0,
+    layersCleared: 0,
     seed,
     runCoins: 0,
     kills: 0,
@@ -189,6 +191,7 @@ export interface SettleResult {
   coins: number;
   breakdown: {
     layerCoins: number;
+    pickupCoins: number;
     killCoins: number;
     bossCoins: number;
     hpCoins: number;
@@ -196,13 +199,13 @@ export interface SettleResult {
 }
 
 export function computeSettlement(input: ComputeSettleInput): SettleResult {
-  const layersPlayed = Math.max(0, input.run.layerIndex + 1);
-  const layerCoins = layersPlayed * input.economy.coinPerLayer;
+  const layerCoins = Math.max(0, input.run.layersCleared) * input.economy.coinPerLayer;
+  const pickupCoins = Math.max(0, input.run.runCoins);
   const killCoins = Math.max(0, input.run.kills) * input.economy.coinPerKill;
   const bossCoins = input.bossKilled ? input.economy.bossBonus : 0;
   const hpCoins = Math.max(0, input.playerHpLeft) * input.economy.coinPerHpLeft;
   return {
-    coins: layerCoins + killCoins + bossCoins + hpCoins,
-    breakdown: { layerCoins, killCoins, bossCoins, hpCoins },
+    coins: layerCoins + pickupCoins + killCoins + bossCoins + hpCoins,
+    breakdown: { layerCoins, pickupCoins, killCoins, bossCoins, hpCoins },
   };
 }

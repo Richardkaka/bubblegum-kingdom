@@ -20,6 +20,7 @@ fi
 # 用 Python 修复 deviceOrientation 格式
 python3 -c "
 import json
+import os
 
 path = '$GAME_JSON'
 with open(path, 'r') as f:
@@ -40,4 +41,17 @@ if isinstance(ori, dict):
     print(f'✅ 已修复 deviceOrientation: {ori} -> {data[\"deviceOrientation\"]}')
 else:
     print(f'✅ deviceOrientation 已是正确格式: {ori}')
+
+verdict_path = 'output/v1.0/builds/cocos-wechat-build.verdict.json'
+if os.path.isfile(verdict_path):
+    with open(verdict_path, 'r') as f:
+        verdict = json.load(f)
+    verdict['postBuildFixApplied'] = True
+    for entry in verdict.get('entries', []):
+        entry_path = os.path.join('build/wechatgame', entry.get('entry', ''))
+        if os.path.isfile(entry_path):
+            entry['bytes'] = os.path.getsize(entry_path)
+    with open(verdict_path, 'w') as f:
+        json.dump(verdict, f, ensure_ascii=False, separators=(',', ':'))
+    print(f'✅ 已同步最终产物字节数到 {verdict_path}')
 "

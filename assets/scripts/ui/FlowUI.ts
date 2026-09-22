@@ -27,6 +27,7 @@ export interface SkillChoiceView {
 export interface SettleView {
   coins: number;
   layerCoins: number;
+  pickupCoins: number;
   killCoins: number;
   bossCoins: number;
   hpCoins: number;
@@ -54,7 +55,7 @@ export interface FlowUICallbacks {
   onMessageOk: () => void;
 }
 
-const PANEL_BG = new Color(255, 248, 231, 240);
+const PANEL_BG = new Color(255, 248, 231, 255);
 const BTN_PRIMARY = new Color(255, 107, 157, 255);
 const BTN_OK = new Color(107, 203, 119, 255);
 const BTN_WARN = new Color(243, 156, 18, 255);
@@ -76,6 +77,8 @@ export class FlowUI {
   private _payloadMeta: MetaOfferView[] = [];
   private _payloadCoins = 0;
   private _payloadMessage = '';
+  private _renderToken = 0;
+  private _actionLocked = false;
 
   constructor(
     private parent: Node,
@@ -151,6 +154,8 @@ export class FlowUI {
 
   private _render(): void {
     if (this._root === null) return;
+    this._renderToken += 1;
+    this._actionLocked = false;
     // 战斗节点（Grid/HUD/Tutorial 等）在开局后追加，会盖住早期创建的 FlowUI；
     // 每次重绘都把自己抬到 Canvas 最上层。
     try {
@@ -223,15 +228,13 @@ export class FlowUI {
     label.verticalAlign = Label.VerticalAlign.CENTER;
     n.addChild(ln);
     parent.addChild(n);
-    const fire = () => this._onHotspot(id);
+    const token = this._renderToken;
+    const fire = () => {
+      if (token !== this._renderToken || this._actionLocked) return;
+      this._actionLocked = true;
+      this._onHotspot(id);
+    };
     n.on(Node.EventType.TOUCH_END, fire, this);
-    n.on(Node.EventType.TOUCH_START, fire, this);
-    n.on(Node.EventType.MOUSE_UP, fire, this);
-    // 子 Label 会挡 hit-test，事件不一定冒泡到父节点 → 子节点也绑定
-    n.children.forEach((ch) => {
-      ch.on(Node.EventType.TOUCH_END, fire, this);
-      ch.children?.forEach((gch) => gch.on(Node.EventType.TOUCH_END, fire, this));
-    });
     this._hotspots.push({ node: n, id });
   }
 
@@ -250,7 +253,7 @@ export class FlowUI {
     const title = new Node('Title');
     const t2 = title.addComponent(UITransform);
     t2.setContentSize(420,90); t2.setAnchorPoint(0.5,0.5);
-    title.setPosition(0,220,1);
+    title.setPosition(0,220,0);
     const lab = title.addComponent(Label);
     lab.string='泡泡糖王国'; lab.fontSize=40; lab.color=new Color(255,248,231,255); lab.isBold=true;
     lab.horizontalAlign=Label.HorizontalAlign.CENTER; lab.verticalAlign=Label.VerticalAlign.CENTER;
@@ -275,7 +278,8 @@ export class FlowUI {
     const startY = 140;
     this._payloadSkill.forEach((s, i) => {
       const y = startY - i * 120;
-      this._addLabel(root, `${s.name}（${s.rarity}）`, y, 24);
+      const rarity = s.rarity === 'common' ? '普通' : s.rarity === 'rare' ? '稀有' : s.rarity === 'epic' ? '史诗' : s.rarity;
+      this._addLabel(root, `${s.name}（${rarity}）`, y, 24);
       this._addLabel(root, s.desc, y - 30, 18, TEXT_DIM);
       this._addButton(root, `skill_${s.id}`, '选择', y - 76, 200, 48, BTN_OK);
     });
@@ -283,7 +287,7 @@ export class FlowUI {
 
   private _renderSettle(): void {
     const root = this._root as Node;
-    // 全屏遮罩也可确认（防热区偏移）
+    // 全屏遮罩仅负责压暗背景；确认只能由明确按钮触发，避免遮罩和按钮重复回调。
     const mask = new Node('SettleMask');
     const mt = mask.addComponent(UITransform);
     mt.setContentSize(this.viewW, this.viewH);
@@ -293,20 +297,16 @@ export class FlowUI {
     mg.rect(-this.viewW/2, -this.viewH/2, this.viewW, this.viewH);
     mg.fill();
     root.addChild(mask);
-    mask.on(Node.EventType.TOUCH_END, () => this.cb.onSettleConfirm(), this);
-    mask.on(Node.EventType.TOUCH_START, () => this.cb.onSettleConfirm(), this);
-    mask.on(Node.EventType.MOUSE_UP, () => this.cb.onSettleConfirm(), this);
     const s = this._payloadSettle;
     if (!s) return;
     this._addLabel(root, s.cleared ? '通关结算' : '本局结束', 220, 32);
     this._addLabel(root, `层数奖励 +${s.layerCoins}`, 150, 22);
-    this._addLabel(root, `击杀奖励 +${s.killCoins}`, 110, 22);
-    this._addLabel(root, `Boss 奖励 +${s.bossCoins}`, 70, 22);
-    this._addLabel(root, `剩余生命 +${s.hpCoins}`, 30, 22);
-    // 合计行与按钮拉开：标签底 y-17，主按钮顶 y-40
-    this._addLabel(root, `本局共获得 ${s.coins} 金币`, 0, 26);
-    this._addButton(root, 'settle_ok', '确认并进入成长', -90, 520, 80, BTN_OK);
-    this._addButton(root, 'settle_ok2', '进入成长', -190, 400, 64, BTN_PRIMARY);
+    this._addLabel(root, `拾取金币 +${s.pickupCoins}`, 110, 22);
+    this._addLabel(root, `击杀奖励 +${s.killCoins}`, 70, 22);
+    this._addLabel(root, `Boss 奖励 +${s.bossCoins}`, 30, 22);
+    this._addLabel(root, `剩余生命 +${s.hpCoins}`, -10, 22);
+    this._addLabel(root, `本局共获得 ${s.coins} 金币`, -50, 26);
+    this._addButton(root, 'settle_ok', '确认并进入成长', -150, 520, 80, BTN_OK);
   }
 
   private _renderMeta(): void {

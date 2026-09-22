@@ -6,11 +6,12 @@ import { LevelConfigFile, GeneratedLevel, applyLevelToGrid } from '../system/Lev
 import { RunController } from '../system/RunController';
 import { SaveSystem, SaveData, MemoryStorage } from '../system/SaveSystem';
 import { Analytics } from '../system/Analytics';
-import { AudioManager, NullAudioPlayer } from '../system/AudioManager';
+import { AudioManager } from '../system/AudioManager';
+import { CocosAudioPlayer } from '../system/CocosAudioPlayer';
 import { createPlatformAdapter, PlatformAdapter } from '../system/PlatformAdapter';
 import { getSafeInsets } from './wx-bridge';
 import { rollSkillChoices, computeSkillEffects, findSkillDef, applySkillChoice } from '../system/SkillSystem';
-import { listUpgradeOffers, applyUpgrade, defaultMetaConfig, upgradeCost } from '../system/MetaProgression';
+import { listUpgradeOffers, applyUpgrade, defaultMetaConfig, upgradeCost, MetaConfig } from '../system/MetaProgression';
 import { Rng } from '../system/Rng';
 import { PlayerConfig } from '../core/PlayerController';
 import { BombConfig } from '../core/BombSystem';
@@ -19,21 +20,21 @@ import { FlowUI, SkillChoiceView, SettleView, MetaOfferView } from '../ui/FlowUI
 
 const DEFAULT_LEVEL_CONFIG: LevelConfigFile = {
   startCol: 3,
-  startRow: 9,
+  startRow: 4,
   enemyBase: {
     patrol: { hp: 1, speed: 2, damage: 1 },
     chase: { hp: 2, speed: 2.5, damage: 1 },
     ranged: { hp: 1, speed: 1.5, damage: 1 },
     boss: { hp: 8, speed: 2, damage: 2 },
   },
-  // 18号§3：面积×1.71 后敌人数上浮，L1 仍 1 敌教学
+  // 7×7 六层节奏：L1 教学，L2-L5 逐步引入追击/远程，L6 Boss。
   layers: [
-    { layerIndex: 0, wallDensity: 0.25, breakableCount: 14, enemies: [{ kind: 'patrol', count: 1 }], hpMult: 1, speedMult: 0, damage: 1, isBossLayer: false },
-    { layerIndex: 1, wallDensity: 0.3, breakableCount: 18, enemies: [{ kind: 'patrol', count: 3 }], hpMult: 1, speedMult: 1, damage: 1, isBossLayer: false },
-    { layerIndex: 2, wallDensity: 0.35, breakableCount: 20, enemies: [{ kind: 'patrol', count: 3 }, { kind: 'chase', count: 2 }], hpMult: 1.2, speedMult: 1, damage: 1, isBossLayer: false },
-    { layerIndex: 3, wallDensity: 0.38, breakableCount: 22, enemies: [{ kind: 'patrol', count: 3 }, { kind: 'chase', count: 2 }, { kind: 'ranged', count: 1 }], hpMult: 1.5, speedMult: 1.2, damage: 1, isBossLayer: false },
-    { layerIndex: 4, wallDensity: 0.4, breakableCount: 24, enemies: [{ kind: 'patrol', count: 3 }, { kind: 'chase', count: 2 }, { kind: 'ranged', count: 2 }], hpMult: 1.8, speedMult: 1.3, damage: 1, isBossLayer: false },
-    { layerIndex: 5, wallDensity: 0.3, breakableCount: 12, enemies: [{ kind: 'boss', count: 1 }, { kind: 'patrol', count: 2 }], hpMult: 1, speedMult: 1, damage: 2, isBossLayer: true },
+    { layerIndex: 0, wallDensity: 0.2, breakableCount: 4, enemies: [{ kind: 'patrol', count: 1 }], hpMult: 1, speedMult: 0, damage: 1, isBossLayer: false },
+    { layerIndex: 1, wallDensity: 0.24, breakableCount: 5, enemies: [{ kind: 'patrol', count: 2 }], hpMult: 1, speedMult: 1, damage: 1, isBossLayer: false },
+    { layerIndex: 2, wallDensity: 0.28, breakableCount: 6, enemies: [{ kind: 'patrol', count: 2 }, { kind: 'chase', count: 1 }], hpMult: 1.2, speedMult: 1, damage: 1, isBossLayer: false },
+    { layerIndex: 3, wallDensity: 0.3, breakableCount: 6, enemies: [{ kind: 'patrol', count: 2 }, { kind: 'chase', count: 1 }, { kind: 'ranged', count: 1 }], hpMult: 1.4, speedMult: 1.1, damage: 1, isBossLayer: false },
+    { layerIndex: 4, wallDensity: 0.32, breakableCount: 7, enemies: [{ kind: 'patrol', count: 2 }, { kind: 'chase', count: 1 }, { kind: 'ranged', count: 1 }], hpMult: 1.6, speedMult: 1.2, damage: 1, isBossLayer: false },
+    { layerIndex: 5, wallDensity: 0.2, breakableCount: 4, enemies: [{ kind: 'boss', count: 1 }], hpMult: 1, speedMult: 1, damage: 2, isBossLayer: true },
   ],
 };
 
@@ -45,11 +46,20 @@ const DEFAULT_ECONOMY = {
   dropRateByLayer: [0.3, 0.25, 0.22, 0.2, 0.18, 0],
 };
 
+export interface RuntimeEconomyConfig {
+  coinPerLayer: number;
+  coinPerKill: number;
+  bossBonus: number;
+  coinPerHpLeft: number;
+  dropRateByLayer: number[];
+}
+
 export interface DirectorHost {
   onLevelLoaded(level: GeneratedLevel): void;
   getPlayerHp(): number;
   onRunStarted(playerCfg: PlayerConfig, bombCfg: BombConfig): void;
   onRunEnded(): void;
+  onBattleFrozen?(): void;
   getSave(): SaveData;
   setSave(s: SaveData): void;
   /** 可选：下发 14 号技能效果（爆炸管线用） */
@@ -87,7 +97,7 @@ export class GameDirector {
     if (!loaded.ok) {
       console.warn('[Director] save corrupt, recovered shell', loaded.reason, loaded.warnings);
     }
-    this.audio = new AudioManager(new NullAudioPlayer());
+    this.audio = new AudioManager(new CocosAudioPlayer(parentNode));
     this.audio.loadSettings(this._save.settings);
     this.runController = new RunController({
       levelConfig: this._levelConfig,
@@ -114,9 +124,27 @@ export class GameDirector {
     return this._save;
   }
 
+  configure(levelConfig: LevelConfigFile, economy: RuntimeEconomyConfig, metaConfig: MetaConfig): void {
+    if (this.runController.run !== null) throw new Error('cannot_configure_active_run');
+    this._levelConfig = loadLevelConfigFromJson(levelConfig);
+    this._economy = {
+      coinPerLayer: economy.coinPerLayer,
+      coinPerKill: economy.coinPerKill,
+      bossBonus: economy.bossBonus,
+      coinPerHpLeft: economy.coinPerHpLeft,
+      dropRateByLayer: [...economy.dropRateByLayer],
+    };
+    this._metaCfg = metaConfig;
+    this.runController.configure({
+      levelConfig: this._levelConfig,
+      economy: this._economy,
+      analytics: this.analytics,
+    });
+  }
+
   boot(): void {
     this.runController.boot();
-    void this.audio.play('bgm_menu', 0);
+    // 移动端/浏览器禁止未经过用户手势的 WebAudio 自动播放；首次按钮触控后再启动对应 BGM。
     this.showMenu();
   }
 
@@ -166,7 +194,7 @@ export class GameDirector {
       invincibleDuration: 1,
       startCol: this._levelConfig.startCol,
       startRow: this._levelConfig.startRow,
-      cellPixelSize: 102,
+      cellPixelSize: 88,
       maxBombs: 1,
       bombRange: 2,
       bombDamage: 1,
@@ -203,10 +231,12 @@ export class GameDirector {
   /** 战斗层清空（敌人死完）时由场景调用 */
   onBattleCleared(): void {
     const hp = this._host.getPlayerHp();
+    const wasBoss = this.runController.level?.isBossLayer === true;
     const r = this.runController.onLayerCleared({ playerHpLeft: hp });
-    void this.audio.play('sfx_level_clear', performance.now() / 1000);
     console.log(`[Director] layer_cleared hp=${hp} to=${r?.to ?? 'none'} settle=${r && 'settle' in r ? JSON.stringify(r.settle) : ''}`);
     if (!r) return;
+    this._host.onBattleFrozen?.();
+    void this.audio.play(wasBoss ? 'sfx_victory' : 'sfx_level_clear', performance.now() / 1000);
     if (r.to === 'settlement') {
       this._persistSettlementOnce();
       this._showSettle(r.settle);
@@ -225,8 +255,27 @@ export class GameDirector {
     this._ui?.showSkillPick(views);
   }
 
+  /** 敌人被玩家消灭时由场景调用，作为结算击杀数的唯一入口。 */
+  onEnemyKilled(): void {
+    this.runController.onKills(1);
+    void this.audio.play('sfx_enemy_die', performance.now() / 1000);
+  }
+
+  onBombPlaced(): void {
+    void this.audio.play('sfx_bomb_place', performance.now() / 1000);
+  }
+
+  onExplosion(): void {
+    void this.audio.play('sfx_explosion', performance.now() / 1000);
+  }
+
+  onPlayerHurt(): void {
+    void this.audio.play('sfx_player_hurt', performance.now() / 1000);
+  }
+
   onPlayerDied(): void {
     const r = this.runController.onPlayerDied({ playerHpLeft: 0 });
+    if (r) this._host.onBattleFrozen?.();
     void this.audio.play('sfx_death', performance.now() / 1000);
     console.log(`[Director] player_died settle=${JSON.stringify(r?.settle ?? null)}`);
     console.log('[Director] audio_dump '+JSON.stringify(this.audio.triggerLog.slice(-12)));
@@ -312,6 +361,7 @@ export class GameDirector {
   applyPickup(itemId: string): void {
     const run = this.runController.run;
     if (!run) return;
+    void this.audio.play('sfx_coin', performance.now() / 1000);
     if (itemId === 'coin') {
       run.runCoins += 1;
       return;
@@ -371,6 +421,7 @@ export class GameDirector {
       this._ui?.showSettlement({
         coins: 0,
         layerCoins: 0,
+        pickupCoins: 0,
         killCoins: 0,
         bossCoins: 0,
         hpCoins: 0,
@@ -382,6 +433,7 @@ export class GameDirector {
     this._ui?.showSettlement({
       coins: s.coins,
       layerCoins: s.breakdown.layerCoins,
+      pickupCoins: s.breakdown.pickupCoins,
       killCoins: s.breakdown.killCoins,
       bossCoins: s.breakdown.bossCoins,
       hpCoins: s.breakdown.hpCoins,

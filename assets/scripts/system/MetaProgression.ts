@@ -21,6 +21,31 @@ export interface MetaConfig {
   upgrades: MetaUpgradeDef[];
 }
 
+export interface MetaConfigFile {
+  upgrades: Array<{
+    id: keyof PermanentMeta;
+    name: string;
+    maxLevel: number;
+    perLevel: number;
+    baseCost: number;
+    costStep: number;
+  }>;
+}
+
+export function metaConfigFromJson(json: MetaConfigFile): MetaConfig {
+  const validIds: Array<keyof PermanentMeta> = ['hpLevel', 'speedLevel', 'maxBombLevel', 'rangeLevel'];
+  const upgrades = json.upgrades
+    .filter((u) => validIds.indexOf(u.id) >= 0)
+    .map((u) => ({
+      id: u.id,
+      name: String(u.name),
+      maxLevel: Math.max(0, Math.floor(u.maxLevel)),
+      perLevel: Number(u.perLevel),
+      costAt: (level: number) => Math.max(0, Math.floor(u.baseCost + level * u.costStep)),
+    }));
+  return upgrades.length === validIds.length ? { upgrades } : defaultMetaConfig();
+}
+
 export function defaultMetaConfig(): MetaConfig {
   return {
     upgrades: [

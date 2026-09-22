@@ -7,6 +7,7 @@ export interface AudioPlayerLike {
   play(id: string, opts?: { loop?: boolean; volume?: number }): Promise<void> | void;
   stop(id: string): void;
   stopAll(): void;
+  diagnostics?(): unknown;
 }
 
 export interface AudioSettings {
@@ -54,6 +55,10 @@ export class AudioManager {
     return [...this._triggerLog];
   }
 
+  get diagnostics(): unknown {
+    return this.player.diagnostics?.() ?? { adapter: 'unknown' };
+  }
+
   loadSettings(s: AudioSettings): void {
     this._settings = { ...s };
   }
@@ -66,6 +71,9 @@ export class AudioManager {
       } catch {
         /* ignore */
       }
+    } else if (!m && this._currentBgm) {
+      // 用户主动解除静音时恢复当前曲目；首次启动仍由用户手势触发。
+      void this.play(this._currentBgm, performance.now() / 1000);
     }
   }
 
@@ -146,5 +154,8 @@ export class NullAudioPlayer implements AudioPlayerLike {
   }
   stopAll(): void {
     /* noop */
+  }
+  diagnostics(): unknown {
+    return { adapter: 'null', played: [...this.played] };
   }
 }

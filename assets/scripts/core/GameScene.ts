@@ -73,8 +73,9 @@ import {
   EVT_ENEMY_KILLED,
 } from '../utils/event-constants';
 import { GameDirector } from '../system/GameDirector';
+import type { RuntimeEconomyConfig } from '../system/GameDirector';
 import { getSafeInsets } from '../system/wx-bridge';
-import { GeneratedLevel, applyLevelToGrid } from '../system/LevelGenerator';
+import { GeneratedLevel, applyLevelToGrid, spawnExit } from '../system/LevelGenerator';
 import {
   EnemyState,
   createEnemyState,
@@ -85,6 +86,8 @@ import {
 import { SaveData } from '../system/SaveSystem';
 import { Rng } from '../system/Rng';
 import { CellType as CellTypeEnum } from './GridSystem';
+import { MetaConfigFile, metaConfigFromJson } from '../system/MetaProgression';
+import type { LevelConfigFile } from '../system/LevelGenerator';
 
 const { ccclass } = _decorator;
 
@@ -148,6 +151,10 @@ interface BombConfigFile {
 }
 interface DropTableFile {
   drop: DropTable;
+}
+interface EconomyConfigFile {
+  economy: RuntimeEconomyConfig;
+  dropRateByLayer: number[];
 }
 
 // ==================== 默认值兜底 ====================
@@ -262,6 +269,7 @@ export class GameScene extends Component {
         getPlayerHp: () => this._playerState.hp,
         onRunStarted: (playerCfg, bombCfg) => this._onRunStarted(playerCfg, bombCfg),
         onRunEnded: () => this._onRunEnded(),
+        onBattleFrozen: () => this._freezeBattleView(),
         getSave: (): SaveData => this._director?.save ?? ({} as SaveData),
         setSave: () => { /* save handled inside director */ },
         applySkillEffects: (fx) => this._applySkillEffects(fx),
@@ -312,6 +320,7 @@ export class GameScene extends Component {
     if (!this._bombSystem) return false;
     const r = this._bombSystem.place(col, row, 'player', this._grid, this._playerState);
     if (r.success && r.bomb) {
+      this._director?.onBombPlaced();
       this._createBombMarker(col, row);
       const fuseMs = Math.max(400, this._bombConfig.fuseTime * 1000);
       setTimeout(() => {
@@ -376,6 +385,18 @@ export class GameScene extends Component {
       });
       this._tutorialMoveDone = true;
       this._refreshTutorial();
+      if (this._layerClearedNotified && this._exitCell
+        && this._playerState.gridCol === this._exitCell.c
+        && this._playerState.gridRow === this._exitCell.r) {
+        this._completeLayerAtExit();
+        return;
+      }
+    }
+
+    // 清敌后只保留玩家移动到出口；停止敌人、炸弹和伤害推进。
+    if (this._layerClearedNotified) {
+      this._syncBombButtonState();
+      return;
     }
 
     // 2. 敌人 tick
@@ -391,19 +412,22 @@ export class GameScene extends Component {
     this._enemies = er.enemies;
     this._syncEnemyNodes();
     for (const dmg of er.contactDamages) {
+      const hpBefore = this._playerState.hp;
       const d = takeDamage(this._playerState, dmg.damage);
       this._playerState = d.state;
+      if (this._playerState.hp < hpBefore) this._director?.onPlayerHurt();
       gameEventBus.emit(EVT_PLAYER_DAMAGED, { damage: dmg.damage, currentHp: this._playerState.hp });
       if (d.died) {
         gameEventBus.emit(EVT_PLAYER_DIED, { finalCol: this._playerState.gridCol, finalRow: this._playerState.gridRow });
         this._battleActive = false;
+        this._freezeBattleView();
         if (this._tutorialNode) this._tutorialNode.active = false;
         if (this._joyNode) this._joyNode.active = false;
         this._director?.onPlayerDied();
         // 确保结算 UI 出现（防止 host 漏调）
         if (this._director && this._director.ui && this._director.ui.mode !== 'settle') {
           const s = this._director.runController.settlement;
-          if (s) this._director.ui.showSettlement({ coins: s.coins, layerCoins: s.breakdown.layerCoins, killCoins: s.breakdown.killCoins, bossCoins: s.breakdown.bossCoins, hpCoins: s.breakdown.hpCoins, cleared: false, deaths: 1 });
+          if (s) this._director.ui.showSettlement({ coins: s.coins, layerCoins: s.breakdown.layerCoins, pickupCoins: s.breakdown.pickupCoins, killCoins: s.breakdown.killCoins, bossCoins: s.breakdown.bossCoins, hpCoins: s.breakdown.hpCoins, cleared: false, deaths: 1 });
         }
         return;
       }
@@ -415,17 +439,20 @@ export class GameScene extends Component {
       const cell = this._grid.getCell(towardC, towardR);
       if (cell && cell.type !== CellType.SOLID_WALL) {
         if (towardC === this._playerState.gridCol && towardR === this._playerState.gridRow) {
+          const hpBefore = this._playerState.hp;
           const d = takeDamage(this._playerState, pr.damage);
           this._playerState = d.state;
+          if (this._playerState.hp < hpBefore) this._director?.onPlayerHurt();
           gameEventBus.emit(EVT_PLAYER_DAMAGED, { damage: pr.damage, currentHp: this._playerState.hp });
           if (d.died) {
             gameEventBus.emit(EVT_PLAYER_DIED, { finalCol: this._playerState.gridCol, finalRow: this._playerState.gridRow });
             this._battleActive = false;
+            this._freezeBattleView();
             this._director?.onPlayerDied();
         // 确保结算 UI 出现（防止 host 漏调）
         if (this._director && this._director.ui && this._director.ui.mode !== 'settle') {
           const s = this._director.runController.settlement;
-          if (s) this._director.ui.showSettlement({ coins: s.coins, layerCoins: s.breakdown.layerCoins, killCoins: s.breakdown.killCoins, bossCoins: s.breakdown.bossCoins, hpCoins: s.breakdown.hpCoins, cleared: false, deaths: 1 });
+          if (s) this._director.ui.showSettlement({ coins: s.coins, layerCoins: s.breakdown.layerCoins, pickupCoins: s.breakdown.pickupCoins, killCoins: s.breakdown.killCoins, bossCoins: s.breakdown.bossCoins, hpCoins: s.breakdown.hpCoins, cleared: false, deaths: 1 });
         }
             return;
           }
@@ -449,6 +476,7 @@ export class GameScene extends Component {
       const dmg = bombResult.playerDamageApplied;
       this._playerState = dmg.newPlayerState;
       if (dmg.didDmg) {
+        this._director?.onPlayerHurt();
         gameEventBus.emit(EVT_PLAYER_DAMAGED, {
           damage: dmg.amount,
           currentHp: dmg.newPlayerState.hp,
@@ -457,13 +485,14 @@ export class GameScene extends Component {
       if (dmg.died) {
         gameEventBus.emit(EVT_PLAYER_DIED, { finalCol: this._playerState.gridCol, finalRow: this._playerState.gridRow });
         this._battleActive = false;
+        this._freezeBattleView();
         if (this._tutorialNode) this._tutorialNode.active = false;
         if (this._joyNode) this._joyNode.active = false;
         this._director?.onPlayerDied();
         // 确保结算 UI 出现（防止 host 漏调）
         if (this._director && this._director.ui && this._director.ui.mode !== 'settle') {
           const s = this._director.runController.settlement;
-          if (s) this._director.ui.showSettlement({ coins: s.coins, layerCoins: s.breakdown.layerCoins, killCoins: s.breakdown.killCoins, bossCoins: s.breakdown.bossCoins, hpCoins: s.breakdown.hpCoins, cleared: false, deaths: 1 });
+          if (s) this._director.ui.showSettlement({ coins: s.coins, layerCoins: s.breakdown.layerCoins, pickupCoins: s.breakdown.pickupCoins, killCoins: s.breakdown.killCoins, bossCoins: s.breakdown.bossCoins, hpCoins: s.breakdown.hpCoins, cleared: false, deaths: 1 });
         }
         return;
       }
@@ -503,6 +532,7 @@ export class GameScene extends Component {
         if (damaged.alive) damaged = moved;
       }
       if (!damaged.alive) {
+        this._director?.onEnemyKilled();
         gameEventBus.emit(EVT_ENEMY_KILLED, { enemyId: damaged.id });
         const n = this._enemyNodes.get(damaged.id);
         if (n) {
@@ -521,34 +551,36 @@ export class GameScene extends Component {
     const alive = this._enemies.filter((e) => e.alive);
     if (alive.length > 0) return;
     this._layerClearedNotified = true;
-    // 出口提示：在随机空地画出口占位
     const rng = new Rng(`${this._levelSeedShown}:exit`);
-    this._spawnExitVisual(rng);
-    this._battleActive = false;
-    this._director?.onBattleCleared();
+    if (!this._spawnExitVisual(rng)) {
+      // 生成器已保证关卡可达；若仍无出口，保持场景而不伪造过关。
+      this._layerClearedNotified = false;
+      console.error('[GameScene] no reachable exit after layer clear');
+      return;
+    }
+    if (this._tutorialNode) this._tutorialNode.active = false;
+    if (this._bombButton) this._bombButton.active = false;
+    console.log(`[GameScene] exit_ready col=${this._exitCell?.c} row=${this._exitCell?.r}`);
   }
 
-  private _spawnExitVisual(rng: Rng): void {
-    const spots: Array<{ c: number; r: number }> = [];
-    for (let r = 0; r < this._grid.height; r++) {
-      for (let c = 0; c < this._grid.width; c++) {
-        const cell = this._grid.getCell(c, r);
-        if (cell && cell.type === CellType.EMPTY && !cell.hasBomb) spots.push({ c, r });
-      }
-    }
-    if (spots.length === 0) return;
-    const p = spots[Math.floor(rng.next() * spots.length)];
-    const cell = this._grid.getCell(p.c, p.r);
-    if (cell) cell.type = CellType.EXIT;
-    this._repaintTile(p.c, p.r);
+  private _spawnExitVisual(rng: Rng): boolean {
+    const p = spawnExit(
+      this._grid,
+      rng,
+      this._playerState.gridCol,
+      this._playerState.gridRow,
+    );
+    if (!p) return false;
+    this._exitCell = { c: p.col, r: p.row };
+    this._repaintTile(p.col, p.row);
     if (this._gridRoot) {
       const n = new Node('ExitMark');
       const t = n.addComponent(UITransform);
       t.setContentSize(28, 28);
       t.setAnchorPoint(0.5, 0.5);
       n.setPosition(
-        p.c * TILE_PIXEL_SIZE - GRID_HALF + TILE_PIXEL_SIZE / 2,
-        p.r * TILE_PIXEL_SIZE - GRID_HALF + TILE_PIXEL_SIZE / 2,
+        p.col * TILE_PIXEL_SIZE - GRID_HALF + TILE_PIXEL_SIZE / 2,
+        VIS_GRID_HALF_Y - (p.row * TILE_PIXEL_SIZE + TILE_PIXEL_SIZE / 2),
         2,
       );
       const g = n.addComponent(Graphics);
@@ -556,7 +588,18 @@ export class GameScene extends Component {
       g.circle(0, 0, 12);
       g.fill();
       this._gridRoot.addChild(n);
+      this._exitPulseNode = n;
     }
+    return true;
+  }
+
+  private _completeLayerAtExit(): void {
+    if (!this._battleActive || !this._layerClearedNotified || !this._exitCell) return;
+    this._battleActive = false;
+    this._exitCell = null;
+    this._freezeBattleView();
+    console.log('[GameScene] exit_entered');
+    this._director?.onBattleCleared();
   }
 
   private _onLevelLoaded(level: GeneratedLevel): void {
@@ -564,6 +607,8 @@ export class GameScene extends Component {
     applyLevelToGrid(this._grid, level);
     this._levelSeedShown = `${String(level.seed)}:L${level.layerIndex}:${level.layerSeed}`;
     this._layerClearedNotified = false;
+    this._exitCell = null;
+    this._exitPulseNode = null;
     this._battleStartMs = Date.now();
     this._tutorialMoveDone = false;
     this._tutorialBombDone = false;
@@ -633,8 +678,52 @@ export class GameScene extends Component {
 
   private _onRunEnded(): void {
     this._battleActive = false;
+    this._destroyBattleView();
+  }
+
+  private _setBattleControlsVisible(visible: boolean): void {
+    for (const n of [this._hudNode, this._muteBtn, this._joyNode, this._bombButton, this._tutorialNode]) {
+      if (n) n.active = visible;
+    }
+  }
+
+  private _freezeBattleView(): void {
+    this._currentDirection = Direction.NONE;
+    this._lastEmittedDir = Direction.NONE;
+    this._touchActive = false;
+    this._setBattleControlsVisible(false);
+  }
+
+  private _destroyBattleView(): void {
+    this._freezeBattleView();
+    for (const n of [this._gridRoot, this._hudNode, this._muteBtn, this._joyNode, this._bombButton, this._tutorialNode]) {
+      if (n?.isValid) n.destroy();
+    }
+    this._gridRoot = null;
+    this._playerNode = null;
+    this._playerGfx = null;
+    this._hudNode = null;
+    this._hudGfx = null;
+    this._hudLabels = [];
+    this._muteBtn = null;
+    this._muteGfx = null;
+    this._joyNode = null;
+    this._joyGfx = null;
+    this._bombButton = null;
+    this._bombButtonOpacity = null;
+    this._bombButtonGfx = null;
+    this._bombBtnGfx2 = null;
+    this._tutorialNode = null;
+    this._tutorialLabel = null;
+    this._exitCell = null;
+    this._exitPulseNode = null;
+    this._tileNodes.clear();
+    this._bombMarkers.clear();
+    this._bombGfxMap.clear();
+    this._bombNodeMap.clear();
     this._enemies = [];
     this._clearEnemyNodes();
+    this._bombSystem = null;
   }
 
   private _spawnEnemyNodes(): void {
@@ -683,10 +772,13 @@ export class GameScene extends Component {
   // ==================== 配表加载 ====================
 
   /**
-   * 串行加载三张配表 (player → bomb → drop),失败用默认值兜底
+   * 串行加载运行配表，失败时各模块使用代码默认值兜底。
    * Cocos resources.load 是异步串行回调,不能用 Promise.all 在沙箱里稳定跑
    */
   private _loadAllConfigs(): void {
+    let loadedLevel: LevelConfigFile | null = null;
+    let loadedEconomy: EconomyConfigFile | null = null;
+    let loadedMeta: MetaConfigFile | null = null;
     this._loadConfig(
       'config/player-config',
       (json) => {
@@ -706,9 +798,41 @@ export class GameScene extends Component {
                 this._dropTable = (json as DropTableFile).drop;
               },
               () => {
-                // 不再自动进入战斗：配置就绪后展示主菜单
-                this._ready = true;
-                this._director?.boot();
+                this._loadConfig(
+                  'config/enemy-level-config',
+                  (levelJson) => {
+                    loadedLevel = levelJson as LevelConfigFile;
+                  },
+                  () => {
+                    this._loadConfig(
+                      'config/economy-config',
+                      (economyJson) => {
+                        loadedEconomy = economyJson as EconomyConfigFile;
+                      },
+                      () => {
+                        this._loadConfig(
+                          'config/meta-config',
+                          (metaJson) => {
+                            loadedMeta = metaJson as MetaConfigFile;
+                          },
+                          () => {
+                            if (loadedLevel && loadedEconomy && loadedMeta) {
+                              this._director?.configure(
+                                loadedLevel,
+                                { ...loadedEconomy.economy, dropRateByLayer: loadedEconomy.dropRateByLayer },
+                                metaConfigFromJson(loadedMeta),
+                              );
+                            } else {
+                              console.warn('[GameScene] runtime config bundle incomplete; using director defaults');
+                            }
+                            this._ready = true;
+                            this._director?.boot();
+                          },
+                        );
+                      },
+                    );
+                  },
+                );
               },
             );
           },
@@ -952,7 +1076,7 @@ export class GameScene extends Component {
     if (this._muteBtn) this._muteBtn.destroy();
     const n = new Node('MuteBtn');
     setNodeSize(n, 56, 56);
-    n.setPosition(visibleW() / 2 - 48, visibleH() / 2 - SAFE_TOP - 28, 25);
+    n.setPosition(visibleW() / 2 - 45, visibleH() / 2 - SAFE_TOP - 34, 25);
     const g = n.addComponent(Graphics);
     const muted = this._director?.save.settings.bgmMuted === true;
     g.fillColor = new Color(255, 255, 255, 160);
@@ -1001,9 +1125,9 @@ export class GameScene extends Component {
     this.node.addChild(n);
     this._hudNode = n;
     this._hudGfx = g;
-    const mk = (text: string, x: number, y: number, size: number) => {
+    const mk = (text: string, x: number, y: number, size: number, width: number) => {
       const ln = new Node('HL');
-      setNodeSize(ln, 240, size + 10);
+      setNodeSize(ln, width, size + 10);
       ln.setPosition(x, y, 0);
       const lab = ln.addComponent(Label);
       lab.string = text;
@@ -1018,11 +1142,11 @@ export class GameScene extends Component {
       return lab;
     };
     // 左：生命（图标另画）+ 数字在图标旁
-    mk('HP', -DESIGN_W / 2 + 200, -10, 22);
+    mk('HP', -155, -10, 22, 72);
     // 中：炸弹（图标用 Graphics 绘制，文案不用 emoji——emoji 在 Label 中易被裁）
-    mk('×1 范围2', 40, -10, 22);
+    mk('×1 范围2', 55, -10, 22, 170);
     // 右：层数
-    mk('LV.1', DESIGN_W / 2 - 100, -10, 26);
+    mk('第 1 层', 215, -10, 24, 110);
     this._refreshHud();
   }
 
@@ -1052,9 +1176,7 @@ export class GameScene extends Component {
     }
     if (this._hudLabels[2]) {
       const layer = (this._director as unknown as { runController?: { run?: { layerIndex?: number } } })?.runController?.run?.layerIndex ?? 0;
-      const meta = this._director?.save.meta;
-      const metaHint = meta ? ` HP+${meta.hpLevel}` : '';
-      this._hudLabels[2].string = `LV.${layer + 1}${metaHint}`;
+      this._hudLabels[2].string = `第 ${layer + 1} 层`;
     }
   }
 
@@ -1154,7 +1276,7 @@ export class GameScene extends Component {
   }
 
   private _onBombButtonTap = (): void => {
-    if (!this._ready || this._bombSystem === null || !this._battleActive) return;
+    if (!this._ready || this._bombSystem === null || !this._battleActive || this._layerClearedNotified) return;
     if (this._director?.ui?.isBlockingBattleInput()) return;
     this._ignoreSwipe = true;
     this._tryPlaceBomb();
@@ -1188,6 +1310,7 @@ export class GameScene extends Component {
         row: bomb.row,
         owner: bomb.owner,
       });
+      this._director?.onBombPlaced();
       // 在玩家当前格显示炸弹占位黑点 (独立节点, 方便 zIndex 控制 + 爆炸后销毁)
       this._createBombMarker(bomb.col, bomb.row);
       // 墙钟兜底：页面后台/rAF 停滞时 dt 可能长期为 0，引信不会推进
@@ -1202,6 +1325,7 @@ export class GameScene extends Component {
         if (r.playerDamageApplied) {
           this._playerState = r.playerDamageApplied.newPlayerState;
           if (r.playerDamageApplied.didDmg) {
+            this._director?.onPlayerHurt();
             gameEventBus.emit(EVT_PLAYER_DAMAGED, {
               damage: r.playerDamageApplied.amount,
               currentHp: this._playerState.hp,
@@ -1210,11 +1334,12 @@ export class GameScene extends Component {
           if (r.playerDamageApplied.died) {
             gameEventBus.emit(EVT_PLAYER_DIED, { finalCol: this._playerState.gridCol, finalRow: this._playerState.gridRow });
             this._battleActive = false;
+            this._freezeBattleView();
             this._director?.onPlayerDied();
         // 确保结算 UI 出现（防止 host 漏调）
         if (this._director && this._director.ui && this._director.ui.mode !== 'settle') {
           const s = this._director.runController.settlement;
-          if (s) this._director.ui.showSettlement({ coins: s.coins, layerCoins: s.breakdown.layerCoins, killCoins: s.breakdown.killCoins, bossCoins: s.breakdown.bossCoins, hpCoins: s.breakdown.hpCoins, cleared: false, deaths: 1 });
+          if (s) this._director.ui.showSettlement({ coins: s.coins, layerCoins: s.breakdown.layerCoins, pickupCoins: s.breakdown.pickupCoins, killCoins: s.breakdown.killCoins, bossCoins: s.breakdown.bossCoins, hpCoins: s.breakdown.hpCoins, cleared: false, deaths: 1 });
         }
             return;
           }
@@ -1268,6 +1393,7 @@ export class GameScene extends Component {
 
   /** 把 BombTickResult.explosion 转为事件 + 重绘格子 + 实例化特效 */
   private _dispatchExplosion(ex: import('./BombSystem').ExplosionResult): void {
+    this._director?.onExplosion();
     // 1. 发 bomb:exploded 事件 (参数: source + range + damagedCells)
     gameEventBus.emit(EVT_BOMB_EXPLODED, {
       col: ex.sourceCol,

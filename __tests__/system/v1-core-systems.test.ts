@@ -10,14 +10,14 @@ import { Analytics, deriveFunnel } from '../../assets/scripts/system/Analytics';
 import { BrowserPlatformAdapter, tryGrantReward } from '../../assets/scripts/system/PlatformAdapter';
 import { AudioManager, NullAudioPlayer, AUDIO_EVENTS } from '../../assets/scripts/system/AudioManager';
 import { RunController } from '../../assets/scripts/system/RunController';
-import { listUpgradeOffers, applyUpgrade, resolveRunConfigs, defaultMetaConfig } from '../../assets/scripts/system/MetaProgression';
+import { listUpgradeOffers, applyUpgrade, resolveRunConfigs, defaultMetaConfig, metaConfigFromJson } from '../../assets/scripts/system/MetaProgression';
 import { createPlayerState } from '../../assets/scripts/core/PlayerController';
 import { DEFAULT_BOMB_CONFIG } from '../../assets/scripts/core/BombSystem';
 import type { BombConfig } from '../../assets/scripts/core/BombSystem';
 
 const levelConfig = {
   startCol: 3,
-  startRow: 3,
+  startRow: 9,
   enemyBase: {
     patrol: { hp: 1, speed: 2, damage: 1 },
     chase: { hp: 2, speed: 2.5, damage: 1 },
@@ -25,12 +25,12 @@ const levelConfig = {
     boss: { hp: 8, speed: 2, damage: 2 },
   },
   layers: [
-    { layerIndex: 0, wallDensity: 0.25, breakableCount: 6, enemies: [{ kind: 'patrol' as const, count: 1 }], hpMult: 1, speedMult: 0.8, damage: 1, isBossLayer: false },
-    { layerIndex: 1, wallDensity: 0.3, breakableCount: 7, enemies: [{ kind: 'patrol' as const, count: 2 }], hpMult: 1, speedMult: 1, damage: 1, isBossLayer: false },
-    { layerIndex: 2, wallDensity: 0.35, breakableCount: 8, enemies: [{ kind: 'chase' as const, count: 1 }], hpMult: 1.2, speedMult: 1, damage: 1, isBossLayer: false },
-    { layerIndex: 3, wallDensity: 0.38, breakableCount: 8, enemies: [{ kind: 'ranged' as const, count: 1 }], hpMult: 1.5, speedMult: 1.2, damage: 1, isBossLayer: false },
-    { layerIndex: 4, wallDensity: 0.4, breakableCount: 9, enemies: [{ kind: 'patrol' as const, count: 2 }], hpMult: 1.8, speedMult: 1.3, damage: 1, isBossLayer: false },
-    { layerIndex: 5, wallDensity: 0.3, breakableCount: 5, enemies: [{ kind: 'boss' as const, count: 1 }], hpMult: 1, speedMult: 1, damage: 2, isBossLayer: true },
+    { layerIndex: 0, wallDensity: 0.25, breakableCount: 14, enemies: [{ kind: 'patrol' as const, count: 1 }], hpMult: 1, speedMult: 0, damage: 1, isBossLayer: false },
+    { layerIndex: 1, wallDensity: 0.3, breakableCount: 18, enemies: [{ kind: 'patrol' as const, count: 3 }], hpMult: 1, speedMult: 1, damage: 1, isBossLayer: false },
+    { layerIndex: 2, wallDensity: 0.35, breakableCount: 20, enemies: [{ kind: 'patrol' as const, count: 3 }, { kind: 'chase' as const, count: 2 }], hpMult: 1.2, speedMult: 1, damage: 1, isBossLayer: false },
+    { layerIndex: 3, wallDensity: 0.38, breakableCount: 22, enemies: [{ kind: 'patrol' as const, count: 3 }, { kind: 'chase' as const, count: 2 }, { kind: 'ranged' as const, count: 1 }], hpMult: 1.5, speedMult: 1.2, damage: 1, isBossLayer: false },
+    { layerIndex: 4, wallDensity: 0.4, breakableCount: 24, enemies: [{ kind: 'patrol' as const, count: 3 }, { kind: 'chase' as const, count: 2 }, { kind: 'ranged' as const, count: 2 }], hpMult: 1.8, speedMult: 1.3, damage: 1, isBossLayer: false },
+    { layerIndex: 5, wallDensity: 0.3, breakableCount: 12, enemies: [{ kind: 'boss' as const, count: 1 }, { kind: 'patrol' as const, count: 2 }], hpMult: 1, speedMult: 1, damage: 2, isBossLayer: true },
   ],
 };
 
@@ -158,7 +158,8 @@ describe('GameStateMachine idempotency', () => {
 describe('settlement coins', () => {
   test('breakdown matches GDD formula', () => {
     const run = createRunState('seed');
-    run.layerIndex = 2; // 3 layers played
+    run.layerIndex = 2;
+    run.layersCleared = 3;
     run.kills = 4;
     const r = computeSettlement({
       run,
@@ -175,9 +176,28 @@ describe('settlement coins', () => {
   test('boss bonus included', () => {
     const run = createRunState('s');
     run.layerIndex = 5;
+    run.layersCleared = 6;
     run.kills = 0;
     const r = computeSettlement({ run, layerCountIncludingBoss: 6, bossKilled: true, playerHpLeft: 3, economy });
     expect(r.breakdown.bossCoins).toBe(50);
+  });
+
+  test('death before clearing layer one does not grant layer reward', () => {
+    const run = createRunState('early-death');
+    const r = computeSettlement({ run, layerCountIncludingBoss: 6, bossKilled: false, playerHpLeft: 0, economy });
+    expect(r.breakdown.layerCoins).toBe(0);
+    expect(r.coins).toBe(0);
+  });
+
+  test('picked coins and kills are both included exactly once', () => {
+    const run = createRunState('reward-breakdown');
+    run.layersCleared = 1;
+    run.runCoins = 7;
+    run.kills = 2;
+    const r = computeSettlement({ run, layerCountIncludingBoss: 6, bossKilled: false, playerHpLeft: 0, economy });
+    expect(r.breakdown.pickupCoins).toBe(7);
+    expect(r.breakdown.killCoins).toBe(6);
+    expect(r.coins).toBe(23);
   });
 });
 
@@ -194,7 +214,7 @@ describe('LevelGenerator seed', () => {
     const a = generateLevel('seed-a', 0, levelConfig);
     const b = generateLevel('seed-b', 0, levelConfig);
     expect(a.layerSeed).not.toBe(b.layerSeed);
-    const grid = new GridSystem();
+    const grid = new GridSystem({ width: 7, height: 12, cellPixelSize: 102 });
     applyLevelToGrid(grid, a);
     const reach = reachableCells(grid, a.startCol, a.startRow);
     expect(reach.size).toBeGreaterThan(0);
@@ -203,7 +223,7 @@ describe('LevelGenerator seed', () => {
   test('repaired flag can appear; reachability non-zero after generate', () => {
     for (const seed of ['s1', 's2', 's3', 'x', 42]) {
       const lv = generateLevel(seed, 3, levelConfig);
-      const grid = new GridSystem();
+      const grid = new GridSystem({ width: 7, height: 12, cellPixelSize: 102 });
       applyLevelToGrid(grid, lv);
       const reach = reachableCells(grid, lv.startCol, lv.startRow);
       expect(reach.size).toBeGreaterThanOrEqual(5);
@@ -218,13 +238,27 @@ describe('LevelGenerator seed', () => {
 
   test('spawnExit sets EXIT cell', () => {
     const lv = generateLevel('exit-seed', 0, levelConfig);
-    const grid = new GridSystem();
+    const grid = new GridSystem({ width: 7, height: 12, cellPixelSize: 102 });
     applyLevelToGrid(grid, lv);
     const rng = new Rng(1);
     const spot = spawnExit(grid, rng, lv.startCol, lv.startRow);
     expect(spot).not.toBeNull();
     if (spot) {
       expect(grid.getCell(spot.col, spot.row)?.type).toBe(3); // EXIT
+    }
+  });
+
+  test('v1 candidate uses 7x12 and never silently drops configured enemies', () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      for (let layer = 0; layer < levelConfig.layers.length; layer++) {
+        const lv = generateLevel(seed, layer, levelConfig);
+        expect(lv.gridSnapshot).toHaveLength(12);
+        expect(lv.gridSnapshot.every((row) => row.length === 7)).toBe(true);
+        const expected = levelConfig.layers[layer].isBossLayer
+          ? 1
+          : levelConfig.layers[layer].enemies.reduce((sum, spec) => sum + spec.count, 0);
+        expect(lv.enemies).toHaveLength(expected);
+      }
     }
   });
 });
@@ -330,6 +364,9 @@ describe('RunController flow', () => {
     // clear layer 0 → skill pick
     const afterClear = rc.onLayerCleared({ playerHpLeft: 3 });
     expect(afterClear?.to).toBe('skill_pick');
+    expect(rc.run?.layersCleared).toBe(1);
+    expect(rc.onLayerCleared({ playerHpLeft: 3 })).toBeNull();
+    expect(rc.run?.layersCleared).toBe(1);
     expect(rc.pickSkill('strawberry')).toBe(true);
     expect(rc.run?.skills.strawberry).toBe(1);
 
@@ -467,22 +504,29 @@ describe('BossP2无敌与掉落/出口', () => {
     expect(hit.hp).toBe(2);
   });
   test('spawnExit 只落在可达格', () => {
-    const lv = generateLevel('exit-seed', 0, {
-      startCol: 3, startRow: 9,
-      enemyBase: {
-        patrol: { hp: 1, speed: 2, damage: 1 },
-        chase: { hp: 2, speed: 2.5, damage: 1 },
-        ranged: { hp: 1, speed: 1.5, damage: 1 },
-        boss: { hp: 8, speed: 2, damage: 2 },
-      },
-      layers: [{ layerIndex: 0, wallDensity: 0.25, breakableCount: 14, enemies: [{ kind: 'patrol', count: 1 }], hpMult: 1, speedMult: 0, damage: 1, isBossLayer: false }],
-    });
+    const lv = generateLevel('exit-seed', 0, levelConfig);
     const grid = new GridSystem({ width: 7, height: 12, cellPixelSize: 102 });
     applyLevelToGrid(grid, lv);
     const spot = spawnExit(grid, new Rng(9), lv.startCol, lv.startRow);
     expect(spot).not.toBeNull();
     const reach = reachableCells(grid, lv.startCol, lv.startRow);
     if (spot) expect(reach.has(`${spot.col}_${spot.row}`)).toBe(true);
+  });
+});
+
+describe('运行配表解析', () => {
+  test('局外成长 JSON 价格公式进入运行配置', () => {
+    const cfg = metaConfigFromJson({
+      upgrades: [
+        { id: 'hpLevel', name: '生命强化', maxLevel: 7, perLevel: 1, baseCost: 30, costStep: 20 },
+        { id: 'speedLevel', name: '身法强化', maxLevel: 7, perLevel: 0.2, baseCost: 40, costStep: 25 },
+        { id: 'maxBombLevel', name: '炸弹上限', maxLevel: 3, perLevel: 1, baseCost: 80, costStep: 60 },
+        { id: 'rangeLevel', name: '炸弹范围', maxLevel: 3, perLevel: 1, baseCost: 70, costStep: 50 },
+      ],
+    });
+    const hp = cfg.upgrades.find((u) => u.id === 'hpLevel');
+    expect(hp?.costAt(0)).toBe(30);
+    expect(hp?.costAt(3)).toBe(90);
   });
 });
 
