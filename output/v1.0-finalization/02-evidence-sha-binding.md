@@ -35,7 +35,9 @@
 2. **最终 SHA 回填**：候选发布提交定稿后，在本文档末尾记录最终 SHA，并复跑 `scripts/sensitive-scan.sh`、`npx tsc --noEmit`、`npx jest --silent` 三项确认。
 3. **证据入库前置**：任何 `*.log` 入库前先过 `scripts/sensitive-scan.sh`（R-11）；`scripts/cocos-build.sh` 已在构建后自动脱敏（2026-09-23 起）。
 
-## 五、最终 SHA 回填（定稿时填写）
+## 五、最终 SHA 回填（2026-09-23）
 
-- 候选发布 SHA：`2c7e1fc`＋后续文档/脚本提交（定稿后回填完整 40 位）
-- 回填日期 / 三项复跑结果：待 T5 文档同步完成后回填
+- **候选发布 SHA**：`da076603ba68bb187efc03e0ae3b3ed12c7e5806`（含全部运行时代码与取证设施；运行时游戏源码状态 = `7819af4f4e81ef2557f956c2fbac1eb210397909`，此后 `assets/` 零变更）
+- 证据跑代码依据：runner `2c7e1fc9838a5fe973b11d1760e0ba0ede9e8705`
+- 三项复跑（2026-09-23，于 `da07660`）：`npx tsc --noEmit` **exit 0** · `npx jest --silent` **7 suites / 148 tests 全绿** · `scripts/sensitive-scan.sh` **exit 0**
+- T5 文档同步提交为纯文档变更，不触碰 `assets/**`，按规则 1 不使证据作废。

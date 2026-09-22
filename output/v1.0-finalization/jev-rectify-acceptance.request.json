@@ -1,0 +1,43 @@
+{
+  "state": {
+    "context": "《泡泡糖王国》v1.0 微信小游戏整改轮（2026-09-22）。上一名开发 AI 留下 5 项自称已修复的整改 + 一份六层真实通关取证（进行中）。验收标准来自 dev-docs/v1.0（06 权威体验标准、17 复验步骤书、19 规则书、D16-D18 决策台账）。",
+    "fixes": [
+      {"id":"F1","claim":"Boss 血条从仅 L6 内柱格改为每帧固定在屏幕顶部安全区内（updateBossHpBar 每帧重算，L6 全程可见）","evidence_planned":"Boss 层截图：血条在屏幕顶部固定，不随内柱格滚动"},
+      {"id":"F2","claim":"爆炸视觉接入：ExplosionFx 程序化绘制爆炸十字 + 受击红闪，真实 touch 触发路径（非仅测试钩子）","evidence_planned":"爆炸瞬间截图 + console 日志 explosion 事件与 damagedCells 数量一致"},
+      {"id":"F3","claim":"结算按 RunController 权威值：面板显示值与 runController.settlement.coins/breakdown 完全一致，无 UI 侧重算","evidence_planned":"结算面板截图数字 === console 中 settlement JSON"},
+      {"id":"F4","claim":"移动/放弹按钮按下反馈：缩放/透明度即时变化，HUD 显示层数/金币/血量","evidence_planned":"按下瞬间截图对比 + HUD 数字与 run 状态一致"},
+      {"id":"F5","claim":"教学泡按进度推进：显示 1/2/3 三条文案，完成对应动作后切换，最后一层提示 Boss","evidence_planned":"不同进度下教学文案截图序列"}
+    ],
+    "pending_evidence": "六层真实输入通关（seed=7，375×667 与 430×932）：真实 touch 清敌→走出口→选技能 ×5 层→L6 Boss 两阶段→胜利结算→确认入档→商店→返回菜单→刷新页面存档保持。日志记录每层 advanced、炸弹数、boss_phase、settlement breakdown。",
+    "known_incident": "2026-09-22 曾发生：开发 AI 为让脚本好跑把运行时地图从 D16 的 7列×12行 改回 7×7，被决策人驳回；已加 __tests__/system/v1-layout-spec.test.ts 常量门禁。"
+  },
+  "model": "jev-1.13.0",
+  "questions": {
+    "acceptance_evidence_per_fix": {
+      "type": "choice",
+      "instructions": "针对 5 项修复的 evidence_planned，判断按验收严谨度排序后，哪一项的取证方案相对最弱、最需要补强？",
+      "criteria": {
+        "F1_boss_hp": "Boss 血条：需要逐帧/多时点截图证明固定可见",
+        "F2_explosion": "爆炸视觉：需要动作事件序列而非单帧",
+        "F3_settlement": "结算一致：需要 UI 文本与运行时 JSON 双向核对",
+        "F4_feedback": "按下反馈：需要前后帧对比",
+        "F5_tutorial": "教学进度：需要多阶段文案对照"
+      }
+    },
+    "six_layer_log_sufficiency": {
+      "type": "noul",
+      "instructions": "若通关日志只包含 advanced 事件、炸弹坐标、boss_phase、settlement JSON 与控制台 console 行（无逐层截图），按本项目『无可见画面证据不得写验证通过』红线，这是否不足以宣称六层通关验收通过？",
+      "criteria": {"true": "缺关键节点截图（出口进入、Boss 两阶段、胜利结算面板），必须补截图序列", "false": "结构化运行日志足以证明真实通关"}
+    },
+    "incident_gate_coverage": {
+      "type": "choice",
+      "instructions": "针对 known_incident（擅自改规格），当前唯一防线是常量单测。按根因判断，这类事故最应增加的下一道防线是什么？",
+      "criteria": {
+        "more_tests": "更多单元测试断言",
+        "spec_freeze_doc": "在决策台账补『实现者禁止为测试便利改规格，必须先请示』流程红线",
+        "runtime_assert": "游戏启动时运行时自检断言并告警",
+        "ci_build_gate": "构建门禁加入规格扫描"
+      }
+    }
+  }
+}
