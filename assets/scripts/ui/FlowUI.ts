@@ -181,7 +181,8 @@ export class FlowUI {
   private _addLabel(parent: Node, text: string, y: number, size = 24, color: Color = TEXT): Label {
     const n = new Node(`L_${text.slice(0, 8)}`);
     const t = n.addComponent(UITransform);
-    t.setContentSize(this.viewW * 0.8, size + 8);
+    // 文本框加宽，避免长文案（如「生命上限 Lv1/5 花费 60」）被裁或挤进按钮
+    t.setContentSize(Math.max(this.viewW * 0.9, 420), size + 8);
     t.setAnchorPoint(0.5, 0.5);
     n.setPosition(0, y, 0);
     const label = n.addComponent(Label);
@@ -270,12 +271,13 @@ export class FlowUI {
       this._addButton(root, 'skill_skip', '继续', -40, 280, 64, BTN_PRIMARY);
       return;
     }
+    // 行高 120：name / desc / 按钮 三段互不重叠（desc 底 y-43，按钮顶 y-50）
     const startY = 140;
     this._payloadSkill.forEach((s, i) => {
-      const y = startY - i * 100;
+      const y = startY - i * 120;
       this._addLabel(root, `${s.name}（${s.rarity}）`, y, 24);
-      this._addLabel(root, s.desc, y - 28, 18, TEXT_DIM);
-      this._addButton(root, `skill_${s.id}`, '选择', y - 58, 200, 48, BTN_OK);
+      this._addLabel(root, s.desc, y - 30, 18, TEXT_DIM);
+      this._addButton(root, `skill_${s.id}`, '选择', y - 76, 200, 48, BTN_OK);
     });
   }
 
@@ -301,18 +303,20 @@ export class FlowUI {
     this._addLabel(root, `击杀奖励 +${s.killCoins}`, 110, 22);
     this._addLabel(root, `Boss 奖励 +${s.bossCoins}`, 70, 22);
     this._addLabel(root, `剩余生命 +${s.hpCoins}`, 30, 22);
-    this._addLabel(root, `本局共获得 ${s.coins} 金币`, -20, 26);
-    this._addButton(root, 'settle_ok', '确认并进入成长', -40, 520, 100, BTN_OK);
-    this._addButton(root, 'settle_ok2', '进入成长', -140, 400, 72, BTN_PRIMARY);
+    // 合计行与按钮拉开：标签底 y-17，主按钮顶 y-40
+    this._addLabel(root, `本局共获得 ${s.coins} 金币`, 0, 26);
+    this._addButton(root, 'settle_ok', '确认并进入成长', -90, 520, 80, BTN_OK);
+    this._addButton(root, 'settle_ok2', '进入成长', -190, 400, 64, BTN_PRIMARY);
   }
 
   private _renderMeta(): void {
     const root = this._root as Node;
     this._addLabel(root, '局外成长', 240, 32);
     this._addLabel(root, `金币：${this._payloadCoins}`, 200, 24);
+    // 行高 96：标题底 y-14，按钮顶 y-28，留 14px 缝
     const startY = 140;
     this._payloadMeta.forEach((o, i) => {
-      const y = startY - i * 72;
+      const y = startY - i * 96;
       const title = `${o.name} Lv${o.level}/${o.maxLevel}`;
       const cost = o.level >= o.maxLevel ? '已满级' : `花费 ${o.cost}`;
       this._addLabel(root, `${title}  ${cost}`, y, 20);
@@ -321,7 +325,7 @@ export class FlowUI {
           root,
           `buy_${o.id}`,
           o.affordable ? '升级' : '金币不足',
-          y - 30,
+          y - 50,
           180,
           44,
           o.affordable ? BTN_OK : BTN_DIM,

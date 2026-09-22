@@ -3,7 +3,7 @@
  * 设计分辨率 720×1280；本文件集中布局与角色绘制，供 GameScene/FlowUI 使用。
  */
 
-import { Color, Graphics, Node, UITransform, Vec3 } from 'cc';
+import { Color, Graphics, Node, UITransform, Vec3, view } from 'cc';
 import { Direction } from '../utils/direction';
 import {
   DESIGN_W,
@@ -76,9 +76,28 @@ export const C = {
   tutorialBg: new Color(40, 30, 40, 140),
 };
 
-/** 棋盘顶边 y（Cocos 中心原点）— 顶/底各留 BOARD_PAD_Y，整场铺满安全区 */
+/** 运行时可见高度（FIXED_WIDTH 下可大于 DESIGN_H；编辑器/测试回退 DESIGN_H） */
+export function visibleH(): number {
+  try {
+    const v = view.getVisibleSize();
+    return v.height > 0 ? v.height : DESIGN_H;
+  } catch {
+    return DESIGN_H;
+  }
+}
+
+export function visibleW(): number {
+  try {
+    const v = view.getVisibleSize();
+    return v.width > 0 ? v.width : DESIGN_W;
+  } catch {
+    return DESIGN_W;
+  }
+}
+
+/** 棋盘顶边 y（Cocos 中心原点）— 顶/底各留 BOARD_PAD_Y，整场铺满可见高度 */
 export function gridOriginTopY(): number {
-  return DESIGN_H / 2 - BOARD_PAD_Y;
+  return visibleH() / 2 - BOARD_PAD_Y;
 }
 
 export function gridCenterY(): number {
@@ -97,7 +116,7 @@ export function cellToWorld(col: number, row: number): { x: number; y: number } 
   };
 }
 
-export function paintBackground(g: Graphics, w = DESIGN_W, h = DESIGN_H): void {
+export function paintBackground(g: Graphics, w = DESIGN_W, h = visibleH()): void {
   // 上浅粉 → 下奶油（用横向色带近似渐变）
   const steps = 16;
   for (let i = 0; i < steps; i++) {
@@ -125,7 +144,7 @@ export function paintBackground(g: Graphics, w = DESIGN_W, h = DESIGN_H): void {
 
 export function paintHudFrame(g: Graphics): void {
   // 悬浮半透明条，不占固定高度黑带
-  const yTop = DESIGN_H / 2 - SAFE_TOP - 4;
+  const yTop = visibleH() / 2 - SAFE_TOP - 4;
   const h = HUD_H;
   g.fillColor = new Color(255, 236, 244, 150);
   g.roundRect(-DESIGN_W / 2 + 8, yTop - h, DESIGN_W - 16, h - 6, 16);

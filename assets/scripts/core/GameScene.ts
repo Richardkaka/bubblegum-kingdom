@@ -15,7 +15,7 @@
  *
  * 设计原则 (沿用 v0.2):
  * - 不在 .scene 文件里硬编码任何可视节点,全部在 onLoad 内程序化创建
- * - 布局自适应设计分辨率 (view.getDesignResolutionSize)
+ * - 布局自适应可见区域 (view.getVisibleSize；FIXED_WIDTH 下高度可 > 设计高)
  * - _ready 守卫: 配表异步加载完成前 update() 不推进逻辑
  * - 通过 cc.EventTarget 事件总线解耦模块
  *
@@ -103,6 +103,8 @@ import {
   GRID_COLS as VIS_COLS,
   GRID_ROWS as VIS_ROWS,
   gridCenterY as themeGridCenterY,
+  visibleH,
+  visibleW,
   BOARD_PAD_Y,
   BOMB_BTN as VIS_BOMB_BTN,
   BOMB_BTN_MARGIN as VIS_BOMB_MARGIN,
@@ -249,9 +251,10 @@ export class GameScene extends Component {
 
     this._registerInput();
     // 先建背景与流程 UI，进入主菜单；配表异步就绪后再允许开局
-    const design = view.getDesignResolutionSize();
-    const W = design.width || 720;
-    const H = design.height || 1280;
+    // R-03: 必须用可见区域而非固定 design 1280，否则 FIXED_WIDTH 高屏上下留黑
+    const vis = view.getVisibleSize();
+    const W = vis.width > 0 ? vis.width : 720;
+    const H = vis.height > 0 ? vis.height : 1280;
     this._createBackground(W, H);
     this._director = new GameDirector(
       {
@@ -739,9 +742,9 @@ export class GameScene extends Component {
   // ==================== 场景构建 ====================
 
   private _buildScene(): void {
-    const design = view.getDesignResolutionSize();
-    const W = design.width || 720;
-    const H = design.height || 1280;
+    const vis = view.getVisibleSize();
+    const W = vis.width > 0 ? vis.width : DESIGN_W;
+    const H = vis.height > 0 ? vis.height : DESIGN_H;
 
     this._createBackground(W, H);
 
@@ -758,19 +761,19 @@ export class GameScene extends Component {
     this._createBombButton(W, H);
   }
 
-  /** 背景节点（糖果浅色，禁止大面积深紫） */
+  /** 背景节点（糖果浅色，禁止大面积深紫）— 铺满可见区域，避免 FIXED_WIDTH 高屏黑边 */
   private _createBackground(W: number, H: number): void {
     if (this._bgNode) this._bgNode.destroy();
     const bg = new Node('Background');
-    setNodeSize(bg, DESIGN_W, DESIGN_H);
+    const bw = W > 0 ? W : DESIGN_W;
+    const bh = H > 0 ? H : DESIGN_H;
+    setNodeSize(bg, bw, bh);
     bg.setPosition(0, 0, -2);
     const g = bg.addComponent(Graphics);
-    paintBackground(g, DESIGN_W, DESIGN_H);
+    paintBackground(g, bw, bh);
     this.node.addChild(bg);
     this._bgNode = bg;
     this._bgGfx = g;
-    void W;
-    void H;
   }
 
   /** 创建 49 个 tile，棋盘 85% 屏宽 */
@@ -904,8 +907,8 @@ export class GameScene extends Component {
     const btn = new Node('BombButton');
     setNodeSize(btn, BOMB_BUTTON_SIZE, BOMB_BUTTON_SIZE);
     btn.setPosition(
-      DESIGN_W / 2 - BOMB_BUTTON_SIZE / 2 - BOMB_BUTTON_MARGIN - Math.min(20, ins.right * (DESIGN_W / 430)),
-      -DESIGN_H / 2 + BOMB_BUTTON_SIZE / 2 + SAFE_BOTTOM + 12 + Math.min(30, ins.bottom * (DESIGN_H / 932)),
+      visibleW() / 2 - BOMB_BUTTON_SIZE / 2 - BOMB_BUTTON_MARGIN - Math.min(20, ins.right * (DESIGN_W / 430)),
+      -visibleH() / 2 + BOMB_BUTTON_SIZE / 2 + SAFE_BOTTOM + 12 + Math.min(30, ins.bottom * (DESIGN_H / 932)),
       20,
     );
     const g = btn.addComponent(Graphics);
@@ -937,7 +940,7 @@ export class GameScene extends Component {
     if (this._joyNode) this._joyNode.destroy();
     const n = new Node('JoyHint');
     setNodeSize(n, 160, 160);
-    n.setPosition(-DESIGN_W / 2 + 100, -DESIGN_H / 2 + 100 + SAFE_BOTTOM, 15);
+    n.setPosition(-visibleW() / 2 + 100, -visibleH() / 2 + 100 + SAFE_BOTTOM, 15);
     const g = n.addComponent(Graphics);
     paintJoystickHint(g);
     this.node.addChild(n);
@@ -949,7 +952,7 @@ export class GameScene extends Component {
     if (this._muteBtn) this._muteBtn.destroy();
     const n = new Node('MuteBtn');
     setNodeSize(n, 56, 56);
-    n.setPosition(DESIGN_W / 2 - 48, DESIGN_H / 2 - SAFE_TOP - 28, 25);
+    n.setPosition(visibleW() / 2 - 48, visibleH() / 2 - SAFE_TOP - 28, 25);
     const g = n.addComponent(Graphics);
     const muted = this._director?.save.settings.bgmMuted === true;
     g.fillColor = new Color(255, 255, 255, 160);
@@ -993,14 +996,14 @@ export class GameScene extends Component {
     setNodeSize(n, DESIGN_W, HUD_H + 20);
     const ins = getSafeInsets();
     const insTop = Math.min(80, ins.top * (DESIGN_H / 932));
-    n.setPosition(0, DESIGN_H / 2 - SAFE_TOP - insTop - HUD_H / 2, 20);
+    n.setPosition(0, visibleH() / 2 - SAFE_TOP - insTop - HUD_H / 2, 20);
     const g = n.addComponent(Graphics);
     this.node.addChild(n);
     this._hudNode = n;
     this._hudGfx = g;
     const mk = (text: string, x: number, y: number, size: number) => {
       const ln = new Node('HL');
-      setNodeSize(ln, 200, size + 10);
+      setNodeSize(ln, 240, size + 10);
       ln.setPosition(x, y, 0);
       const lab = ln.addComponent(Label);
       lab.string = text;
@@ -1016,8 +1019,8 @@ export class GameScene extends Component {
     };
     // 左：生命（图标另画）+ 数字在图标旁
     mk('HP', -DESIGN_W / 2 + 200, -10, 22);
-    // 中：炸弹
-    mk('💣', -20, -10, 22);
+    // 中：炸弹（图标用 Graphics 绘制，文案不用 emoji——emoji 在 Label 中易被裁）
+    mk('×1 范围2', 40, -10, 22);
     // 右：层数
     mk('LV.1', DESIGN_W / 2 - 100, -10, 26);
     this._refreshHud();
@@ -1044,7 +1047,8 @@ export class GameScene extends Component {
     paintBombIcon(this._hudGfx, -70, 0, 16);
     if (this._hudLabels[0]) this._hudLabels[0].string = `${hp}/${maxHp}`;
     if (this._hudLabels[1]) {
-      this._hudLabels[1].string = `💣${this._bombConfig.maxBombs} 范围${this._bombConfig.baseRange}`;
+      // 不用 emoji：Label 对 💣 等宽字符会裁切；图标已由 paintBombIcon 绘制
+      this._hudLabels[1].string = `×${this._bombConfig.maxBombs} 范围${this._bombConfig.baseRange}`;
     }
     if (this._hudLabels[2]) {
       const layer = (this._director as unknown as { runController?: { run?: { layerIndex?: number } } })?.runController?.run?.layerIndex ?? 0;

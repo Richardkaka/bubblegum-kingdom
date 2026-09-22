@@ -1,0 +1,23 @@
+[
+  { "action": "wait", "wait": "!!(window.__game && window.__game.ui && window.__game.ui.mode==='menu')", "timeout": 40000 },
+  { "action": "eval", "label": "geom", "expr": "JSON.stringify({inner:[innerWidth,innerHeight],canvas:(c=>[c.width,c.height,Math.round(c.getBoundingClientRect().width),Math.round(c.getBoundingClientRect().height)])(document.querySelector('canvas')),design:(v=>[v.width,v.height])(cc.view.getDesignResolutionSize()),visible:(v=>[Math.round(v.width),Math.round(v.height)])(cc.view.getVisibleSize())})" },
+  { "action": "eval", "label": "flowui", "expr": "window.__probeFlowUI()" },
+  { "action": "shot", "name": "01-menu" },
+  { "action": "eval", "label": "blocking", "expr": "JSON.stringify({mode:window.__game.ui.mode, blocks:window.__game.ui.isBlockingBattleInput()})" },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "wait", "wait": "window.__game.smState()!=='menu'" },
+  { "action": "eval", "label": "battle", "expr": "window.__probeFlowUI()" },
+  { "action": "shot", "name": "02-battle-hud" },
+  { "action": "eval", "label": "skill_hook", "expr": "window.__game.ui.showSkillPick([{id:'strawberry',name:'草莓糖',desc:'爆炸范围 +1，命中后额外掉落金币',rarity:'常见'},{id:'cherry',name:'樱桃引信',desc:'引信缩短 0.3 秒，出手更快',rarity:'稀有'},{id:'mint',name:'薄荷壳',desc:'受伤后短暂无敌 1.5 秒',rarity:'普通'}]), 'shown'" },
+  { "action": "eval", "label": "skill", "expr": "window.__probeFlowUI()" },
+  { "action": "shot", "name": "03-skill-panel" },
+  { "action": "eval", "label": "settle_hook", "expr": "window.__game.ui.showSettlement({coins:120,layerCoins:40,killCoins:50,bossCoins:20,hpCoins:10,cleared:false,deaths:1}), 'shown'" },
+  { "action": "eval", "label": "settle", "expr": "window.__probeFlowUI()" },
+  { "action": "shot", "name": "04-settle-panel" },
+  { "action": "eval", "label": "meta_hook", "expr": "window.__game.ui.showMeta([{id:'hp',name:'生命上限',level:1,maxLevel:5,cost:60,affordable:true},{id:'range',name:'爆炸范围',level:2,maxLevel:5,cost:90,affordable:false},{id:'speed',name:'移动速度',level:0,maxLevel:3,cost:40,affordable:true},{id:'fuse',name:'引信控制',level:3,maxLevel:3,cost:0,affordable:false}], 120), 'shown'" },
+  { "action": "eval", "label": "meta", "expr": "window.__probeFlowUI()" },
+  { "action": "shot", "name": "05-meta-panel" },
+  { "action": "tap", "node": "Btn_meta_back" },
+  { "action": "wait", "wait": "window.__game.ui.mode==='menu'" },
+  { "action": "shot", "name": "06-back-to-menu" }
+]

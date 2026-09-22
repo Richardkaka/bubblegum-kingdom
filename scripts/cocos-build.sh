@@ -41,7 +41,7 @@ STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
 mkdir -p "$(dirname "$LOG")"
 
-echo "▶ 构建 $PLATFORM（配置 $CONFIG），日志：$LOG"
+echo "▶ 构建 ${PLATFORM}（配置 ${CONFIG}），日志：${LOG}"
 # 不启用 set -e：需要拿到 Cocos 的原始退出码再判定
 "$CREATOR_BIN" --project "$PROJECT_ROOT" --build "configPath=$CONFIG" >"$LOG" 2>&1
 RC=$?
@@ -82,7 +82,7 @@ if [ -n "${REQUIRED_SYMBOL:-}" ]; then
     SYMBOL_OK=1
   else
     SYMBOL_OK=0
-    echo "  ❌ 主脚本 chunk 未包含符号 $REQUIRED_SYMBOL（.ts 可能未编译进构建产物）"
+    echo "  ❌ 主脚本 chunk 未包含符号 ${REQUIRED_SYMBOL}（.ts 可能未编译进构建产物）"
   fi
 fi
 
@@ -97,13 +97,13 @@ printf '{"platform":"%s","config":"%s","cocosExitCode":%s,"completionMarkerFound
   "$PLATFORM" "$CONFIG" "$RC" "$MARKER_FOUND" "$FRESH_OK" "${REQUIRED_SYMBOL:-}" "$SYMBOL_OK" "$VERDICT" "$STARTED_AT" "$ENDED_AT" "$LOG" "$CHECKS" \
   > "${LOG%.log}.verdict.json"
 
-echo "  Cocos 原始退出码：$RC"
-echo "  完成标记「$MARKER」：$([ "$MARKER_FOUND" = 1 ] && echo 命中 || echo 未命中)"
+echo "  Cocos 原始退出码：${RC}"
+echo "  完成标记「${MARKER}」：$([ "$MARKER_FOUND" = 1 ] && echo 命中 || echo 未命中)"
 echo "  关键产物（本次生成且非空）：$([ "$FRESH_OK" = 1 ] && echo 全部通过 || echo 存在缺失/陈旧)"
 echo "  判定记录：${LOG%.log}.verdict.json"
 
 if [ "$VERDICT" = "pass" ]; then
-  [ "$RC" -ne 0 ] && echo "⚠️  产物校验通过但 Cocos 退出码非零（$RC）；已按记录保留该异常事实"
+  [ "$RC" -ne 0 ] && echo "⚠️  产物校验通过但 Cocos 退出码非零（${RC}）；已按记录保留该异常事实"
   echo "✅ $PLATFORM 构建产物有效"
   exit 0
 fi
