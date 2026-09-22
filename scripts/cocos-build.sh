@@ -45,6 +45,11 @@ echo "▶ 构建 ${PLATFORM}（配置 ${CONFIG}），日志：${LOG}"
 # 不启用 set -e：需要拿到 Cocos 的原始退出码再判定
 "$CREATOR_BIN" --project "$PROJECT_ROOT" --build "configPath=$CONFIG" >"$LOG" 2>&1
 RC=$?
+
+# R-11：Cocos 会把 build-config.json 全文（含微信 appid 明文）打印进日志，
+# 入库前统一脱敏；正则同时覆盖引擎插件 provider id，宁可多脱不可漏。
+sed -i '' -E 's/wx[0-9a-f]{16}/<AppID 已脱敏>/g' "$LOG"
+
 ENDED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
 MARKER="build Task ($PLATFORM) Finished"
