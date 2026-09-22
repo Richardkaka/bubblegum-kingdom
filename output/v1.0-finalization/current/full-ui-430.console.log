@@ -1,0 +1,46 @@
+[storage] cleared http://127.0.0.1:8794
+[console.timeEnd] Init Base: 7.62890625 ms
+[console.timeEnd] Init Infrastructure: 16.492919921875 ms
+[console.timeEnd] Init SubSystem: 26.220947265625 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 31.56005859375 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 17.2470703125 ms
+[console.timeEnd] InitScene: 0.2041015625 ms
+[console.timeEnd] AttachPersist: 0.004150390625 ms
+[console.timeEnd] AutoRelease: 0.093017578125 ms
+[console.timeEnd] Destroy: 0.122802734375 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 8.006103515625 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[shot] output/v1.0-finalization/current/full-ui-430-01-menu.png
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=7:L0:4197177624 enemies=1 pos=e_0_0@3,2 cell=88
+[console.log] [Director] run_start id=run_1790070929755_972046 seed=7 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=1
+[tap] Btn_start css=(215.0,460.0) world=[360,790] size=[360,88]
+[shot] output/v1.0-finalization/current/full-ui-430-02-battle.png
+[console.log] [Director] layer_cleared hp=3 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[eval] layout-only-show-skill="skill"
+[shot] output/v1.0-finalization/current/full-ui-430-03-skill.png
+[console.log] [Director] skill_pick=strawberry
+[console.log] [Director] build_stats range=3 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=7:L1:4213955243 enemies=2 pos=e_1_0@3,2 | e_1_1@3,1 cell=88
+[eval] layout-only-pick-skill="hidden"
+[console.log] [Director] player_died settle={"coins":10,"breakdown":{"layerCoins":10,"pickupCoins":0,"killCoins":0,"bossCoins":0,"hpCoins":0}}
+[console.log] [Director] audio_dump [{"id":"bgm_menu","at":1790070929459,"skipped":false},{"id":"bgm_battle","at":1790070929771,"skipped":false},{"id":"sfx_level_clear","at":1790070930359,"skipped":false},{"id":"sfx_skill_pick","at":1790070930359,"skipped":false}]
+[console.log] [Director] settle_persisted coins 0 -> 10
+[console.log] [FlowUI] showSettlement coins=10 mode=settle
+[eval] layout-only-force-death="settle"
+[shot] output/v1.0-finalization/current/full-ui-430-04-settlement.png
+[console.log] [FlowUI] click settle_ok mode=settle
+[console.log] [Director] confirmSettle -> openMeta sm=META_SHOP
+[console.log] [FlowUI] showMeta coins=10 n=4
+[tap] Btn_settle_ok css=(215.0,555.6) world=[360,630] size=[520,80]
+[shot] output/v1.0-finalization/current/full-ui-430-05-meta-after-settlement.png
+[console.log] [FlowUI] click meta_back mode=meta
+[tap] Btn_meta_back css=(215.0,860.3) world=[360,120] size=[280,64]
+[shot] output/v1.0-finalization/current/full-ui-430-06-menu-after-run.png
+[eval] final-ui-probe="{\"visible\":[720,1561],\"cssScale\":[0.5972,0.5972],\"roots\":{\"Background\":{\"siblingIndex\":1,\"parentChildren\":3,\"offscreen\":[],\"overlaps\":[],\"nodes\":[{\"name\":\"Background\",\"cx\":215,\"cy\":466,\"w\":430,\"h\":932}]},\"FlowUI\":{\"siblingIndex\":2,\"parentChildren\":3,\"offscreen\":[],\"overlaps\":[],\"nodes\":[{\"name\":\"FlowUI\",\"cx\":215,\"cy\":466,\"w\":430,\"h\":932},{\"name\":\"FlowBG\",\"cx\":215,\"cy\":466,\"w\":430,\"h\":932},{\"name\":\"TitleBg\",\"cx\":215,\"cy\":335,\"w\":251,\"h\":54},{\"name\":\"Title\",\"cx\":215,\"cy\":335,\"w\":119,\"h\":30,\"text\":\"泡泡糖王国\",\"fs\":40},{\"name\":\"L_炸弹人 × 闯关\",\"cx\":215,\"cy\":370,\"w\":109,\"h\":18,\"text\":\"炸弹人 × 闯关拿技能\",\"fs\":20},{\"name\":\"L_金币：10\",\"cx\":215,\"cy\":412,\"w\":64,\"h\":23,\"text\":\"金币：10\",\"fs\":26},{\"name\":\"Btn_start\",\"cx\":215,\"cy\":460,\"w\":215,\"h\":53},{\"name\":\"T\",\"cx\":215,\"cy\":460,\"w\":53,\"h\":30,\"text\":\"开始游戏\",\"fs\":22},{\"name\":\"Btn_meta\",\"cx\":215,\"cy\":520,\"w\":179,\"h\":38},{\"name\":\"T\",\"cx\":215,\"cy\":520,\"w\":53,\"h\":30,\"text\":\"局外成长\",\"fs\":22},{\"name\":\"L_滑动移动 · 右\",\"cx\":215,\"cy\":574,\"w\":117,\"h\":17,\"text\":\"滑动移动 · 右下角放炸弹\",\"fs\":18}]}},\"globalOverlaps\":[]}"

@@ -1,0 +1,26 @@
+[console.timeEnd] Init Base: 12.48486328125 ms
+[console.timeEnd] Init Infrastructure: 25.05615234375 ms
+[console.timeEnd] Init SubSystem: 31.337158203125 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 32.714111328125 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 17.610107421875 ms
+[console.timeEnd] InitScene: 0.204833984375 ms
+[console.timeEnd] AttachPersist: 0.002197265625 ms
+[console.timeEnd] AutoRelease: 0.0849609375 ms
+[console.timeEnd] Destroy: 0.114013671875 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 8.400146484375 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[shot] output/v1.0-finalization/current/final-vertical-375-menu.png
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=7:L0:4197177624 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [Director] run_start id=run_1790077997120_468951 seed=7 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[tap] Btn_start css=(187.5,328.3) world=[360,650] size=[360,88]
+[http 404] http://127.0.0.1:8793/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[eval] runtime-grid={"grid":[7,12,102],"player":[3,9],"ui":"hidden"}
+[shot] output/v1.0-finalization/current/final-vertical-375-battle.png
+[eval] probe="{\"visible\":[720,1281],\"cssScale\":[0.5208,0.5208],\"roots\":{\"Background\":{\"siblingIndex\":1,\"parentChildren\":11,\"offscreen\":[],\"overlaps\":[],\"nodes\":[{\"name\":\"Background\",\"cx\":188,\"cy\":334,\"w\":375,\"h\":667}]},\"HUD\":{\"siblingIndex\":5,\"parentChildren\":11,\"offscreen\":[],\"overlaps\":[],\"nodes\":[{\"name\":\"HUD\",\"cx\":188,\"cy\":34,\"w\":375,\"h\":56},{\"name\":\"HL\",\"cx\":107,\"cy\":40,\"w\":16,\"h\":17,\"text\":\"3/3\",\"fs\":22},{\"name\":\"HL\",\"cx\":216,\"cy\":40,\"w\":46,\"h\":17,\"text\":\"×1 范围2\",\"fs\":22},{\"name\":\"HL\",\"cx\":299,\"cy\":40,\"w\":39,\"h\":18,\"text\":\"第 1 层\",\"fs\":24}]},\"MuteBtn\":{\"siblingIndex\":6,\"parentChildren\":11,\"offscreen\":[],\"overlaps\":[],\"nodes\":[{\"name\":\"MuteBtn\",\"cx\":352,\"cy\":29,\"w\":29,\"h\":29}]},\"JoyHint\":{\"siblingIndex\":7,\"parentChildren\":11,\"offscreen\":[],\"overlaps\":[],\"nodes\":[{\"name\":\"JoyHint\",\"cx\":52,\"cy\":603,\"w\":83,\"h\":83}]},\"BombButton\":{\"siblingIndex\":9,\"parentChildren\":11,\"offscreen\":[],\"overlaps\":[],\"nodes\":[{\"name\":\"BombButton\",\"cx\":321,\"cy\":608,\"w\":82,\"h\":82}]},\"FlowUI\":{\"siblingIndex\":10,\"parentChildren\":11,\"offscreen\":[],\"overlaps\":[],\"nodes\":[{\"name\":\"FlowUI\",\"cx\":188,\"cy\":334,\"w\":375,\"h\":667}]}},\"globalOverlaps\":[]}"

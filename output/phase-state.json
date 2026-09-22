@@ -1,8 +1,8 @@
 {
-  "current_phase": "phase1",
+  "current_phase": "phase3",
   "workflow": "heavyweight",
   "task_title": "泡泡糖王国 v1.0 整改 R-01~R-12 + 微信真机4MB",
-  "branch": "qoder/v1.0-rectify-20260921",
+  "branch": "codex/v1.0-finalization",
   "gates_passed": [],
   "gates_pending": [
     "selftest",
@@ -11,12 +11,15 @@
   ],
   "artifacts": [
     "output/00-phase0-understanding.md",
+    "output/analysis-route.md",
+    "output/01-task-card.md",
     "output/01a-analysis-route.md",
     "output/01b-task-card.md",
     "output/qoder-20260921/00-phase0-understanding.md",
     "output/qoder-20260921/analysis-route.md"
   ],
   "blocked_by": null,
-  "next_action": "继续 v1.0 整改：R-03 黑边 / R-04 重叠 / R-10 映射修正 → R-05 音频 / R-09 证据绑 SHA / R-11 微信 4MB+脱敏",
-  "updated_at": "2026-09-22T01:57:29+08:00"
+  "next_action": "执行 T08 全量回归：双尺寸真实流程、音频诊断、微信工具授权验证",
+  "updated_at": "2026-09-22T09:37:00+08:00",
+  "available_tools": "Cocos Creator 3.8.8; Funplay MCP online; harady MCP online; 微信开发者工具 CLI; browser/CDP; Jest; TypeScript; TypeSafe Jev"
 }

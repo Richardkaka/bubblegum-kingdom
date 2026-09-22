@@ -1,0 +1,9 @@
+
+> bubblegum-kingdom@1.0.0-candidate test
+> jest --runInBand
+
+Test Suites: 5 passed, 5 total
+Tests:       138 passed, 138 total
+Snapshots:   0 total
+Time:        0.274 s, estimated 1 s
+Ran all test suites.

@@ -1,0 +1,25 @@
+[storage] cleared http://127.0.0.1:8794
+[console.timeEnd] Init Base: 9.197998046875 ms
+[console.timeEnd] Init Infrastructure: 18.819091796875 ms
+[console.timeEnd] Init SubSystem: 35.235107421875 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 34.705810546875 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 17.177001953125 ms
+[console.timeEnd] InitScene: 0.216064453125 ms
+[console.timeEnd] AttachPersist: 0.001953125 ms
+[console.timeEnd] AutoRelease: 0.092041015625 ms
+[console.timeEnd] Destroy: 0.123046875 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 9.27587890625 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=7:L0:4197177624 enemies=1 pos=e_0_0@3,2 cell=88
+[console.log] [Director] run_start id=run_1790072023455_858529 seed=7 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[tap] Btn_start css=(187.5,328.3) world=[360,650] size=[360,88]
+[http 404] http://127.0.0.1:8794/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[eval] audio-diagnostics-after-user-gesture="{\"adapter\":\"cocos-audio-source\",\"currentBgm\":\"bgm_battle\",\"bgmPlaying\":true,\"loaded\":[{}]}"
+[eval] audio-trigger-log="[{\"id\":\"bgm_battle\",\"at\":1790072023523,\"skipped\":false}]"

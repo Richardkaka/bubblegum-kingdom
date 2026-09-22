@@ -1,0 +1,45 @@
+[console.timeEnd] Init Base: 15.81787109375 ms
+[console.timeEnd] Init Infrastructure: 39.43896484375 ms
+[console.timeEnd] Init SubSystem: 64.317138671875 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 51.496826171875 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 17.164794921875 ms
+[console.timeEnd] InitScene: 0.218017578125 ms
+[console.timeEnd] AttachPersist: 0.004150390625 ms
+[console.timeEnd] AutoRelease: 0.10205078125 ms
+[console.timeEnd] Destroy: 0.134033203125 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 10.64208984375 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[shot] output/v1.0-finalization/baseline/full-ui-375-01-menu.png
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=71:L0:2363544953 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [Director] run_start id=run_1790069170886_112766 seed=71 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=1
+[tap] Btn_start css=(187.5,328.3) world=[360,650] size=[360,88]
+[shot] output/v1.0-finalization/baseline/full-ui-375-02-battle.png
+[console.log] [Director] layer_cleared hp=3 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[eval] layout-only-show-skill="skill"
+[shot] output/v1.0-finalization/baseline/full-ui-375-03-skill.png
+[console.log] [Director] skill_pick=strawberry
+[console.log] [Director] build_stats range=3 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=71:L1:2346767334 enemies=3 pos=e_1_0@5,7 | e_1_1@1,3 | e_1_2@5,2 cell=102
+[eval] layout-only-pick-skill="hidden"
+[console.log] [Director] player_died settle={"coins":20,"breakdown":{"layerCoins":20,"killCoins":0,"bossCoins":0,"hpCoins":0}}
+[console.log] [Director] audio_dump [{"id":"bgm_menu","at":1790069170737,"skipped":false},{"id":"bgm_battle","at":1790069170913,"skipped":false},{"id":"sfx_level_clear","at":1790069171673,"skipped":false},{"id":"sfx_skill_pick","at":1790069171673,"skipped":false}]
+[console.log] [Director] settle_persisted coins 0 -> 20
+[console.log] [FlowUI] showSettlement coins=20 mode=settle
+[eval] layout-only-force-death="settle"
+[shot] output/v1.0-finalization/baseline/full-ui-375-04-settlement.png
+[console.log] [FlowUI] click settle_ok mode=settle
+[console.log] [Director] confirmSettle -> openMeta sm=META_SHOP
+[console.log] [FlowUI] showMeta coins=20 n=4
+[tap] Btn_settle_ok css=(187.5,380.4) world=[360,550] size=[520,80]
+[shot] output/v1.0-finalization/baseline/full-ui-375-05-meta-after-settlement.png
+[console.log] [FlowUI] click meta_back mode=meta
+[tap] Btn_meta_back css=(187.5,604.5) world=[360,120] size=[280,64]
+[shot] output/v1.0-finalization/baseline/full-ui-375-06-menu-after-run.png
+[eval] final-ui-probe="{\"visible\":[720,1281],\"cssScale\":[0.5208,0.5208],\"roots\":{\"Background\":{\"siblingIndex\":1,\"parentChildren\":9,\"offscreen\":[],\"overlaps\":[],\"nodes\":[{\"name\":\"Background\",\"cx\":188,\"cy\":334,\"w\":375,\"h\":667}]},\"BombButton\":{\"siblingIndex\":2,\"parentChildren\":9,\"offscreen\":[],\"overlaps\":[],\"nodes\":[{\"name\":\"BombButton\",\"cx\":321,\"cy\":608,\"w\":82,\"h\":82}]},\"HUD\":{\"siblingIndex\":4,\"parentChildren\":9,\"offscreen\":[],\"overlaps\":[],\"nodes\":[{\"name\":\"HUD\",\"cx\":188,\"cy\":34,\"w\":375,\"h\":56},{\"name\":\"HL\",\"cx\":104,\"cy\":40,\"w\":16,\"h\":17,\"text\":\"3/3\",\"fs\":22},{\"name\":\"HL\",\"cx\":208,\"cy\":40,\"w\":46,\"h\":17,\"text\":\"×1 范围3\",\"fs\":22},{\"name\":\"HL\",\"cx\":323,\"cy\":40,\"w\":64,\"h\":20,\"text\":\"LV.1 HP+0\",\"fs\":26}]},\"MuteBtn\":{\"siblingIndex\":5,\"parentChildren\":9,\"offscreen\":[],\"overlaps\":[],\"nodes\":[{\"name\":\"MuteBtn\",\"cx\":350,\"cy\":26,\"w\":29,\"h\":29}]},\"JoyHint\":{\"siblingIndex\":6,\"parentChildren\":9,\"offscreen\":[],\"overlaps\":[],\"nodes\":[{\"name\":\"JoyHint\",\"cx\":52,\"cy\":603,\"w\":83,\"h\":83}]},\"FlowUI\":{\"siblingIndex\":8,\"parentChildren\":9,\"offscreen\":[],\"overlaps\":[],\"nodes\":[{\"name\":\"FlowUI\",\"cx\":188,\"cy\":334,\"w\":375,\"h\":667},{\"name\":\"FlowBG\",\"cx\":188,\"cy\":334,\"w\":375,\"h\":667},{\"name\":\"TitleBg\",\"cx\":188,\"cy\":219,\"w\":219,\"h\":47},{\"name\":\"Title\",\"cx\":188,\"cy\":219,\"w\":104,\"h\":26,\"text\":\"泡泡糖王国\",\"fs\":40},{\"name\":\"L_炸弹人 × 闯关\",\"cx\":188,\"cy\":250,\"w\":95,\"h\":16,\"text\":\"炸弹人 × 闯关拿技能\",\"fs\":20},{\"name\":\"L_金币：20\",\"cx\":188,\"cy\":287,\"w\":56,\"h\":20,\"text\":\"金币：20\",\"fs\":26},{\"name\":\"Btn_start\",\"cx\":188,\"cy\":328,\"w\":188,\"h\":46},{\"name\":\"T\",\"cx\":188,\"cy\":328,\"w\":46,\"h\":26,\"text\":\"开始游戏\",\"fs\":22},{\"name\":\"Btn_meta\",\"cx\":188,\"cy\":380,\"w\":156,\"h\":33},{\"name\":\"T\",\"cx\":188,\"cy\":380,\"w\":46,\"h\":26,\"text\":\"局外成长\",\"fs\":22},{\"name\":\"L_滑动移动 · 右\",\"cx\":188,\"cy\":427,\"w\":102,\"h\":14,\"text\":\"滑动移动 · 右下角放炸弹\",\"fs\":18}]}}}"

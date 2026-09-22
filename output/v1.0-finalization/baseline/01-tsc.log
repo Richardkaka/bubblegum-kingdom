@@ -1,0 +1,4 @@
+
+> bubblegum-kingdom@1.0.0-candidate tsc
+> tsc --noEmit
+

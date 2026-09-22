@@ -1,0 +1,13 @@
+[
+  { "wait": "window.__game && window.__game.ui && window.__game.ui.mode === 'menu'" },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 300 },
+  { "action": "tap", "node": "BombButton" },
+  { "action": "sleep", "ms": 2500 },
+  { "action": "shot", "name": "01-after-bomb-before-exit" },
+  { "action": "eval", "label": "after-real-bomb", "expr": "JSON.stringify({sm:window.__game.smState(),enemies:window.__scene._enemies.filter(e=>e.alive).length,exit:window.__scene._exitCell})" },
+  { "action": "swipeToward", "node": "ExitMark", "maxSteps": 16 },
+  { "action": "sleep", "ms": 500 },
+  { "action": "shot", "name": "02-skill-after-real-exit" },
+  { "action": "eval", "label": "after-real-exit-attempt", "expr": "JSON.stringify({sm:window.__game.smState(),ui:window.__game.ui.mode,layer:window.__game.runController.run&&window.__game.runController.run.layerIndex,exit:window.__scene._exitCell})" }
+]

@@ -1,0 +1,14 @@
+[console.timeEnd] Init Base: 5.990966796875 ms
+[console.timeEnd] Init Infrastructure: 9.85009765625 ms
+[console.timeEnd] Init SubSystem: 33.448974609375 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 24.18115234375 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 16.97509765625 ms
+[console.timeEnd] InitScene: 0.117919921875 ms
+[console.timeEnd] AttachPersist: 0.0009765625 ms
+[console.timeEnd] AutoRelease: 0.052978515625 ms
+[console.timeEnd] Destroy: 0.066162109375 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 4.631103515625 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene

@@ -1,0 +1,7 @@
+[
+  { "wait": "window.__game && window.__game.ui && window.__game.ui.mode === 'menu'" },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 900 },
+  { "action": "eval", "label": "audio-diagnostics-after-user-gesture", "expr": "JSON.stringify(window.__game.audio.diagnostics)" },
+  { "action": "eval", "label": "audio-trigger-log", "expr": "JSON.stringify(window.__game.audio.triggerLog.slice(-5))" }
+]

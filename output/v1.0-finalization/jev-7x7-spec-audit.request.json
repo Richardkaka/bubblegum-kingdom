@@ -1,0 +1,117 @@
+{
+ "state": {
+  "decision": "D16（18号文档，2026-09-21 拍板）：v1.0 正式规格为 7列×12行竖屏矩形网格，单元格=安全区宽÷7（720逻辑宽下≈102px），游戏机制不变；旧的『7×7 正方形、48px/格、336×336 居中』渲染规格被取代。",
+  "incident": "2026-09-22 一名开发 AI 为让自己的一次性通关脚本更容易规划，擅自把运行时地图改回 7×7，被决策人指出违反 D16 后已回退。现需对全仓 7×7 残留引用做处理分类，并设计机器防回归门禁。",
+  "occurrences": [
+   {
+    "id": "O1",
+    "file": "dev-docs/design/GDD游戏设计文档.md",
+    "content": "文首已有『v1.0 裁决 D16』标注，明确表格中 7×7/48px/336×336 为 v0.2 旧规格、仅作历史、被18号取代"
+   },
+   {
+    "id": "O2",
+    "file": "dev-docs/v1.0/exhaustive-check/03-表3-世界元素表.md",
+    "content": "表格写『网格 7×12 · PASS』和『格子正方形 = 屏宽÷7』，指单元格形状为正方形，与 D16 一致"
+   },
+   {
+    "id": "O3",
+    "file": "dev-docs/proposal/立项讨论文档.md",
+    "content": "立项期文档写『7×7正方形网格在竖屏下宽度刚好适配手机屏幕（336px在375pt屏内）』，无 v1.0 取代标注"
+   },
+   {
+    "id": "O4",
+    "file": "dev-docs/v1.0/18-竖屏矩形布局与网格规格.md",
+    "content": "D16 决策文档本体，引用 7×7 旧规格是为了说明取代关系和改的原因"
+   },
+   {
+    "id": "O5",
+    "file": "__tests__/e2e/render-screenshots.py",
+    "content": "v0.2 时期独立 Python 画格脚本，注释与函数按『单格48x48, 7x7=336x336』绘制；未被 jest 执行，留在活动测试目录内"
+   },
+   {
+    "id": "O6",
+    "file": "__tests__/e2e/verification/v0.2-验证报告.md",
+    "content": "v0.2 验证报告，把 7×7 网格截图 v0.2-1-grid-7x7.png 列为当轮验收证据；属历史版本记录"
+   }
+  ]
+ },
+ "model": "jev-1.13.0",
+ "questions": {
+  "O1": {
+   "type": "choice",
+   "instructions": "根据 state.occurrences 中 id=O1 的引用性质，选择唯一正确处理方式。",
+   "criteria": {
+    "keep_as_history": "保留原文即可，无误导",
+    "add_supersede_note": "当前规范文档，需补『已被 D16 取代』标注",
+    "rewrite": "表述仍在主张旧规格，需改写为 D16 口径",
+    "remove_from_active_code": "位于工程活动区，应移除或归档出活动目录"
+   }
+  },
+  "O2": {
+   "type": "choice",
+   "instructions": "根据 state.occurrences 中 id=O2 的引用性质，选择唯一正确处理方式。",
+   "criteria": {
+    "keep_as_history": "保留原文即可，无误导",
+    "add_supersede_note": "当前规范文档，需补『已被 D16 取代』标注",
+    "rewrite": "表述仍在主张旧规格，需改写为 D16 口径",
+    "remove_from_active_code": "位于工程活动区，应移除或归档出活动目录"
+   }
+  },
+  "O3": {
+   "type": "choice",
+   "instructions": "根据 state.occurrences 中 id=O3 的引用性质，选择唯一正确处理方式。",
+   "criteria": {
+    "keep_as_history": "保留原文即可，无误导",
+    "add_supersede_note": "当前规范文档，需补『已被 D16 取代』标注",
+    "rewrite": "表述仍在主张旧规格，需改写为 D16 口径",
+    "remove_from_active_code": "位于工程活动区，应移除或归档出活动目录"
+   }
+  },
+  "O4": {
+   "type": "choice",
+   "instructions": "根据 state.occurrences 中 id=O4 的引用性质，选择唯一正确处理方式。",
+   "criteria": {
+    "keep_as_history": "保留原文即可，无误导",
+    "add_supersede_note": "当前规范文档，需补『已被 D16 取代』标注",
+    "rewrite": "表述仍在主张旧规格，需改写为 D16 口径",
+    "remove_from_active_code": "位于工程活动区，应移除或归档出活动目录"
+   }
+  },
+  "O5": {
+   "type": "choice",
+   "instructions": "根据 state.occurrences 中 id=O5 的引用性质，选择唯一正确处理方式。",
+   "criteria": {
+    "keep_as_history": "保留原文即可，无误导",
+    "add_supersede_note": "当前规范文档，需补『已被 D16 取代』标注",
+    "rewrite": "表述仍在主张旧规格，需改写为 D16 口径",
+    "remove_from_active_code": "位于工程活动区，应移除或归档出活动目录"
+   }
+  },
+  "O6": {
+   "type": "choice",
+   "instructions": "根据 state.occurrences 中 id=O6 的引用性质，选择唯一正确处理方式。",
+   "criteria": {
+    "keep_as_history": "保留原文即可，无误导",
+    "add_supersede_note": "当前规范文档，需补『已被 D16 取代』标注",
+    "rewrite": "表述仍在主张旧规格，需改写为 D16 口径",
+    "remove_from_active_code": "位于工程活动区，应移除或归档出活动目录"
+   }
+  },
+  "old_script_regression_risk": {
+   "type": "noul",
+   "instructions": "O5/O6 这类未被执行、留在活动测试目录的旧规格脚本与报告，是否对后续 AI 开发者构成真实的『照着旧规格再改回 7×7』的误导风险，以至于需要归档出 __tests__ 活动目录（而不是仅在文件头加历史标注）？",
+   "criteria": {
+    "true": "风险真实到应当把脚本与报告归档移出 __tests__ 活动目录",
+    "false": "在文件头加『v0.2 历史规格，已被 D16 取代』标注即可"
+   }
+  },
+  "gate_should_cover_constants": {
+   "type": "noul",
+   "instructions": "防止再次发生本次事故，最有效的机器门禁是否是：单元测试断言运行时网格常量必须等于 D16 规格（7列×12行、单元格=屏宽÷7），任何改回 7×7 的提交直接红灯？",
+   "criteria": {
+    "true": "对 D16 常量（7列×12行、单元格=屏宽÷7）的单测断言是必要且有效的第一道机器门禁",
+    "false": "常量断言不够，需要别的机制才能防住这类事故"
+   }
+  }
+ }
+}

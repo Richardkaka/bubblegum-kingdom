@@ -1,0 +1,34 @@
+[storage] cleared http://127.0.0.1:8794
+[console.timeEnd] Init Base: 9.912109375 ms
+[console.timeEnd] Init Infrastructure: 28.73291015625 ms
+[console.timeEnd] Init SubSystem: 51.460205078125 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 46.31298828125 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 17.760009765625 ms
+[console.timeEnd] InitScene: 0.126953125 ms
+[console.timeEnd] AttachPersist: 0.0009765625 ms
+[console.timeEnd] AutoRelease: 0.05810546875 ms
+[console.timeEnd] Destroy: 0.072021484375 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 8.8740234375 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=7:L0:4197177624 enemies=1 pos=e_0_0@3,2 cell=88
+[console.log] [Director] run_start id=run_1790072337843_760786 seed=7 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[tap] Btn_start css=(187.5,328.3) world=[360,650] size=[360,88]
+[http 404] http://127.0.0.1:8794/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.log] [GameScene] bomb placed col=3 row=4
+[tap] BombButton css=(321.4,608.1) world=[617,113] size=[158,158]
+[console.log] [GameScene] exit_ready col=4 row=4
+[shot] output/v1.0-finalization/current/final-real-375-01-after-bomb-before-exit.png
+[eval] after-real-bomb="{\"sm\":\"BATTLE\",\"enemies\":0,\"exit\":{\"c\":4,\"r\":4}}"
+[console.log] [GameScene] exit_entered
+[console.log] [Director] layer_cleared hp=2 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[swipeToward] ExitMark ok=true
+[shot] output/v1.0-finalization/current/final-real-375-02-skill-after-real-exit.png
+[eval] after-real-exit-attempt="{\"sm\":\"SKILL_PICK\",\"ui\":\"skill\",\"layer\":0,\"exit\":null}"
