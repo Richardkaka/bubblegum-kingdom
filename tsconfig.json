@@ -1,21 +1,33 @@
 {
-  /* Base configuration. Do not edit this field. */
-  "extends": "./temp/tsconfig.cocos.json",
-
-  /* Add your custom configuration here. */
+  // 自包含类型检查配置：不依赖 Cocos 编辑器生成的 temp/tsconfig.cocos.json，
+  // 使全新检出（无 temp/library/build）安装依赖后可直接 `npm run tsc`。
+  // 引擎类型由官方 @cocos/creator-types 提供，版本与 Cocos Creator 3.8.8 精确对齐。
   "compilerOptions": {
+    "target": "ES2015",
+    "module": "ES2015",
     "strict": true,
+    "types": [
+      "@cocos/creator-types/engine"
+    ],
+    "paths": {
+      "db://assets/*": ["./assets/*"]
+    },
+    "experimentalDecorators": true,
+    "isolatedModules": true,
+    "moduleResolution": "node",
+    "forceConsistentCasingInFileNames": true,
+    "noEmit": true,
     /* 跳过引擎声明文件（.d.ts）的类型检查，strict 仍作用于项目代码 */
     "skipLibCheck": true
   },
-
-  /* 排除第三方/生成目录，避免 tsc 扫描 extensions 等开发依赖源码
-     （extensions/cocos-creator-mcp 为本地安装的 AI 工具扩展，其类型检查由扩展自身构建负责） */
+  "include": ["assets/**/*.ts", "types/**/*.d.ts"],
   "exclude": [
     "extensions/**",
     "node_modules/**",
     "temp/**",
     "library/**",
-    "build/**"
+    "build/**",
+    "phone-app/**",
+    "build-templates/**"
   ]
 }
