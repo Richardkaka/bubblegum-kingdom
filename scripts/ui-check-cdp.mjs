@@ -346,6 +346,8 @@ async function realRun(maxLayers = 6, budgetMs = 600000) {
   const started = Date.now();
   let bombs = 0;
   let noCandStreak = 0;
+  let frozenStreak = 0;
+  let lastFrozenSig = '';
   let prevLayer = null;
   let lastExitSignature = '';
   let exitStuck = 0;
@@ -366,6 +368,13 @@ async function realRun(maxLayers = 6, budgetMs = 600000) {
       }
     }
     logs.push(`[real] layer=${state.layer} sm=${state.sm} player=${JSON.stringify(state.player)} enemies=${state.enemies?.length} exit=${JSON.stringify(state.exit)}`);
+    // 页面冻结哨兵：玩家+敌人+活弹完全静止 ≥25 轮 = rAF 被节流/游戏假死，快速失败而不是空转到预算耗尽
+    {
+      const sig = `${state.sm}|${JSON.stringify(state.player)}|${(state.enemies || []).map(e => `${e.col},${e.row}`).join(';')}|${(state.cells || []).flat().filter(c => c.hasBomb).map(c => `${c.col},${c.row}`).join(';')}`;
+      frozenStreak = sig === lastFrozenSig ? frozenStreak + 1 : 0;
+      lastFrozenSig = sig;
+      if (frozenStreak >= 25) { flushLogs(); throw new Error(`page_frozen: 世界状态连续 ${frozenStreak} 轮零变化 sm=${state.sm}`); }
+    }
     if (state.sm === 'MENU') { await tap('Btn_start'); await sleep(350); continue; }
     if (state.ui === 'message') { await tap('Btn_msg_ok'); logs.push('[real] msg_ok dismissed'); await sleep(300); continue; }
     if (state.sm === 'SKILL_PICK') {
@@ -521,6 +530,14 @@ async function realRun(maxLayers = 6, budgetMs = 600000) {
         }
         // 完全无候选（被弹十字/墙体围死）：朝可达最远格挪一步解围，连续 40 次解不开才判死
         noCandStreak++;
+        // 自己的 4 枚弹十字盖满全部对齐格 = 暂时性饱和：等引信烧完再来，别用逃弹走位喂追兵
+        const liveNow = [];
+        for (const row of state.cells || []) for (const cell of row) if (cell.hasBomb) liveNow.push([cell.col, cell.row]);
+        if (liveNow.length) {
+          await sleep(2300);
+          logs.push(`[real] no_candidate_wait_fuse live=${liveNow.length}`);
+          continue;
+        }
         const allN = bfsAll(state);
         let far = null;
         for (const [k, v] of allN) {
@@ -644,6 +661,8 @@ async function run() {
   await send('Log.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: +W, height: +H, deviceScaleFactor: 2, mobile: true });
   await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+  // 后台标签 rAF 节流会把游戏时钟整体冻结（引信停走/玩家不动，证据跑假死）——强制保持页面可见
+  await send('Emulation.setFocusEmulationEnabled', { enabled: true });
   // cache-buster：避免上一轮 build 的 assets/main/index.js 被磁盘/内存缓存命中
   const navUrl = a.url + (a.url.includes('?') ? '&' : '?') + 'cb=' + Date.now();
   await send('Network.enable');
