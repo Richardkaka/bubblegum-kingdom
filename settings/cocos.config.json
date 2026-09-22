@@ -7,26 +7,16 @@
                 "includeModules": [
                     "2d",
                     "affine-transform",
-                    "animation",
                     "audio",
                     "base",
                     "custom-pipeline",
-                    "dragon-bones",
                     "gfx-webgl",
                     "gfx-webgl2",
                     "graphics",
                     "intersection-2d",
                     "mask",
-                    "particle-2d",
-                    "physics-2d-box2d",
-                    "profiler",
-                    "rich-text",
-                    "spine-3.8",
-                    "tiled-map",
                     "tween",
-                    "ui",
-                    "video",
-                    "webview"
+                    "ui"
                 ],
                 "noDeprecatedFeatures": {
                     "value": false,

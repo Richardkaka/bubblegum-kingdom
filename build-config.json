@@ -11,7 +11,9 @@
         "portrait": true,
         "landscape": false,
         "upsideDown": false
-      }
+      },
+      "separateEngine": true,
+      "highPerformanceMode": false
     }
   }
 }
