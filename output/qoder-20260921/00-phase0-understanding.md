@@ -20,7 +20,7 @@
 - F3 `tsconfig.json` 仍 `extends "./temp/tsconfig.cocos.json"` → **R-06 未修**（全新检出无 temp 时 `npm run tsc` 必失败）。来源：读 tsconfig.json。
 - F4 `package.json.creator.dependencies` 仍声明 `localization-editor 1.0.4` → **R-07 未修**。来源：读 package.json。
 - F5 `GameDirector.ts`/`AudioManager.ts` 引用 `NullAudioPlayer`；`find` 全仓无任何 mp3/wav/ogg/m4a → **R-05 未修**（无真实音频、无素材文件）。来源：Grep + find。
-- F6 微信具体平台标识（appid 明文）出现在 `output/v1.0/builds-archive/20260921/cocos-wechat-build.log` 与 `settings/build-config.json`（后者为工程配置的既有合法位置）→ **R-11 标识传播风险属实**；本报告不复现该标识值。来源：Grep。
+- F6 微信具体平台标识（appid 明文）经 `grep -l "wx[0-9a-f]\{16\}"` 实测命中 5 处：`build-config.json`（工程配置的既有合法位置）、`output/v1.0/builds-archive/20260921/cocos-wechat-build.log`（已入库旧构建日志）、`dev-docs/plan/工作交接文档.md`、`dev-docs/proposal/微信小游戏信息.md`、`__tests__/e2e/verification/v0.1-验证报告.md` → **R-11 标识传播风险属实**；整改日志原文里的 openid 在仓库内未命中（不存在该泄漏）。本报告不复现标识值。（本条初稿曾误写为 `settings/build-config.json`——该路径不存在，已按实测更正。）来源：Grep。
 - F7 存在 138 项单测（5 套件）与 `output/v1.0/` 双尺寸截图/web+wechat 构建日志/`dev-docs/v1.0/08 范围追踪矩阵`；矩阵自述 S18 双尺寸、S21 Web 构建、S22 微信 多为"未执行/待浏览器"，即**文档声称与运行证据尚未对齐**（R-09/R-10 核心）。来源：范围追踪矩阵、e2e-evidence 目录。
 - F8 并行分支：`mimo/v1.0-fix-20260921`（同 HEAD cdffe74）、`codex/v1.0-acceptance-fixes`（基线 7d530ae）也在做同一批 v1.0 修复。来源：git worktree list。
 - F9 项目已把 typesafe-ai 用于进度/证据判定（`output/v1.0/playtest-round1/judgments/*.typesafe.json`、commit 信息含 typesafe）。来源：diff 文件清单。
