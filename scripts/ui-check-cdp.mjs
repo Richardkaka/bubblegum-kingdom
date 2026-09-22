@@ -297,6 +297,7 @@ function bombCandidate(state, banned) {  const range = state.bomb?.range || 2;
     if (banned && banned.has(`${c},${r}`)) continue;
     if (!passable(state,c,r) || onLiveCross(c,r)) continue;
     let score = Infinity, hits = 0;
+    if (enemies.some(e => e.col === c && e.row === r)) continue; // 敌人脚下格不可站
     for (const e of enemies) {
       if (e.row===r && Math.abs(e.col-c)<=range) { hits++; score=Math.min(score,Math.abs(e.col-c)); }
       if (e.col===c && Math.abs(e.row-r)<=range) { hits++; score=Math.min(score,Math.abs(e.row-r)); }
@@ -348,6 +349,13 @@ async function realRun(maxLayers = 6, budgetMs = 600000) {
   let noCandStreak = 0;
   let frozenStreak = 0;
   let lastFrozenSig = '';
+  // 连续快照同格 = 该敌人被卡住/驻留：安全闸按 0 逼近速度建模，否则贴脸驻留敌永远不可杀（430 跑 3600 轮死循环实证）
+  const enemySeen = new Map();
+  function trackStillness(enemies) {
+    const now = new Set();
+    for (const e of enemies || []) { const k = `${e.col},${e.row}`; now.add(k); enemySeen.set(k, (enemySeen.get(k) || 0) + 1); }
+    for (const k of [...enemySeen.keys()]) if (!now.has(k)) enemySeen.delete(k);
+  }
   let prevLayer = null;
   let lastExitSignature = '';
   let exitStuck = 0;
@@ -368,6 +376,7 @@ async function realRun(maxLayers = 6, budgetMs = 600000) {
       }
     }
     logs.push(`[real] layer=${state.layer} sm=${state.sm} player=${JSON.stringify(state.player)} enemies=${state.enemies?.length} exit=${JSON.stringify(state.exit)}`);
+    trackStillness(state.enemies);
     // 页面冻结哨兵：玩家+敌人+活弹完全静止 ≥25 轮 = rAF 被节流/游戏假死，快速失败而不是空转到预算耗尽
     {
       const sig = `${state.sm}|${JSON.stringify(state.player)}|${(state.enemies || []).map(e => `${e.col},${e.row}`).join(';')}|${(state.cells || []).flat().filter(c => c.hasBomb).map(c => `${c.col},${c.row}`).join(';')}`;
@@ -560,7 +569,11 @@ async function realRun(maxLayers = 6, budgetMs = 600000) {
       for (let i=0;i<cand.path.length;i++){
         const d=cand.path[i];
         if(d==='up')r0--; else if(d==='down')r0++; else if(d==='left')c0--; else c0++;
-        if ((state.enemies||[]).some(e => Math.abs(e.col-c0)+Math.abs(e.row-r0) <= i)) { riskIdx=i; break; }
+        if ((state.enemies||[]).some(e => {
+          const still = (enemySeen.get(`${e.col},${e.row}`) || 0) >= 3;
+          const spd = still ? 0 : (e.kind === 'chase' ? 1 : e.kind === 'boss' ? 0.8 : 0.6);
+          return Math.abs(e.col-c0)+Math.abs(e.row-r0) <= i*spd + 0.01;
+        })) { riskIdx=i; break; }
       }
       if (riskIdx >= 0) {
         const k=`${cand.c},${cand.r}`;
