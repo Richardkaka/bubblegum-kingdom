@@ -2,7 +2,7 @@
   "name": "bubblegum-kingdom",
   "platform": "wechatgame",
   "buildPath": "build",
-  "debug": true,
+  "debug": false,
   "startScene": "cde98084-393f-4278-ab7e-404a5f0729ec",
   "packages": {
     "wechatgame": {
@@ -12,7 +12,7 @@
         "landscape": false,
         "upsideDown": false
       },
-      "separateEngine": true,
+      "separateEngine": false,
       "highPerformanceMode": false
     }
   }
