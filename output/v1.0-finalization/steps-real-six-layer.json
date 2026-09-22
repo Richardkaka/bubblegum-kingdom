@@ -1,0 +1,29 @@
+[
+  {
+    "action": "sleep",
+    "ms": 2000
+  },
+  {
+    "wait": "!!(window.__scene && window.__game)",
+    "timeout": 20000
+  },
+  {
+    "action": "eval",
+    "label": "smType",
+    "expr": "typeof window.__game.smState() + ':' + JSON.stringify(window.__game.smState())"
+  },
+  {
+    "action": "realRun",
+    "maxLayers": 6,
+    "timeoutMs": 3000000
+  },
+  {
+    "action": "shot",
+    "name": "01-final-settlement"
+  },
+  {
+    "action": "eval",
+    "label": "postRunState",
+    "expr": "JSON.stringify({sm: window.__game.smState(), layer: window.__game.runController.run ? window.__game.runController.run.layerIndex : null, boss: !!(window.__game.runController.level && window.__game.runController.level.isBossLayer), settle: window.__game.runController.settlement || null})"
+  }
+]
