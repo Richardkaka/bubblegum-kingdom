@@ -174,9 +174,9 @@ async function swipeOnce(dx, dy) {
   const p = { x: +W / 2, y: +H / 2 };
   const end = { x: p.x + dx, y: p.y + dy };
   await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y }] });
-  await sleep(50);
+  await sleep(30);
   await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: end.x, y: end.y }] });
-  await sleep(80);
+  await sleep(40);
   await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }
 
@@ -184,7 +184,8 @@ async function swipeDirection(dir) {
   const d = { up: [0, -180], down: [0, 180], left: [-180, 0], right: [180, 0] }[dir];
   if (!d) throw new Error(`unknown direction: ${dir}`);
   await swipeOnce(d[0], d[1]);
-  await sleep(280);
+  // 玩家 5.4 格/s（单格 ~185ms）：尾睡 280→180 让走位节奏追上敌人追击速度（2.5~3 格/s）
+  await sleep(180);
 }
 
 async function readGameState() {
@@ -199,9 +200,19 @@ async function readGameState() {
       enemies, cells, exit: s && s._exitCell ? {col:s._exitCell.c,row:s._exitCell.r} : null,
       layer: window.__game && window.__game.runController && window.__game.runController.run ? window.__game.runController.run.layerIndex : null,
       boss: !!(window.__game && window.__game.runController && window.__game.runController.level && window.__game.runController.level.isBossLayer),
-      bomb: s && s._bombConfig ? {range:s._bombConfig.range,fuseTime:s._bombConfig.fuseTime,maxBombs:s._bombConfig.maxBombs} : null});
+      bomb: s && s._bombConfig ? {range:s._bombConfig.baseRange ?? s._bombConfig.range,fuseTime:s._bombConfig.fuseTime,maxBombs:s._bombConfig.maxBombs} : null});
   })()`);
   return typeof raw === 'string' ? JSON.parse(raw) : raw;
+}
+
+// 远程怪弹道 = 同行/同列 1 格/拍推进的直线（EnemySystem: dist≤4 发射）。逃位/撤位避开弹道线。
+function lanePenalty(state, c, r) {
+  let p = 0;
+  for (const e of state.enemies || []) {
+    if (e.kind !== 'ranged') continue;
+    if ((e.col === c || e.row === r) && Math.abs(e.col - c) + Math.abs(e.row - r) <= 5) p = 4;
+  }
+  return p;
 }
 
 function passable(state, c, r, blocked) {
@@ -278,21 +289,27 @@ function bombCandidate(state, banned) {  const range = state.bomb?.range || 2;
   const enemies = state.enemies || [];
   const candidates = [];
   const h = state.cells?.length || 0, w = state.cells?.[0]?.length || 0;
+  // 已放弹的十字是待爆雷区：站在别的炸弹炸线上放弹=连环自爆（audio_dump 实证 hurt+explosion 成对）
+  const liveBombs = [];
+  for (const row of state.cells || []) for (const cell of row) if (cell.hasBomb) liveBombs.push([cell.col, cell.row]);
+  const onLiveCross = (c, r) => liveBombs.some(([bc, br]) => bc === c || br === r);
   for (let r=0;r<h;r++) for (let c=0;c<w;c++) {
     if (banned && banned.has(`${c},${r}`)) continue;
-    if (!passable(state,c,r)) continue;
-    let score = Infinity;
+    if (!passable(state,c,r) || onLiveCross(c,r)) continue;
+    let score = Infinity, hits = 0;
     for (const e of enemies) {
-      if (e.row===r && Math.abs(e.col-c)<=range) score=Math.min(score,Math.abs(e.col-c));
-      if (e.col===c && Math.abs(e.row-r)<=range) score=Math.min(score,Math.abs(e.row-r));
+      if (e.row===r && Math.abs(e.col-c)<=range) { hits++; score=Math.min(score,Math.abs(e.col-c)); }
+      if (e.col===c && Math.abs(e.row-r)<=range) { hits++; score=Math.min(score,Math.abs(e.row-r)); }
     }
-    if (Number.isFinite(score)) {
-      // 贴脸位（与任一敌人曼哈顿距离≤1）放兜底组：放弹后极易被近战摸死
-      const tooClose = enemies.some(e => Math.abs(e.col-c)+Math.abs(e.row-r)<=1);
-      candidates.push({c,r,score,safe:!tooClose});
+    if (hits > 0) {
+      // 贴脸位（与任一敌人曼哈顿距离≤2）放兜底组：放弹后极易被近战摸死
+      const md = Math.min(...enemies.map(e => Math.abs(e.col-c)+Math.abs(e.row-r)));
+      const tooClose = md<=2;
+      candidates.push({c,r,score,hits,safe:!tooClose});
     }
   }
-  candidates.sort((a,b)=>(a.safe===b.safe?a.score-b.score:(a.safe?0:1)-(b.safe?0:1)));
+  // 多联排优先：一发炸中多人是追兵群唯一的正解耗弹比；其次避贴脸，再取最近炸线
+  candidates.sort((a,b)=> b.hits-a.hits || (a.safe===b.safe?a.score-b.score:(a.safe?0:1)-(b.safe?0:1)));
   for (const cand of candidates) {
     const path = bfsPath(state,(c,r)=>c===cand.c&&r===cand.r);
     if (path) return { ...cand, path };
@@ -353,8 +370,10 @@ async function realRun(maxLayers = 6, budgetMs = 600000) {
     if (state.sm === 'SKILL_PICK') {
       const names = await evaluate(`(() => { const r = window.__game.ui && window.__game.ui._root; if (!r) return ''; const out = []; (function w(n) { if (n.name.indexOf('Btn_') === 0) out.push(n.name); n.children.forEach(w); })(r); return out.join(','); })()`);
       const list = (names || '').split(',').filter(Boolean);
-      const skill = list.find(x => x.indexOf('Btn_skill_') === 0 && x !== 'Btn_skill_skip') || list.find(x => x !== 'Btn_skill_skip') || list[0];
-      if (!skill) throw new Error(`技能选择页没有可点击技能: ${names}`);
+      const skillList = list.filter(x => x.indexOf('Btn_skill_') === 0 && x !== 'Btn_skill_skip');
+      if (!skillList.length) throw new Error(`技能选择页没有可点击技能: ${names}`);
+      // 自伤减免 > 机动性（移速/冷却）：bot 存活率比单体伤害更关键
+      const skill = skillList.find(x => /no_self/.test(x)) || skillList.find(x => /mint|speed/.test(x)) || skillList.find(x => /cooldown/.test(x)) || skillList[0];
       await tap(skill); logs.push(`[real] skill=${skill} options=${names}`); await sleep(500); continue;
     }
     if (state.sm === 'SETTLEMENT') {
@@ -372,7 +391,10 @@ async function realRun(maxLayers = 6, budgetMs = 600000) {
       const ids = (await evaluate(`(window.__game._metaCfg ? window.__game._metaCfg.upgrades.map(function(u){return u.id;}).join(',') : '')`) || '').split(',').filter(Boolean);
       let bought = false;
       for (const id of ids) {
-        try { await tap('Btn_buy_' + id, 1200); } catch { break; }
+        // 满级项不渲染购买按钮：缺节点直接跳过，不能 break（否则挡住后面可买项）
+        const has = await evaluate(`window.__pt("Btn_buy_${id}")`);
+        if (!has) continue;
+        try { await tap('Btn_buy_' + id, 1200); } catch { continue; }
         await sleep(250);
         const c = await evaluate(`window.__game.save ? window.__game.save.coins : -1`);
         if (c !== coins0) { logs.push(`[real] buy=${id} coins ${coins0}->${c} meta=${await evaluate(`JSON.stringify(window.__game.save.meta)`)}`); bought = true; break; }
@@ -401,11 +423,20 @@ async function realRun(maxLayers = 6, budgetMs = 600000) {
           const placed = await evaluate(`window.__scene._bombSystem.bombs.length`) || 0;
           if (placed === 0) { logs.push(`[real] dig#${bombs + 1} 放置被拒（bombs=0），停止本层挖墙`); await sleep(600); continue; }
           bombs++; logs.push(`[real] dig#${bombs} at=${dig.c},${dig.r} wall=${dig.wall}`);
-          const fr = b2.bomb?.range || 2;
-          const fc = new Set();
-          for (let d=-fr; d<=fr; d++) { fc.add(`${dig.c+d},${dig.r}`); fc.add(`${dig.c},${dig.r+d}`); }
-          const fl = bfsPath(b2, (c,r)=>!fc.has(`${c},${r}`) && Math.abs(c-dig.c)+Math.abs(r-dig.r)>=2, fc, true);
-          if (fl && fl.length) await movePath(fl.slice(0,6));
+          // 躲弹：离十字轴（同主循环策略，勿把炸线标为不可通行）
+          const allD = bfsAll(b2);
+          let bestD = null;
+          for (const [k, v] of allD) {
+            if (v.len < 1 || v.len > 8) continue;
+            const [c, r] = k.split(',').map(Number);
+            if (c === dig.c || r === dig.r) continue;
+            const pad = Math.min(Math.abs(c - dig.c), Math.abs(r - dig.r));
+            if (!bestD || pad > bestD.pad || (pad === bestD.pad && v.len < bestD.len)) bestD = { pad, len: v.len, c, r };
+          }
+          if (bestD) {
+            const pd = bfsPath(b2, (c, r) => c === bestD.c && r === bestD.r, null, true);
+            if (pd && pd.length) { await movePath(pd.slice(0, 8)); logs.push(`[real] dig_fled ${pd.length} to ${bestD.c},${bestD.r}`); }
+          }
           await sleep(Math.round((b2.bomb?.fuseTime||1.8)*1000)+700);
           continue;
         }
@@ -418,18 +449,42 @@ async function realRun(maxLayers = 6, budgetMs = 600000) {
       await sleep(500); continue;
     }
     const banned = new Set([...missCounts].filter(([,n])=>n>=3).map(([k])=>k));
-    // 防贴身：有敌人 ≤2 步时，先朝「离所有敌人最远」的可达格撤一步（放弹节奏之后自然接上）
+    // 低血避战：hp≤3 时只做「远离所有敌人且留有余路」的移动，不接敌放弹
+    {
+      const es0 = state.enemies || [];
+      const curMd = Math.min(...es0.map(e => Math.abs(e.col-state.player.col)+Math.abs(e.row-state.player.row)));
+      if (state.player.hp <= 4 && curMd <= 2) {
+        const allE = bfsAll(state);
+        let bestE = null;
+        for (const [k, v] of allE) {
+          if (v.len < 1 || v.len > 10) continue;
+          const [c, r] = k.split(',').map(Number);
+          const md = Math.min(...es0.map(e => Math.abs(e.col-c)+Math.abs(e.row-r)));
+          const open = [[1,0],[-1,0],[0,1],[0,-1]].filter(([dc,dr])=>passable(state,c+dc,r+dr)).length;
+          const rank = Math.min(md,6)*2 + open - lanePenalty(state, c, r);
+          if (!bestE || rank > bestE.rank) bestE = { rank, md, c, r, firstDir: v.firstDir };
+        }
+        // 只有真能拉开距离才挪，防两点震荡空转
+        if (bestE && bestE.md > curMd) {
+          const pe = bfsPath(state,(c,r)=>c===bestE.c&&r===bestE.r);
+          if (pe && pe.length) { await movePath(pe.slice(0,8)); logs.push(`[real] evade ${curMd}->${bestE.md} hp=${state.player.hp} -> ${bestE.c},${bestE.r}`); continue; }
+        }
+      }
+    }
+    // 防贴身：有敌人 ≤3 步时，先朝「离所有敌人最远」的可达格撤一步（放弹节奏之后自然接上）
     {
       const es = state.enemies || [];
       const pMin = Math.min(...es.map(e => Math.abs(e.col-state.player.col)+Math.abs(e.row-state.player.row)));
-      if (pMin <= 2) {
+      if (pMin <= 3) {
         const all = bfsAll(state);
         let best = null;
         for (const [k, v] of all) {
-          if (v.len < 1 || v.len > 4) continue;
+          if (v.len < 1 || v.len > 6) continue;
           const [c, r] = k.split(',').map(Number);
           const md = Math.min(...es.map(e => Math.abs(e.col-c)+Math.abs(e.r-r)));
-          if (!best || md > best.md || (md === best.md && v.len < best.len)) best = { md, len: v.len, firstDir: v.firstDir };
+          const open = [[1,0],[-1,0],[0,1],[0,-1]].filter(([dc,dr])=>passable(state,c+dc,r+dr)).length;
+          const rank = Math.min(md,6)*2 + open - lanePenalty(state, c, r);
+          if (!best || rank > best.rank || (rank === best.rank && v.len < best.len)) best = { rank, md, len: v.len, firstDir: v.firstDir };
         }
         if (best && best.md > pMin) {
           await swipeDirection(best.firstDir);
@@ -439,7 +494,34 @@ async function realRun(maxLayers = 6, budgetMs = 600000) {
       }
     }
     const cand = bombCandidate(state, banned);
-    if (!cand) throw new Error(`无法找到可达炸弹位: 敌人数=${state.enemies.length} 拉黑=${banned.size}`);
+    if (!cand) {
+      // 黑名单只作短期偏置：全被拉黑时整体过期重来，防死局误报
+      if (banned.size) { missCounts.clear(); logs.push(`[real] blacklist_expired reset n=${banned.size}`); }
+      else throw new Error(`无法找到可达炸弹位: 敌人数=${state.enemies.length} 拉黑=${banned.size}`);
+      await sleep(300); continue;
+    }
+    // 安全闸：沿路径逐步推演（敌人 ~1 格/我方一步的速度追击），若会在途中或落点被摸到就换目标
+    {
+      let c0=state.player.col, r0=state.player.row, riskIdx=-1;
+      for (let i=0;i<cand.path.length;i++){
+        const d=cand.path[i];
+        if(d==='up')r0--; else if(d==='down')r0++; else if(d==='left')c0--; else c0++;
+        if ((state.enemies||[]).some(e => Math.abs(e.col-c0)+Math.abs(e.row-r0) <= i)) { riskIdx=i; break; }
+      }
+      if (riskIdx >= 0) {
+        const k=`${cand.c},${cand.r}`;
+        missCounts.set(k, (missCounts.get(k)||0)+1);
+        logs.push(`[real] unsafe_path to ${k} n=${missCounts.get(k)}`);
+        // 前置站桩会活活拖死（全候选被拉黑循环）：沿安全前缀推进改变相对位置，下轮重新对齐
+        if (riskIdx > 0) {
+          await movePath(cand.path.slice(0, riskIdx));
+          logs.push(`[real] approach_prefix ${riskIdx} -> ${k}`);
+        } else {
+          await sleep(250);
+        }
+        continue;
+      }
+    }
     await movePath(cand.path);
     await sleep(200);
     const before = await readGameState();
@@ -450,22 +532,56 @@ async function realRun(maxLayers = 6, budgetMs = 600000) {
       logs.push(`[real] reposition_miss#${n} target=${k} actual=${JSON.stringify(before.player)}`);
       continue;
     }
+    // 躲弹：爆炸是十字，「离轴」（既不在弹列也不在弹行）才是安全区。
+    // 旧实现把十字整体标为不可通行——4 邻格网格上离开十字必经十字臂，永远找不到逃路（历史日志 fled=0 即此因）。
+    // 正确姿势：沿炸线冲 1~2 步立刻拐出，玩家 2s 引信内可跑 ~10 格，远快于爆炸。
+    // 「先找逃路再放弹」：旧顺序是放弹后才找逃路，无路可逃时等于自爆雷（三连死于引信期被抓 3~4 下）。
+    const esList = before.enemies || [];
+    // 其他活弹的十字也计入禁区（maxBombs=4 时多弹并存，逃进另一条炸线=白送）
+    const bombCells = [];
+    for (const row of before.cells || []) for (const cell of row) if (cell.hasBomb) bombCells.push([cell.col, cell.row]);
+    const offBomb = (c, r) => !bombCells.some(([bc, br]) => c === bc || r === br);
+    const mdOf = (c, r) => esList.length ? Math.min(...esList.map(e => Math.abs(e.col - c) + Math.abs(e.row - r))) : 9;
+    const openOf = (c, r) => [[1,0],[-1,0],[0,1],[0,-1]].filter(([dc,dr])=>passable(before,c+dc,r+dr)).length;
+    const scoreOf = (c, r) => Math.min(mdOf(c,r),6)*2 + openOf(c,r) - lanePenalty(before, c, r);
+    // 引信窗口内敌人会逼近，但落点只是「这一步」的落脚处，主循环会持续 kite，
+    // 7×12 窄图上要求届时距离≥fuse*2.5 会导致整层无解（skip 117/放弹 0），故只保留轻度余量要求
+    // 对角短跳优先：离轴（不同行且不同列）即在十字外，与 range 无关；长途奔逃反而穿过敌阵
+    let dest = null;
+    for (const [dc, dr] of [[1,1],[1,-1],[-1,1],[-1,-1]]) {
+      const c = cand.c+dc, r = cand.r+dr;
+      if (!passable(before,c,r) || !offBomb(c,r)) continue;
+      if (!dest || scoreOf(c,r) > scoreOf(dest.c,dest.r)) dest = {c,r};
+    }
+    if (!dest) {
+      const all0 = bfsAll(before);
+      let best = null;
+      for (const [k, v] of all0) {
+        if (v.len < 1 || v.len > 6) continue;
+        const [c, r] = k.split(',').map(Number);
+        if (c === cand.c || r === cand.r || !offBomb(c,r)) continue;
+        if (mdOf(c,r) - v.len < 2) continue; // 走到时仍留有基本余量
+        const sc = scoreOf(c,r);
+        if (!best || sc > best.sc || (sc === best.sc && v.len < best.len)) best = { c, r, sc, len: v.len };
+      }
+      dest = best;
+    }
+    if (!dest) {
+      // 放弹即自爆：不放下这枚，拉黑该位回主循环走位等机会
+      const kk = `${cand.c},${cand.r}`;
+      missCounts.set(kk, (missCounts.get(kk) || 0) + 1);
+      logs.push(`[real] skip_bomb_no_escape ${kk} n=${missCounts.get(kk)}`);
+      await sleep(250);
+      continue;
+    }
     try { await tap('BombButton'); } catch (e) { logs.push(`[real] bomb_button_unavailable: ${e.message}`); await sleep(600); continue; }
     bombs++; logs.push(`[real] bomb#${bombs} at=${cand.c},${cand.r}${cand.wall ? ' breaching_wall=' + cand.wall : ''}`);
-    const blastRange = before.bomb?.range || 2;
-    const isBlast = (c, r) => (c === cand.c && Math.abs(r - cand.r) <= blastRange) || (r === cand.r && Math.abs(c - cand.c) <= blastRange);
-    const blastCells = new Set();
-    for (let d = -blastRange; d <= blastRange; d++) {
-      blastCells.add(`${cand.c + d},${cand.r}`);
-      blastCells.add(`${cand.c},${cand.r + d}`);
+    {
+      const p2 = bfsPath(before, (c, r) => c === dest.c && r === dest.r, null, true);
+      if (p2 && p2.length) { await movePath(p2.slice(0, 6)); logs.push(`[real] fled ${p2.length} steps to ${dest.c},${dest.r}`); }
     }
-    // 目标：离开十字爆炸区且与炸弹位曼哈顿距离≥2；起点是弹上格需 standOk
-    // 两级逃跑：优先躲开「爆炸区 + 敌人贴身圈」，找不到再退回只躲爆炸
-    const enemyNear = (c, r) => (before.enemies || []).some((e) => Math.abs(e.col - c) + Math.abs(e.row - r) <= 2);
-    const safe = bfsPath(before,(c,r)=>!isBlast(c,r) && Math.abs(c-cand.c)+Math.abs(r-cand.r)>=2 && !enemyNear(c,r), blastCells, true)
-      || bfsPath(before,(c,r)=>!isBlast(c,r) && Math.abs(c-cand.c)+Math.abs(r-cand.r)>=2, blastCells, true);
-    if (safe && safe.length) { await movePath(safe.slice(0, 6)); logs.push(`[real] fled ${safe.length} steps to safe`); }
-    await sleep(Math.round((before.bomb?.fuseTime||1.8)*1000)+500);
+    // 不在引信期原地罚站：站桩=追兵免费摸 2~4 下，回到主循环持续走位（kite/evade/连排弹）
+    await sleep(200);
   }
   throw new Error(`realRun guard exhausted, bombs=${bombs}`);
 }

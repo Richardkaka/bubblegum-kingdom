@@ -15,7 +15,7 @@
   {
     "action": "realRun",
     "maxLayers": 6,
-    "timeoutMs": 3000000
+    "timeoutMs": 4800000
   },
   {
     "action": "shot",
