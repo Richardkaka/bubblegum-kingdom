@@ -233,6 +233,9 @@ export class FlowUI {
       if (token !== this._renderToken || this._actionLocked) return;
       this._actionLocked = true;
       this._onHotspot(id);
+      // 回调可能不改 UI（如金币不足的购买被静默拒绝）；
+      // 若没有触发重绘解锁，本帧末自动恢复，防止整套按钮死锁（BUG-008）
+      if (token === this._renderToken) this._actionLocked = false;
     };
     n.on(Node.EventType.TOUCH_END, fire, this);
     this._hotspots.push({ node: n, id });

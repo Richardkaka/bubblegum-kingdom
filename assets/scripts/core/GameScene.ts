@@ -393,12 +393,8 @@ export class GameScene extends Component {
       }
     }
 
-    // 清敌后只保留玩家移动到出口；停止敌人、炸弹和伤害推进。
-    if (this._layerClearedNotified) {
-      this._syncBombButtonState();
-      return;
-    }
-
+    // 清敌后仅暂停敌人推进；炸弹引信/伤害继续，玩家可挖开挡路的可破坏墙去出口（BUG-009）
+    if (!this._layerClearedNotified) {
     // 2. 敌人 tick
     const enemyRng = new Rng(`${Date.now()}:${safeDt}`);
     const er = tickEnemies(this._enemies, {
@@ -465,6 +461,7 @@ export class GameScene extends Component {
         this._bombSystem.place(eb.col, eb.row, 'enemy', this._grid, this._playerState);
         this._createBombMarker(eb.col, eb.row);
       }
+    }
     }
     // Q-WD-02：踩格拾取
     this._tryPickupAtPlayer();
@@ -559,7 +556,7 @@ export class GameScene extends Component {
       return;
     }
     if (this._tutorialNode) this._tutorialNode.active = false;
-    if (this._bombButton) this._bombButton.active = false;
+    // 放弹按钮保持可用：出口路线可能被可破坏墙挡住，清层后仍需挖路（BUG-009）
     console.log(`[GameScene] exit_ready col=${this._exitCell?.c} row=${this._exitCell?.r}`);
   }
 
@@ -653,9 +650,8 @@ export class GameScene extends Component {
     if (this._bombSystem === null) {
       this._bombSystem = new BombSystem(this._bombConfig, this._dropTable);
     }
-    if (this._bombButton === null) {
-      this._createBombButton(DESIGN_W, DESIGN_H);
-    }
+    // 与其他战斗控件一致每层重建：freeze 只隐藏不销毁，条件复用会让第 2 层起按钮永远不可见（BUG-007）
+    this._createBombButton(DESIGN_W, DESIGN_H);
     this._battleActive = true;
     this._director?.ui?.hide();
     const epos = this._enemies.map((e) => `${e.id}@${e.col},${e.row}`).join(' | ');
@@ -1276,7 +1272,8 @@ export class GameScene extends Component {
   }
 
   private _onBombButtonTap = (): void => {
-    if (!this._ready || this._bombSystem === null || !this._battleActive || this._layerClearedNotified) return;
+    // 清层后仍须可放弹：去出口的路可能被可破坏墙封死（BUG-009）
+    if (!this._ready || this._bombSystem === null || !this._battleActive) return;
     if (this._director?.ui?.isBlockingBattleInput()) return;
     this._ignoreSwipe = true;
     this._tryPlaceBomb();
@@ -1500,7 +1497,8 @@ export class GameScene extends Component {
     }
     const loc = ev.getUILocation();
     this._touchStartX = loc.x;
-    this._touchStartY = loc.y;
+    // UI 坐标 y 向上；discretizeSwipe 约定屏幕 y 向下（单测同口径），此处换算防纵滑倒置
+    this._touchStartY = -loc.y;
     this._touchActive = true;
   }
 
@@ -1512,7 +1510,7 @@ export class GameScene extends Component {
       this._touchStartX,
       this._touchStartY,
       loc.x,
-      loc.y,
+      -loc.y,
       SWIPE_THRESHOLD_PX,
     );
     this._emitDirectionIfChanged(dir);
