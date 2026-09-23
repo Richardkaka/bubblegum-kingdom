@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
 # WeChat settle evidence runner — state via evaluate, screenshot after refresh+reapply
 set -euo pipefail
-TOKEN='<TOKEN-REDACTED>'
+# 凭据不落库：从环境变量或用户级配置读取
+TOKEN="${WECHATIDE_TOKEN:-$(cat "$HOME/.config/wechatide/token" 2>/dev/null || true)}"
+if [ -z "$TOKEN" ]; then
+  echo "缺少 wechatide token：设 WECHATIDE_TOKEN 环境变量，或写入 ~/.config/wechatide/token（chmod 600）" >&2
+  exit 1
+fi
 P='/Users/momo/Documents/projects/bubblegum-kingdom/build/wechatgame'
 OUT='/Users/momo/Documents/projects/bubblegum-kingdom/output/v1.0/wechat-sim'
 EVAL_DIR="$(mktemp -d)"

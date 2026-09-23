@@ -2,6 +2,23 @@
 
 一款基于 Cocos Creator 3.8.x LTS + TypeScript 开发的微信小游戏。
 
+## 当前状态（v1.0 正式版候选阶段）
+
+项目已从微版本迭代转入 v1.0 正式版候选收尾。历史微版本文档保留在 `dev-docs/HISTORY/`，权威文档以 `dev-docs/v1.0/` 为准。
+
+**新接手先读这三份：**
+1. `dev-docs/v1.0/01-项目现状梳理报告.md` — 现在做到哪了
+2. `dev-docs/v1.0/04-产品决策台账.md` — 哪些决定已拍板，不要再议
+3. `dev-docs/v1.0/11-发布清单与建议.md` — 当前能不能发、卡在哪
+
+**常用命令：**
+```bash
+npx tsc --noEmit      # 类型检查
+npm test              # 单元/系统测试
+npm run build:web     # 构建浏览器验证版
+npm run build:wechat  # 构建微信小游戏包
+```
+
 ## 技术栈
 
 - **引擎**: Cocos Creator 3.8.x LTS
@@ -17,29 +34,16 @@ bubblegum-kingdom/
 ├── assets/               # 游戏资源（Cocos Creator 工程目录）
 │   ├── scenes/           # 场景文件（.scene）
 │   ├── scripts/          # TypeScript 脚本
-│   │   ├── core/         # 核心玩法逻辑
-│   │   ├── ui/           # UI 交互脚本
-│   │   ├── system/       # 系统功能（存档、音频、广告等）
-│   │   └── utils/        # 工具函数
 │   ├── config/           # 游戏配表（JSON）
-│   ├── prefabs/          # 预制体（.prefab）
-│   ├── textures/         # 图片纹理
-│   ├── audio/            # 音频资源
-│   ├── animations/       # 动画文件
-│   └── materials/        # 材质文件
+│   └── ...
 ├── settings/             # Cocos 引擎配置
-├── package.json          # Cocos 项目配置
-├── tsconfig.json         # TypeScript 配置
 ├── dev-docs/             # 所有文档（详见 dev-docs/文档规范.md）
-│   ├── 文档规范.md        # 文档组织管理
-│   ├── 项目工程规范.md
-│   ├── 测试与验证规范.md
-│   ├── design/           # 设计文档（GDD/技术方案/配表/美术规范）
-│   ├── proposal/         # 立项文档
-│   ├── plan/             # 项目计划
-│   └── modules/          # 模块开发文档
+│   ├── v1.0/            # ACTIVE：v1.0 候选权威文档（01–19 号）
+│   ├── HISTORY/         # 历史归档（已被 v1.0 取代，勿按此执行）
+│   ├── 文档规范.md
+│   └── ...
 ├── __tests__/            # 测试目录
-└── .githooks/            # Git hooks（规范自动检查）
+└── .githooks/            # Git hooks
 ```
 
 ## 快速开始
@@ -102,7 +106,7 @@ npx jest __tests__/{测试文件名}.test.ts
 
 ## 分支说明
 
-- `main` - 稳定发布分支
-- `feat/v0.X-功能描述` - 微版本开发分支（如 `feat/v0.2-grid-movement`）
+- `main` - 稳定分支
+- 开发分支按 `AGENTS.md` 和 `harness/agents.md` 中的约定执行
 
-详见 `dev-docs/项目工程规范.md` §8.4。
+详见 `dev-docs/项目工程规范.md`。

@@ -2,12 +2,11 @@
 
 - 分支：`qoder/v1.0-rectify-20260921`（从 main `cdffe74` 新建 worktree）
 - worktree：`/Users/momo/Documents/projects/bubblegum-kingdom-worktrees/qoder-v1.0-rectify-20260921`
-- 任务来源日志：`dev-notes/handoff/4.泡泡糖王国整改日志-2026-09-21.md`
+- 任务来源日志：《泡泡糖王国整改日志-2026-09-21》（本机交接材料，不随仓库分发）
 - 日志冻结基线：`7d530ae`；当前 HEAD：`cdffe74`（已含 2 个后续提交）
 
-## 1. 用户原话（逐字）
-> 你看看是否可以从main 新建worktree和分支，以qoder/ 开头命名的分支，开始你的任务吧：dev-notes/handoff/4.泡泡糖王国整改日志-2026-09-21.md
-> 注意：用typesafe ai 这个skill,全称协助你高效工作
+## 1. 任务指令（要点）
+> 从 main 新建 worktree 和分支（qoder/ 开头命名），按《泡泡糖王国整改日志-2026-09-21》开始任务；使用 typesafe ai skill 全程协助高效工作。
 > 外加日志 §二 表格 R-01～R-12，以及日志正文第 31 行的补充问题：
 > "微信开发者工具的真机调试无法使用，报错 source size 5886KB exceed max limit 4MB（附带具体 appid 与 openid，本文按 R-11 要求不予转录）"
 
@@ -44,7 +43,7 @@
 
 ## 6. 信息缺口 / 待决策
 - D1 与 mimo/codex 并行分支如何协调（避免重复/冲突劳动）。
-- D2 引信口径（2s vs 验收 <1s）为 P1 产品决策，日志"待拍板"。
+- 引信口径（2s vs 整改日志验收 <1s）为 P1 产品决策，日志"待拍板"。
 - D3 真机 4MB 属外部条件还是本轮必修（依赖构建产物分析）。
 
 ## 7. 冲突自检

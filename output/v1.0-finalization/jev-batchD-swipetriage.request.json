@@ -1,0 +1,61 @@
+{
+  "model": "jev-1.13.0",
+  "state": {
+    "project": "泡泡糖王国 v1.0（Cocos 3.8.8 微信小游戏，720x1280 设计分辨率，7x12 网格，玩家 4 格/秒逐格插值移动）",
+    "symptom_report": "用户真机试玩报障：持续按住往不同方向拖动（正常玩法）时——①想拐弯了结果走直路；②要么多走了；③要么少走了；④一下一下单独滑动稍好但仍有问题；⑤整体很难想停就停、想走就走。",
+    "implementation_facts": [
+      "F1 方向计算：discretizeSwipe(按下点锚定, 当前点)——整个手势期间锚点固定在 TOUCH_START 按下位置，不随移动重锚；方向=累计位移的更大轴（|dx|>|dy| 取水平，相等水平优先）",
+      "F2 阈值：SWIPE_THRESHOLD_PX=20，为设计分辨率 UI 坐标（375 物理宽设备上 20 UI px ≈ 10.4 物理 px）；两轴都不足阈值时 discretizeSwipe 返回 NONE",
+      "F3 事件去重：_emitDirectionIfChanged 只在方向变化时发 EVT_INPUT_DIRECTION_CHANGED；_currentDirection 持久保持直到变化或 TOUCH_END 置 NONE（设计注释明确写'方向状态持久：手指不抬起期间持续保持方向'）",
+      "F4 移动执行：GameScene.update 每帧 tick(state, dt, _currentDirection, grid)；未移动且方向有效→开始向邻格插值；插值进行中（单格最多约250ms）新方向被忽略、不接收（PlayerController tick 注释'还在插值中→本帧不接收新方向'）；到达一格后同帧可立刻启动下一格（实现'长按持续移动'）",
+      "F5 停止途径：a) 抬起手指（TOUCH_END→NONE）；b) 把手指位移带回按下点±20 UI px 的不可见死区（累计位移回落到两轴均<阈值→NONE）"
+    ],
+    "mechanisms": [
+      { "id": "M1", "name": "起点累计锚定无法中途拐弯", "detail": "已右拖150px后想向上：需累计位移的 |dy|>|dx|=150px 才换向，等于必须先拖回起点附近再超出——中途小幅度变向根本换不了向，表现为继续走直路" },
+      { "id": "M2", "name": "不可见停止死区", "detail": "按住中想停：只有把指尖精确带回最初按下点±20px 才触发 NONE，该区域离当前指位可能上百 px 且不可见，用户无从对准→表现为停不下来/多走" },
+      { "id": "M3", "name": "按住不动持续行走", "detail": "方向持久+F4：手指停在任意位置不动，角色以 4 格/秒一直走直到抬指或找到死区→多走" },
+      { "id": "M4", "name": "轻扫单步时序竞态", "detail": "快速轻扫：方向刚 emit 就 touchend→NONE，tick 只在'未移动且方向有效'的帧边界才起步，一帧窗口内 NONE 先到则整步丢失（少走/不动）；若抢跑成功则持续走到抬指（步数与拖动距离无关，忽多忽少）" },
+      { "id": "M5", "name": "插值期吞方向", "detail": "插值中（最长约250ms）忽略新方向，换向指令延迟到抵达下一格才生效，叠加 M1 放大'拐不了弯'的体感" }
+    ],
+    "candidate_test_cases": [
+      { "id": "k1", "desc": "右拖150px后同手势内向上拖40px：角色应在≤1格内换向向上（主检 M1）" },
+      { "id": "k2", "name2": "", "desc": "右拖150px后手指拖回按下点±10px 区域：角色应立即停（主检 M2 现状行为固化）" },
+      { "id": "k3", "desc": "右拖后手指原地按住不动2秒：现状角色持续右行（主检 M3，验证'停指即停'新语义的期望翻转）" },
+      { "id": "k4", "desc": "25px 轻扫即抬手（50ms 内 start→move→end）：应恰好前进1格，不许多走或0步（主检 M4）" },
+      { "id": "k5", "desc": "15px 超轻点划：低于阈值的误触过滤是否误伤合理意图（少走/不动边界）" },
+      { "id": "k6", "desc": "连续四段拖动 右→上→左→下 每段40px 不抬手：四段各按新方向行进（主检 M1+M5 中途多步转向）" },
+      { "id": "k7", "desc": "插值进行中变向：新方向应在到达当前格后立即生效且不多走一整格（主检 M5 换向滞后）" },
+      { "id": "k8", "desc": "45° 对角快扫：主轴判定稳定不逐帧抖向（主检 dx≈dy 平局/翻转抖动）" },
+      { "id": "k9", "desc": "行走中抬手：允许补完当前插值格（最多多1格）后停，不得继续走（终态停走边界）" },
+      { "id": "k10", "desc": "纵向手势方向正确性：UI 坐标 y 向上已做换算，向上拖必须向上走（防倒置回归）" },
+      { "id": "k11", "desc": "双指并发回归：第二指不影响主指状态机（G10 已修，防回退）" },
+      { "id": "k12", "desc": "375 与 430 双尺寸下同一物理手势的触发灵敏度一致性（阈值随设计分辨率缩放的失真）" }
+    ],
+    "proposed_fix_semantics": "拟改为'增量重锚+随动停止'：方向变化即发且发后即把锚点重设到当前指位；手指相对最近锚点回落到死区内→NONE（停指/回拉即停）；保留 touchend→NONE。'停住手指'因无新事件仍维持最后方向，故需额外用时间窗或抬手兜底——该取舍需判断。"
+  },
+  "questions": {
+    "s1_拐弯走直路": { "type": "choice", "instructions": "症状'想拐弯了结果走直路'的首要根因机制是哪一个？", "criteria": { "M1": "起点累计锚定无法中途拐弯", "M2": "不可见停止死区", "M3": "按住不动持续行走", "M4": "轻扫单步时序竞态", "M5": "插值期吞方向" } },
+    "s2_多走": { "type": "choice", "instructions": "症状'多走了'的首要根因机制是哪一个？", "criteria": { "M1": "起点累计锚定无法中途拐弯", "M2": "不可见停止死区", "M3": "按住不动持续行走", "M4": "轻扫单步时序竞态", "M5": "插值期吞方向" } },
+    "s3_少走": { "type": "choice", "instructions": "症状'少走了'的首要根因机制是哪一个？", "criteria": { "M1": "起点累计锚定无法中途拐弯", "M2": "不可见停止死区", "M3": "按住不动持续行走", "M4": "轻扫单步时序竞态", "M5": "插值期吞方向" } },
+    "s4_单滑稍好仍有问题": { "type": "choice", "instructions": "症状'一下一下单独滑动稍好但仍有问题'的首要根因机制是哪一个？", "criteria": { "M1": "起点累计锚定无法中途拐弯", "M2": "不可见停止死区", "M3": "按住不动持续行走", "M4": "轻扫单步时序竞态", "M5": "插值期吞方向" } },
+    "s5_难停难走": { "type": "choice", "instructions": "症状'持续按住时很难想停就停想走就走'的首要根因机制是哪一个？", "criteria": { "M1": "起点累计锚定无法中途拐弯", "M2": "不可见停止死区", "M3": "按住不动持续行走", "M4": "轻扫单步时序竞态", "M5": "插值期吞方向" } },
+    "contrib_M1_拐弯": { "type": "noul", "instructions": "M1（起点累计锚定）对症状'想拐弯结果走直路'有实质贡献", "criteria": { "yes": "是", "no": "否" } },
+    "contrib_M5_拐弯": { "type": "noul", "instructions": "M5（插值期吞方向）对症状'想拐弯结果走直路'有实质贡献", "criteria": { "yes": "是", "no": "否" } },
+    "contrib_M2_多走": { "type": "noul", "instructions": "M2（不可见停止死区）对症状'多走了'有实质贡献", "criteria": { "yes": "是", "no": "否" } },
+    "contrib_M3_多走": { "type": "noul", "instructions": "M3（按住不动持续行走）对症状'多走了'有实质贡献", "criteria": { "yes": "是", "no": "否" } },
+    "need_exhaustive": { "type": "noul", "instructions": "针对该手感缺陷，值得按候选用例矩阵做穷举式 CDP 复现探针（而非只测单一复现路径）", "criteria": { "yes": "是", "no": "否" } },
+    "case_k1": { "type": "choice", "instructions": "用例 k1（中途换向40px）在本次修复验证中的必要性", "criteria": { "must_test": "必测", "optional": "可选", "skip": "可跳过" } },
+    "case_k2": { "type": "choice", "instructions": "用例 k2（回拉死区即停）的必要性", "criteria": { "must_test": "必测", "optional": "可选", "skip": "可跳过" } },
+    "case_k3": { "type": "choice", "instructions": "用例 k3（停指持续行走语义验证）的必要性", "criteria": { "must_test": "必测", "optional": "可选", "skip": "可跳过" } },
+    "case_k4": { "type": "choice", "instructions": "用例 k4（25px 轻扫恰好1格竞态）的必要性", "criteria": { "must_test": "必测", "optional": "可选", "skip": "可跳过" } },
+    "case_k5": { "type": "choice", "instructions": "用例 k5（15px 超轻划误触边界）的必要性", "criteria": { "must_test": "必测", "optional": "可选", "skip": "可跳过" } },
+    "case_k6": { "type": "choice", "instructions": "用例 k6（连续四段变向不抬手）的必要性", "criteria": { "must_test": "必测", "optional": "可选", "skip": "可跳过" } },
+    "case_k7": { "type": "choice", "instructions": "用例 k7（插值期变向滞后）的必要性", "criteria": { "must_test": "必测", "optional": "可选", "skip": "可跳过" } },
+    "case_k8": { "type": "choice", "instructions": "用例 k8（45° 对角抖向）的必要性", "criteria": { "must_test": "必测", "optional": "可选", "skip": "可跳过" } },
+    "case_k9": { "type": "choice", "instructions": "用例 k9（抬手补完当前格边界）的必要性", "criteria": { "must_test": "必测", "optional": "可选", "skip": "可跳过" } },
+    "case_k10": { "type": "choice", "instructions": "用例 k10（纵滑方向倒置回归）的必要性", "criteria": { "must_test": "必测", "optional": "可选", "skip": "可跳过" } },
+    "case_k11": { "type": "choice", "instructions": "用例 k11（双指并发 G10 回归）的必要性", "criteria": { "must_test": "必测", "optional": "可选", "skip": "可跳过" } },
+    "case_k12": { "type": "choice", "instructions": "用例 k12（双尺寸灵敏度一致）的必要性", "criteria": { "must_test": "必测", "optional": "可选", "skip": "可跳过" } },
+    "fix_停指即停": { "type": "noul", "instructions": "对手感目标'想停就停想走就走'，修复应采用'手指停住/回拉即停止移动'（放弃手指不动时的持续行走）而不是保留持续行走", "criteria": { "yes": "是", "no": "否" } }
+  }
+}

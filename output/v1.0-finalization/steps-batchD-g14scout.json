@@ -1,0 +1,34 @@
+[
+  { "action": "sleep", "ms": 2000 },
+  { "wait": "!!(window.__scene && window.__game)", "timeout": 20000 },
+  { "action": "eval", "label": "boot", "expr": "(() => { window.__game.boot(); return JSON.stringify({sm: window.__game.smState()}); })()" },
+  { "action": "eval", "label": "startRun", "expr": "JSON.stringify({ok: window.__game.startRunWithSeed('d-g14-1'), sm: window.__game.smState()})" },
+  { "wait": "window.__game.smState()==='BATTLE'", "timeout": 15000 },
+  { "action": "sleep", "ms": 900 },
+  { "action": "eval", "label": "mapAround", "expr": "(() => { const s=window.__scene,g=window.__game,p=s._playerState; const D={R:[1,0],U:[0,-1],L:[-1,0],D:[0,1]}; const open={}; for(const [k,[dc,dr]] of Object.entries(D)){let n=0;for(let i=1;i<=5;i++){if(g.grid && s._grid.isPassable(p.gridCol+dc*i,p.gridRow+dr*i))n++;else break;}open[k]=n;} return JSON.stringify({pos:[p.gridCol,p.gridRow],hp:p.hp,open,blocked:g.ui.isBlockingBattleInput()}); })()" },
+
+  { "action": "eval", "label": "traceA_start", "expr": "(() => { window.__tr=[]; window.__t0=performance.now(); clearInterval(window.__trT); window.__trT=setInterval(()=>{const s=window.__scene; if(!s||!s._playerState)return; const p=s._playerState; window.__tr.push([Math.round(performance.now()-window.__t0),p.gridCol,p.gridRow,s._currentDirection,p.isMoving?1:0,s._touchActive?1:0]);},50); return 'on'; })()" },
+  { "action": "drag", "segments": [ { "uiDx": 200, "ms": 600 }, { "uiDy": -60, "ms": 250 } ], "endHoldMs": 300 },
+  { "action": "eval", "label": "traceA_turn_mid", "expr": "(() => { clearInterval(window.__trT); return JSON.stringify(window.__tr); })()" },
+  { "action": "sleep", "ms": 700 },
+
+  { "action": "eval", "label": "traceB_start", "expr": "(() => { window.__tr=[]; window.__t0=performance.now(); clearInterval(window.__trT); window.__trT=setInterval(()=>{const s=window.__scene; if(!s||!s._playerState)return; const p=s._playerState; window.__tr.push([Math.round(performance.now()-window.__t0),p.gridCol,p.gridRow,s._currentDirection,p.isMoving?1:0,s._touchActive?1:0]);},50); return 'on'; })()" },
+  { "action": "drag", "segments": [ { "uiDx": 150, "ms": 450, "pauseMs": 1000 } ], "endHoldMs": 200 },
+  { "action": "eval", "label": "traceB_hold_still", "expr": "(() => { clearInterval(window.__trT); return JSON.stringify(window.__tr); })()" },
+  { "action": "sleep", "ms": 700 },
+
+  { "action": "eval", "label": "traceC1_start", "expr": "(() => { window.__tr=[]; window.__t0=performance.now(); clearInterval(window.__trT); window.__trT=setInterval(()=>{const s=window.__scene; if(!s||!s._playerState)return; const p=s._playerState; window.__tr.push([Math.round(performance.now()-window.__t0),p.gridCol,p.gridRow,s._currentDirection,p.isMoving?1:0,s._touchActive?1:0]);},50); return 'on'; })()" },
+  { "action": "drag", "segments": [ { "uiDx": 30, "ms": 80 } ] },
+  { "action": "eval", "label": "traceC1_flick", "expr": "(() => { clearInterval(window.__trT); return JSON.stringify(window.__tr); })()" },
+  { "action": "sleep", "ms": 900 },
+  { "action": "eval", "label": "traceC2_start", "expr": "(() => { window.__tr=[]; window.__t0=performance.now(); clearInterval(window.__trT); window.__trT=setInterval(()=>{const s=window.__scene; if(!s||!s._playerState)return; const p=s._playerState; window.__tr.push([Math.round(performance.now()-window.__t0),p.gridCol,p.gridRow,s._currentDirection,p.isMoving?1:0,s._touchActive?1:0]);},50); return 'on'; })()" },
+  { "action": "drag", "segments": [ { "uiDx": 30, "ms": 80 } ] },
+  { "action": "eval", "label": "traceC2_flick", "expr": "(() => { clearInterval(window.__trT); return JSON.stringify(window.__tr); })()" },
+  { "action": "sleep", "ms": 900 },
+
+  { "action": "eval", "label": "traceD_start", "expr": "(() => { window.__tr=[]; window.__t0=performance.now(); clearInterval(window.__trT); window.__trT=setInterval(()=>{const s=window.__scene; if(!s||!s._playerState)return; const p=s._playerState; window.__tr.push([Math.round(performance.now()-window.__t0),p.gridCol,p.gridRow,s._currentDirection,p.isMoving?1:0,s._touchActive?1:0]);},50); return 'on'; })()" },
+  { "action": "drag", "segments": [ { "uiDx": 120, "ms": 350 }, { "uiDy": -120, "ms": 350 }, { "uiDx": -120, "ms": 350 }, { "uiDy": 120, "ms": 350 } ], "endHoldMs": 200 },
+  { "action": "eval", "label": "traceD_zigzag", "expr": "(() => { clearInterval(window.__trT); return JSON.stringify(window.__tr); })()" },
+  { "action": "eval", "label": "finalState", "expr": "(() => { const s=window.__scene,p=s._playerState; return JSON.stringify({pos:[p.gridCol,p.gridRow],hp:p.hp,sm:window.__game.smState()}); })()" },
+  { "action": "shot", "name": "end" }
+]

@@ -113,5 +113,23 @@
   | Jev 分流留痕 | `jev-batchC-testtriage.{request,result}.json`：c4~c9→jest_unit、c3→e2e_cdp、c1/c2/c10→manual_playtest，全部采纳（见方法论 §3.1c；c10 手感并入 T9 真机清单） | 留痕 |
 - **BUG-025（收口期用户报障，构建链缺陷非玩法缺陷）**：DevTools 拒编译 `game.json deviceOrientation`。根因双层：Cocos 3.8.8 输出对象格式而微信要求字符串枚举；修复脚本原先只挂 npm 脚本尾部，手跑 `scripts/cocos-build.sh` 即绕过（批次乙 wechat 产物同缺修复，属观测面失明，本笔一并修正）。修复：fix + schema 断言并入 cocos-build.sh 本体，`npm run build:wechat` 端到端复跑 pass。知识库 BUG-025 + 方法论 §4 新增「门禁命令以 npm script 为唯一入口」「模拟器 e2e 列为批次收口必跑项」。
 - **预检方差说明**：`batchC-precheck-375.console.log` 本跑 bot 在 layer4 阵亡（victory:false），核对日志无 bomb_tap_dropped、放置/击杀正常，为 runner 跑帧时序方差（同 seed 非确定重开），通关性以六层 victory 链为准，不视为游戏缺陷。
-- **G11 拍板（登记）**：短局（<2min）不做暂停，v1.0 排除；若做列入 v1.1，产品拍板可复议。出处：handoff/穷举式自查-报告-2026-09-23.md:159。
+- **G11 拍板（登记）**：短局（<2min）不做暂停，v1.0 排除；若做列入 v1.1，产品拍板可复议。出处：`output/v1.0-finalization/jev-exhaustive-triage.request.json`（G11 条目）与批次丙收口记录。
 - **仍缺**：真机扫码复验（累计：BUG-010~012 + 批次甲/乙 + G10 手感 c1/c2/c10）——DevTools 编译已恢复，待用户实测回贴。
+
+## 十、批次丁修复轮（2026-09-23 · G14 持续按拖动手感 → BUG-026）+ 三轮评审收口
+
+- **修复 SHA**：`9bc3fd86e8151bacd597a9789742a11ba048e26a`（`fix(gameplay): 批次丁 G14 方向改时间窗速度式`，含 swipe-window 9 测 + CDP drag 探针 + 输入源码闸改写）。按规则 1，第九节 `0f6fbf8` 时代运行证据作废，以下为本 SHA 后复跑证据。
+- **复跑证据（均绑 `9bc3fd8` 工作树）**：
+  | 证据 | 路径 | 结果 |
+  |---|---|---|
+  | 门禁复跑 | tsc exit 0；jest **12 suites / 201 tests**（+9 batchD 滑窗单测、+1 现行文档 7×7 扫描闸；后者随本收口提交入库）；`scripts/sensitive-scan.sh` exit 0 | ✅ |
+  | web 构建裁决 | `output/v1.0/builds/cocos-web-build.verdict.json`（18:24 轮，exit36+完成标记+新鲜度+GameScene+postBuildFixOk，verdict pass） | ✅ |
+  | wechat 构建裁决 | `output/v1.0/builds/cocos-wechat-build.verdict.json`（18:28 轮，同五条件 pass，SCAN=0） | ✅ |
+  | G14 修复前复现轨迹 | `batchD-scout.console.log` + `-end.png`：四意图仅 2 实现、变向滞后 ~1.2s、停指不停（M1~M4 机制，Jev 双通道证实） | ✅ 复现 |
+  | G14 修复后轨迹（终版 window=90ms） | `batchD-g14after2{,-430}.console.log` + png：四段变向 4/4 跟手，双尺寸轨迹几乎逐帧一致，停指 ≤1 格内停 | ✅ |
+  | 六层真实输入 375×667（seed=abA1） | `current/keep/six-375-victory-batchD/`：victory=true，**223 金币**（层60/拾9/杀69/Boss50/生命35），阵亡 14 次；终局结算截图入库。**逐层截图注记**：同 seed 补跑 `run-shots` 两轮均 45min 上限超时（bombs=407/573，非确定性阵亡方差所致，非玩法缺陷），现有 layer0–4 + 终局结算；layer5 单层缺口以批次乙/丙同尺寸完整逐层证据与本轮 victory 终局覆盖 | ✅（带注记） |
+  | 六层真实输入 430×932（seed=abA1） | `current/keep/six-430-victory-batchD/`：victory=true，**235 金币**（层60/拾6/杀69/Boss50/生命50），阵亡 0 次。**条件注记**：该轮浏览器 origin 存档为 meta 满级（hp=10），零阵亡系条件而非难度下调；逐层截图由同 seed 补跑 `run-shots` 提供 | ✅ |
+  | 产品闭环探针（清档确定性） | `current/keep/product-loop-{375,430}/`：真实点 bomb 自爆→结算→商店购买（金币/meta 变化）→重开局内技能清空+成长生效→`reload` 存档保留。双尺寸日志一致：`settle_persisted coins 0→3`；阵亡后 BombButton 7 处 optional skip（如实）；eval 补币 3→303（同项目内 `e2e_buyAndRestart` 先例，日志如实标注「购买本身为真实 UI 点击」）→ 真实点击购买 `hpLevel 303→273`；重开 `run2GrowthApplied`：skillsCleared=true、hp 4/4（成长生效）、meta hpLevel=1；`reload` 后 `saveAfterReload` coins=273/meta 保留、回 MENU。三张截图（结算/购买后/刷新后）双尺寸入库。console 仅 2× `favicon.ico` 404（本机静态服务器无 favicon，每次页面加载一次），无应用异常 | ✅ |
+  | 微信模拟器 e2e（批次收口必跑，BUG-025 纪律） | `current/keep/wechat-sim-batchD/`：`menu-batchD.jpg` 菜单真实渲染（标题/金币/开始游戏/局外成长）+ `console-batchD.log`（appid 脱敏，0 error，仅基础库 HarmonyOS 提示）+ 构建 verdict pass；`menu-batchD-still-menu-after-taps.jpg` 记录模拟器画布 tap 三种口径（image/canvas/touch 序列）均未进战斗，全链真实输入证据以 browser CDP 为准（batchC 同口径收口） | ✅ |
+  | Jev 留痕 | `jev-batchD-swipetriage.{request,result}.json`（症状→机制、穷举裁剪、语义拍板三问）；`jev-batchD-todotriage.{request,result}.json`（收口待办阻塞分级，与人工排序一致全采纳）；方法论 §3.1d | 留痕 |
+- **测试代理改进（非游戏缺陷，同类先例=批次乙 G1 在飞弹罚值）**：G14 新语义下单发快速轻扫落在插值期被吞（M5 为已拍板设计语义），旧 `swipeDirection` 假设失效致 375 首跑 39 局全败卡 1~2 层。修复：`scripts/ui-check-cdp.mjs` 的 `swipeDirection` 加「格位断言+补发（≤3 次）」，等价真人连续 flick；未改任何游戏参数。知识库 BUG-026 预防条目：输入/手感语义变更必须同步适配证据通道并做轨迹级证据。

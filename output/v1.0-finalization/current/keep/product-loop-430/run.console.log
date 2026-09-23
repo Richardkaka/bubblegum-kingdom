@@ -1,0 +1,92 @@
+[storage] cleared http://127.0.0.1:8796
+[console.timeEnd] Init Base: 4.578857421875 ms
+[console.timeEnd] Init Infrastructure: 9.802001953125 ms
+[console.timeEnd] Init SubSystem: 31.77392578125 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 26.4599609375 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 16.14111328125 ms
+[console.timeEnd] InitScene: 0.22705078125 ms
+[console.timeEnd] AttachPersist: 0.001953125 ms
+[console.timeEnd] AutoRelease: 0.099853515625 ms
+[console.timeEnd] Destroy: 0.125 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 9.19189453125 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[eval] preSave="{\"coins\":0,\"meta\":{\"hpLevel\":0,\"speedLevel\":0,\"maxBombLevel\":0,\"rangeLevel\":0},\"sm\":\"MENU\"}"
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=pLoop1:L0:3421399582 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [Director] run_start id=run_1790173084430_934760 seed=pLoop1 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[tap] Btn_start css=(215.0,460.0) world=[360,790] size=[360,88]
+[http 404] http://127.0.0.1:8796/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[eval] run1Baseline="{\"sm\":\"BATTLE\",\"layer\":0,\"hp\":3,\"maxHp\":3,\"skills\":0}"
+[tap] BombButton css=(368.5,864.5) world=[617,113] size=[158,158]
+[console.log] [GameScene] bomb placed col=3 row=9
+[console.log] [GameScene] 放弹失败: max_reached
+[tap] BombButton css=(368.5,864.5) world=[617,113] size=[158,158]
+[console.log] [GameScene] explosion feedback n=8 src=3,9 cells=3,9|3,8|3,7|3,10|2,9|1,9|4,9|5,9
+[console.log] [GameScene] exit_ready col=4 row=7
+[console.log] [GameScene] bomb placed col=3 row=9
+[tap] BombButton css=(368.5,864.5) world=[617,113] size=[158,158]
+[console.log] [GameScene] 放弹失败: max_reached
+[tap] BombButton css=(368.5,864.5) world=[617,113] size=[158,158]
+[console.log] [GameScene] bomb placed col=3 row=9
+[tap] BombButton css=(368.5,864.5) world=[617,113] size=[158,158]
+[console.log] [GameScene] 放弹失败: max_reached
+[tap] BombButton css=(368.5,864.5) world=[617,113] size=[158,158]
+[console.log] [Director] player_died settle={"coins":3,"breakdown":{"layerCoins":0,"pickupCoins":0,"killCoins":3,"bossCoins":0,"hpCoins":0}}
+[console.log] [Director] audio_dump [{"id":"bgm_battle","at":1790173084479,"skipped":false},{"id":"sfx_bomb_place","at":1790173086063,"skipped":false},{"id":"sfx_enemy_die","at":1790173088048,"skipped":false},{"id":"sfx_player_hurt","at":1790173088048,"skipped":false},{"id":"sfx_explosion","at":1790173088048,"skipped":false},{"id":"sfx_bomb_place","at":1790173089396,"skipped":false},{"id":"sfx_player_hurt","at":1790173091397,"skipped":false},{"id":"sfx_explosion","at":1790173091397,"skipped":false},{"id":"sfx_bomb_place","at":1790173092764,"skipped":false}]
+[console.log] [Director] settle_persisted coins 0 -> 3
+[console.log] [FlowUI] showSettlement coins=3 mode=settle
+[tap] optional skip BombButton: 节点未找到或不可点：BombButton（等待 4000ms）
+[tap] optional skip BombButton: 节点未找到或不可点：BombButton（等待 4000ms）
+[tap] optional skip BombButton: 节点未找到或不可点：BombButton（等待 4000ms）
+[tap] optional skip BombButton: 节点未找到或不可点：BombButton（等待 4000ms）
+[tap] optional skip BombButton: 节点未找到或不可点：BombButton（等待 4000ms）
+[tap] optional skip BombButton: 节点未找到或不可点：BombButton（等待 4000ms）
+[tap] optional skip BombButton: 节点未找到或不可点：BombButton（等待 4000ms）
+[shot] output/v1.0-finalization/current/keep/product-loop-430/run-ploop-01-settlement.png
+[eval] settleInfo="{\"settlement\":{\"coins\":3,\"breakdown\":{\"layerCoins\":0,\"pickupCoins\":0,\"killCoins\":3,\"bossCoins\":0,\"hpCoins\":0}},\"coinsBeforeApply\":3}"
+[console.log] [FlowUI] click settle_ok mode=settle
+[console.log] [Director] confirmSettle -> openMeta sm=META_SHOP
+[console.log] [FlowUI] showMeta coins=3 n=4
+[tap] Btn_settle_ok css=(215.0,555.6) world=[360,630] size=[520,80]
+[eval] shopOpen="{\"sm\":\"META_SHOP\",\"coins\":3,\"meta\":{\"hpLevel\":0,\"speedLevel\":0,\"maxBombLevel\":0,\"rangeLevel\":0}}"
+[eval] seedCoinsForBuy="{\"coins\":303,\"note\":\"e2e 补币，同 e2e_buyAndRestart 先例；购买本身为真实 UI 点击\"}"
+[console.log] [FlowUI] click buy_hpLevel mode=meta
+[console.log] [FlowUI] showMeta coins=273 n=4
+[metaBuy] bought=hpLevel coins 303->273 meta={"hpLevel":1,"speedLevel":0,"maxBombLevel":0,"rangeLevel":0}
+[shot] output/v1.0-finalization/current/keep/product-loop-430/run-ploop-02-meta-after-buy.png
+[eval] shopAfterBuy="{\"coins\":273,\"meta\":{\"hpLevel\":1,\"speedLevel\":0,\"maxBombLevel\":0,\"rangeLevel\":0}}"
+[console.log] [FlowUI] click meta_back mode=meta
+[tap] Btn_meta_back css=(215.0,860.3) world=[360,120] size=[280,64]
+[eval] backMenu="{\"sm\":\"MENU\",\"ui\":\"menu\"}"
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=4
+[console.log] [GameScene] layer loaded seed=pLoop1:L0:3421399582 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [Director] run_start id=run_1790173136295_906332 seed=pLoop1 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=13
+[tap] Btn_start css=(215.0,460.0) world=[360,790] size=[360,88]
+[eval] run2GrowthApplied="{\"sm\":\"BATTLE\",\"layer\":0,\"hp\":4,\"maxHp\":4,\"skillsCleared\":true,\"meta\":{\"hpLevel\":1,\"speedLevel\":0,\"maxBombLevel\":0,\"rangeLevel\":0}}"
+[http 404] http://127.0.0.1:8796/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.timeEnd] Init Base: 2.032958984375 ms
+[console.timeEnd] Init Infrastructure: 7.509033203125 ms
+[console.timeEnd] Init SubSystem: 41.115966796875 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 19.76220703125 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 15.953125 ms
+[console.timeEnd] InitScene: 0.046142578125 ms
+[console.timeEnd] AttachPersist: 0.003173828125 ms
+[console.timeEnd] AutoRelease: 0.013916015625 ms
+[console.timeEnd] Destroy: 0.035888671875 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 4.592041015625 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[reload] done
+[eval] saveAfterReload="{\"coins\":273,\"meta\":{\"hpLevel\":1,\"speedLevel\":0,\"maxBombLevel\":0,\"rangeLevel\":0},\"sm\":\"MENU\"}"
+[shot] output/v1.0-finalization/current/keep/product-loop-430/run-ploop-03-menu-after-reload.png

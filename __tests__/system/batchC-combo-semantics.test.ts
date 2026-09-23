@@ -2,7 +2,7 @@
 /**
  * batchC-combo-semantics.test.ts — 批次丙 G13 组合语义测试债
  *
- * 覆盖（穷举式自查 §2 组合行，Jev 分流 c6~c9 → jest_unit）：
+ * 覆盖（`dev-docs/v1.0/exhaustive-check/05-组合矩阵与路线边界.md` 组合行，Jev 分流 c6~c9 → jest_unit）：
  * - chain(chainInstant) × 连锁时机；double 波不重复登记连锁
  * - pierce × BREAKABLE（保墙穿伤）/ × SOLID（永不摧毁、不越墙）
  * - 互爆 × owner（玩家弹可连锁敌人弹；自伤减免不豁免敌人弹）

@@ -206,7 +206,13 @@ def run_web_session(cfg):
     return state, sid
 
 def run_wx_session(cfg):
-    token = '<TOKEN-REDACTED>'
+    import os
+    token = os.environ.get('WECHATIDE_TOKEN', '')
+    tokfile = os.path.expanduser('~/.config/wechatide/token')
+    if not token and os.path.exists(tokfile):
+        token = open(tokfile).read().strip()
+    if not token:
+        raise SystemExit('缺少 wechatide token：设 WECHATIDE_TOKEN 或 ~/.config/wechatide/token')
     proj = str(ROOT/'build/wechatgame')
     outdir = ROOT/'output/v1.0/wechat-sim'
     outdir.mkdir(parents=True, exist_ok=True)

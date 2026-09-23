@@ -1,0 +1,228 @@
+[
+ {
+  "action": "sleep",
+  "ms": 2500
+ },
+ {
+  "wait": "!!(window.__scene && window.__game)"
+ },
+ {
+  "action": "eval",
+  "label": "preSave",
+  "expr": "JSON.stringify({coins: window.__game.save.coins, meta: window.__game.save.meta, sm: window.__game.smState()})"
+ },
+ {
+  "action": "tap",
+  "node": "Btn_start"
+ },
+ {
+  "action": "sleep",
+  "ms": 1500
+ },
+ {
+  "action": "eval",
+  "label": "run1Baseline",
+  "expr": "(() => { const s = window.__scene; const p = s._playerState; const rc = window.__game.runController; return JSON.stringify({sm: window.__game.smState(), layer: rc.run ? rc.run.layerIndex : null, hp: p && p.hp, maxHp: p && p.maxHp, skills: rc.run && rc.run.skills ? Object.keys(rc.run.skills).length : -1}); })()"
+ },
+ {
+  "action": "tap",
+  "node": "BombButton",
+  "optional": true
+ },
+ {
+  "action": "sleep",
+  "ms": 1600
+ },
+ {
+  "action": "tap",
+  "node": "BombButton",
+  "optional": true
+ },
+ {
+  "action": "sleep",
+  "ms": 1600
+ },
+ {
+  "action": "tap",
+  "node": "BombButton",
+  "optional": true
+ },
+ {
+  "action": "sleep",
+  "ms": 1600
+ },
+ {
+  "action": "tap",
+  "node": "BombButton",
+  "optional": true
+ },
+ {
+  "action": "sleep",
+  "ms": 1600
+ },
+ {
+  "action": "tap",
+  "node": "BombButton",
+  "optional": true
+ },
+ {
+  "action": "sleep",
+  "ms": 1600
+ },
+ {
+  "action": "tap",
+  "node": "BombButton",
+  "optional": true
+ },
+ {
+  "action": "sleep",
+  "ms": 1600
+ },
+ {
+  "action": "tap",
+  "node": "BombButton",
+  "optional": true
+ },
+ {
+  "action": "sleep",
+  "ms": 1600
+ },
+ {
+  "action": "tap",
+  "node": "BombButton",
+  "optional": true
+ },
+ {
+  "action": "sleep",
+  "ms": 1600
+ },
+ {
+  "action": "tap",
+  "node": "BombButton",
+  "optional": true
+ },
+ {
+  "action": "sleep",
+  "ms": 1600
+ },
+ {
+  "action": "tap",
+  "node": "BombButton",
+  "optional": true
+ },
+ {
+  "action": "sleep",
+  "ms": 1600
+ },
+ {
+  "action": "tap",
+  "node": "BombButton",
+  "optional": true
+ },
+ {
+  "action": "sleep",
+  "ms": 1600
+ },
+ {
+  "action": "tap",
+  "node": "BombButton",
+  "optional": true
+ },
+ {
+  "action": "sleep",
+  "ms": 1600
+ },
+ {
+  "action": "tap",
+  "node": "BombButton",
+  "optional": true
+ },
+ {
+  "wait": "String(JSON.stringify(window.__game.smState())).indexOf('SETTLEMENT') >= 0",
+  "timeout": 30000
+ },
+ {
+  "action": "shot",
+  "name": "ploop-01-settlement"
+ },
+ {
+  "action": "eval",
+  "label": "settleInfo",
+  "expr": "JSON.stringify({settlement: window.__game.runController.settlement, coinsBeforeApply: window.__game.save.coins})"
+ },
+ {
+  "action": "tap",
+  "node": "Btn_settle_ok"
+ },
+ {
+  "action": "sleep",
+  "ms": 800
+ },
+ {
+  "action": "eval",
+  "label": "shopOpen",
+  "expr": "JSON.stringify({sm: window.__game.smState(), coins: window.__game.save.coins, meta: window.__game.save.meta})"
+ },
+ {
+  "action": "eval",
+  "label": "seedCoinsForBuy",
+  "expr": "(() => { const g = window.__game; g._save = { ...g.save, coins: g.save.coins + 300 }; g.saveSystem.save(g._save); return JSON.stringify({coins: g.save.coins, note: 'e2e 补币，同 e2e_buyAndRestart 先例；购买本身为真实 UI 点击'}); })()"
+ },
+ {
+  "action": "metaBuy"
+ },
+ {
+  "action": "shot",
+  "name": "ploop-02-meta-after-buy"
+ },
+ {
+  "action": "eval",
+  "label": "shopAfterBuy",
+  "expr": "JSON.stringify({coins: window.__game.save.coins, meta: window.__game.save.meta})"
+ },
+ {
+  "action": "tap",
+  "node": "Btn_meta_back"
+ },
+ {
+  "action": "sleep",
+  "ms": 800
+ },
+ {
+  "action": "eval",
+  "label": "backMenu",
+  "expr": "JSON.stringify({sm: window.__game.smState(), ui: window.__game.ui ? window.__game.ui.mode : null})"
+ },
+ {
+  "action": "tap",
+  "node": "Btn_start"
+ },
+ {
+  "action": "sleep",
+  "ms": 1500
+ },
+ {
+  "action": "eval",
+  "label": "run2GrowthApplied",
+  "expr": "(() => { const s = window.__scene; const p = s._playerState; const rc = window.__game.runController; return JSON.stringify({sm: window.__game.smState(), layer: rc.run ? rc.run.layerIndex : null, hp: p && p.hp, maxHp: p && p.maxHp, skillsCleared: !(rc.run && rc.run.skills && Object.keys(rc.run.skills).length), meta: window.__game.save.meta}); })()"
+ },
+ {
+  "action": "reload"
+ },
+ {
+  "action": "sleep",
+  "ms": 3500
+ },
+ {
+  "wait": "!!(window.__scene && window.__game)"
+ },
+ {
+  "action": "eval",
+  "label": "saveAfterReload",
+  "expr": "JSON.stringify({coins: window.__game.save.coins, meta: window.__game.save.meta, sm: window.__game.smState()})"
+ },
+ {
+  "action": "shot",
+  "name": "ploop-03-menu-after-reload"
+ }
+]

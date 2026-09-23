@@ -46,4 +46,23 @@ describe('D16 竖屏矩形网格规格（7列×12行，非 7×7 正方形）', (
     expect(src).toContain("height: GRID_ROWS");
     expect(src).not.toMatch(/width:\s*7\s*,\s*height:\s*7/);
   });
+
+  // 2026-09-23 复核采纳：闸原先只扫代码，文档正文残留旧口径无人拦截（BUG 复盘 T-5）。
+  // 只锁「现行规格/验证类」文档；18/01/03/12 等含合法历史引述，不在此列。
+  test('现行 v1.0 规格文档正文不得出现 7×7 旧棋盘口径', () => {
+    const docs = [
+      'dev-docs/v1.0/02-v1.0正式版候选范围说明.md',
+      'dev-docs/v1.0/06-权威体验与设计标准.md',
+      'dev-docs/v1.0/10-第三方验证指南.md',
+      'dev-docs/v1.0/17-第三方复验步骤书.md',
+      'dev-docs/v1.0/19-核心玩法定义与设计规则书.md',
+    ];
+    for (const rel of docs) {
+      const text = readSrc(rel);
+      expect({ file: rel, stale: /7\s*[×xX]\s*7/.test(text) }).toEqual({
+        file: rel,
+        stale: false,
+      });
+    }
+  });
 });

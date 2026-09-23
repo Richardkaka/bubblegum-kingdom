@@ -183,9 +183,20 @@ async function swipeOnce(dx, dy) {
 async function swipeDirection(dir) {
   const d = { up: [0, -180], down: [0, 180], left: [-180, 0], right: [180, 0] }[dir];
   if (!d) throw new Error(`unknown direction: ${dir}`);
+  // G14 时间窗语义下，落在插值期的单发轻扫会被吞（0 步，M5 已拍板语义）。
+  // 断言格位变化、未动则补发（等价真人连续 flick）；撞墙属预期不动，最多补 2 次。
+  const cellPos = () => evaluate(`(() => { const p = window.__scene && window.__scene._playerState; return p ? p.gridCol + ',' + p.gridRow : 'x'; })()`);
+  const before = await cellPos();
   await swipeOnce(d[0], d[1]);
-  // 玩家 5.4 格/s（单格 ~185ms）：尾睡 280→180 让走位节奏追上敌人追击速度（2.5~3 格/s）
-  await sleep(180);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const deadline = Date.now() + 300;
+    for (;;) {
+      if ((await cellPos()) !== before) return;
+      if (Date.now() > deadline) break;
+      await sleep(40);
+    }
+    if (attempt < 2) await swipeOnce(d[0], d[1]);
+  }
 }
 
 // G14 手感探针：一次不抬手的连续多段拖动。segs: [{uiDx,uiDy,ms,pauseMs}]，
@@ -684,6 +695,26 @@ async function realRun(maxLayers = 6, budgetMs = 600000) {
   throw new Error(`realRun guard exhausted, bombs=${bombs}`);
 }
 
+
+// 产品闭环探针用：在当前 META_SHOP 界面上真实点击第一个「买了会变金币」的成长项
+async function metaBuyOnce() {
+  const coins0 = await evaluate(`window.__game.save ? window.__game.save.coins : -1`);
+  const ids = ((await evaluate(`(window.__game._metaCfg ? window.__game._metaCfg.upgrades.map(function(u){return u.id;}).join(',') : '')`)) || '').split(',').filter(Boolean);
+  for (const id of ids) {
+    const has = await evaluate(`window.__pt("Btn_buy_${id}")`);
+    if (!has) continue;
+    try { await tap('Btn_buy_' + id, 1200); } catch { continue; }
+    await sleep(250);
+    const c = await evaluate(`window.__game.save ? window.__game.save.coins : -1`);
+    if (c !== coins0) {
+      const meta = await evaluate(`JSON.stringify(window.__game.save.meta)`);
+      logs.push(`[metaBuy] bought=${id} coins ${coins0}->${c} meta=${meta}`);
+      return;
+    }
+  }
+  logs.push(`[metaBuy] 无可负担/可购升级项 coins=${coins0}`);
+}
+
 async function swipeToward(name, maxSteps = 12) {
   for (let i = 0; i < maxSteps; i++) {
     const target = await evaluate(`window.__pt(${JSON.stringify(name)})`);
@@ -738,8 +769,10 @@ async function run() {
     }
     if (s.action === 'sleep') await sleep(s.ms);
     else if (s.action === 'tap') {
-      const p = await tap(s.node);
-      logs.push(`[tap] ${s.node} css=(${p.x.toFixed(1)},${p.y.toFixed(1)}) world=${JSON.stringify(p.world)} size=${JSON.stringify(p.size)}`);
+      let p = null;
+      try { p = await tap(s.node); }
+      catch (e) { if (s.optional) { logs.push(`[tap] optional skip ${s.node}: ${e.message}`); p = null; } else throw e; }
+      if (p) logs.push(`[tap] ${s.node} css=(${p.x.toFixed(1)},${p.y.toFixed(1)}) world=${JSON.stringify(p.world)} size=${JSON.stringify(p.size)}`);
     } else if (s.action === 'swipe') {
       await swipeOnce(s.dx, s.dy);
       logs.push(`[swipe] dx=${s.dx} dy=${s.dy}`);
@@ -752,6 +785,12 @@ async function run() {
     } else if (s.action === 'realRun') {
       await realRun(s.maxLayers || 6, s.timeoutMs || 600000);
       logs.push(`[realRun] complete maxLayers=${s.maxLayers || 6}`);
+    } else if (s.action === 'metaBuy') {
+      await metaBuyOnce();
+    } else if (s.action === 'reload') {
+      await send('Page.reload', { ignoreCache: true });
+      await sleep(5000);
+      logs.push('[reload] done');
     } else if (s.action === 'eval') {
       logs.push(`[eval] ${s.label || s.expr}=${JSON.stringify(await evaluate(s.expr))}`);
     } else if (s.action === 'shot') {
