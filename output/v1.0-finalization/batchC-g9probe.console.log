@@ -1,0 +1,29 @@
+[console.timeEnd] Init Base: 7.73193359375 ms
+[console.timeEnd] Init Infrastructure: 17.881103515625 ms
+[console.timeEnd] Init SubSystem: 34.258056640625 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 33.29296875 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 17.094970703125 ms
+[console.timeEnd] InitScene: 0.173828125 ms
+[console.timeEnd] AttachPersist: 0.001953125 ms
+[console.timeEnd] AutoRelease: 0.0771484375 ms
+[console.timeEnd] Destroy: 0.10107421875 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 7.357177734375 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[eval] boot="{\"sm\":\"MENU\"}"
+[console.log] [Director] build_stats range=5 dmg=1 bombs=4 fuse=2 hp=10
+[console.log] [GameScene] layer loaded seed=c-g9-fixed:L0:622791316 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [Director] run_start id=run_1790153690239_974697 seed=c-g9-fixed layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[eval] startRun="{\"ok\":true,\"sm\":\"BATTLE\"}"
+[console.log] [GameScene] e2eBombAt 3,9
+[console.log] [FlowUI] showSkillPick n=3
+[eval] armAndBlock="{\"placed\":true,\"hp\":10,\"bombs\":1,\"blocked\":true}"
+[http 404] http://127.0.0.1:8796/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[eval] duringPanel="{\"bombs\":1,\"fuse\":0,\"hp\":10,\"blocked\":true}"
+[eval] closePanel="closed"
+[console.log] [GameScene] exit_ready col=1 row=5
+[eval] afterClose="{\"bombs\":0,\"hp\":9,\"boomCells\":9}"

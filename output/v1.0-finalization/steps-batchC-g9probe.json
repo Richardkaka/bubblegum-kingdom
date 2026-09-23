@@ -1,0 +1,13 @@
+[
+  { "action": "sleep", "ms": 2000 },
+  { "wait": "!!(window.__scene && window.__game)", "timeout": 20000 },
+  { "action": "eval", "label": "boot", "expr": "(() => { window.__game.boot(); return JSON.stringify({sm: window.__game.smState()}); })()" },
+  { "action": "eval", "label": "startRun", "expr": "JSON.stringify({ok: window.__game.startRunWithSeed('c-g9-fixed'), sm: window.__game.smState()})" },
+  { "wait": "window.__game.smState()==='BATTLE'", "timeout": 15000 },
+  { "action": "eval", "label": "armAndBlock", "expr": "(() => { const s = window.__scene, g = window.__game; const p = s._playerState; const placed = s.e2eBombAt(p.gridCol, p.gridRow); g.ui.showSkillPick([{id:'strawberry',name:'x',desc:'',rarity:'common'},{id:'mint',name:'y',desc:'',rarity:'common'},{id:'caramel',name:'z',desc:'',rarity:'common'}]); return JSON.stringify({placed, hp: s._playerState.hp, bombs: s._bombSystem.bombs.length, blocked: g.ui.isBlockingBattleInput()}); })()" },
+  { "action": "sleep", "ms": 3000 },
+  { "action": "eval", "label": "duringPanel", "expr": "(() => { const s = window.__scene, g = window.__game; return JSON.stringify({bombs: s._bombSystem.bombs.length, fuse: s._bombSystem.bombs[0] ? s._bombSystem.bombs[0].fuseRemaining : null, hp: s._playerState.hp, blocked: g.ui.isBlockingBattleInput()}); })()" },
+  { "action": "eval", "label": "closePanel", "expr": "(() => { window.__game.ui.hide(); return 'closed'; })()" },
+  { "action": "sleep", "ms": 500 },
+  { "action": "eval", "label": "afterClose", "expr": "(() => { const s = window.__scene; return JSON.stringify({bombs: s._bombSystem.bombs.length, hp: s._playerState.hp, boomCells: s.e2eLastExplosionCells.length}); })()" }
+]

@@ -1,0 +1,35 @@
+[console.timeEnd] Init Base: 5.096923828125 ms
+[console.timeEnd] Init Infrastructure: 9.93505859375 ms
+[console.timeEnd] Init SubSystem: 28.991943359375 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 28.216064453125 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 16.786865234375 ms
+[console.timeEnd] InitScene: 0.245849609375 ms
+[console.timeEnd] AttachPersist: 0.001953125 ms
+[console.timeEnd] AutoRelease: 0.080078125 ms
+[console.timeEnd] Destroy: 0.10693359375 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 8.373046875 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [Director] build_stats range=5 dmg=1 bombs=4 fuse=2 hp=10
+[console.log] [GameScene] layer loaded seed=t8-repro-alpha:L0:1320058229 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [Director] run_start id=run_1790153717844_278510 seed=t8-repro-alpha layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[eval] startAlpha1="true"
+[eval] snapAlpha1="{\"seed\":\"t8-repro-alpha:L0:1320058229\",\"tiles\":\"222222220100122121112240101220000022101002200001221000022100012200000220000022222222\",\"enemies\":\"patrol@3,7\",\"start\":[3,9]}"
+[console.log] [Director] build_stats range=5 dmg=1 bombs=4 fuse=2 hp=10
+[console.log] [GameScene] layer loaded seed=t8-repro-alpha:L0:1320058229 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [Director] run_start id=run_1790153717887_496821 seed=t8-repro-alpha layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[eval] startAlpha2="true"
+[eval] reproSameSeed="{\"equal\":true,\"a\":\"{\\\"seed\\\":\\\"t8-repro-alpha:L0:1320058229\\\",\\\"tiles\\\":\\\"222222220100122121112240101220000022101002\",\"b\":\"{\\\"seed\\\":\\\"t8-repro-alpha:L0:1320058229\\\",\\\"tiles\\\":\\\"222222220100122121112240101220000022101002\"}"
+[console.log] [Director] build_stats range=5 dmg=1 bombs=4 fuse=2 hp=10
+[console.log] [GameScene] layer loaded seed=t8-repro-beta:L0:1329349241 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [Director] run_start id=run_1790153717921_218012 seed=t8-repro-beta layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[eval] startBeta="true"
+[eval] differOtherSeed="{\"differs\":true,\"seedShown\":\"t8-repro-beta:L0:1329349241\"}"
+[http 404] http://127.0.0.1:8796/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[shot] output/v1.0-finalization/seedrepro-batchC-01-seedrepro-battle.png

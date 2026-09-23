@@ -1,0 +1,31 @@
+{
+  "model": "jev-1.13.0",
+  "state": {
+    "project": "泡泡糖王国 v1.0 (Cocos Creator 3.8.8 微信小游戏, 7x12 网格炸弹玩法)",
+    "context": "批次丙（G9/G10/G12/G13）代码已落地：G10=GameScene 触摸三件套加主指 identifier 跟踪 + _onBombButtonTap 滑动期丢弃（互斥补成双向）；G9=_forceExplodeBomb 在 isBlockingBattleInput 时只把引血压到 0、面板关闭后第一帧正常 tick 补爆；G12=GameDirector.applyPickup 满级返回 maxed（GameScene 浮动'已满级'提示）+ buyUpgrade 满级前置封顶不扣款；G13=BombSystem 纯逻辑组合语义（chain×double/pierce 保墙/互爆/EXIT 放弹）。测试基建：jest(ts-jest, node, cc 走类型桩+virtual mock)，BombSystem 纯逻辑可注入 RNG/SkillEffects；CDP 证据链=scripts/ui-check-cdp.mjs 固定 seed=abA1 双尺寸六层通关；真机扫码=人类试玩通道（手感类只能真机验收）。",
+    "candidates": [
+      { "id": "c1", "desc": "滑动中(_touchActive)按放弹按钮被丢弃且打日志 bomb_tap_dropped_during_swipe；按下按钮后滑动仍被吞（Q-IN-01 双向互斥）——逻辑在 GameScene 触摸编排（cc 依赖重）" },
+      { "id": "c2", "desc": "双指并发：第二指不覆盖主指起点、非主指 MOVE/END 不改变滑动状态机、仅主指抬起复位——同上在 GameScene" },
+      { "id": "c3", "desc": "G9：3选1面板期墙钟兜底到点不越权引爆，关面板后炸弹确实补爆（世界在面板期 update 早退）" },
+      { "id": "c4", "desc": "G12：buyUpgrade 对已达 meta maxLevel 的项不扣金币不改等级" },
+      { "id": "c5", "desc": "G12：applyPickup 对满级道具返回 maxed 且 run.skills 不变" },
+      { "id": "c6", "desc": "G13：chain×doubleExplosion 组合——二次波触及的第二颗炸弹被 chainInstant 立即引爆而非 0.1s 延迟" },
+      { "id": "c7", "desc": "G13：pierce 穿墙爆炸——伤害穿过 BREAKABLE 打到隔墙敌人，但 SOLID_WALL 永不被摧毁、无穿墙技能时爆炸在 BREAKABLE 前停" },
+      { "id": "c8", "desc": "G13：玩家弹与敌人弹互爆（连锁不区分 owner、自伤减免仅豁免自家弹）" },
+      { "id": "c9", "desc": "G13：EXIT 格放弹合法性（BombSystem.place 对 EXIT/SOLID/占用格的拒绝矩阵）" },
+      { "id": "c10", "desc": "G10 真机手感：双指并发、滑动中按按钮的体感互斥，浏览器 CDP 无法复现多点触摸时序" }
+    ]
+  },
+  "questions": {
+    "route_c1": { "type": "choice", "instructions": "用例 c1 最应落在哪一层？", "criteria": { "jest_gate": "jest 一致性/源码闸", "jest_unit": "jest 行为单测", "e2e_cdp": "CDP 端到端证据", "manual_playtest": "真机人类试玩" } },
+    "route_c2": { "type": "choice", "instructions": "用例 c2（多点触摸 identifier，逻辑在 cc 编排层）最应落在哪一层？", "criteria": { "jest_gate": "jest 一致性/源码闸", "jest_unit": "jest 行为单测", "e2e_cdp": "CDP 端到端证据", "manual_playtest": "真机人类试玩" } },
+    "route_c3": { "type": "choice", "instructions": "用例 c3（面板期爆炸时机，依赖真实 UI 状态与 setTimeout 墙钟）最应落在哪一层？", "criteria": { "jest_gate": "jest 一致性/源码闸", "jest_unit": "jest 行为单测", "e2e_cdp": "CDP 端到端证据", "manual_playtest": "真机人类试玩" } },
+    "route_c4": { "type": "choice", "instructions": "用例 c4（GameDirector.buyUpgrade 封顶，Director 依赖 cc 但可 virtual mock 已有先例）最应落在哪一层？", "criteria": { "jest_gate": "jest 一致性/源码闸", "jest_unit": "jest 行为单测", "e2e_cdp": "CDP 端到端证据", "manual_playtest": "真机人类试玩" } },
+    "route_c5": { "type": "choice", "instructions": "用例 c5（applyPickup 返回值语义）最应落在哪一层？", "criteria": { "jest_gate": "jest 一致性/源码闸", "jest_unit": "jest 行为单测", "e2e_cdp": "CDP 端到端证据", "manual_playtest": "真机人类试玩" } },
+    "route_c6": { "type": "choice", "instructions": "用例 c6（BombSystem 纯逻辑技能组合）最应落在哪一层？", "criteria": { "jest_gate": "jest 一致性/源码闸", "jest_unit": "jest 行为单测", "e2e_cdp": "CDP 端到端证据", "manual_playtest": "真机人类试玩" } },
+    "route_c7": { "type": "choice", "instructions": "用例 c7（pierce×SOLID 格类型语义，纯逻辑）最应落在哪一层？", "criteria": { "jest_gate": "jest 一致性/源码闸", "jest_unit": "jest 行为单测", "e2e_cdp": "CDP 端到端证据", "manual_playtest": "真机人类试玩" } },
+    "route_c8": { "type": "choice", "instructions": "用例 c8（互爆/owner 语义，纯逻辑，批次甲已有同类 owner 单测）最应落在哪一层？", "criteria": { "jest_gate": "jest 一致性/源码闸", "jest_unit": "jest 行为单测", "e2e_cdp": "CDP 端到端证据", "manual_playtest": "真机人类试玩" } },
+    "route_c9": { "type": "choice", "instructions": "用例 c9（place 格类型拒绝矩阵，纯逻辑）最应落在哪一层？", "criteria": { "jest_gate": "jest 一致性/源码闸", "jest_unit": "jest 行为单测", "e2e_cdp": "CDP 端到端证据", "manual_playtest": "真机人类试玩" } },
+    "route_c10": { "type": "choice", "instructions": "用例 c10（多点触摸真机手感）最应落在哪一层？", "criteria": { "jest_gate": "jest 一致性/源码闸", "jest_unit": "jest 行为单测", "e2e_cdp": "CDP 端到端证据", "manual_playtest": "真机人类试玩" } }
+  }
+}

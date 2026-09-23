@@ -95,3 +95,23 @@
 - **测试代理改进（非游戏缺陷）**：G1 弹体实体化后 bot 未建模在飞弹道导致首跑反复阵亡，`scripts/ui-check-cdp.mjs` 增「在飞苦味弹沿轴向剩余射程罚 8」+ 快照读 `_enemyProjectiles`，预检 victory 后才跑正式链（沿用批次甲 guard 归因先例，未改游戏参数）。
 - **BUG-021 纪律升级**：依赖迭代器的语法（`[...Set]`/for-of over generator）jest 绿灯不构成发布证据，必须过构建产物实跑探针；LevelGenerator 已立源码防回归闸。
 - **仍缺**：真机扫码复验（累计：BUG-010~012 + 批次甲 + 批次乙行为、新弹体可见性）——待用户手机实测回贴。
+
+## 九、P1/P2 批次丙修复轮（2026-09-23 · G9/G10/G12/G13 → BUG-022~024；收口期新增 BUG-025）
+
+- **修复 SHA**：`0f6fbf8f567cb078e206fcefea6e3cef0693cc9f`（`fix(gameplay): 批次丙 G9/G10/G12/G13`）。按规则 1，第八节 `6e8761c` 时代运行证据作废，以下为本 SHA 后复跑证据。
+- **复跑证据（均绑 `0f6fbf8` 工作树）**：
+  | 证据 | 路径 | 结果 |
+  |---|---|---|
+  | 门禁复跑 | tsc exit 0；jest **11 suites / 191 tests**（+17：G13 组合语义 + G12 满级三态 + G10 主指跟踪）；`scripts/sensitive-scan.sh` exit 0 | ✅ |
+  | web 构建裁决 | `output/v1.0/builds/cocos-web-build.verdict.json` + `.log` | ✅ pass |
+  | wechat 构建裁决 | `output/v1.0/builds/cocos-wechat-build.verdict.json` + `.log`（exit 36+四条件 pass，含 `postBuildFixOk:1`） | ✅ pass |
+  | G9 面板期兜底探针 | `steps-batchC-g9probe.json` + `batchC-g9probe.console.log`：面板期 `{bombs:1,fuse:0,hp:10,blocked:true}`（引血压零不越权爆）→ 关面板后 `{bombs:0,hp:9,boomCells:9}`（确实补爆） | ✅ |
+  | G8 种子复现（构建产物） | `seedrepro-batchC.console.log` + `seedrepro-batchC-01-seedrepro-battle.png`：`equal:true`（`t8-repro-alpha:L0:1320058229`）+ `differs:true` | ✅ |
+  | 六层真实输入 375×667（seed=abA1） | `current/keep/six-375-victory-batchC/`：victory=true，191 金币（层60/拾7/杀69/Boss50/生命5），阵亡 9 次，逐层截图 0–5 + 终局结算 | ✅ |
+  | 六层真实输入 430×932（seed=abA1） | `current/keep/six-430-victory-batchC/`：victory=true，207 金币（层60/拾8/杀69/Boss50/生命20），阵亡 14 次 | ✅ |
+  | 微信模拟器 e2e（批次收口必跑） | `current/keep/wechat-sim-batchC/`：`compile-error-deviceorientation.jpg`（报错现场反证）→ 修复后 `menu-after-fix.jpg` + `console-after-fix.log`（appid 脱敏 grep=0）编译通过、菜单真实渲染 | ✅（经 BUG-025 修复轮） |
+  | Jev 分流留痕 | `jev-batchC-testtriage.{request,result}.json`：c4~c9→jest_unit、c3→e2e_cdp、c1/c2/c10→manual_playtest，全部采纳（见方法论 §3.1c；c10 手感并入 T9 真机清单） | 留痕 |
+- **BUG-025（收口期用户报障，构建链缺陷非玩法缺陷）**：DevTools 拒编译 `game.json deviceOrientation`。根因双层：Cocos 3.8.8 输出对象格式而微信要求字符串枚举；修复脚本原先只挂 npm 脚本尾部，手跑 `scripts/cocos-build.sh` 即绕过（批次乙 wechat 产物同缺修复，属观测面失明，本笔一并修正）。修复：fix + schema 断言并入 cocos-build.sh 本体，`npm run build:wechat` 端到端复跑 pass。知识库 BUG-025 + 方法论 §4 新增「门禁命令以 npm script 为唯一入口」「模拟器 e2e 列为批次收口必跑项」。
+- **预检方差说明**：`batchC-precheck-375.console.log` 本跑 bot 在 layer4 阵亡（victory:false），核对日志无 bomb_tap_dropped、放置/击杀正常，为 runner 跑帧时序方差（同 seed 非确定重开），通关性以六层 victory 链为准，不视为游戏缺陷。
+- **G11 拍板（登记）**：短局（<2min）不做暂停，v1.0 排除；若做列入 v1.1，产品拍板可复议。出处：handoff/穷举式自查-报告-2026-09-23.md:159。
+- **仍缺**：真机扫码复验（累计：BUG-010~012 + 批次甲/乙 + G10 手感 c1/c2/c10）——DevTools 编译已恢复，待用户实测回贴。
