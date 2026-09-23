@@ -74,4 +74,5 @@
   | Jev 归因留痕 | `output/v1.0-finalization/jev-batchA-stalltriage.*.json`：随机 seed 首跑 guard 耗尽主因判 `B_bot_conservatism`（conf 1.0），非游戏难度回归 | 留痕 |
   | 归因素材（**非放行证据**） | `current/keep/batchA-randomseed-fail/`：随机 seed 双尺寸首跑失败日志+截图，仅供归因分析 | — |
 - **定标结论**：`ENEMY_MAX_BOMBS=3` 经固定 seed A/B 双尺寸通关验证保留，未回退（见 BUG-013 定标依据）。
-- **仍缺**：微信开发者工具模拟器 + 真机扫码复验（BUG-010~012 遗留 + 批次甲行为）——T9 进行中。
+- **微信模拟器验证（2026-09-23 追加，绑 `ba8fa40` 构建产物）**：`current/keep/wechat-sim-batchA/`（7 张截图闭环：菜单→战斗→放弹引信→爆炸击杀+自伤阵亡→结算→局外成长(13→16 币)→回菜单；console 已脱敏）。error grep 仅 1 条启动期 `jsbridge not ready` 瞬时噪音，无游戏侧报错；预览包 2.01MB < 4MB。
+- **仍缺**：真机扫码复验（BUG-010~012 遗留 + 批次甲行为）——预览已 `auto_preview` 推送到用户微信，待手机实测回贴。
