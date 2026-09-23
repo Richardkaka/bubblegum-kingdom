@@ -1,0 +1,1316 @@
+[console.timeEnd] Init Base: 9.56982421875 ms
+[console.timeEnd] Init Infrastructure: 22.224853515625 ms
+[console.timeEnd] Init SubSystem: 28.412841796875 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 29.467041015625 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 16.636962890625 ms
+[console.timeEnd] InitScene: 0.2099609375 ms
+[console.timeEnd] AttachPersist: 0.004150390625 ms
+[console.timeEnd] AutoRelease: 0.08984375 ms
+[console.timeEnd] Destroy: 0.119140625 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 9.220947265625 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[eval] smType="string:\"MENU\""
+[real] layer=null sm=MENU player={"col":3,"row":9,"hp":3} enemies=0 exit=null
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=5 dmg=1 bombs=4 fuse=2 hp=10
+[console.log] [GameScene] layer loaded seed=abA1:L0:3353163906 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [Director] run_start id=run_1790149562818_999690 seed=abA1 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[http 404] http://127.0.0.1:8796/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[real] advanced null->0 sm=BATTLE
+[real] shot layer0 enemies=1
+[real] layer=0 sm=BATTLE player={"col":3,"row":9,"hp":10} enemies=1 exit=null
+[real] unsafe_path to 3,4 n=1
+[real] approach_prefix 1 -> 3,4
+[real] layer=0 sm=BATTLE player={"col":3,"row":8,"hp":10} enemies=1 exit=null
+[real] unsafe_path to 3,4 n=2
+[real] layer=0 sm=BATTLE player={"col":3,"row":8,"hp":10} enemies=1 exit=null
+[real] unsafe_path to 3,4 n=3
+[real] layer=0 sm=BATTLE player={"col":3,"row":8,"hp":10} enemies=1 exit=null
+[real] bomb#1 at=3,10
+[console.log] [GameScene] bomb placed col=3 row=10
+[real] fled 2 steps to 4,9
+[real] layer=0 sm=BATTLE player={"col":4,"row":9,"hp":10} enemies=1 exit=null
+[real] unsafe_path to 2,7 n=1
+[real] approach_prefix 2 -> 2,7
+[real] layer=0 sm=BATTLE player={"col":4,"row":7,"hp":10} enemies=1 exit=null
+[real] unsafe_path to 2,7 n=2
+[real] layer=0 sm=BATTLE player={"col":4,"row":7,"hp":10} enemies=1 exit=null
+[real] unsafe_path to 2,7 n=3
+[real] layer=0 sm=BATTLE player={"col":4,"row":7,"hp":10} enemies=1 exit=null
+[console.log] [GameScene] explosion feedback n=10 src=3,10 cells=3,10|3,9|3,8|3,7|3,6|3,5|2,10|1,10|4,10|5,10
+[console.log] [GameScene] exit_ready col=3 row=2
+[console.log] [GameScene] bomb placed col=4 row=7
+[real] bomb#2 at=4,7
+[real] fled 2 steps to 3,8
+[real] layer=0 sm=BATTLE player={"col":3,"row":8,"hp":10} enemies=0 exit={"col":3,"row":2}
+[console.log] [GameScene] exit_entered
+[console.log] [Director] layer_cleared hp=10 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[real] walked_to_exit sm=SKILL_PICK
+[real] layer=0 sm=SKILL_PICK player={"col":3,"row":2,"hp":10} enemies=0 exit=null
+[console.log] [FlowUI] click skill_poprocks mode=skill
+[console.log] [Director] skill_pick=poprocks
+[console.log] [Director] build_stats range=5 dmg=1 bombs=5 fuse=2 hp=10
+[console.log] [GameScene] layer loaded seed=abA1:L1:3369941525 enemies=3 pos=e_1_0@1,3 | e_1_1@3,4 | e_1_2@1,4 cell=102
+[real] skill=Btn_skill_poprocks options=Btn_skill_quickfuse,Btn_skill_item_greed,Btn_skill_poprocks
+[real] advanced 0->1 sm=BATTLE
+[real] shot layer1 enemies=3
+[real] layer=1 sm=BATTLE player={"col":3,"row":9,"hp":10} enemies=3 exit=null
+[console.log] [GameScene] bomb placed col=3 row=7
+[real] bomb#3 at=3,7
+[real] fled 2 steps to 4,8
+[real] layer=1 sm=BATTLE player={"col":4,"row":8,"hp":10} enemies=3 exit=null
+[console.log] [GameScene] explosion feedback n=7 src=3,7 cells=3,7|3,6|3,8|3,9|3,10|2,7|4,7
+[console.log] [GameScene] bomb placed col=1 row=9
+[real] bomb#4 at=1,9
+[real] fled 2 steps to 2,10
+[real] layer=1 sm=BATTLE player={"col":2,"row":10,"hp":10} enemies=3 exit=null
+[console.log] [Director] build_stats range=5 dmg=1 bombs=6 fuse=2 hp=10
+[console.log] [GameScene] pickup item_bomb_up
+[real] reposition_miss#1 target=3,6 actual={"col":4,"row":8,"hp":10}
+[real] layer=1 sm=BATTLE player={"col":4,"row":8,"hp":10} enemies=3 exit=null
+[console.log] [GameScene] bomb placed col=2 row=8
+[real] bomb#5 at=2,8
+[real] fled 2 steps to 3,7
+[real] layer=1 sm=BATTLE player={"col":3,"row":7,"hp":10} enemies=3 exit=null
+[console.log] [GameScene] bomb placed col=3 row=7
+[real] bomb#6 at=3,7
+[real] fled 2 steps to 4,6
+[real] layer=1 sm=BATTLE player={"col":4,"row":6,"hp":10} enemies=3 exit=null
+[console.log] [GameScene] bomb placed col=4 row=5
+[real] bomb#7 at=4,5 breaching_wall=4,4
+[console.log] [GameScene] explosion feedback n=10 src=3,7 cells=3,7|3,6|3,5|3,8|3,9|3,10|2,7|1,7|4,7|5,7
+[real] fled 4 steps to 5,8
+[real] layer=1 sm=BATTLE player={"col":5,"row":8,"hp":10} enemies=3 exit=null
+[real] unsafe_path to 2,3 n=1
+[console.log] [Director] build_stats range=5 dmg=2 bombs=6 fuse=2 hp=10
+[console.log] [GameScene] pickup item_damage_up
+[real] approach_prefix 5 -> 2,3
+[real] layer=1 sm=BATTLE player={"col":1,"row":7,"hp":10} enemies=3 exit=null
+[console.log] [GameScene] bomb placed col=2 row=8
+[real] bomb#8 at=2,8
+[real] fled 2 steps to 3,7
+[real] layer=1 sm=BATTLE player={"col":3,"row":7,"hp":10} enemies=3 exit=null
+[real] unsafe_path to 3,3 n=1
+[console.log] [Director] build_stats range=5 dmg=2 bombs=6 fuse=2 hp=10
+[console.log] [GameScene] pickup item_speed_up
+[real] approach_prefix 2 -> 3,3
+[real] layer=1 sm=BATTLE player={"col":3,"row":9,"hp":10} enemies=3 exit=null
+[console.log] [GameScene] bomb placed col=3 row=6
+[real] bomb#9 at=3,6
+[real] fled 3 steps to 5,7
+[real] layer=1 sm=BATTLE player={"col":5,"row":7,"hp":10} enemies=3 exit=null
+[real] blacklist_expired reset n=2
+[real] layer=1 sm=BATTLE player={"col":5,"row":7,"hp":10} enemies=3 exit=null
+[real] nocand_diag e=[[3,2,"patrol"],[4,2,"patrol"],[3,3,"patrol"]] live=["4,5","3,6","2,8","1,9"] aligned=46 cross=37 wall=9 banned=0
+[real] no_candidate_wait_fuse live=4
+[real] layer=1 sm=BATTLE player={"col":5,"row":7,"hp":10} enemies=2 exit=null
+[real] unsafe_path to 3,1 n=1
+[real] approach_prefix 5 -> 3,1
+[real] layer=1 sm=BATTLE player={"col":3,"row":4,"hp":10} enemies=2 exit=null
+[console.log] [GameScene] bomb placed col=3 row=6
+[real] bomb#10 at=3,6
+[real] fled 6 steps to 5,10
+[real] layer=1 sm=BATTLE player={"col":5,"row":10,"hp":10} enemies=1 exit=null
+[real] unsafe_path to 3,3 n=1
+[real] approach_prefix 7 -> 3,3
+[real] layer=1 sm=BATTLE player={"col":3,"row":5,"hp":10} enemies=1 exit=null
+[console.log] [GameScene] bomb placed col=3 row=3
+[real] bomb#11 at=3,3
+[real] fled 5 steps to 5,6
+[real] layer=1 sm=BATTLE player={"col":5,"row":6,"hp":10} enemies=1 exit=null
+[real] unsafe_path to 2,2 n=1
+[real] approach_prefix 4 -> 2,2
+[real] layer=1 sm=BATTLE player={"col":3,"row":4,"hp":10} enemies=1 exit=null
+[console.log] [GameScene] bomb placed col=3 row=6
+[real] bomb#12 at=3,6
+[real] fled 3 steps to 5,7
+[real] layer=1 sm=BATTLE player={"col":5,"row":7,"hp":10} enemies=1 exit=null
+[real] nocand_diag e=[[4,2,"patrol"]] live=["4,5","3,6","2,8","1,9"] aligned=15 cross=12 wall=3 banned=0
+[console.log] [GameScene] explosion feedback n=14 src=3,6 cells=3,6|3,5|3,4|3,3|3,2|3,1|3,7|3,8|3,9|3,10|2,6|1,6|4,6|5,6
+[real] no_candidate_wait_fuse live=4
+[real] layer=1 sm=BATTLE player={"col":5,"row":7,"hp":10} enemies=1 exit=null
+[real] unsafe_path to 3,1 n=2
+[real] approach_prefix 3 -> 3,1
+[real] layer=1 sm=BATTLE player={"col":3,"row":6,"hp":10} enemies=1 exit=null
+[console.log] [GameScene] bomb placed col=3 row=6
+[real] bomb#13 at=3,6
+[real] fled 3 steps to 5,7
+[real] layer=1 sm=BATTLE player={"col":5,"row":7,"hp":10} enemies=1 exit=null
+[real] nocand_diag e=[[4,1,"patrol"]] live=["4,5","3,6","2,8","1,9"] aligned=14 cross=11 wall=3 banned=0
+[console.log] [GameScene] explosion feedback n=14 src=3,6 cells=3,6|3,5|3,4|3,3|3,2|3,1|3,7|3,8|3,9|3,10|2,6|1,6|4,6|5,6
+[real] no_candidate_wait_fuse live=4
+[real] layer=1 sm=BATTLE player={"col":5,"row":7,"hp":10} enemies=1 exit=null
+[console.log] [GameScene] bomb placed col=3 row=6
+[real] bomb#14 at=3,6
+[real] fled 3 steps to 5,7
+[real] layer=1 sm=BATTLE player={"col":5,"row":7,"hp":10} enemies=1 exit=null
+[real] nocand_diag e=[[4,1,"patrol"]] live=["4,5","3,6","2,8","1,9"] aligned=14 cross=11 wall=3 banned=0
+[console.log] [GameScene] exit_ready col=1 row=10
+[real] no_candidate_wait_fuse live=4
+[real] layer=1 sm=BATTLE player={"col":5,"row":7,"hp":10} enemies=0 exit={"col":1,"row":10}
+[console.log] [GameScene] exit_entered
+[console.log] [Director] layer_cleared hp=10 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[real] walked_to_exit sm=SKILL_PICK
+[real] layer=1 sm=SKILL_PICK player={"col":1,"row":10,"hp":10} enemies=0 exit=null
+[console.log] [FlowUI] click skill_caramel mode=skill
+[console.log] [Director] skill_pick=caramel
+[console.log] [Director] build_stats range=5 dmg=3 bombs=6 fuse=2 hp=10
+[console.log] [GameScene] layer loaded seed=abA1:L2:3319608668 enemies=5 pos=e_2_0@4,6 | e_2_1@3,7 | e_2_2@5,1 | e_2_3@3,2 | e_2_4@4,5 cell=102
+[real] skill=Btn_skill_caramel options=Btn_skill_mint,Btn_skill_caramel,Btn_skill_cooldown
+[real] advanced 1->2 sm=BATTLE
+[real] shot layer2 enemies=5
+[real] layer=2 sm=BATTLE player={"col":3,"row":9,"hp":10} enemies=5 exit=null
+[real] unsafe_path to 4,5 n=1
+[real] approach_prefix 1 -> 4,5
+[real] layer=2 sm=BATTLE player={"col":3,"row":8,"hp":10} enemies=5 exit=null
+[console.log] [GameScene] bomb placed col=3 row=7
+[real] bomb#15 at=3,7
+[real] fled 2 steps to 2,8
+[real] layer=2 sm=BATTLE player={"col":2,"row":8,"hp":9} enemies=5 exit=null
+[real] unsafe_path to 4,5 n=2
+[real] approach_prefix 1 -> 4,5
+[real] layer=2 sm=BATTLE player={"col":2,"row":7,"hp":8} enemies=5 exit=null
+[real] unsafe_path to 5,5 n=1
+[real] approach_prefix 2 -> 5,5
+[real] layer=2 sm=BATTLE player={"col":3,"row":6,"hp":8} enemies=5 exit=null
+[real] unsafe_path to 2,9 n=1
+[real] approach_prefix 2 -> 2,9
+[real] layer=2 sm=BATTLE player={"col":2,"row":7,"hp":8} enemies=3 exit=null
+[console.log] [GameScene] bomb placed col=2 row=6
+[real] bomb#16 at=2,6
+[real] fled 2 steps to 3,5
+[real] layer=2 sm=BATTLE player={"col":3,"row":5,"hp":8} enemies=3 exit=null
+[real] skip_bomb_no_escape 3,5 n=1
+[real] layer=2 sm=BATTLE player={"col":3,"row":5,"hp":8} enemies=3 exit=null
+[console.log] [GameScene] bomb placed col=3 row=7
+[real] bomb#17 at=3,7
+[real] fled 2 steps to 4,6
+[real] layer=2 sm=BATTLE player={"col":4,"row":6,"hp":7} enemies=3 exit=null
+[console.log] [Director] build_stats range=5 dmg=3 bombs=6 fuse=2 hp=11
+[console.log] [GameScene] pickup item_heart
+[real] reposition_miss#1 target=5,6 actual={"col":3,"row":9,"hp":11}
+[real] layer=2 sm=BATTLE player={"col":3,"row":9,"hp":11} enemies=3 exit=null
+[real] unsafe_path to 5,5 n=2
+[real] approach_prefix 3 -> 5,5
+[real] layer=2 sm=BATTLE player={"col":4,"row":7,"hp":11} enemies=3 exit=null
+[real] unsafe_path to 5,5 n=3
+[real] approach_prefix 2 -> 5,5
+[real] layer=2 sm=BATTLE player={"col":4,"row":5,"hp":11} enemies=3 exit=null
+[console.log] [GameScene] bomb placed col=5 row=6
+[real] bomb#18 at=5,6
+[real] fled 2 steps to 4,5
+[real] layer=2 sm=BATTLE player={"col":4,"row":5,"hp":10} enemies=3 exit=null
+[real] skip_bomb_no_escape 2,5 n=1
+[real] layer=2 sm=BATTLE player={"col":2,"row":5,"hp":10} enemies=3 exit=null
+[console.log] [GameScene] explosion feedback n=9 src=5,6 cells=5,6|5,5|5,4|5,7|5,8|4,6|3,6|2,6|1,6
+[console.log] [GameScene] bomb placed col=2 row=5
+[real] bomb#19 at=2,5
+[console.log] [GameScene] pickup coin
+[real] fled 2 steps to 1,6
+[real] layer=2 sm=BATTLE player={"col":1,"row":6,"hp":9} enemies=3 exit=null
+[real] unsafe_path to 5,6 n=2
+[real] layer=2 sm=BATTLE player={"col":1,"row":6,"hp":8} enemies=3 exit=null
+[real] unsafe_path to 5,6 n=3
+[console.log] [GameScene] explosion feedback n=12 src=2,5 cells=2,5|2,4|2,3|2,6|2,7|2,8|2,9|2,10|1,5|3,5|4,5|5,5
+[real] approach_prefix 3 -> 5,6
+[real] layer=2 sm=BATTLE player={"col":4,"row":6,"hp":8} enemies=1 exit=null
+[console.log] [GameScene] pickup coin
+[console.log] [GameScene] bomb placed col=5 row=4
+[real] bomb#20 at=5,4
+[real] fled 2 steps to 4,5
+[real] layer=2 sm=BATTLE player={"col":4,"row":5,"hp":8} enemies=1 exit=null
+[console.log] [GameScene] bomb placed col=3 row=2
+[real] bomb#21 at=3,2 breaching_wall=3,1
+[real] fled 2 steps to 2,3
+[real] layer=2 sm=BATTLE player={"col":2,"row":3,"hp":8} enemies=1 exit=null
+[console.log] [GameScene] bomb placed col=5 row=4
+[real] bomb#22 at=5,4
+[real] fled 2 steps to 4,5
+[real] layer=2 sm=BATTLE player={"col":4,"row":5,"hp":8} enemies=1 exit=null
+[real] unsafe_path to 4,2 n=1
+[console.log] [Director] build_stats range=5 dmg=3 bombs=6 fuse=2 hp=11
+[console.log] [GameScene] pickup item_damage_up
+[real] approach_prefix 2 -> 4,2
+[real] layer=2 sm=BATTLE player={"col":3,"row":9,"hp":11} enemies=1 exit=null
+[real] unsafe_path to 2,3 n=1
+[real] approach_prefix 5 -> 2,3
+[real] layer=2 sm=BATTLE player={"col":2,"row":5,"hp":11} enemies=1 exit=null
+[real] unsafe_path to 4,2 n=2
+[real] approach_prefix 2 -> 4,2
+[real] layer=2 sm=BATTLE player={"col":2,"row":3,"hp":11} enemies=1 exit=null
+[real] skip_bomb_no_escape 4,5 n=3
+[real] layer=2 sm=BATTLE player={"col":4,"row":5,"hp":11} enemies=1 exit=null
+[real] unsafe_path to 2,3 n=2
+[real] approach_prefix 2 -> 2,3
+[real] layer=2 sm=BATTLE player={"col":3,"row":4,"hp":11} enemies=1 exit=null
+[console.log] [GameScene] bomb placed col=2 row=6
+[real] bomb#23 at=2,6
+[real] fled 2 steps to 1,5
+[real] layer=2 sm=BATTLE player={"col":1,"row":5,"hp":11} enemies=1 exit=null
+[real] skip_bomb_no_escape 1,5 n=1
+[real] layer=2 sm=BATTLE player={"col":1,"row":5,"hp":11} enemies=1 exit=null
+[real] unsafe_path to 2,4 n=1
+[real] approach_prefix 1 -> 2,4
+[real] layer=2 sm=BATTLE player={"col":2,"row":5,"hp":11} enemies=1 exit=null
+[real] unsafe_path to 2,3 n=3
+[real] approach_prefix 1 -> 2,3
+[real] layer=2 sm=BATTLE player={"col":2,"row":4,"hp":11} enemies=1 exit=null
+[real] unsafe_path to 3,1 n=3
+[console.log] [GameScene] explosion feedback n=12 src=2,6 cells=2,6|2,5|2,4|2,3|2,7|2,8|2,9|2,10|1,6|3,6|4,6|5,6
+[console.log] [GameScene] exit_ready col=1 row=6
+[real] layer=2 sm=BATTLE player={"col":2,"row":4,"hp":8} enemies=0 exit={"col":1,"row":6}
+[console.log] [GameScene] exit_entered
+[console.log] [Director] layer_cleared hp=8 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[real] walked_to_exit sm=SKILL_PICK
+[real] layer=2 sm=SKILL_PICK player={"col":1,"row":6,"hp":8} enemies=0 exit=null
+[console.log] [FlowUI] click skill_item_greed mode=skill
+[console.log] [Director] skill_pick=item_greed
+[console.log] [Director] build_stats range=5 dmg=3 bombs=6 fuse=2 hp=11
+[console.log] [GameScene] layer loaded seed=abA1:L3:3336386287 enemies=6 pos=e_3_0@2,7 | e_3_1@3,5 | e_3_2@4,2 | e_3_3@1,3 | e_3_4@4,5 | e_3_5@2,6 cell=102
+[real] skill=Btn_skill_item_greed options=Btn_skill_item_greed,Btn_skill_coin_greed,Btn_skill_quickfuse
+[real] advanced 2->3 sm=BATTLE
+[real] shot layer3 enemies=6
+[real] layer=3 sm=BATTLE player={"col":3,"row":9,"hp":11} enemies=6 exit=null
+[console.log] [GameScene] bomb placed col=2 row=9
+[real] bomb#24 at=2,9
+[real] fled 2 steps to 3,10
+[real] layer=3 sm=BATTLE player={"col":3,"row":10,"hp":11} enemies=6 exit=null
+[real] skip_bomb_no_escape 3,10 n=1
+[real] layer=3 sm=BATTLE player={"col":3,"row":10,"hp":11} enemies=6 exit=null
+[real] skip_bomb_no_escape 4,10 n=1
+[console.log] [GameScene] explosion feedback n=10 src=2,9 cells=2,9|2,8|2,7|2,6|2,5|2,10|1,9|3,9|4,9|5,9
+[real] layer=3 sm=BATTLE player={"col":4,"row":10,"hp":11} enemies=4 exit=null
+[real] unsafe_path to 2,5 n=2
+[real] approach_prefix 4 -> 2,5
+[real] layer=3 sm=BATTLE player={"col":2,"row":8,"hp":11} enemies=4 exit=null
+[console.log] [GameScene] bomb placed col=3 row=8
+[real] bomb#25 at=3,8
+[real] fled 2 steps to 2,9
+[real] layer=3 sm=BATTLE player={"col":2,"row":9,"hp":11} enemies=4 exit=null
+[console.log] [GameScene] bomb placed col=4 row=9
+[real] bomb#26 at=4,9
+[real] fled 2 steps to 5,10
+[real] layer=3 sm=BATTLE player={"col":5,"row":10,"hp":11} enemies=4 exit=null
+[real] unsafe_path to 2,5 n=3
+[real] approach_prefix 3 -> 2,5
+[real] layer=3 sm=BATTLE player={"col":4,"row":8,"hp":11} enemies=4 exit=null
+[real] unsafe_path to 3,5 n=2
+[real] approach_prefix 2 -> 3,5
+[real] layer=3 sm=BATTLE player={"col":3,"row":7,"hp":11} enemies=4 exit=null
+[console.log] [GameScene] bomb placed col=2 row=10
+[real] bomb#27 at=2,10
+[real] fled 2 steps to 1,9
+[real] layer=3 sm=BATTLE player={"col":1,"row":9,"hp":10} enemies=4 exit=null
+[real] unsafe_path to 3,8 n=1
+[console.log] [Director] build_stats range=5 dmg=3 bombs=7 fuse=2 hp=11
+[console.log] [GameScene] pickup item_bomb_up
+[real] approach_prefix 1 -> 3,8
+[real] layer=3 sm=BATTLE player={"col":3,"row":9,"hp":11} enemies=4 exit=null
+[real] unsafe_path to 1,7 n=1
+[real] approach_prefix 2 -> 1,7
+[real] layer=3 sm=BATTLE player={"col":3,"row":7,"hp":11} enemies=4 exit=null
+[console.log] [GameScene] bomb placed col=5 row=8
+[real] bomb#28 at=5,8
+[real] fled 2 steps to 4,9
+[real] layer=3 sm=BATTLE player={"col":4,"row":9,"hp":10} enemies=4 exit=null
+[real] unsafe_path to 1,7 n=2
+[real] approach_prefix 4 -> 1,7
+[real] layer=3 sm=BATTLE player={"col":2,"row":7,"hp":10} enemies=4 exit=null
+[real] skip_bomb_no_escape 1,7 n=3
+[real] layer=3 sm=BATTLE player={"col":1,"row":7,"hp":9} enemies=4 exit=null
+[real] skip_bomb_no_escape 1,8 n=1
+[real] layer=3 sm=BATTLE player={"col":1,"row":8,"hp":9} enemies=4 exit=null
+[real] bomb#29 at=4,8
+[console.log] [GameScene] bomb placed col=4 row=8
+[real] fled 2 steps to 5,9
+[real] layer=3 sm=BATTLE player={"col":5,"row":9,"hp":8} enemies=4 exit=null
+[real] unsafe_path to 3,9 n=1
+[real] layer=3 sm=BATTLE player={"col":5,"row":9,"hp":8} enemies=4 exit=null
+[real] unsafe_path to 1,9 n=1
+[real] approach_prefix 2 -> 1,9
+[real] layer=3 sm=BATTLE player={"col":3,"row":9,"hp":8} enemies=4 exit=null
+[real] unsafe_path to 3,5 n=3
+[real] layer=3 sm=BATTLE player={"col":3,"row":9,"hp":8} enemies=4 exit=null
+[real] unsafe_path to 3,7 n=1
+[console.log] [GameScene] explosion feedback n=11 src=4,8 cells=4,8|4,7|4,6|4,5|4,4|4,9|4,10|3,8|2,8|1,8|5,8
+[real] layer=3 sm=BATTLE player={"col":3,"row":9,"hp":8} enemies=2 exit=null
+[console.log] [GameScene] bomb placed col=4 row=6
+[real] bomb#30 at=4,6
+[real] fled 2 steps to 5,7
+[real] layer=3 sm=BATTLE player={"col":5,"row":7,"hp":8} enemies=2 exit=null
+[console.log] [GameScene] bomb placed col=3 row=7
+[real] bomb#31 at=3,7
+[real] fled 3 steps to 1,8
+[real] layer=3 sm=BATTLE player={"col":1,"row":8,"hp":8} enemies=2 exit=null
+[real] unsafe_path to 4,3 n=1
+[real] approach_prefix 3 -> 4,3
+[real] layer=3 sm=BATTLE player={"col":2,"row":6,"hp":8} enemies=2 exit=null
+[real] unsafe_path to 3,2 n=1
+[console.log] [GameScene] pickup coin
+[real] approach_prefix 2 -> 3,2
+[real] layer=3 sm=BATTLE player={"col":3,"row":5,"hp":8} enemies=2 exit=null
+[real] unsafe_path to 3,2 n=2
+[console.log] [Director] build_stats range=5 dmg=3 bombs=7 fuse=2 hp=11
+[console.log] [GameScene] pickup item_damage_up
+[real] approach_prefix 2 -> 3,2
+[real] layer=3 sm=BATTLE player={"col":3,"row":8,"hp":11} enemies=2 exit=null
+[real] unsafe_path to 4,2 n=3
+[console.log] [GameScene] pickup coin
+[real] approach_prefix 4 -> 4,2
+[real] layer=3 sm=BATTLE player={"col":3,"row":4,"hp":11} enemies=2 exit=null
+[console.log] [Director] build_stats range=6 dmg=3 bombs=7 fuse=2 hp=11
+[console.log] [GameScene] pickup item_range_up
+[real] reposition_miss#2 target=4,3 actual={"col":3,"row":9,"hp":11}
+[real] layer=3 sm=BATTLE player={"col":3,"row":9,"hp":11} enemies=2 exit=null
+[real] unsafe_path to 4,3 n=3
+[real] approach_prefix 4 -> 4,3
+[real] layer=3 sm=BATTLE player={"col":3,"row":5,"hp":11} enemies=2 exit=null
+[console.log] [GameScene] bomb placed col=3 row=3
+[real] bomb#32 at=3,3
+[console.log] [Director] build_stats range=6 dmg=3 bombs=7 fuse=2 hp=11
+[console.log] [GameScene] pickup item_damage_up
+[real] fled 2 steps to 4,4
+[real] layer=3 sm=BATTLE player={"col":3,"row":9,"hp":11} enemies=2 exit=null
+[console.log] [GameScene] bomb placed col=4 row=6
+[real] bomb#33 at=4,6
+[real] fled 2 steps to 5,7
+[real] layer=3 sm=BATTLE player={"col":5,"row":7,"hp":11} enemies=2 exit=null
+[real] skip_bomb_no_escape 1,8 n=2
+[real] layer=3 sm=BATTLE player={"col":1,"row":8,"hp":11} enemies=2 exit=null
+[console.log] [GameScene] bomb placed col=4 row=8
+[real] bomb#34 at=4,8
+[real] fled 2 steps to 5,9
+[real] layer=3 sm=BATTLE player={"col":5,"row":9,"hp":11} enemies=2 exit=null
+[real] unsafe_path to 1,6 n=1
+[console.log] [Director] build_stats range=6 dmg=3 bombs=7 fuse=2 hp=12
+[console.log] [GameScene] pickup item_heart
+[real] approach_prefix 4 -> 1,6
+[real] layer=3 sm=BATTLE player={"col":2,"row":9,"hp":12} enemies=2 exit=null
+[real] unsafe_path to 1,6 n=2
+[real] approach_prefix 2 -> 1,6
+[real] layer=3 sm=BATTLE player={"col":2,"row":7,"hp":12} enemies=2 exit=null
+[console.log] [GameScene] pickup coin
+[real] skip_bomb_no_escape 1,6 n=3
+[real] layer=3 sm=BATTLE player={"col":1,"row":6,"hp":12} enemies=2 exit=null
+[real] unsafe_path to 4,1 n=1
+[real] approach_prefix 2 -> 4,1
+[real] layer=3 sm=BATTLE player={"col":2,"row":5,"hp":12} enemies=2 exit=null
+[real] unsafe_path to 3,4 n=1
+[real] approach_prefix 1 -> 3,4
+[real] layer=3 sm=BATTLE player={"col":3,"row":5,"hp":12} enemies=2 exit=null
+[real] skip_bomb_no_escape 1,9 n=2
+[real] layer=3 sm=BATTLE player={"col":1,"row":9,"hp":11} enemies=2 exit=null
+[real] skip_bomb_no_escape 1,9 n=3
+[real] layer=3 sm=BATTLE player={"col":1,"row":9,"hp":11} enemies=2 exit=null
+[real] unsafe_path to 3,4 n=2
+[real] approach_prefix 2 -> 3,4
+[real] layer=3 sm=BATTLE player={"col":1,"row":7,"hp":11} enemies=2 exit=null
+[real] unsafe_path to 5,7 n=1
+[real] layer=3 sm=BATTLE player={"col":1,"row":7,"hp":11} enemies=2 exit=null
+[real] unsafe_path to 3,4 n=3
+[real] approach_prefix 1 -> 3,4
+[real] layer=3 sm=BATTLE player={"col":1,"row":6,"hp":11} enemies=2 exit=null
+[real] unsafe_path to 5,1 n=1
+[real] layer=3 sm=BATTLE player={"col":1,"row":6,"hp":11} enemies=2 exit=null
+[real] blacklist_expired reset n=13
+[real] layer=3 sm=BATTLE player={"col":1,"row":6,"hp":11} enemies=2 exit=null
+[real] skip_bomb_no_escape 1,6 n=1
+[real] layer=3 sm=BATTLE player={"col":1,"row":6,"hp":11} enemies=2 exit=null
+[real] skip_bomb_no_escape 1,7 n=1
+[real] layer=3 sm=BATTLE player={"col":1,"row":7,"hp":11} enemies=2 exit=null
+[real] skip_bomb_no_escape 1,6 n=2
+[real] layer=3 sm=BATTLE player={"col":1,"row":6,"hp":11} enemies=2 exit=null
+[real] skip_bomb_no_escape 1,6 n=3
+[real] layer=3 sm=BATTLE player={"col":1,"row":6,"hp":10} enemies=2 exit=null
+[real] skip_bomb_no_escape 1,9 n=1
+[real] layer=3 sm=BATTLE player={"col":1,"row":9,"hp":10} enemies=2 exit=null
+[real] skip_bomb_no_escape 1,7 n=2
+[real] layer=3 sm=BATTLE player={"col":1,"row":7,"hp":10} enemies=2 exit=null
+[real] skip_bomb_no_escape 1,7 n=3
+[real] layer=3 sm=BATTLE player={"col":1,"row":7,"hp":10} enemies=2 exit=null
+[real] unsafe_path to 5,7 n=1
+[real] approach_prefix 1 -> 5,7
+[real] layer=3 sm=BATTLE player={"col":2,"row":7,"hp":9} enemies=2 exit=null
+[real] skip_bomb_no_escape 5,7 n=2
+[real] layer=3 sm=BATTLE player={"col":5,"row":7,"hp":9} enemies=2 exit=null
+[real] skip_bomb_no_escape 1,9 n=2
+[real] layer=3 sm=BATTLE player={"col":1,"row":9,"hp":8} enemies=2 exit=null
+[real] skip_bomb_no_escape 1,9 n=3
+[real] layer=3 sm=BATTLE player={"col":1,"row":9,"hp":8} enemies=2 exit=null
+[real] unsafe_path to 2,5 n=1
+[real] approach_prefix 4 -> 2,5
+[real] layer=3 sm=BATTLE player={"col":2,"row":6,"hp":8} enemies=2 exit=null
+[real] unsafe_path to 5,9 n=1
+[real] approach_prefix 3 -> 5,9
+[real] layer=3 sm=BATTLE player={"col":2,"row":9,"hp":8} enemies=2 exit=null
+[real] unsafe_path to 5,7 n=3
+[real] approach_prefix 2 -> 5,7
+[real] layer=3 sm=BATTLE player={"col":2,"row":7,"hp":8} enemies=2 exit=null
+[console.log] [GameScene] bomb placed col=2 row=5
+[real] bomb#35 at=2,5 breaching_wall=1,5
+[real] fled 2 steps to 1,6
+[real] layer=3 sm=BATTLE player={"col":1,"row":6,"hp":8} enemies=2 exit=null
+[real] unsafe_path to 5,6 n=1
+[real] approach_prefix 1 -> 5,6
+[real] layer=3 sm=BATTLE player={"col":2,"row":6,"hp":8} enemies=2 exit=null
+[real] unsafe_path to 4,3 n=1
+[real] approach_prefix 4 -> 4,3
+[real] layer=3 sm=BATTLE player={"col":4,"row":4,"hp":7} enemies=1 exit=null
+[real] unsafe_path to 1,5 n=1
+[real] approach_prefix 3 -> 1,5
+[real] layer=3 sm=BATTLE player={"col":2,"row":5,"hp":7} enemies=1 exit=null
+[console.log] [GameScene] bomb placed col=1 row=5
+[real] bomb#36 at=1,5
+[real] fled 5 steps to 5,6
+[real] layer=3 sm=BATTLE player={"col":5,"row":6,"hp":7} enemies=1 exit=null
+[real] unsafe_path to 4,2 n=1
+[real] approach_prefix 4 -> 4,2
+[real] layer=3 sm=BATTLE player={"col":4,"row":3,"hp":4} enemies=1 exit=null
+[real] unsafe_path to 1,2 n=1
+[real] approach_prefix 2 -> 1,2
+[real] layer=3 sm=BATTLE player={"col":3,"row":4,"hp":4} enemies=1 exit=null
+[real] unsafe_path to 1,2 n=2
+[console.log] [Director] build_stats range=6 dmg=3 bombs=7 fuse=2 hp=12
+[console.log] [GameScene] pickup item_speed_up
+[real] approach_prefix 1 -> 1,2
+[real] layer=3 sm=BATTLE player={"col":3,"row":9,"hp":12} enemies=1 exit=null
+[real] unsafe_path to 1,5 n=2
+[real] approach_prefix 3 -> 1,5
+[real] layer=3 sm=BATTLE player={"col":3,"row":6,"hp":12} enemies=1 exit=null
+[real] skip_bomb_no_escape 5,6 n=2
+[real] layer=3 sm=BATTLE player={"col":5,"row":6,"hp":11} enemies=1 exit=null
+[real] skip_bomb_no_escape 5,9 n=2
+[real] layer=3 sm=BATTLE player={"col":5,"row":9,"hp":10} enemies=1 exit=null
+[real] skip_bomb_no_escape 5,6 n=3
+[real] layer=3 sm=BATTLE player={"col":5,"row":6,"hp":9} enemies=1 exit=null
+[real] skip_bomb_no_escape 5,9 n=3
+[real] layer=3 sm=BATTLE player={"col":5,"row":9,"hp":8} enemies=1 exit=null
+[real] skip_bomb_no_escape 5,5 n=1
+[real] layer=3 sm=BATTLE player={"col":5,"row":5,"hp":7} enemies=1 exit=null
+[real] unsafe_path to 5,1 n=1
+[real] approach_prefix 5 -> 5,1
+[real] layer=3 sm=BATTLE player={"col":4,"row":1,"hp":7} enemies=1 exit=null
+[real] unsafe_path to 4,3 n=2
+[real] approach_prefix 1 -> 4,3
+[real] layer=3 sm=BATTLE player={"col":4,"row":2,"hp":6} enemies=1 exit=null
+[real] unsafe_path to 1,2 n=3
+[console.log] [Director] build_stats range=7 dmg=3 bombs=7 fuse=2 hp=12
+[console.log] [GameScene] pickup item_range_up
+[real] approach_prefix 5 -> 1,2
+[real] layer=3 sm=BATTLE player={"col":3,"row":9,"hp":12} enemies=1 exit=null
+[real] unsafe_path to 1,4 n=1
+[real] approach_prefix 3 -> 1,4
+[real] layer=3 sm=BATTLE player={"col":3,"row":6,"hp":12} enemies=1 exit=null
+[real] unsafe_path to 1,4 n=2
+[real] approach_prefix 1 -> 1,4
+[real] layer=3 sm=BATTLE player={"col":3,"row":5,"hp":11} enemies=1 exit=null
+[real] skip_bomb_no_escape 1,5 n=3
+[real] layer=3 sm=BATTLE player={"col":1,"row":5,"hp":11} enemies=1 exit=null
+[real] unsafe_path to 5,5 n=2
+[real] layer=3 sm=BATTLE player={"col":1,"row":5,"hp":10} enemies=1 exit=null
+[real] skip_bomb_no_escape 5,5 n=3
+[real] layer=3 sm=BATTLE player={"col":5,"row":5,"hp":9} enemies=1 exit=null
+[real] unsafe_path to 5,1 n=2
+[real] approach_prefix 5 -> 5,1
+[real] layer=3 sm=BATTLE player={"col":4,"row":1,"hp":9} enemies=1 exit=null
+[real] unsafe_path to 4,3 n=3
+[real] approach_prefix 1 -> 4,3
+[real] layer=3 sm=BATTLE player={"col":4,"row":2,"hp":8} enemies=1 exit=null
+[console.log] [GameScene] bomb placed col=4 row=2
+[real] bomb#37 at=4,2 breaching_wall=5,2
+[real] fled 2 steps to 5,1
+[real] layer=3 sm=BATTLE player={"col":5,"row":1,"hp":8} enemies=1 exit=null
+[real] skip_bomb_no_escape 5,1 n=3
+[real] layer=3 sm=BATTLE player={"col":5,"row":1,"hp":7} enemies=1 exit=null
+[real] skip_bomb_no_escape 4,1 n=1
+[console.log] [GameScene] explosion feedback n=11 src=4,2 cells=4,2|4,1|4,3|4,4|4,5|4,6|4,7|4,8|4,9|3,2|5,2
+[console.log] [GameScene] exit_ready col=1 row=7
+[real] layer=3 sm=BATTLE player={"col":4,"row":1,"hp":4} enemies=0 exit={"col":1,"row":7}
+[console.log] [GameScene] exit_entered
+[console.log] [Director] layer_cleared hp=4 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[real] walked_to_exit sm=SKILL_PICK
+[real] layer=3 sm=SKILL_PICK player={"col":1,"row":7,"hp":4} enemies=0 exit=null
+[console.log] [FlowUI] click skill_cooldown mode=skill
+[console.log] [Director] skill_pick=cooldown
+[console.log] [Director] build_stats range=7 dmg=3 bombs=7 fuse=2 hp=12
+[console.log] [GameScene] layer loaded seed=abA1:L4:3286053430 enemies=7 pos=e_4_0@1,7 | e_4_1@4,5 | e_4_2@5,4 | e_4_3@4,4 | e_4_4@3,2 | e_4_5@3,4 | e_4_6@5,1 cell=102
+[real] skill=Btn_skill_cooldown options=Btn_skill_cooldown,Btn_skill_pierce,Btn_skill_coin_greed
+[real] advanced 3->4 sm=BATTLE
+[real] shot layer4 enemies=7
+[real] layer=4 sm=BATTLE player={"col":3,"row":9,"hp":12} enemies=7 exit=null
+[console.log] [GameScene] bomb placed col=3 row=8
+[real] bomb#38 at=3,8
+[real] fled 2 steps to 4,9
+[real] layer=4 sm=BATTLE player={"col":4,"row":9,"hp":12} enemies=7 exit=null
+[console.log] [GameScene] bomb placed col=4 row=9
+[real] bomb#39 at=4,9
+[real] fled 2 steps to 5,10
+[real] layer=4 sm=BATTLE player={"col":5,"row":10,"hp":12} enemies=7 exit=null
+[real] unsafe_path to 2,10 n=1
+[real] approach_prefix 2 -> 2,10
+[real] layer=4 sm=BATTLE player={"col":3,"row":10,"hp":12} enemies=7 exit=null
+[console.log] [GameScene] explosion feedback n=8 src=4,9 cells=4,9|4,8|4,7|4,10|3,9|2,9|1,9|5,9
+[real] bomb#40 at=5,8
+[console.log] [GameScene] bomb placed col=5 row=8
+[real] fled 2 steps to 4,9
+[real] layer=4 sm=BATTLE player={"col":4,"row":9,"hp":10} enemies=7 exit=null
+[real] unsafe_path to 3,4 n=1
+[real] approach_prefix 4 -> 3,4
+[real] layer=4 sm=BATTLE player={"col":4,"row":5,"hp":9} enemies=7 exit=null
+[real] unsafe_path to 3,4 n=2
+[console.log] [GameScene] explosion feedback n=8 src=5,8 cells=5,8|5,7|5,9|5,10|4,8|3,8|2,8|1,8
+[real] layer=4 sm=BATTLE player={"col":4,"row":5,"hp":9} enemies=6 exit=null
+[real] skip_bomb_no_escape 4,4 n=1
+[real] layer=4 sm=BATTLE player={"col":4,"row":4,"hp":8} enemies=6 exit=null
+[real] unsafe_path to 3,9 n=1
+[real] approach_prefix 2 -> 3,9
+[real] layer=4 sm=BATTLE player={"col":4,"row":6,"hp":8} enemies=6 exit=null
+[real] unsafe_path to 3,7 n=1
+[real] layer=4 sm=BATTLE player={"col":4,"row":6,"hp":8} enemies=6 exit=null
+[console.log] [GameScene] bomb placed col=3 row=7
+[real] bomb#41 at=3,7
+[real] fled 2 steps to 2,8
+[real] layer=4 sm=BATTLE player={"col":2,"row":8,"hp":7} enemies=6 exit=null
+[real] unsafe_path to 4,4 n=2
+[real] layer=4 sm=BATTLE player={"col":2,"row":8,"hp":6} enemies=6 exit=null
+[real] unsafe_path to 4,5 n=1
+[real] approach_prefix 1 -> 4,5
+[real] layer=4 sm=BATTLE player={"col":3,"row":8,"hp":6} enemies=6 exit=null
+[console.log] [GameScene] explosion feedback n=9 src=3,7 cells=3,7|3,6|3,8|3,9|3,10|2,7|1,7|4,7|5,7
+[console.log] [GameScene] bomb placed col=5 row=8
+[real] bomb#42 at=5,8
+[real] fled 2 steps to 4,9
+[real] layer=4 sm=BATTLE player={"col":4,"row":9,"hp":5} enemies=4 exit=null
+[real] unsafe_path to 3,4 n=3
+[real] approach_prefix 4 -> 3,4
+[real] layer=4 sm=BATTLE player={"col":4,"row":5,"hp":4} enemies=4 exit=null
+[real] evade 1->6 hp=4 -> 2,10
+[real] layer=4 sm=BATTLE player={"col":2,"row":10,"hp":4} enemies=4 exit=null
+[real] evade 2->5 hp=4 -> 2,7
+[real] layer=4 sm=BATTLE player={"col":2,"row":7,"hp":4} enemies=4 exit=null
+[real] evade 2->4 hp=4 -> 5,8
+[real] layer=4 sm=BATTLE player={"col":5,"row":8,"hp":3} enemies=4 exit=null
+[real] evade 2->4 hp=3 -> 5,10
+[real] layer=4 sm=BATTLE player={"col":5,"row":10,"hp":3} enemies=4 exit=null
+[real] evade 2->6 hp=3 -> 1,10
+[real] layer=4 sm=BATTLE player={"col":1,"row":10,"hp":3} enemies=4 exit=null
+[real] evade 2->4 hp=3 -> 1,8
+[real] layer=4 sm=BATTLE player={"col":1,"row":8,"hp":3} enemies=4 exit=null
+[real] evade 2->4 hp=3 -> 5,4
+[real] layer=4 sm=BATTLE player={"col":5,"row":4,"hp":2} enemies=4 exit=null
+[real] evade 1->4 hp=2 -> 1,6
+[real] layer=4 sm=BATTLE player={"col":1,"row":6,"hp":1} enemies=4 exit=null
+[console.log] [Director] player_died settle={"coins":99,"breakdown":{"layerCoins":40,"pickupCoins":5,"killCoins":54,"bossCoins":0,"hpCoins":0}}
+[console.log] [Director] audio_dump [{"id":"sfx_bomb_place","at":1790149751262,"skipped":false},{"id":"sfx_player_hurt","at":1790149752111,"skipped":false},{"id":"sfx_enemy_die","at":1790149753263,"skipped":false},{"id":"sfx_enemy_die","at":1790149753263,"skipped":false},{"id":"sfx_explosion","at":1790149753263,"skipped":false},{"id":"sfx_player_hurt","at":1790149753478,"skipped":false},{"id":"sfx_bomb_place","at":1790149753512,"skipped":false},{"id":"sfx_player_hurt","at":1790149755311,"skipped":false},{"id":"sfx_explosion","at":1790149755512,"skipped":false},{"id":"sfx_player_hurt","at":1790149758728,"skipped":false},{"id":"sfx_player_hurt","at":1790149762743,"skipped":false},{"id":"sfx_player_hurt","at":1790149764844,"skipped":false}]
+[console.log] [Director] settle_persisted coins 2025 -> 2124
+[console.log] [FlowUI] showSettlement coins=99 mode=settle
+[real] evade 2->4 hp=1 -> 5,4
+[real] layer=4 sm=SETTLEMENT player={"col":2,"row":6,"hp":0} enemies=4 exit=null
+[real] SETTLEMENT settle={"victory":false,"coins":99,"breakdown":{"layerCoins":40,"pickupCoins":5,"killCoins":54,"bossCoins":0,"hpCoins":0}}
+[console.log] [FlowUI] click settle_ok mode=settle
+[console.log] [Director] confirmSettle -> openMeta sm=META_SHOP
+[console.log] [FlowUI] showMeta coins=2124 n=4
+[real] after_settle_ok sm=META_SHOP
+[real] layer=4 sm=META_SHOP player={"col":2,"row":6,"hp":0} enemies=4 exit=null
+[real] meta_shop 无可负担升级 coins=2124
+[console.log] [FlowUI] click meta_back mode=meta
+[real] layer=null sm=MENU player={"col":2,"row":6,"hp":0} enemies=0 exit=null
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=5 dmg=1 bombs=4 fuse=2 hp=10
+[console.log] [GameScene] layer loaded seed=abA1:L0:3353163906 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [Director] run_start id=run_1790149769361_351824 seed=abA1 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=164
+[real] advanced 4->0 sm=BATTLE
+[real] shot layer0 enemies=1
+[real] layer=0 sm=BATTLE player={"col":3,"row":9,"hp":10} enemies=1 exit=null
+[console.log] [GameScene] bomb placed col=3 row=10
+[real] bomb#43 at=3,10
+[real] fled 2 steps to 4,9
+[real] layer=0 sm=BATTLE player={"col":4,"row":9,"hp":10} enemies=1 exit=null
+[real] unsafe_path to 2,7 n=1
+[real] approach_prefix 2 -> 2,7
+[real] layer=0 sm=BATTLE player={"col":4,"row":7,"hp":10} enemies=1 exit=null
+[real] unsafe_path to 2,7 n=2
+[real] layer=0 sm=BATTLE player={"col":4,"row":7,"hp":10} enemies=1 exit=null
+[real] unsafe_path to 2,7 n=3
+[real] layer=0 sm=BATTLE player={"col":4,"row":7,"hp":10} enemies=1 exit=null
+[console.log] [GameScene] exit_ready col=3 row=2
+[console.log] [GameScene] bomb placed col=4 row=7
+[real] bomb#44 at=4,7
+[real] fled 2 steps to 3,8
+[real] layer=0 sm=BATTLE player={"col":3,"row":8,"hp":10} enemies=0 exit={"col":3,"row":2}
+[console.log] [GameScene] exit_entered
+[console.log] [Director] layer_cleared hp=10 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[real] walked_to_exit sm=SKILL_PICK
+[real] layer=0 sm=SKILL_PICK player={"col":3,"row":2,"hp":10} enemies=0 exit=null
+[console.log] [FlowUI] click skill_poprocks mode=skill
+[console.log] [Director] skill_pick=poprocks
+[console.log] [Director] build_stats range=5 dmg=1 bombs=5 fuse=2 hp=10
+[console.log] [GameScene] layer loaded seed=abA1:L1:3369941525 enemies=3 pos=e_1_0@1,3 | e_1_1@3,4 | e_1_2@1,4 cell=102
+[real] skill=Btn_skill_poprocks options=Btn_skill_quickfuse,Btn_skill_item_greed,Btn_skill_poprocks
+[real] advanced 0->1 sm=BATTLE
+[real] shot layer1 enemies=3
+[real] layer=1 sm=BATTLE player={"col":3,"row":9,"hp":10} enemies=3 exit=null
+[console.log] [GameScene] bomb placed col=3 row=7
+[real] bomb#45 at=3,7
+[real] fled 2 steps to 4,8
+[real] layer=1 sm=BATTLE player={"col":4,"row":8,"hp":10} enemies=3 exit=null
+[console.log] [GameScene] bomb placed col=2 row=8
+[real] bomb#46 at=2,8 breaching_wall=1,8
+[console.log] [GameScene] explosion feedback n=7 src=3,7 cells=3,7|3,6|3,8|3,9|3,10|2,7|4,7
+[real] fled 2 steps to 1,9
+[real] layer=1 sm=BATTLE player={"col":1,"row":9,"hp":10} enemies=3 exit=null
+[console.log] [GameScene] bomb placed col=3 row=6
+[real] bomb#47 at=3,6 breaching_wall=2,6
+[real] fled 2 steps to 4,7
+[real] layer=1 sm=BATTLE player={"col":4,"row":7,"hp":9} enemies=3 exit=null
+[console.log] [GameScene] bomb placed col=2 row=8
+[real] bomb#48 at=2,8
+[real] fled 2 steps to 1,9
+[real] layer=1 sm=BATTLE player={"col":1,"row":9,"hp":9} enemies=3 exit=null
+[real] unsafe_path to 3,2 n=1
+[real] approach_prefix 4 -> 3,2
+[real] layer=1 sm=BATTLE player={"col":3,"row":7,"hp":9} enemies=3 exit=null
+[real] unsafe_path to 2,2 n=1
+[real] approach_prefix 1 -> 2,2
+[real] layer=1 sm=BATTLE player={"col":3,"row":6,"hp":8} enemies=3 exit=null
+[console.log] [GameScene] bomb placed col=2 row=6
+[real] bomb#49 at=2,6
+[console.log] [Director] build_stats range=5 dmg=1 bombs=5 fuse=2 hp=10
+[console.log] [GameScene] pickup item_speed_up
+[real] fled 2 steps to 3,5
+[real] layer=1 sm=BATTLE player={"col":3,"row":9,"hp":10} enemies=3 exit=null
+[console.log] [GameScene] pickup coin
+[real] skip_bomb_no_escape 1,8 n=1
+[real] layer=1 sm=BATTLE player={"col":1,"row":8,"hp":9} enemies=3 exit=null
+[real] unsafe_path to 3,3 n=1
+[console.log] [Director] build_stats range=5 dmg=1 bombs=6 fuse=2 hp=10
+[console.log] [GameScene] pickup item_bomb_up
+[real] approach_prefix 5 -> 3,3
+[real] layer=1 sm=BATTLE player={"col":4,"row":7,"hp":10} enemies=3 exit=null
+[real] unsafe_path to 1,8 n=2
+[real] approach_prefix 1 -> 1,8
+[real] layer=1 sm=BATTLE player={"col":4,"row":8,"hp":10} enemies=3 exit=null
+[real] unsafe_path to 1,3 n=1
+[real] approach_prefix 4 -> 1,3
+[real] layer=1 sm=BATTLE player={"col":3,"row":5,"hp":10} enemies=3 exit=null
+[real] unsafe_path to 5,8 n=1
+[real] approach_prefix 2 -> 5,8
+[real] layer=1 sm=BATTLE player={"col":3,"row":7,"hp":10} enemies=3 exit=null
+[real] unsafe_path to 1,3 n=2
+[real] approach_prefix 2 -> 1,3
+[real] layer=1 sm=BATTLE player={"col":3,"row":5,"hp":10} enemies=3 exit=null
+[console.log] [GameScene] bomb placed col=4 row=7
+[real] bomb#50 at=4,7
+[real] fled 2 steps to 5,8
+[real] layer=1 sm=BATTLE player={"col":5,"row":8,"hp":9} enemies=3 exit=null
+[real] unsafe_path to 3,2 n=2
+[real] approach_prefix 2 -> 3,2
+[real] layer=1 sm=BATTLE player={"col":3,"row":8,"hp":9} enemies=3 exit=null
+[console.log] [GameScene] bomb placed col=3 row=8
+[real] bomb#51 at=3,8
+[console.log] [GameScene] explosion feedback n=11 src=4,7 cells=4,7|4,6|4,5|4,4|4,8|4,9|4,10|3,7|2,7|1,7|5,7
+[real] fled 3 steps to 1,9
+[real] layer=1 sm=BATTLE player={"col":1,"row":9,"hp":9} enemies=2 exit=null
+[real] unsafe_path to 4,2 n=2
+[console.log] [GameScene] pickup coin
+[console.log] [GameScene] explosion feedback n=12 src=3,8 cells=3,8|3,7|3,6|3,5|3,4|3,3|3,9|3,10|2,8|1,8|4,8|5,8
+[real] approach_prefix 5 -> 4,2
+[real] layer=1 sm=BATTLE player={"col":3,"row":6,"hp":9} enemies=1 exit=null
+[console.log] [GameScene] bomb placed col=4 row=4
+[real] bomb#52 at=4,4
+[real] fled 2 steps to 5,5
+[real] layer=1 sm=BATTLE player={"col":5,"row":5,"hp":9} enemies=1 exit=null
+[real] unsafe_path to 1,3 n=3
+[real] approach_prefix 3 -> 1,3
+[real] layer=1 sm=BATTLE player={"col":3,"row":4,"hp":9} enemies=1 exit=null
+[console.log] [GameScene] explosion feedback n=13 src=4,4 cells=4,4|4,3|4,2|4,1|4,5|4,6|4,7|4,8|4,9|3,4|2,4|1,4|5,4
+[console.log] [GameScene] bomb placed col=1 row=8
+[real] bomb#53 at=1,8
+[real] fled 3 steps to 3,7
+[real] layer=1 sm=BATTLE player={"col":3,"row":7,"hp":9} enemies=1 exit=null
+[real] unsafe_path to 3,3 n=2
+[console.log] [GameScene] explosion feedback n=10 src=1,8 cells=1,8|1,7|1,6|1,5|1,9|1,10|2,8|3,8|4,8|5,8
+[real] approach_prefix 3 -> 3,3
+[real] layer=1 sm=BATTLE player={"col":3,"row":4,"hp":9} enemies=1 exit=null
+[console.log] [GameScene] bomb placed col=3 row=5
+[real] bomb#54 at=3,5
+[real] fled 2 steps to 4,4
+[real] layer=1 sm=BATTLE player={"col":4,"row":4,"hp":9} enemies=1 exit=null
+[real] skip_bomb_no_escape 4,2 n=3
+[real] layer=1 sm=BATTLE player={"col":4,"row":2,"hp":8} enemies=1 exit=null
+[console.log] [GameScene] bomb placed col=4 row=7
+[real] bomb#55 at=4,7
+[real] fled 2 steps to 3,8
+[real] layer=1 sm=BATTLE player={"col":3,"row":8,"hp":8} enemies=1 exit=null
+[real] unsafe_path to 3,1 n=1
+[real] approach_prefix 2 -> 3,1
+[real] layer=1 sm=BATTLE player={"col":3,"row":6,"hp":8} enemies=1 exit=null
+[console.log] [GameScene] bomb placed col=3 row=8
+[real] bomb#56 at=3,8
+[real] fled 2 steps to 4,9
+[real] layer=1 sm=BATTLE player={"col":4,"row":9,"hp":8} enemies=1 exit=null
+[console.log] [GameScene] explosion feedback n=12 src=3,8 cells=3,8|3,7|3,6|3,5|3,4|3,3|3,9|3,10|2,8|1,8|4,8|5,8
+[console.log] [GameScene] exit_ready col=3 row=5
+[console.log] [GameScene] bomb placed col=4 row=4
+[real] bomb#57 at=4,4
+[real] fled 2 steps to 3,3
+[real] layer=1 sm=BATTLE player={"col":3,"row":3,"hp":8} enemies=0 exit={"col":3,"row":5}
+[console.log] [GameScene] exit_entered
+[console.log] [Director] layer_cleared hp=8 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[real] walked_to_exit sm=SKILL_PICK
+[real] layer=1 sm=SKILL_PICK player={"col":3,"row":5,"hp":8} enemies=0 exit=null
+[console.log] [FlowUI] click skill_caramel mode=skill
+[console.log] [Director] skill_pick=caramel
+[console.log] [Director] build_stats range=5 dmg=2 bombs=6 fuse=2 hp=10
+[console.log] [GameScene] layer loaded seed=abA1:L2:3319608668 enemies=5 pos=e_2_0@4,6 | e_2_1@3,7 | e_2_2@5,1 | e_2_3@3,2 | e_2_4@4,5 cell=102
+[real] skill=Btn_skill_caramel options=Btn_skill_mint,Btn_skill_caramel,Btn_skill_cooldown
+[real] advanced 1->2 sm=BATTLE
+[real] shot layer2 enemies=5
+[real] layer=2 sm=BATTLE player={"col":3,"row":9,"hp":10} enemies=5 exit=null
+[real] unsafe_path to 4,5 n=2
+[real] approach_prefix 2 -> 4,5
+[real] layer=2 sm=BATTLE player={"col":3,"row":7,"hp":10} enemies=5 exit=null
+[real] unsafe_path to 2,5 n=2
+[real] approach_prefix 1 -> 2,5
+[real] layer=2 sm=BATTLE player={"col":3,"row":6,"hp":10} enemies=5 exit=null
+[console.log] [GameScene] bomb placed col=2 row=10
+[real] bomb#58 at=2,10
+[real] fled 2 steps to 1,9
+[real] layer=2 sm=BATTLE player={"col":1,"row":9,"hp":10} enemies=5 exit=null
+[real] unsafe_path to 3,6 n=1
+[real] layer=2 sm=BATTLE player={"col":1,"row":9,"hp":9} enemies=5 exit=null
+[real] unsafe_path to 3,6 n=2
+[real] approach_prefix 2 -> 3,6
+[real] layer=2 sm=BATTLE player={"col":2,"row":8,"hp":9} enemies=5 exit=null
+[real] unsafe_path to 4,5 n=3
+[real] approach_prefix 4 -> 4,5
+[real] layer=2 sm=BATTLE player={"col":4,"row":6,"hp":9} enemies=5 exit=null
+[real] unsafe_path to 2,9 n=1
+[real] approach_prefix 4 -> 2,9
+[real] layer=2 sm=BATTLE player={"col":3,"row":9,"hp":8} enemies=5 exit=null
+[console.log] [GameScene] bomb placed col=3 row=10
+[real] bomb#59 at=3,10
+[real] fled 2 steps to 4,9
+[real] layer=2 sm=BATTLE player={"col":4,"row":9,"hp":7} enemies=5 exit=null
+[real] unsafe_path to 2,9 n=2
+[real] layer=2 sm=BATTLE player={"col":4,"row":9,"hp":7} enemies=5 exit=null
+[real] unsafe_path to 2,5 n=3
+[real] approach_prefix 1 -> 2,5
+[real] layer=2 sm=BATTLE player={"col":4,"row":8,"hp":7} enemies=5 exit=null
+[console.log] [GameScene] bomb placed col=4 row=8
+[real] bomb#60 at=4,8
+[real] layer=2 sm=BATTLE player={"col":4,"row":8,"hp":7} enemies=5 exit=null
+[real] blacklist_expired reset n=17
+[real] layer=2 sm=BATTLE player={"col":4,"row":8,"hp":6} enemies=5 exit=null
+[real] nocand_diag e=[[5,5,"patrol"],[2,6,"patrol"],[5,1,"patrol"],[4,2,"chase"],[4,8,"chase"]] live=["4,8"] aligned=81 cross=30 wall=29 banned=0
+[console.log] [GameScene] explosion feedback n=8 src=4,8 cells=4,8|4,7|4,9|4,10|3,8|2,8|1,8|5,8
+[real] no_candidate_wait_fuse live=1
+[real] layer=2 sm=BATTLE player={"col":4,"row":8,"hp":5} enemies=4 exit=null
+[console.log] [GameScene] bomb placed col=5 row=5
+[real] bomb#61 at=5,5
+[real] fled 2 steps to 4,6
+[real] layer=2 sm=BATTLE player={"col":4,"row":6,"hp":4} enemies=4 exit=null
+[console.log] [GameScene] explosion feedback n=7 src=5,5 cells=5,5|5,4|5,6|4,5|3,5|2,5|1,5
+[real] evade 1->6 hp=4 -> 1,10
+[real] layer=2 sm=BATTLE player={"col":1,"row":10,"hp":4} enemies=3 exit=null
+[real] unsafe_path to 3,6 n=1
+[real] approach_prefix 4 -> 3,6
+[real] layer=2 sm=BATTLE player={"col":2,"row":7,"hp":4} enemies=3 exit=null
+[real] unsafe_path to 4,5 n=1
+[real] approach_prefix 3 -> 4,5
+[real] layer=2 sm=BATTLE player={"col":3,"row":5,"hp":4} enemies=3 exit=null
+[real] evade 2->6 hp=4 -> 2,10
+[real] layer=2 sm=BATTLE player={"col":2,"row":10,"hp":3} enemies=3 exit=null
+[real] unsafe_path to 5,4 n=1
+[real] approach_prefix 4 -> 5,4
+[real] layer=2 sm=BATTLE player={"col":2,"row":6,"hp":3} enemies=3 exit=null
+[real] unsafe_path to 5,4 n=2
+[real] approach_prefix 2 -> 5,4
+[real] layer=2 sm=BATTLE player={"col":3,"row":5,"hp":3} enemies=3 exit=null
+[console.log] [GameScene] bomb placed col=5 row=5
+[real] bomb#62 at=5,5
+[console.log] [Director] build_stats range=5 dmg=2 bombs=6 fuse=2 hp=11
+[console.log] [GameScene] pickup item_heart
+[real] fled 2 steps to 4,6
+[real] layer=2 sm=BATTLE player={"col":2,"row":9,"hp":11} enemies=3 exit=null
+[real] unsafe_path to 2,4 n=1
+[real] approach_prefix 4 -> 2,4
+[real] layer=2 sm=BATTLE player={"col":2,"row":5,"hp":11} enemies=3 exit=null
+[console.log] [GameScene] bomb placed col=2 row=4
+[real] bomb#63 at=2,4
+[real] layer=2 sm=BATTLE player={"col":2,"row":4,"hp":11} enemies=3 exit=null
+[real] nocand_diag e=[[5,4,"patrol"],[5,1,"patrol"],[3,2,"chase"]] live=["2,4","5,5"] aligned=46 cross=30 wall=9 banned=0
+[real] no_candidate_wait_fuse live=2
+[real] layer=2 sm=BATTLE player={"col":2,"row":4,"hp":9} enemies=3 exit=null
+[console.log] [GameScene] pickup coin
+[console.log] [GameScene] bomb placed col=3 row=4
+[real] bomb#64 at=3,4
+[console.log] [GameScene] pickup coin
+[real] fled 2 steps to 2,3
+[real] layer=2 sm=BATTLE player={"col":2,"row":3,"hp":9} enemies=3 exit=null
+[console.log] [GameScene] bomb placed col=2 row=3
+[real] bomb#65 at=2,3
+[real] layer=2 sm=BATTLE player={"col":2,"row":3,"hp":8} enemies=3 exit=null
+[real] nocand_diag e=[[5,4,"patrol"],[5,1,"patrol"],[2,3,"chase"]] live=["2,3","3,4","5,5"] aligned=47 cross=43 wall=4 banned=0
+[real] no_candidate_wait_fuse live=3
+[real] layer=2 sm=BATTLE player={"col":2,"row":3,"hp":7} enemies=3 exit=null
+[console.log] [GameScene] bomb placed col=4 row=3
+[real] bomb#66 at=4,3
+[real] fled 2 steps to 3,4
+[real] layer=2 sm=BATTLE player={"col":3,"row":4,"hp":6} enemies=3 exit=null
+[real] skip_bomb_no_escape 2,4 n=2
+[real] layer=2 sm=BATTLE player={"col":2,"row":4,"hp":6} enemies=3 exit=null
+[console.log] [GameScene] bomb placed col=2 row=7
+[real] bomb#67 at=2,7
+[real] fled 2 steps to 3,8
+[real] layer=2 sm=BATTLE player={"col":3,"row":8,"hp":5} enemies=2 exit=null
+[real] skip_bomb_no_escape 3,6 n=2
+[real] layer=2 sm=BATTLE player={"col":3,"row":6,"hp":4} enemies=2 exit=null
+[real] evade 0->6 hp=4 -> 1,10
+[real] layer=2 sm=BATTLE player={"col":1,"row":10,"hp":4} enemies=2 exit=null
+[real] unsafe_path to 2,3 n=1
+[console.log] [GameScene] pickup coin
+[real] approach_prefix 3 -> 2,3
+[real] layer=2 sm=BATTLE player={"col":1,"row":7,"hp":4} enemies=2 exit=null
+[console.log] [GameScene] bomb placed col=2 row=3
+[real] bomb#68 at=2,3
+[real] fled 2 steps to 1,4
+[real] layer=2 sm=BATTLE player={"col":1,"row":4,"hp":3} enemies=2 exit=null
+[console.log] [GameScene] explosion feedback n=10 src=2,3 cells=2,3|2,4|2,5|2,6|2,7|2,8|1,3|3,3|4,3|5,3
+[real] evade 1->6 hp=3 -> 3,9
+[real] layer=2 sm=BATTLE player={"col":3,"row":9,"hp":1} enemies=1 exit=null
+[real] unsafe_path to 3,2 n=1
+[real] approach_prefix 2 -> 3,2
+[real] layer=2 sm=BATTLE player={"col":3,"row":7,"hp":1} enemies=1 exit=null
+[real] bomb#69 at=2,8
+[console.log] [GameScene] bomb placed col=2 row=8
+[real] fled 2 steps to 3,9
+[real] layer=2 sm=BATTLE player={"col":3,"row":9,"hp":1} enemies=1 exit=null
+[real] unsafe_path to 3,1 n=1
+[real] approach_prefix 3 -> 3,1
+[real] layer=2 sm=BATTLE player={"col":3,"row":6,"hp":1} enemies=1 exit=null
+[console.log] [GameScene] exit_ready col=2 row=3
+[real] evade 2->6 hp=1 -> 4,9
+[real] layer=2 sm=BATTLE player={"col":4,"row":9,"hp":1} enemies=0 exit={"col":2,"row":3}
+[console.log] [GameScene] exit_entered
+[console.log] [Director] layer_cleared hp=1 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[real] walked_to_exit sm=SKILL_PICK
+[real] layer=2 sm=SKILL_PICK player={"col":2,"row":3,"hp":1} enemies=0 exit=null
+[console.log] [FlowUI] click skill_item_greed mode=skill
+[console.log] [Director] skill_pick=item_greed
+[console.log] [Director] build_stats range=5 dmg=2 bombs=6 fuse=2 hp=11
+[console.log] [GameScene] layer loaded seed=abA1:L3:3336386287 enemies=6 pos=e_3_0@2,7 | e_3_1@3,5 | e_3_2@4,2 | e_3_3@1,3 | e_3_4@4,5 | e_3_5@2,6 cell=102
+[real] skill=Btn_skill_item_greed options=Btn_skill_item_greed,Btn_skill_coin_greed,Btn_skill_quickfuse
+[real] advanced 2->3 sm=BATTLE
+[real] shot layer3 enemies=6
+[real] layer=3 sm=BATTLE player={"col":3,"row":9,"hp":11} enemies=6 exit=null
+[real] bomb#70 at=2,9
+[console.log] [GameScene] bomb placed col=2 row=9
+[real] fled 2 steps to 3,10
+[real] layer=3 sm=BATTLE player={"col":3,"row":10,"hp":11} enemies=6 exit=null
+[console.log] [GameScene] bomb placed col=4 row=8
+[real] bomb#71 at=4,8
+[real] layer=3 sm=BATTLE player={"col":4,"row":8,"hp":11} enemies=4 exit=null
+[real] nocand_diag e=[[3,5,"patrol"],[3,3,"patrol"],[1,3,"chase"],[4,5,"chase"]] live=["4,8"] aligned=68 cross=18 wall=31 banned=0
+[real] no_candidate_wait_fuse live=1
+[real] layer=3 sm=BATTLE player={"col":4,"row":8,"hp":9} enemies=4 exit=null
+[real] unsafe_path to 3,5 n=1
+[real] approach_prefix 1 -> 3,5
+[real] layer=3 sm=BATTLE player={"col":4,"row":7,"hp":9} enemies=4 exit=null
+[real] skip_bomb_no_escape 4,5 n=2
+[real] layer=3 sm=BATTLE player={"col":4,"row":5,"hp":8} enemies=4 exit=null
+[real] skip_bomb_no_escape 4,5 n=3
+[real] layer=3 sm=BATTLE player={"col":4,"row":5,"hp":8} enemies=4 exit=null
+[real] unsafe_path to 4,7 n=1
+[real] layer=3 sm=BATTLE player={"col":4,"row":5,"hp":8} enemies=4 exit=null
+[real] unsafe_path to 4,7 n=2
+[real] layer=3 sm=BATTLE player={"col":4,"row":5,"hp":8} enemies=4 exit=null
+[console.log] [GameScene] pickup coin
+[console.log] [GameScene] bomb placed col=1 row=7
+[real] bomb#72 at=1,7
+[console.log] [Director] build_stats range=5 dmg=2 bombs=7 fuse=2 hp=11
+[console.log] [GameScene] pickup item_bomb_up
+[real] fled 2 steps to 2,8
+[real] layer=3 sm=BATTLE player={"col":4,"row":9,"hp":11} enemies=4 exit=null
+[console.log] [GameScene] bomb placed col=3 row=5
+[real] bomb#73 at=3,5
+[real] fled 2 steps to 2,6
+[real] layer=3 sm=BATTLE player={"col":2,"row":6,"hp":11} enemies=4 exit=null
+[real] unsafe_path to 4,10 n=1
+[real] approach_prefix 3 -> 4,10
+[real] layer=3 sm=BATTLE player={"col":2,"row":9,"hp":11} enemies=4 exit=null
+[real] unsafe_path to 4,6 n=1
+[real] approach_prefix 2 -> 4,6
+[real] layer=3 sm=BATTLE player={"col":3,"row":8,"hp":11} enemies=4 exit=null
+[real] unsafe_path to 5,5 n=1
+[real] approach_prefix 4 -> 5,5
+[real] layer=3 sm=BATTLE player={"col":4,"row":5,"hp":11} enemies=4 exit=null
+[console.log] [GameScene] bomb placed col=4 row=6
+[real] bomb#74 at=4,6
+[real] fled 2 steps to 3,5
+[real] layer=3 sm=BATTLE player={"col":3,"row":5,"hp":10} enemies=4 exit=null
+[real] skip_bomb_no_escape 3,5 n=2
+[real] layer=3 sm=BATTLE player={"col":3,"row":5,"hp":9} enemies=4 exit=null
+[console.log] [GameScene] bomb placed col=3 row=4
+[real] bomb#75 at=3,4
+[real] fled 2 steps to 2,5
+[real] layer=3 sm=BATTLE player={"col":2,"row":5,"hp":9} enemies=4 exit=null
+[real] unsafe_path to 4,9 n=1
+[console.log] [GameScene] explosion feedback n=10 src=3,4 cells=3,4|3,3|3,2|3,1|3,5|3,6|3,7|2,4|4,4|5,4
+[real] approach_prefix 4 -> 4,9
+[real] layer=3 sm=BATTLE player={"col":2,"row":9,"hp":8} enemies=4 exit=null
+[real] unsafe_path to 4,2 n=1
+[real] layer=3 sm=BATTLE player={"col":2,"row":9,"hp":8} enemies=4 exit=null
+[real] unsafe_path to 2,6 n=1
+[real] layer=3 sm=BATTLE player={"col":2,"row":9,"hp":7} enemies=4 exit=null
+[console.log] [GameScene] bomb placed col=4 row=9
+[real] bomb#76 at=4,9
+[real] fled 2 steps to 5,8
+[real] layer=3 sm=BATTLE player={"col":5,"row":8,"hp":6} enemies=4 exit=null
+[real] unsafe_path to 3,8 n=1
+[real] layer=3 sm=BATTLE player={"col":5,"row":8,"hp":6} enemies=4 exit=null
+[real] unsafe_path to 5,4 n=3
+[console.log] [Director] build_stats range=6 dmg=2 bombs=7 fuse=2 hp=11
+[console.log] [GameScene] pickup item_range_up
+[real] approach_prefix 3 -> 5,4
+[real] layer=3 sm=BATTLE player={"col":3,"row":9,"hp":11} enemies=4 exit=null
+[real] skip_bomb_no_escape 5,10 n=1
+[real] layer=3 sm=BATTLE player={"col":5,"row":10,"hp":11} enemies=4 exit=null
+[real] skip_bomb_no_escape 5,10 n=2
+[real] layer=3 sm=BATTLE player={"col":5,"row":10,"hp":11} enemies=4 exit=null
+[real] unsafe_path to 5,5 n=2
+[real] layer=3 sm=BATTLE player={"col":5,"row":10,"hp":10} enemies=4 exit=null
+[real] unsafe_path to 5,5 n=3
+[real] approach_prefix 4 -> 5,5
+[real] layer=3 sm=BATTLE player={"col":5,"row":6,"hp":10} enemies=4 exit=null
+[real] unsafe_path to 5,10 n=3
+[real] approach_prefix 1 -> 5,10
+[real] layer=3 sm=BATTLE player={"col":5,"row":7,"hp":9} enemies=4 exit=null
+[real] skip_bomb_no_escape 5,6 n=1
+[real] layer=3 sm=BATTLE player={"col":5,"row":6,"hp":9} enemies=4 exit=null
+[real] unsafe_path to 3,2 n=2
+[real] approach_prefix 2 -> 3,2
+[real] layer=3 sm=BATTLE player={"col":5,"row":4,"hp":9} enemies=4 exit=null
+[real] unsafe_path to 2,5 n=1
+[real] layer=3 sm=BATTLE player={"col":5,"row":4,"hp":9} enemies=4 exit=null
+[real] unsafe_path to 3,3 n=1
+[console.log] [GameScene] pickup coin
+[real] approach_prefix 1 -> 3,3
+[real] layer=3 sm=BATTLE player={"col":4,"row":4,"hp":8} enemies=4 exit=null
+[console.log] [GameScene] bomb placed col=3 row=4
+[real] bomb#77 at=3,4
+[real] fled 2 steps to 2,5
+[real] layer=3 sm=BATTLE player={"col":2,"row":5,"hp":7} enemies=4 exit=null
+[real] skip_bomb_no_escape 2,5 n=2
+[real] layer=3 sm=BATTLE player={"col":2,"row":5,"hp":7} enemies=4 exit=null
+[real] unsafe_path to 2,8 n=1
+[real] layer=3 sm=BATTLE player={"col":2,"row":5,"hp":7} enemies=4 exit=null
+[real] unsafe_path to 2,10 n=1
+[real] approach_prefix 1 -> 2,10
+[real] layer=3 sm=BATTLE player={"col":2,"row":6,"hp":6} enemies=4 exit=null
+[real] unsafe_path to 2,10 n=2
+[console.log] [GameScene] explosion feedback n=14 src=3,4 cells=3,4|3,3|3,2|3,1|3,5|3,6|3,7|3,8|3,9|3,10|2,4|1,4|4,4|5,4
+[real] layer=3 sm=BATTLE player={"col":2,"row":6,"hp":6} enemies=4 exit=null
+[real] skip_bomb_no_escape 2,10 n=3
+[real] layer=3 sm=BATTLE player={"col":2,"row":10,"hp":5} enemies=4 exit=null
+[real] unsafe_path to 5,8 n=1
+[real] approach_prefix 2 -> 5,8
+[real] layer=3 sm=BATTLE player={"col":2,"row":8,"hp":5} enemies=4 exit=null
+[real] skip_bomb_no_escape 2,8 n=2
+[real] layer=3 sm=BATTLE player={"col":2,"row":8,"hp":4} enemies=4 exit=null
+[real] evade 0->5 hp=4 -> 4,4
+[real] layer=3 sm=BATTLE player={"col":4,"row":4,"hp":4} enemies=4 exit=null
+[real] evade 2->4 hp=4 -> 4,6
+[real] layer=3 sm=BATTLE player={"col":4,"row":6,"hp":4} enemies=4 exit=null
+[real] evade 2->5 hp=4 -> 1,9
+[real] layer=3 sm=BATTLE player={"col":1,"row":9,"hp":4} enemies=4 exit=null
+[real] evade 2->6 hp=4 -> 2,4
+[real] layer=3 sm=BATTLE player={"col":2,"row":4,"hp":3} enemies=4 exit=null
+[console.log] [GameScene] pickup coin
+[real] evade 1->5 hp=3 -> 3,1
+[real] layer=3 sm=BATTLE player={"col":3,"row":1,"hp":3} enemies=4 exit=null
+[console.log] [Director] build_stats range=6 dmg=3 bombs=7 fuse=2 hp=11
+[console.log] [GameScene] pickup item_damage_up
+[real] evade 2->4 hp=3 -> 1,5
+[real] layer=3 sm=BATTLE player={"col":3,"row":9,"hp":11} enemies=4 exit=null
+[real] skip_bomb_no_escape 3,10 n=1
+[real] layer=3 sm=BATTLE player={"col":3,"row":10,"hp":11} enemies=4 exit=null
+[real] unsafe_path to 3,2 n=3
+[real] approach_prefix 1 -> 3,2
+[real] layer=3 sm=BATTLE player={"col":3,"row":9,"hp":10} enemies=4 exit=null
+[real] unsafe_path to 3,5 n=3
+[console.log] [Director] build_stats range=6 dmg=3 bombs=7 fuse=2 hp=11
+[console.log] [GameScene] pickup item_speed_up
+[real] approach_prefix 2 -> 3,5
+[real] layer=3 sm=BATTLE player={"col":3,"row":9,"hp":11} enemies=4 exit=null
+[real] unsafe_path to 2,6 n=2
+[real] approach_prefix 1 -> 2,6
+[real] layer=3 sm=BATTLE player={"col":3,"row":8,"hp":11} enemies=4 exit=null
+[real] unsafe_path to 3,4 n=1
+[real] layer=3 sm=BATTLE player={"col":3,"row":8,"hp":11} enemies=4 exit=null
+[real] unsafe_path to 3,4 n=2
+[real] layer=3 sm=BATTLE player={"col":3,"row":8,"hp":10} enemies=4 exit=null
+[real] unsafe_path to 3,4 n=3
+[console.log] [Director] build_stats range=6 dmg=3 bombs=7 fuse=2 hp=12
+[console.log] [GameScene] pickup item_heart
+[real] approach_prefix 3 -> 3,4
+[real] layer=3 sm=BATTLE player={"col":3,"row":8,"hp":11} enemies=4 exit=null
+[real] unsafe_path to 5,6 n=2
+[real] approach_prefix 2 -> 5,6
+[real] layer=3 sm=BATTLE player={"col":3,"row":6,"hp":11} enemies=4 exit=null
+[console.log] [GameScene] bomb placed col=3 row=6
+[real] bomb#78 at=3,6
+[real] fled 2 steps to 2,5
+[real] layer=3 sm=BATTLE player={"col":2,"row":5,"hp":11} enemies=4 exit=null
+[real] skip_bomb_no_escape 2,5 n=3
+[real] layer=3 sm=BATTLE player={"col":2,"row":5,"hp":10} enemies=4 exit=null
+[real] unsafe_path to 5,8 n=2
+[real] approach_prefix 2 -> 5,8
+[real] layer=3 sm=BATTLE player={"col":2,"row":7,"hp":10} enemies=4 exit=null
+[real] unsafe_path to 2,4 n=3
+[console.log] [GameScene] explosion feedback n=14 src=3,6 cells=3,6|3,5|3,4|3,3|3,2|3,1|3,7|3,8|3,9|3,10|2,6|1,6|4,6|5,6
+[real] layer=3 sm=BATTLE player={"col":2,"row":7,"hp":10} enemies=2 exit=null
+[real] unsafe_path to 5,8 n=3
+[real] layer=3 sm=BATTLE player={"col":2,"row":7,"hp":10} enemies=2 exit=null
+[console.log] [GameScene] bomb placed col=2 row=6
+[real] bomb#79 at=2,6
+[real] fled 2 steps to 3,5
+[real] layer=3 sm=BATTLE player={"col":3,"row":5,"hp":10} enemies=2 exit=null
+[real] skip_bomb_no_escape 3,3 n=2
+[real] layer=3 sm=BATTLE player={"col":3,"row":3,"hp":10} enemies=2 exit=null
+[console.log] [GameScene] bomb placed col=3 row=3
+[real] bomb#80 at=3,3 breaching_wall=2,3
+[real] fled 2 steps to 2,4
+[real] layer=3 sm=BATTLE player={"col":2,"row":4,"hp":10} enemies=1 exit=null
+[real] unsafe_path to 5,6 n=3
+[console.log] [GameScene] explosion feedback n=12 src=3,3 cells=3,3|3,2|3,1|3,4|3,5|3,6|3,7|3,8|3,9|2,3|1,3|4,3
+[real] approach_prefix 4 -> 5,6
+[real] layer=3 sm=BATTLE player={"col":4,"row":6,"hp":7} enemies=1 exit=null
+[console.log] [GameScene] bomb placed col=2 row=6
+[real] bomb#81 at=2,6
+[real] fled 2 steps to 3,5
+[real] layer=3 sm=BATTLE player={"col":3,"row":5,"hp":7} enemies=1 exit=null
+[real] unsafe_path to 3,1 n=2
+[real] layer=3 sm=BATTLE player={"col":3,"row":5,"hp":7} enemies=1 exit=null
+[real] unsafe_path to 3,1 n=3
+[real] layer=3 sm=BATTLE player={"col":3,"row":5,"hp":6} enemies=1 exit=null
+[console.log] [GameScene] exit_ready col=2 row=9
+[real] bomb#82 at=3,8
+[console.log] [GameScene] bomb placed col=3 row=8
+[real] fled 3 steps to 2,6
+[real] layer=3 sm=BATTLE player={"col":2,"row":6,"hp":6} enemies=0 exit={"col":2,"row":9}
+[console.log] [GameScene] exit_entered
+[console.log] [Director] layer_cleared hp=6 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[real] walked_to_exit sm=SKILL_PICK
+[real] layer=3 sm=SKILL_PICK player={"col":2,"row":9,"hp":6} enemies=0 exit=null
+[console.log] [FlowUI] click skill_cooldown mode=skill
+[console.log] [Director] skill_pick=cooldown
+[console.log] [Director] build_stats range=6 dmg=3 bombs=7 fuse=2 hp=12
+[console.log] [GameScene] layer loaded seed=abA1:L4:3286053430 enemies=7 pos=e_4_0@1,7 | e_4_1@4,5 | e_4_2@5,4 | e_4_3@4,4 | e_4_4@3,2 | e_4_5@3,4 | e_4_6@5,1 cell=102
+[real] skill=Btn_skill_cooldown options=Btn_skill_cooldown,Btn_skill_pierce,Btn_skill_coin_greed
+[real] advanced 3->4 sm=BATTLE
+[real] shot layer4 enemies=7
+[real] layer=4 sm=BATTLE player={"col":3,"row":9,"hp":12} enemies=7 exit=null
+[console.log] [GameScene] bomb placed col=3 row=8
+[real] bomb#83 at=3,8
+[real] fled 2 steps to 4,9
+[real] layer=4 sm=BATTLE player={"col":4,"row":9,"hp":12} enemies=7 exit=null
+[console.log] [GameScene] bomb placed col=4 row=9
+[real] bomb#84 at=4,9
+[real] fled 2 steps to 5,10
+[real] layer=4 sm=BATTLE player={"col":5,"row":10,"hp":12} enemies=7 exit=null
+[real] skip_bomb_no_escape 5,9 n=1
+[real] layer=4 sm=BATTLE player={"col":5,"row":9,"hp":12} enemies=7 exit=null
+[real] unsafe_path to 3,7 n=1
+[real] approach_prefix 2 -> 3,7
+[real] layer=4 sm=BATTLE player={"col":4,"row":8,"hp":12} enemies=7 exit=null
+[console.log] [GameScene] bomb placed col=4 row=8
+[real] bomb#85 at=4,8
+[real] fled 2 steps to 5,9
+[real] layer=4 sm=BATTLE player={"col":5,"row":9,"hp":11} enemies=7 exit=null
+[real] unsafe_path to 3,7 n=2
+[real] approach_prefix 2 -> 3,7
+[real] layer=4 sm=BATTLE player={"col":3,"row":9,"hp":11} enemies=7 exit=null
+[real] unsafe_path to 3,7 n=3
+[real] layer=4 sm=BATTLE player={"col":3,"row":9,"hp":11} enemies=7 exit=null
+[console.log] [GameScene] bomb placed col=2 row=9
+[real] bomb#86 at=2,9
+[real] fled 2 steps to 3,10
+[real] layer=4 sm=BATTLE player={"col":3,"row":10,"hp":11} enemies=3 exit=null
+[console.log] [GameScene] bomb placed col=4 row=8
+[real] bomb#87 at=4,8
+[real] fled 2 steps to 3,7
+[real] layer=4 sm=BATTLE player={"col":3,"row":7,"hp":10} enemies=3 exit=null
+[console.log] [GameScene] bomb placed col=1 row=7
+[real] bomb#88 at=1,7
+[real] fled 2 steps to 2,6
+[real] layer=4 sm=BATTLE player={"col":2,"row":6,"hp":9} enemies=3 exit=null
+[real] unsafe_path to 4,6 n=2
+[real] layer=4 sm=BATTLE player={"col":2,"row":6,"hp":8} enemies=3 exit=null
+[real] unsafe_path to 4,6 n=3
+[real] approach_prefix 3 -> 4,6
+[real] layer=4 sm=BATTLE player={"col":4,"row":7,"hp":5} enemies=3 exit=null
+[console.log] [GameScene] bomb placed col=4 row=7
+[real] bomb#89 at=4,7
+[real] fled 2 steps to 5,8
+[real] layer=4 sm=BATTLE player={"col":5,"row":8,"hp":5} enemies=3 exit=null
+[real] unsafe_path to 3,8 n=2
+[real] layer=4 sm=BATTLE player={"col":5,"row":8,"hp":4} enemies=3 exit=null
+[real] evade 0->6 hp=4 -> 1,10
+[real] layer=4 sm=BATTLE player={"col":1,"row":10,"hp":1} enemies=2 exit=null
+[console.log] [Director] build_stats range=6 dmg=3 bombs=7 fuse=2 hp=12
+[console.log] [GameScene] pickup item_heart
+[real] evade 1->5 hp=1 -> 1,6
+[real] layer=4 sm=BATTLE player={"col":3,"row":9,"hp":12} enemies=2 exit=null
+[console.log] [GameScene] bomb placed col=4 row=7
+[real] bomb#90 at=4,7
+[real] fled 2 steps to 5,8
+[real] layer=4 sm=BATTLE player={"col":5,"row":8,"hp":11} enemies=2 exit=null
+[real] unsafe_path to 1,8 n=1
+[real] layer=4 sm=BATTLE player={"col":5,"row":8,"hp":11} enemies=2 exit=null
+[console.log] [GameScene] bomb placed col=2 row=8
+[real] bomb#91 at=2,8
+[real] fled 2 steps to 1,9
+[real] layer=4 sm=BATTLE player={"col":1,"row":9,"hp":10} enemies=2 exit=null
+[real] unsafe_path to 5,9 n=2
+[real] layer=4 sm=BATTLE player={"col":1,"row":9,"hp":10} enemies=2 exit=null
+[console.log] [GameScene] bomb placed col=1 row=6
+[real] bomb#92 at=1,6
+[real] fled 2 steps to 2,5
+[real] layer=4 sm=BATTLE player={"col":2,"row":5,"hp":9} enemies=2 exit=null
+[real] unsafe_path to 1,5 n=1
+[real] layer=4 sm=BATTLE player={"col":2,"row":5,"hp":9} enemies=2 exit=null
+[console.log] [GameScene] explosion feedback n=9 src=1,6 cells=1,6|1,5|1,4|1,7|1,8|1,9|1,10|2,6|3,6
+[console.log] [GameScene] bomb placed col=2 row=8
+[real] bomb#93 at=2,8
+[real] fled 2 steps to 3,9
+[real] layer=4 sm=BATTLE player={"col":3,"row":9,"hp":8} enemies=2 exit=null
+[console.log] [GameScene] bomb placed col=5 row=9
+[real] bomb#94 at=5,9
+[console.log] [GameScene] explosion feedback n=11 src=2,8 cells=2,8|2,7|2,6|2,5|2,4|2,9|2,10|1,8|3,8|4,8|5,8
+[real] fled 2 steps to 4,10
+[real] layer=4 sm=BATTLE player={"col":4,"row":10,"hp":7} enemies=2 exit=null
+[real] skip_bomb_no_escape 1,10 n=1
+[console.log] [GameScene] explosion feedback n=9 src=5,9 cells=5,9|5,8|5,7|5,6|5,10|4,9|3,9|2,9|1,9
+[real] layer=4 sm=BATTLE player={"col":1,"row":10,"hp":6} enemies=2 exit=null
+[console.log] [GameScene] bomb placed col=1 row=7
+[real] bomb#95 at=1,7
+[real] fled 2 steps to 2,6
+[real] layer=4 sm=BATTLE player={"col":2,"row":6,"hp":5} enemies=2 exit=null
+[real] skip_bomb_no_escape 2,6 n=3
+[real] layer=4 sm=BATTLE player={"col":2,"row":6,"hp":5} enemies=2 exit=null
+[console.log] [GameScene] explosion feedback n=14 src=1,7 cells=1,7|1,6|1,5|1,4|1,3|1,2|1,1|1,8|1,9|1,10|2,7|3,7|4,7|5,7
+[console.log] [GameScene] bomb placed col=2 row=9
+[real] bomb#96 at=2,9
+[real] fled 2 steps to 3,10
+[real] layer=4 sm=BATTLE player={"col":3,"row":10,"hp":4} enemies=1 exit=null
+[console.log] [Director] build_stats range=6 dmg=3 bombs=7 fuse=2 hp=12
+[console.log] [GameScene] pickup item_damage_up
+[real] evade 1->6 hp=4 -> 4,6
+[real] layer=4 sm=BATTLE player={"col":4,"row":9,"hp":12} enemies=1 exit=null
+[real] skip_bomb_no_escape 3,10 n=2
+[real] layer=4 sm=BATTLE player={"col":3,"row":10,"hp":12} enemies=1 exit=null
+[real] unsafe_path to 4,3 n=1
+[real] approach_prefix 2 -> 4,3
+[real] layer=4 sm=BATTLE player={"col":3,"row":8,"hp":12} enemies=1 exit=null
+[real] unsafe_path to 4,3 n=2
+[real] approach_prefix 1 -> 4,3
+[real] layer=4 sm=BATTLE player={"col":3,"row":7,"hp":12} enemies=1 exit=null
+[real] skip_bomb_no_escape 3,10 n=3
+[real] layer=4 sm=BATTLE player={"col":3,"row":10,"hp":10} enemies=1 exit=null
+[console.log] [GameScene] bomb placed col=3 row=6
+[real] bomb#97 at=3,6
+[real] fled 2 steps to 4,5
+[real] layer=4 sm=BATTLE player={"col":4,"row":5,"hp":9} enemies=1 exit=null
+[real] bomb#98 at=4,3
+[console.log] [GameScene] bomb placed col=4 row=3
+[console.log] [GameScene] explosion feedback n=10 src=3,6 cells=3,6|3,5|3,7|3,8|3,9|3,10|2,6|1,6|4,6|5,6
+[real] fled 2 steps to 5,4
+[real] layer=4 sm=BATTLE player={"col":5,"row":4,"hp":8} enemies=1 exit=null
+[real] unsafe_path to 1,4 n=1
+[real] layer=4 sm=BATTLE player={"col":5,"row":4,"hp":8} enemies=1 exit=null
+[real] unsafe_path to 5,7 n=1
+[console.log] [GameScene] exit_ready col=2 row=1
+[real] approach_prefix 4 -> 5,7
+[real] layer=4 sm=BATTLE player={"col":4,"row":7,"hp":5} enemies=0 exit={"col":2,"row":1}
+[console.log] [GameScene] exit_entered
+[console.log] [Director] layer_cleared hp=5 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[real] walked_to_exit sm=SKILL_PICK
+[real] layer=4 sm=SKILL_PICK player={"col":2,"row":1,"hp":5} enemies=0 exit=null
+[console.log] [FlowUI] click skill_coin_greed mode=skill
+[console.log] [Director] skill_pick=coin_greed
+[console.log] [Director] build_stats range=6 dmg=3 bombs=7 fuse=2 hp=12
+[console.log] [GameScene] layer loaded seed=abA1:L5:3302831049 enemies=1 pos=boss_5@5,10 cell=102
+[real] skill=Btn_skill_coin_greed options=Btn_skill_coin_greed,Btn_skill_strawberry,Btn_skill_cooldown
+[real] advanced 4->5 sm=BATTLE
+[real] shot layer5 enemies=1
+[real] layer=5 sm=BATTLE player={"col":3,"row":9,"hp":12} enemies=1 exit=null
+[real] boss_phase=1 hp=8
+[console.log] [GameScene] bomb placed col=1 row=10
+[real] bomb#99 at=1,10
+[real] fled 2 steps to 2,9
+[real] layer=5 sm=BATTLE player={"col":2,"row":9,"hp":12} enemies=1 exit=null
+[console.log] [GameScene] 放弹失败: unplaceable
+[real] bomb#100 at=3,8
+[console.log] [GameScene] explosion feedback n=7 src=1,10 cells=1,10|1,9|1,8|2,10|3,10|4,10|5,10
+[real] fled 2 steps to 4,9
+[real] layer=5 sm=BATTLE player={"col":4,"row":9,"hp":12} enemies=1 exit=null
+[console.log] [GameScene] bomb placed col=5 row=9
+[real] bomb#101 at=5,9
+[real] fled 2 steps to 4,10
+[real] layer=5 sm=BATTLE player={"col":4,"row":10,"hp":10} enemies=1 exit=null
+[real] skip_bomb_no_escape 1,10 n=2
+[console.log] [GameScene] explosion feedback n=12 src=5,9 cells=5,9|5,8|5,7|5,6|5,5|5,4|5,3|5,10|4,9|3,9|2,9|1,9
+[real] layer=5 sm=BATTLE player={"col":1,"row":10,"hp":10} enemies=1 exit=null
+[real] boss_phase=2 hp=2
+[console.log] [GameScene] bomb placed col=2 row=7
+[real] bomb#102 at=2,7
+[real] fled 2 steps to 3,8
+[real] layer=5 sm=BATTLE player={"col":3,"row":8,"hp":10} enemies=1 exit=null
+[real] unsafe_path to 1,8 n=2
+[real] layer=5 sm=BATTLE player={"col":3,"row":8,"hp":10} enemies=1 exit=null
+[real] unsafe_path to 1,8 n=3
+[real] layer=5 sm=BATTLE player={"col":3,"row":8,"hp":8} enemies=1 exit=null
+[real] skip_bomb_no_escape 3,9 n=1
+[real] layer=5 sm=BATTLE player={"col":3,"row":9,"hp":8} enemies=1 exit=null
+[real] bomb#103 at=2,9
+[console.log] [GameScene] bomb placed col=2 row=9
+[real] fled 2 steps to 1,10
+[real] layer=5 sm=BATTLE player={"col":1,"row":10,"hp":6} enemies=1 exit=null
+[real] blacklist_expired reset n=18
+[real] layer=5 sm=BATTLE player={"col":1,"row":10,"hp":6} enemies=1 exit=null
+[real] nocand_diag e=[[1,10,"boss"]] live=["2,9","1,10"] aligned=15 cross=15 wall=0 banned=0
+[console.log] [GameScene] explosion feedback n=12 src=2,9 cells=2,9|2,8|2,7|2,6|2,5|2,4|2,3|2,10|1,9|3,9|4,9|5,9
+[console.log] [GameScene] exit_ready col=5 row=4
+[real] no_candidate_wait_fuse live=2
+[real] layer=5 sm=BATTLE player={"col":1,"row":10,"hp":4} enemies=0 exit={"col":5,"row":4}
+[console.log] [Director] build_stats range=6 dmg=3 bombs=7 fuse=2 hp=12
+[console.log] [GameScene] pickup item_bomb_up
+[real] walked_to_exit sm=BATTLE
+[real] layer=5 sm=BATTLE player={"col":5,"row":6,"hp":12} enemies=0 exit={"col":5,"row":4}
+[console.log] [GameScene] exit_entered
+[console.log] [Director] layer_cleared hp=12 to=settlement settle={"coins":247,"breakdown":{"layerCoins":60,"pickupCoins":8,"killCoins":69,"bossCoins":50,"hpCoins":60}}
+[console.log] [Director] settle_persisted coins 2124 -> 2371
+[console.log] [FlowUI] showSettlement coins=247 mode=settle
+[real] walked_to_exit sm=SETTLEMENT
+[real] layer=5 sm=SETTLEMENT player={"col":5,"row":4,"hp":12} enemies=0 exit=null
+[real] SETTLEMENT settle={"victory":true,"coins":247,"breakdown":{"layerCoins":60,"pickupCoins":8,"killCoins":69,"bossCoins":50,"hpCoins":60}}
+[real] final_settle layer=5
+[realRun] complete maxLayers=6
+[shot] output/v1.0-finalization/current/keep/six-430-victory-batchB/run-01-final-settlement.png
+[eval] postRunState="{\"sm\":\"SETTLEMENT\",\"layer\":5,\"boss\":true,\"settle\":{\"coins\":247,\"breakdown\":{\"layerCoins\":60,\"pickupCoins\":8,\"killCoins\":69,\"bossCoins\":50,\"hpCoins\":60}}}"

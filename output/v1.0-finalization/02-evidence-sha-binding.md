@@ -76,3 +76,22 @@
 - **定标结论**：`ENEMY_MAX_BOMBS=3` 经固定 seed A/B 双尺寸通关验证保留，未回退（见 BUG-013 定标依据）。
 - **微信模拟器验证（2026-09-23 追加，绑 `ba8fa40` 构建产物）**：`current/keep/wechat-sim-batchA/`（7 张截图闭环：菜单→战斗→放弹引信→爆炸击杀+自伤阵亡→结算→局外成长(13→16 币)→回菜单；console 已脱敏）。error grep 仅 1 条启动期 `jsbridge not ready` 瞬时噪音，无游戏侧报错；预览包 2.01MB < 4MB。
 - **仍缺**：真机扫码复验（BUG-010~012 遗留 + 批次甲行为）——预览已 `auto_preview` 推送到用户微信，待手机实测回贴。
+
+## 八、P1 批次乙修复轮（2026-09-23 · G1/G4/G5/G7 → BUG-017~021）
+
+- **修复 SHA**：`6e8761ca5af0f8c4482994c1b2f7a6f299ef182c`（`fix(gameplay): P1批次乙 G1/G4/G5/G7`，含 ProjectileSystem 10 测 + 配置/技能/转译闸 19 测）。
+  按规则 1，第七节 `ba8fa40` 时代的全部运行证据作废，以下为本 SHA 后复跑证据。
+- **复跑证据（均绑 `6e8761c` 工作树）**：
+  | 证据 | 路径 | 结果 |
+  |---|---|---|
+  | 门禁复跑 | tsc exit 0；jest **9 suites / 174 tests**（+29：弹体 10、G4/G5 一致性闸与行为 9+8、转译源码闸 1、既有更新）；`scripts/sensitive-scan.sh` exit 0 | ✅ |
+  | web 构建裁决 | `output/v1.0/builds/cocos-web-build.verdict.json` + `.log`（批次乙后重建，含 BUG-021 修复后二次重建） | ✅ |
+  | wechat 构建裁决 | `output/v1.0/builds/cocos-wechat-build.verdict.json` + `.log`（exit 36+三条件 pass） | ✅ |
+  | G8 种子复现探针（构建产物） | `seedrepro-batchB.console.log` + `seedrepro-batchB-01-seedrepro-battle.png`：`equal:true`（`t8-repro-alpha:L0:1320058229`）+ `differs:true`。**首跑曾暴露 BUG-021**（`[...Set]` 被 Cocos 转成 `[].concat` 不迭代，jest 全绿但产物崩），修复后双断言过 | ✅ |
+  | G1 弹体预检 | `current/batchB-precheck/`（固定 seed 短跑）：`sm=SETTLEMENT layer=5 projSpawned=7 projHits=1 victory:true`——发射/飞行/命中计数链路在产物内可观测 | ✅ |
+  | 六层真实输入 375×667（seed=abA1） | `current/keep/six-375-victory-batchB/`：victory=true，245 金币（层60/拾6/杀69/Boss50/生命60），阵亡 7 次，逐层截图 0–5 + 终局结算 | ✅ |
+  | 六层真实输入 430×932（seed=abA1） | `current/keep/six-430-victory-batchB/`：victory=true，247 金币（层60/拾8/杀69/Boss50/生命60），阵亡 1 次 | ✅ |
+  | Jev 分流留痕 | `jev-batchB-testtriage.{request,result}.json`：10 项回归用例验证通道 choice 分流，全部采纳（见方法论 §3.1b） | 留痕 |
+- **测试代理改进（非游戏缺陷）**：G1 弹体实体化后 bot 未建模在飞弹道导致首跑反复阵亡，`scripts/ui-check-cdp.mjs` 增「在飞苦味弹沿轴向剩余射程罚 8」+ 快照读 `_enemyProjectiles`，预检 victory 后才跑正式链（沿用批次甲 guard 归因先例，未改游戏参数）。
+- **BUG-021 纪律升级**：依赖迭代器的语法（`[...Set]`/for-of over generator）jest 绿灯不构成发布证据，必须过构建产物实跑探针；LevelGenerator 已立源码防回归闸。
+- **仍缺**：真机扫码复验（累计：BUG-010~012 + 批次甲 + 批次乙行为、新弹体可见性）——待用户手机实测回贴。

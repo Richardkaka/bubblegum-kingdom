@@ -1,0 +1,31 @@
+{
+  "model": "jev-1.13.0",
+  "state": {
+    "project": "泡泡糖王国 v1.0 (Cocos Creator 3.8.8 微信小游戏, 7x12 网格炸弹玩法)",
+    "context": "批次乙（G1/G4/G5/G7）代码已落地：G4=GameDirector 用 DEFAULT_PLAYER_BASE/DEFAULT_BOMB_BASE + host.getBaseConfigs() 取代两处 20 行硬编码；G5=新增 resources/config/skill-config.json 加载链 + configureSkillsFromJson + coinDropMult/itemDropBonus 两个消费点 + 结算金币取整；G7=宝箱每层 0-1（L1 必 1）。测试基建：jest(ts-jest, node 环境, 禁止 import cc 真实模块，cc 需 virtual mock)，BombSystem/LevelGenerator/SkillSystem 均为可注入 RNG 的纯逻辑模块；CDP 证据链=scripts/ui-check-cdp.mjs 固定 seed=abA1 双尺寸六层真实输入通关。",
+    "candidates": [
+      { "id": "t1", "desc": "player-config.json 的 player 字段与 DEFAULT_PLAYER_BASE 逐字段相等（防两处漂移）" },
+      { "id": "t2", "desc": "bomb-config.json 的 bomb 字段与 DEFAULT_BOMB_BASE 逐字段相等" },
+      { "id": "t3", "desc": "configureSkillsFromJson：按 id 合并、未知 id console.warn 并过滤、非法 JSON 保留默认池" },
+      { "id": "t4", "desc": "rarityWeights 覆盖后 rollSkillChoices 的稀有度分布随之变化；resetSkillConfig 还原" },
+      { "id": "t5", "desc": "coin_greed：applyPickup 金币分支 runCoins 增量 × coinDropMult（经 computeSkillEffects）" },
+      { "id": "t6", "desc": "item_greed：drop roll=0.25（原为 coin 区间）+ itemDropBonus=0.1 → 边界移入 item 区间，掉落 kind=item" },
+      { "id": "t7", "desc": "G1 苦味弹实体化：敌人远程弹成为持久弹体，逐格推进 4 格射程，SOLID_WALL 与 BREAKABLE_WALL 阻挡，命中玩家复用 takeDamage 无敌帧" },
+      { "id": "t8", "desc": "skill-config.json 加载链在真机/无头引擎里确实执行且 _loadAllConfigs 不中断（渲染前配置就绪）" },
+      { "id": "t9", "desc": "G7 宝箱每层 0-1：L1 恰 1 箱、其余层 ≤1（40 seed 统计占比）" },
+      { "id": "t10", "desc": "批次乙全部改动合入后固定 seed=abA1 双尺寸六层 victory 烟测（R-09 复跑）" }
+    ]
+  },
+  "questions": {
+    "route_t1": { "type": "choice", "instructions": "依据 state，用例 t1 最应落在哪一层？", "criteria": { "jest_gate": "jest 一致性闸（源码/JSON 数值对比断言）", "jest_unit": "jest 行为单测（注入依赖跑逻辑）", "e2e_cdp": "CDP 真引擎端到端证据" } },
+    "route_t2": { "type": "choice", "instructions": "用例 t2 最应落在哪一层？", "criteria": { "jest_gate": "jest 一致性闸", "jest_unit": "jest 行为单测", "e2e_cdp": "CDP 端到端证据" } },
+    "route_t3": { "type": "choice", "instructions": "用例 t3 最应落在哪一层？", "criteria": { "jest_gate": "jest 一致性闸", "jest_unit": "jest 行为单测", "e2e_cdp": "CDP 端到端证据" } },
+    "route_t4": { "type": "choice", "instructions": "用例 t4 最应落在哪一层？", "criteria": { "jest_gate": "jest 一致性闸", "jest_unit": "jest 行为单测", "e2e_cdp": "CDP 端到端证据" } },
+    "route_t5": { "type": "choice", "instructions": "用例 t5（coin_greed 消费点，位于 GameDirector.applyPickup，GameDirector 依赖 cc Node）最应落在哪一层？", "criteria": { "jest_gate": "jest 一致性闸", "jest_unit": "jest 行为单测（可 virtual mock cc 或以纯函数等价断言）", "e2e_cdp": "CDP 端到端证据" } },
+    "route_t6": { "type": "choice", "instructions": "用例 t6（item_greed 掉落边界，BombSystem 纯逻辑可注入 RNG）最应落在哪一层？", "criteria": { "jest_gate": "jest 一致性闸", "jest_unit": "jest 行为单测", "e2e_cdp": "CDP 端到端证据" } },
+    "route_t7": { "type": "choice", "instructions": "用例 t7（G1 苦味弹逐格推进与阻挡，逻辑在 EnemySystem/BombSystem 纯层、视觉在 GameScene）最应落在哪一层？", "criteria": { "jest_gate": "jest 一致性闸", "jest_unit": "jest 行为单测", "e2e_cdp": "CDP 端到端证据" } },
+    "route_t8": { "type": "choice", "instructions": "用例 t8（resources 串行加载链在引擎内真实执行）最应落在哪一层？", "criteria": { "jest_gate": "jest 一致性闸", "jest_unit": "jest 行为单测", "e2e_cdp": "CDP 端到端证据" } },
+    "route_t9": { "type": "choice", "instructions": "用例 t9（G7 宝箱统计规则，LevelGenerator 纯函数）最应落在哪一层？", "criteria": { "jest_gate": "jest 一致性闸", "jest_unit": "jest 行为单测", "e2e_cdp": "CDP 端到端证据" } },
+    "route_t10": { "type": "choice", "instructions": "用例 t10（R-09 全链路复跑烟测）最应落在哪一层？", "criteria": { "jest_gate": "jest 一致性闸", "jest_unit": "jest 行为单测", "e2e_cdp": "CDP 端到端证据" } }
+  }
+}

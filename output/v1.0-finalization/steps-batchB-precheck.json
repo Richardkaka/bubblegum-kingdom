@@ -1,0 +1,6 @@
+[
+  { "action": "sleep", "ms": 2000 },
+  { "wait": "!!(window.__scene && window.__game)", "timeout": 20000 },
+  { "action": "realRun", "maxLayers": 1, "timeoutMs": 240000 },
+  { "action": "eval", "label": "precheckState", "expr": "JSON.stringify({sm: window.__game.smState(), layer: window.__game.runController.run ? window.__game.runController.run.layerIndex : null, projSpawned: window.__scene.e2eProjectileSpawned, projHits: window.__scene.e2eProjectileHits})" }
+]
