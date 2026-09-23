@@ -41,3 +41,18 @@
 - 证据跑代码依据：runner `2c7e1fc9838a5fe973b11d1760e0ba0ede9e8705`
 - 三项复跑（2026-09-23，于 `da07660`）：`npx tsc --noEmit` **exit 0** · `npx jest --silent` **7 suites / 148 tests 全绿** · `scripts/sensitive-scan.sh` **exit 0**
 - T5 文档同步提交为纯文档变更，不触碰 `assets/**`，按规则 1 不使证据作废。
+
+## 六、真机三缺陷修复轮（2026-09-23 · BUG-010~012）
+
+- **修复 SHA**：`ae6d1812fe5f3f7ef46f6b1a48d3adf24448b5ba`（`fix(gameplay): 真机三缺陷 BUG-010~012`）。
+  按规则 1，第五节 `da07660` 时代的全部运行证据作废，以下为本 SHA 后复跑证据。
+- **复跑证据（均绑 `ae6d181` 工作树）**：
+  | 证据 | 路径 | 结果 |
+  |---|---|---|
+  | 门禁复跑 | tsc exit 0；jest **7 suites / 150 tests**（+2 条 BUG-011 回归正/反例）；`scripts/sensitive-scan.sh` exit 0 | ✅ |
+  | web 构建裁决 | `output/v1.0/builds/cocos-web-build.verdict.json`（修复后重建，日志已自动脱敏） | ✅ |
+  | 炸弹修复运行时探针 | `current/keep/bombfix-probe/`（pass=true：boomT≈2020ms 独立起爆、十字中心=放弹格、火焰 dx=dy=0×11、探针误报根因见 fuseprobe 两份日志） | ✅ |
+  | 六层真实输入 375×667 | `current/keep/six-375-victory-postfix/`：victory=true，242 金币（层60/拾3/杀69/Boss50/生命60） | ✅ |
+  | 六层真实输入 430×932 | `current/keep/six-430-victory-postfix/`：victory=true，225 金币（层60/拾6/杀69/Boss50/生命40） | ✅ |
+  | Jev 分诊记录 | `output/v1.0-finalization/jev-fieldreport-triage.*.json`（三路由 p=1.0）+ `jev-exhaustive-triage.*.json`（15 缺陷轻重缓急全量路由，blocker 0.94） | 留痕 |
+- **仍缺**：`npm run build:wechat` 本 SHA 复跑 + 微信开发者工具/真机验证（BUG-012 120Hz 效应仅真机可终审）——列入 T8/T9 收口后统一重跑。

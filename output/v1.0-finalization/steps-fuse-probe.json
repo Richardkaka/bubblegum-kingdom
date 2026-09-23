@@ -1,0 +1,28 @@
+[
+  {
+    "action": "sleep",
+    "ms": 2500
+  },
+  {
+    "wait": "!!(window.__scene && window.__game)",
+    "timeout": 30000
+  },
+  {
+    "action": "eval",
+    "label": "startRun",
+    "expr": "(window.__game.smState()===\"MENU\" ? window.__game.startNewRun() : true) + \"\""
+  },
+  {
+    "wait": "window.__game.smState()===\"BATTLE\"",
+    "timeout": 30000
+  },
+  {
+    "action": "sleep",
+    "ms": 1500
+  },
+  {
+    "action": "eval",
+    "label": "placeProbe",
+    "expr": "(async () => {\n  const s = window.__scene;\n  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));\n  const out = {};\n  let r = s._bombSystem.place(1, 1, \"player\", s._grid, s._playerState);\n  out.r1 = { success: r.success, reason: r.failureReason || null, cd: s._playerState.bombCooldownRemaining };\n  if (!r.success) {\n    s._playerState.bombCooldownRemaining = 0;\n    r = s._bombSystem.place(1, 1, \"player\", s._grid, s._playerState);\n    out.r2 = { success: r.success, reason: r.failureReason || null };\n  }\n  const b = s._bombSystem.bombs[s._bombSystem.bombs.length - 1];\n  out.bomb = b ? { id: b.id, fuse0: b.fuseRemaining } : null;\n  if (b) {\n    await sleep(1000); out.fuse1 = b.fuseRemaining;\n    await sleep(1000); out.fuse2 = b.fuseRemaining;\n    await sleep(1500);\n    out.stillAlive = s._bombSystem.bombs.some((x) => x.id === b.id);\n    out.cells = s.e2eLastExplosionCells.join(\"|\");\n  }\n  return JSON.stringify(out);\n})()"
+  }
+]

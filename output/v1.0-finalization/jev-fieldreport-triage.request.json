@@ -1,0 +1,67 @@
+{
+ "state": {
+  "symptoms": [
+   {
+    "id": "S1",
+    "text": "真机：放了几颗炸弹，有些炸弹不爆炸"
+   },
+   {
+    "id": "S2",
+    "text": "真机：爆炸的位置不是以炸弹为中心，像随机在某处炸了"
+   },
+   {
+    "id": "S3",
+    "text": "真机：移动手感异常，要么移不动，要么走得很快"
+   }
+  ],
+  "code_facts": [
+   "每颗玩家炸弹放置时挂一个 setTimeout(2s)，触发时对整个 BombSystem.tick(dt=2.05s)——巨 dt 会把场上所有其他炸弹（含敌人炸弹）引信一次清零",
+   "爆炸火焰特效节点坐标映射与 tile/炸弹标记不一致：tile 与炸弹标记是行0在顶部且带半格居中，火焰是行0在底部且无半格修正（垂直镜像+偏移）",
+   "帧时长归一化启发式为 dt>10 视为毫秒：120Hz 安卓上 dt≈8.3ms 不被识别为毫秒，被当 8.3 秒后钳到 0.1s/帧 → 约 12 倍速移动"
+  ]
+ },
+ "questions": {
+  "route_S1": {
+   "type": "choice",
+   "instructions": "症状 S1（有些炸弹不爆炸）最可能的根本原因路由到哪个子系统？",
+   "criteria": {
+    "fuse_timer_crossfire": "setTimeout 巨 dt 对全场炸弹统一清零引信，导致炸弹在预期之外提前/延后爆（时序混乱，部分炸弹被别的定时器抢先带走）",
+    "render_only": "纯渲染问题，逻辑引信正常",
+    "placement_rejected": "放置被冷却/上限拒绝，用户以为放下了",
+    "input_missed": "触摸输入未触发放置"
+   }
+  },
+  "route_S2": {
+   "type": "choice",
+   "instructions": "症状 S2（爆炸不在炸弹处）最可能的根本原因？",
+   "criteria": {
+    "fx_coordinate_mismatch": "特效坐标映射与格子坐标映射不一致（镜像/偏移），伤害逻辑其实落在炸弹十字上",
+    "wrong_bomb_center": "爆炸逻辑真的用了错误炸弹的格坐标",
+    "network_random": "异步竞态炸了别的炸弹"
+   }
+  },
+  "route_S3": {
+   "type": "choice",
+   "instructions": "症状 S3（移不动或走得很快）在高刷屏设备上最可能的主因？",
+   "criteria": {
+    "dt_unit_heuristic": "帧时长单位启发式在 120Hz 下失效导致速度错乱",
+    "swipe_threshold": "滑动阈值太高导致移不动",
+    "input_capture": "UI 节点吞掉触摸"
+   }
+  },
+  "blocker_for_release": {
+   "type": "noul",
+   "instructions": "在 v1.0 发布标准（真机可完整通关且手感正确）下，这三个症状合起来是否构成发布阻塞项？"
+  },
+  "fix_order": {
+   "type": "choice",
+   "instructions": "从用户信任与修复成本看，三个缺陷的最优先修复顺序？",
+   "criteria": {
+    "S2_then_S1_then_S3": "先修看得见的错位，再修时序，再修手感",
+    "S3_first": "手感最影响试玩先修",
+    "all_equal": "一起修，无先后"
+   }
+  }
+ },
+ "model": "jev-1.13.0"
+}

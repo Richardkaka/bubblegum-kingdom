@@ -1,0 +1,42 @@
+[
+  {
+    "action": "sleep",
+    "ms": 2500
+  },
+  {
+    "wait": "!!(window.__scene && window.__game)",
+    "timeout": 30000
+  },
+  {
+    "action": "eval",
+    "label": "smBefore",
+    "expr": "window.__game.smState()"
+  },
+  {
+    "action": "eval",
+    "label": "startRun",
+    "expr": "(window.__game.smState()===\"MENU\" ? window.__game.startNewRun() : true) + \"\""
+  },
+  {
+    "wait": "window.__game.smState()===\"BATTLE\"",
+    "timeout": 30000
+  },
+  {
+    "action": "eval",
+    "label": "bombFixProbe",
+    "expr": "(async () => {\n  const s = window.__scene;\n  const grid = s._grid;\n  const cs = grid.cellPixelSize;\n  const fuseMs = Math.max(400, s._bombConfig.fuseTime * 1000);\n  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));\n  const findDeep = (root, pred) => {\n    let res = null;\n    (function w(n) { if (res) return; if (pred(n)) { res = n; return; } for (const c of n.children) w(c); })(root);\n    return res;\n  };\n  const pc = s._playerState.gridCol, pr = s._playerState.gridRow;\n  const taken = [];\n  const pick = (avoidArm) => {\n    for (let r = 1; r < grid.height - 1; r++) {\n      for (let c = 1; c < grid.width - 1; c++) {\n        const k = c + ',' + r;\n        const cell = grid.cells[r][c];\n        if (cell.type !== 0 || cell.hasBomb) continue;\n        if (Math.abs(c - pc) + Math.abs(r - pr) < 3) continue;\n        if (taken.indexOf(k) >= 0) continue;\n        if (avoidArm && (c === avoidArm[0] || r === avoidArm[1])) continue;\n        return [c, r];\n      }\n    }\n    return null;\n  };\n  const A = pick(false);\n  const B = A ? pick(A) : null;\n  const runOne = async (cell, label) => {\n    if (!cell) return { label, placed: false };\n    taken.push(cell[0] + ',' + cell[1]);\n    s.e2eLastExplosionCells = [];\n    const ok = s.e2eBombAt(cell[0], cell[1]);\n    if (!ok) return { label, placed: false };\n    const t0 = Date.now();\n    let boomT = null, cells = null, flames = null, liveOthers = null;\n    const deadline = t0 + fuseMs + 4000;\n    while (Date.now() < deadline) {\n      await sleep(40);\n      if (!flames && s.e2eLastExplosionCells.length > 0) {\n        flames = [];\n        (function w(n) {\n          if (n.name.indexOf('Flame_') === 0) {\n            const key = n.name.replace('Flame_', '');\n            const tile = findDeep(s._gridRoot, (m) => m.name === 'Tile_' + key);\n            const p = n.position;\n            flames.push({\n              k: key,\n              dx: Math.round(p.x + cs / 2 - (tile ? tile.position.x : NaN)),\n              dy: Math.round(p.y + cs / 2 - (tile ? tile.position.y : NaN)),\n            });\n          }\n          for (const ch of n.children) w(ch);\n        })(s._gridRoot);\n      }\n      const stillMine = s._bombSystem.bombs.some((b) => b.col === cell[0] && b.row === cell[1]);\n      const snap = s.e2eLastExplosionCells;\n      if (!stillMine && snap.length > 0 && snap.indexOf(cell[0] + ',' + cell[1]) >= 0) {\n        boomT = Date.now() - t0;\n        cells = snap.slice();\n        liveOthers = s._bombSystem.bombs.map((b) => b.owner + '@' + b.col + ',' + b.row + ' f=' + b.fuseRemaining.toFixed(2));\n        break;\n      }\n    }\n    const center = cell[0] + ',' + cell[1];\n    const crossOk = !!cells && cells.indexOf(center) >= 0 && cells.every((k) => k.split(',')[0] === center.split(',')[0] || k.split(',')[1] === center.split(',')[1]);\n    const aligned = !!flames && flames.every((f) => f.dx === 0 && f.dy === 0);\n    return { label, placed: true, boomT, nCells: cells ? cells.length : 0, center, crossOk, flames, aligned, liveOthers };\n  };\n  const resA = await runOne(A, 'A');\n  await sleep(1200);\n  const resB = await runOne(B, 'B');\n  return JSON.stringify({ fuseMs, cs, player: [pc, pr], A, B, resA, resB, pass: resA.placed && resB.placed && resA.crossOk && resB.crossOk && resA.aligned && resB.aligned && resA.boomT > 200 && resB.boomT > 200 });\n})()"
+  },
+  {
+    "action": "sleep",
+    "ms": 500
+  },
+  {
+    "action": "shot",
+    "name": "01-after-bombfix"
+  },
+  {
+    "action": "eval",
+    "label": "smAfter",
+    "expr": "window.__game.smState()"
+  }
+]

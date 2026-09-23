@@ -1,0 +1,47 @@
+{
+  "model": "jev-1.13.0",
+  "state": {
+    "context": "《泡泡糖王国》微信小游戏 v1.0 候选整改。已完成：六层真实输入双尺寸通关(浏览器CDP)、真机三缺陷修复(火焰错位/巨dt互炸/120Hz dt)、门禁 tsc+jest150+构建+敏感扫描。发布门禁缺口：真机扫码复验与人类试玩未做。以下候选缺陷来自代码审计(行号级)，需要逐条判定轻重缓急与是否阻塞 v1.0 正式版。评级口径：p0_block_release=不修就达不到正式版可玩/公平/规格底线或发布红线；p1_core=核心体验或规格违背但可带已知差异发布；p2_edge=边缘场景/手感/平衡；p3_debt=工程债/文档/测试债。",
+    "items": [
+      {"id": "G1", "desc": "苦苦瓶'4格直线弹可被墙挡'实为发射帧瞬判1格、无飞行实体无视觉、可破坏墙不挡——GDD 规格违背且玩家无法预判躲避"},
+      {"id": "G2", "desc": "敌人/Boss 放弹复用玩家的冷却与 maxBombs 判定：玩家放弹冷却中 Boss 放弹会静默失败，失败仍绘制炸弹标记节点(幽灵炸弹贴图)"},
+      {"id": "G3", "desc": "noSelfDamage 技能不区分 owner：玩家拿到后敌人/Boss 炸弹也完全免疫，Boss 战威胁消失(平衡缺口)"},
+      {"id": "G4", "desc": "GameDirector 硬编码初始配置覆盖 JSON 配表(两套真理)；cellPixelSize 一处88一处102；DEFAULT_LEVEL_CONFIG 与 enemy-level-config.json 并存"},
+      {"id": "G5", "desc": "skill-config.json 整表未被加载(硬编码 SKILL_POOL)；coin_greed/item_greed 两技能无任何消费方"},
+      {"id": "G6", "desc": "掉落池 PLACEHOLDER_ITEM_IDS 缺焦糖(item_damage_up)：5道具之一实际永不掉落"},
+      {"id": "G7", "desc": "宝箱'每层0-1'未实现，仅 L1 必1其余恒0"},
+      {"id": "G8", "desc": "掉落 rng 用 Math.random、敌人 AI rng 用 Date.now 派生：同 seed 两跑敌人移动与掉落不一致，违反任务红线'同 seed 两次开局地图/敌人/掉落/3选1 完全一致'(地图与3选1已确定)"},
+      {"id": "G9", "desc": "技能3选1面板打开时墙钟兜底 setTimeout 仍可引爆炸弹(_forceExplodeBomb force 路径不查 blocked UI)：面板期爆炸观感/公平异常"},
+      {"id": "G10", "desc": "双指并发无处理(第二指覆盖滑动起点)；滑动中按放弹按钮不互斥(只做了反向)；插值中输入直接丢弃无缓冲"},
+      {"id": "G11", "desc": "无暂停功能(FlowUI 头注释提到但未实现，状态机无 PAUSED 态)"},
+      {"id": "G12", "desc": "满级道具再拾取静默消耗无提示；buyUpgrade director 层无独立 maxLevel 检查(UI隐藏+封顶双防在前)"},
+      {"id": "G13", "desc": "测试债：连锁×进阶技能组合/pierce穿墙保墙语义/同帧互弹双爆/EXIT格放弹 均无单测；配表=代码一致性无门禁"},
+      {"id": "G14", "desc": "真机侧验证缺口：BUG-010~012 修复待真机扫码复验(120Hz dt 无法浏览器复现)；人类双尺寸各5局试玩原话未收"},
+      {"id": "G15", "desc": "正式音频/正式美术量产未交付(占位素材，延期台账已登记)"}
+    ]
+  },
+  "questions": {
+    "gate_human_realdevice": {
+      "type": "noul",
+      "instructions": "在这个炸弹人Roguelike小游戏的发布流程里，判定：`G14`（真机扫码复验+人类试玩缺口）是否属于 p0_block_release——即没有它，项目就不得宣称 v1.0 正式版候选达成？",
+      "criteria": {"yes": "真机手感与人工试玩是验收红线，浏览器证据不能替代，缺它即不可宣布正式版就绪", "no": "浏览器证据与模拟器已足够，真机项可后置"}
+    },
+    "prio_G1": {"type": "choice", "instructions": "参考 `context` 的评级口径，判定 `G1` 苦味弹规格违背应属哪一级。", "criteria": {"p0_block_release": "不修就达不到可玩/公平/规格底线", "p1_core": "核心体验/规格违背但可带已知差异发布", "p2_edge": "边缘场景/手感", "p3_debt": "工程/文档/测试债"}},
+    "prio_G2": {"type": "choice", "instructions": "判定 `G2` 敌人放弹被玩家冷却卡死+幽灵炸弹标记 应属哪一级。", "criteria": {"p0_block_release": "不修就达不到可玩/公平/规格底线", "p1_core": "核心体验/规格违背但可带已知差异发布", "p2_edge": "边缘场景/手感", "p3_debt": "工程/文档/测试债"}},
+    "prio_G3": {"type": "choice", "instructions": "判定 `G3` noSelfDamage 让敌人弹全免疫(Boss战失威胁) 应属哪一级。", "criteria": {"p0_block_release": "破坏核心战斗公平/挑战，正式版前必须修", "p1_core": "核心平衡违背但可带已知差异发布", "p2_edge": "边缘平衡", "p3_debt": "工程/文档/测试债"}},
+    "prio_G4": {"type": "choice", "instructions": "判定 `G4` 配表两套真理(硬编码覆盖JSON/像素尺寸不一) 应属哪一级。注意项目红线'禁止两套真理，数值一律以配表为准'。", "criteria": {"p0_block_release": "违反项目硬红线必须立即修", "p1_core": "规格违背但当前数值巧合一致，整改有窗口", "p2_edge": "边缘", "p3_debt": "工程债"}},
+    "prio_G5": {"type": "choice", "instructions": "判定 `G5` skill-config.json 未加载+两技能无消费方 应属哪一级。", "criteria": {"p0_block_release": "破坏核心循环", "p1_core": "内容/规格缺口", "p2_edge": "边缘技能不影响主循环", "p3_debt": "工程债"}},
+    "prio_G6": {"type": "choice", "instructions": "判定 `G6` 焦糖道具永不掉落(5道具缺一) 应属哪一级。道具是 Roguelike 成长核心反馈。", "criteria": {"p0_block_release": "核心成长内容缺失到不可发布", "p1_core": "核心内容缺口需修", "p2_edge": "边缘", "p3_debt": "债"}},
+    "prio_G7": {"type": "choice", "instructions": "判定 `G7` 宝箱仅L1(每层0-1未实现) 应属哪一级。", "criteria": {"p0_block_release": "不可发布", "p1_core": "规格违背", "p2_edge": "边缘内容", "p3_debt": "债"}},
+    "prio_G8": {"type": "choice", "instructions": "判定 `G8` 同seed敌人移动与掉落不可复现(违反任务穷举红线明文的'完全一致'要求) 应属哪一级。", "criteria": {"p0_block_release": "直接违反验收红线明文，回归取证全部失真，必须修", "p1_core": "重要但不挡发布", "p2_edge": "边缘", "p3_debt": "债"}},
+    "prio_G9": {"type": "choice", "instructions": "判定 `G9` 技能面板期炸弹仍可爆 应属哪一级。", "criteria": {"p0_block_release": "不可发布", "p1_core": "公平/观感异常需修", "p2_edge": "边缘时机问题", "p3_debt": "债"}},
+    "prio_G10": {"type": "choice", "instructions": "判定 `G10` 双指/同向互斥/输入缓冲 手感缺口 应属哪一级(真机已反馈'移不动或太快'部分可能同源)。", "criteria": {"p0_block_release": "核心手感仍不可玩", "p1_core": "手感核心需修", "p2_edge": "边缘手感", "p3_debt": "债"}},
+    "prio_G11": {"type": "choice", "instructions": "判定 `G11` 无暂停功能(小游戏短会话) 应属哪一级。", "criteria": {"p0_block_release": "不可发布", "p1_core": "体验缺口", "p2_edge": "边缘", "p3_debt": "债/范围外"}},
+    "prio_G12": {"type": "choice", "instructions": "判定 `G12` 满级拾取无提示+购买API层缺独立封顶 应属哪一级。", "criteria": {"p0_block_release": "不可发布", "p1_core": "需修", "p2_edge": "边缘", "p3_debt": "债"}},
+    "prio_G13": {"type": "choice", "instructions": "判定 `G13` 组合语义测试债+配表一致性无门禁 应属哪一级。", "criteria": {"p0_block_release": "不可发布", "p1_core": "需修", "p2_edge": "边缘", "p3_debt": "测试/工程债"}},
+    "prio_G14": {"type": "choice", "instructions": "判定 `G14` 真机复验+人类试玩缺口 应属哪一级。", "criteria": {"p0_block_release": "发布红线未过", "p1_core": "重要", "p2_edge": "边缘", "p3_debt": "债"}},
+    "prio_G15": {"type": "choice", "instructions": "判定 `G15` 正式美术/音频量产(占位可玩) 应属哪一级。", "criteria": {"p0_block_release": "不可发布", "p1_core": "品质线", "p2_edge": "边缘", "p3_debt": "已登记延期"}},
+    "fix_order": {"type": "choice", "instructions": "在成本近似从低到高、且发布门禁(人类/真机验证)必须最后收口的约束下，选出 v1.0 冲刺阶段最优修复批次顺序。批次甲=G8(seed复现)+G2(敌人弹冷却/幽灵标记)+G6(焦糖掉落)+G3(noSelfDamage owner)；批次乙=G1苦味弹实体化+G4配表统一+G5技能表加载+G7宝箱规则；批次丙=G9~G13 手感/暂停/提示/测试债。", "criteria": {"a_then_b_then_c": "先低成本修公平/复现硬伤，再补规格内容，长尾债最后", "b_then_a_then_c": "先攻规格违背大头", "a_then_c_then_b": "先小修再手感，内容规格最后", "c_first": "先清测试债再修行为"}},
+    "blocker_for_release": {"type": "noul", "instructions": "综合 `items`：判定'当前存在至少一项 p0 级缺口，使项目此刻不得宣称 v1.0 正式版发布就绪'是否为真。", "criteria": {"yes": "有阻塞级缺口未闭合", "no": "全部缺口可降级为已知差异"}}
+  }
+}

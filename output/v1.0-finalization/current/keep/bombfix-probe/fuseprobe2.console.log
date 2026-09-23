@@ -1,0 +1,23 @@
+[error] Failed to load resource: net::ERR_FAILED
+[console.timeEnd] Init Base: 4.64306640625 ms
+[console.timeEnd] Init Infrastructure: 7.98388671875 ms
+[console.timeEnd] Init SubSystem: 25.97900390625 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 23.4560546875 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 17.81884765625 ms
+[console.timeEnd] InitScene: 0.387939453125 ms
+[console.timeEnd] AttachPersist: 0.006103515625 ms
+[console.timeEnd] AutoRelease: 0.183837890625 ms
+[console.timeEnd] Destroy: 0.234130859375 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 9.97705078125 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [Director] build_stats range=5 dmg=1 bombs=4 fuse=2 hp=10
+[console.log] [GameScene] layer loaded seed=7:L0:4197177624 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [Director] run_start id=run_1790129335713_539897 seed=7 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[eval] startRun="true"
+[http 404] http://127.0.0.1:8796/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[eval] placeProbe="{\"r1\":{\"success\":true,\"reason\":null,\"cd\":0},\"bomb\":{\"id\":1,\"fuse0\":2},\"fuse1\":0.9996000000238425,\"fuse2\":0.0016000000238423628,\"stillAlive\":false,\"cells\":\"\"}"

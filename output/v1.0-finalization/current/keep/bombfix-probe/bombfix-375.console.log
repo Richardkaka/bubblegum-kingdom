@@ -1,0 +1,28 @@
+[error] Failed to load resource: net::ERR_FAILED
+[console.timeEnd] Init Base: 6.18798828125 ms
+[console.timeEnd] Init Infrastructure: 9.269775390625 ms
+[console.timeEnd] Init SubSystem: 24.177001953125 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 24.4169921875 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 18.19482421875 ms
+[console.timeEnd] InitScene: 0.19287109375 ms
+[console.timeEnd] AttachPersist: 0.003173828125 ms
+[console.timeEnd] AutoRelease: 0.095947265625 ms
+[console.timeEnd] Destroy: 0.1240234375 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 8.7861328125 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[eval] smBefore="MENU"
+[console.log] [Director] build_stats range=5 dmg=1 bombs=4 fuse=2 hp=10
+[console.log] [GameScene] layer loaded seed=7:L0:4197177624 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [Director] run_start id=run_1790129447978_668866 seed=7 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[eval] startRun="true"
+[console.log] [GameScene] e2eBombAt 1,1
+[http 404] http://127.0.0.1:8796/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.log] [GameScene] e2eBombAt 3,2
+[eval] bombFixProbe="{\"fuseMs\":2000,\"cs\":102,\"player\":[3,9],\"A\":[1,1],\"B\":[3,2],\"resA\":{\"label\":\"A\",\"placed\":true,\"boomT\":2020,\"nCells\":3,\"center\":\"1,1\",\"crossOk\":true,\"flames\":[{\"k\":\"1_1\",\"dx\":0,\"dy\":0},{\"k\":\"1_2\",\"dx\":0,\"dy\":0},{\"k\":\"2_1\",\"dx\":0,\"dy\":0}],\"aligned\":true,\"liveOthers\":[]},\"resB\":{\"label\":\"B\",\"placed\":true,\"boomT\":2020,\"nCells\":8,\"center\":\"3,2\",\"crossOk\":true,\"flames\":[{\"k\":\"3_2\",\"dx\":0,\"dy\":0},{\"k\":\"3_1\",\"dx\":0,\"dy\":0},{\"k\":\"3_3\",\"dx\":0,\"dy\":0},{\"k\":\"3_4\",\"dx\":0,\"dy\":0},{\"k\":\"3_5\",\"dx\":0,\"dy\":0},{\"k\":\"3_6\",\"dx\":0,\"dy\":0},{\"k\":\"4_2\",\"dx\":0,\"dy\":0},{\"k\":\"5_2\",\"dx\":0,\"dy\":0}],\"aligned\":true,\"liveOthers\":[]},\"pass\":true}"
+[shot] output/v1.0-finalization/current/bombfix-375-01-after-bombfix.png
+[eval] smAfter="BATTLE"
