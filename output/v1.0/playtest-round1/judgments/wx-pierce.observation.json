@@ -2,7 +2,7 @@
   "session": {
     "device": "390x844",
     "seed": "n/a-wechat",
-    "build_commit": "8c024db",
+    "build_commit": "f447acb",
     "build": "simulator",
     "mode": "pierce",
     "id": "wx-pierce"

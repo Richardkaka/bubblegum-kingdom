@@ -2,7 +2,7 @@
   "session": {
     "device": "375x667",
     "seed": "pt-re375-basic",
-    "build_commit": "d290ed8",
+    "build_commit": "1645dda",
     "build": "web",
     "mode": "basic",
     "id": "re375-basic"

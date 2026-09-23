@@ -39,7 +39,7 @@ exit code = 非 0
 ## 三、修复后验证（同一门禁命令，before/after 对比）
 
 时间：2026-09-22（本轮）
-HEAD：`cdffe74c2987bece12e824e03cd1c3fa7fdde553`（R-06 改动尚未提交，验证在此基线上进行）
+HEAD：`172ecab2f9a515990dba55d73cc43e7b2bf93b52`（R-06 改动尚未提交，验证在此基线上进行）
 Node：v22.23.1 / TypeScript：5.9.3
 
 ```

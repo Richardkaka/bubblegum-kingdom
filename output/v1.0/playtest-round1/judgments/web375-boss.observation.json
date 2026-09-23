@@ -2,7 +2,7 @@
   "session": {
     "device": "375x667",
     "seed": "pt-web375-boss",
-    "build_commit": "8c024db",
+    "build_commit": "f447acb",
     "build": "web",
     "mode": "boss",
     "id": "web375-boss"

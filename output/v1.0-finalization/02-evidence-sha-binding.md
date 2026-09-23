@@ -7,10 +7,10 @@
 
 | 证据 | 路径 | 游戏代码依据 | runner 代码依据 | 该代码状态门禁 |
 |---|---|---|---|---|
-| 375×667 六层通关（层0-5 + 结算截图 + console/stderr） | `output/v1.0-finalization/current/keep/six-375-victory/` | `7819af4`（BUG-006~009 四 P0 修复后首次入库） | `fcec269`/`6326745` 工作树（提交于 `2c7e1fc` 前） | `npx tsc --noEmit` 0 错；`npx jest --silent` 7 套件/148 用例全过（HEAD `2c7e1fc` 复跑） |
-| 430×932 六层通关（同上 9 件） | `output/v1.0-finalization/current/keep/six-430-victory/` | 同上 | `2c7e1fc`（驻留敌人建模安全闸） | 同上 |
+| 375×667 六层通关（层0-5 + 结算截图 + console/stderr） | `output/v1.0-finalization/current/keep/six-375-victory/` | `48db7a3`（BUG-006~009 四 P0 修复后首次入库） | `d5e0050`/`35b3e72` 工作树（提交于 `c0212c1` 前） | `npx tsc --noEmit` 0 错；`npx jest --silent` 7 套件/148 用例全过（HEAD `c0212c1` 复跑） |
+| 430×932 六层通关（同上 9 件） | `output/v1.0-finalization/current/keep/six-430-victory/` | 同上 | `c0212c1`（驻留敌人建模安全闸） | 同上 |
 
-**关键事实**：`git diff 7819af4..HEAD -- assets/` 为空——`3224d74`/`fcec269`/`6326745`/`2c7e1fc` 只改取证 runner、证据文件与文档，**运行时游戏源码自 `7819af4` 起未再变动**。因此两份通关证据对上述所有 SHA 均有效。
+**关键事实**：`git diff 48db7a3..HEAD -- assets/` 为空——`bcb9982`/`d5e0050`/`35b3e72`/`c0212c1` 只改取证 runner、证据文件与文档，**运行时游戏源码自 `48db7a3` 起未再变动**。因此两份通关证据对上述所有 SHA 均有效。
 
 ## 二、构建门禁证据
 
@@ -25,7 +25,7 @@
 
 | 证据 | 路径 | 代码依据 |
 |---|---|---|
-| D16 竖屏 7×12 防回归用例 | `__tests__/system/v1-core-systems.test.ts` | 随 `177f7c2` 入库；jest 全过 |
+| D16 竖屏 7×12 防回归用例 | `__tests__/system/v1-core-systems.test.ts` | 随 `e150795` 入库；jest 全过 |
 | 七类审计结论 | `output/v1.0-finalization/01-current-truth-matrix.md` | 逐 R 项状态以本表 + 交接文档为准 |
 | 微信模拟器验证 | `dev-docs/10-问题知识库.md` TOOL-001/002 条目所载脚本 `scripts/ui-check-cdp.mjs` | 模拟器截图/日志为本 worktree 产物（BUG-003 端口核对通过） |
 
@@ -37,16 +37,16 @@
 
 ## 五、最终 SHA 回填（2026-09-23）
 
-- **候选发布 SHA**：`da076603ba68bb187efc03e0ae3b3ed12c7e5806`（含全部运行时代码与取证设施；运行时游戏源码状态 = `7819af4f4e81ef2557f956c2fbac1eb210397909`，此后 `assets/` 零变更）
-- 证据跑代码依据：runner `2c7e1fc9838a5fe973b11d1760e0ba0ede9e8705`
-- 三项复跑（2026-09-23，于 `da07660`）：`npx tsc --noEmit` **exit 0** · `npx jest --silent` **7 suites / 148 tests 全绿** · `scripts/sensitive-scan.sh` **exit 0**
+- **候选发布 SHA**：`4d5d27e19a116c3c207271b5e638ea40a8adf2af`（含全部运行时代码与取证设施；运行时游戏源码状态 = `48db7a3b6cbcce0a7e753012a9a508eaefe4bc8a`，此后 `assets/` 零变更）
+- 证据跑代码依据：runner `c0212c1f6259e25bc2a59784503fcce526483d9c`
+- 三项复跑（2026-09-23，于 `4d5d27e`）：`npx tsc --noEmit` **exit 0** · `npx jest --silent` **7 suites / 148 tests 全绿** · `scripts/sensitive-scan.sh` **exit 0**
 - T5 文档同步提交为纯文档变更，不触碰 `assets/**`，按规则 1 不使证据作废。
 
 ## 六、真机三缺陷修复轮（2026-09-23 · BUG-010~012）
 
-- **修复 SHA**：`ae6d1812fe5f3f7ef46f6b1a48d3adf24448b5ba`（`fix(gameplay): 真机三缺陷 BUG-010~012`）。
-  按规则 1，第五节 `da07660` 时代的全部运行证据作废，以下为本 SHA 后复跑证据。
-- **复跑证据（均绑 `ae6d181` 工作树）**：
+- **修复 SHA**：`10ae8ae0f0f324b65b2c6212ab376ada0db6a537`（`fix(gameplay): 真机三缺陷 BUG-010~012`）。
+  按规则 1，第五节 `4d5d27e` 时代的全部运行证据作废，以下为本 SHA 后复跑证据。
+- **复跑证据（均绑 `10ae8ae` 工作树）**：
   | 证据 | 路径 | 结果 |
   |---|---|---|
   | 门禁复跑 | tsc exit 0；jest **7 suites / 150 tests**（+2 条 BUG-011 回归正/反例）；`scripts/sensitive-scan.sh` exit 0 | ✅ |
@@ -59,9 +59,9 @@
 
 ## 七、P0 批次甲修复轮（2026-09-23 · G2/G2b/G3/G6/G8 → BUG-013~016）
 
-- **修复 SHA**：`ba8fa40`（`fix(gameplay): P0批次甲 G2/G3/G6/G8`，含 owner 语义 4 条回归用例）。
-  按规则 1，第六节 `ae6d181` 时代的全部运行证据作废，以下为本 SHA 后复跑证据。
-- **复跑证据（均绑 `ba8fa40` 工作树）**：
+- **修复 SHA**：`dc256c6`（`fix(gameplay): P0批次甲 G2/G3/G6/G8`，含 owner 语义 4 条回归用例）。
+  按规则 1，第六节 `10ae8ae` 时代的全部运行证据作废，以下为本 SHA 后复跑证据。
+- **复跑证据（均绑 `dc256c6` 工作树）**：
   | 证据 | 路径 | 结果 |
   |---|---|---|
   | 门禁复跑 | tsc exit 0；jest **7 suites / 154 tests**（+4 条 owner/RNG 回归）；`scripts/sensitive-scan.sh` exit 0 | ✅ |
@@ -74,14 +74,14 @@
   | Jev 归因留痕 | `output/v1.0-finalization/jev-batchA-stalltriage.*.json`：随机 seed 首跑 guard 耗尽主因判 `B_bot_conservatism`（conf 1.0），非游戏难度回归 | 留痕 |
   | 归因素材（**非放行证据**） | `current/keep/batchA-randomseed-fail/`：随机 seed 双尺寸首跑失败日志+截图，仅供归因分析 | — |
 - **定标结论**：`ENEMY_MAX_BOMBS=3` 经固定 seed A/B 双尺寸通关验证保留，未回退（见 BUG-013 定标依据）。
-- **微信模拟器验证（2026-09-23 追加，绑 `ba8fa40` 构建产物）**：`current/keep/wechat-sim-batchA/`（7 张截图闭环：菜单→战斗→放弹引信→爆炸击杀+自伤阵亡→结算→局外成长(13→16 币)→回菜单；console 已脱敏）。error grep 仅 1 条启动期 `jsbridge not ready` 瞬时噪音，无游戏侧报错；预览包 2.01MB < 4MB。
+- **微信模拟器验证（2026-09-23 追加，绑 `dc256c6` 构建产物）**：`current/keep/wechat-sim-batchA/`（7 张截图闭环：菜单→战斗→放弹引信→爆炸击杀+自伤阵亡→结算→局外成长(13→16 币)→回菜单；console 已脱敏）。error grep 仅 1 条启动期 `jsbridge not ready` 瞬时噪音，无游戏侧报错；预览包 2.01MB < 4MB。
 - **仍缺**：真机扫码复验（BUG-010~012 遗留 + 批次甲行为）——预览已 `auto_preview` 推送到用户微信，待手机实测回贴。
 
 ## 八、P1 批次乙修复轮（2026-09-23 · G1/G4/G5/G7 → BUG-017~021）
 
-- **修复 SHA**：`6e8761ca5af0f8c4482994c1b2f7a6f299ef182c`（`fix(gameplay): P1批次乙 G1/G4/G5/G7`，含 ProjectileSystem 10 测 + 配置/技能/转译闸 19 测）。
-  按规则 1，第七节 `ba8fa40` 时代的全部运行证据作废，以下为本 SHA 后复跑证据。
-- **复跑证据（均绑 `6e8761c` 工作树）**：
+- **修复 SHA**：`5830150e20e65233336a7bebcefaa8b9e2f3cad9`（`fix(gameplay): P1批次乙 G1/G4/G5/G7`，含 ProjectileSystem 10 测 + 配置/技能/转译闸 19 测）。
+  按规则 1，第七节 `dc256c6` 时代的全部运行证据作废，以下为本 SHA 后复跑证据。
+- **复跑证据（均绑 `5830150` 工作树）**：
   | 证据 | 路径 | 结果 |
   |---|---|---|
   | 门禁复跑 | tsc exit 0；jest **9 suites / 174 tests**（+29：弹体 10、G4/G5 一致性闸与行为 9+8、转译源码闸 1、既有更新）；`scripts/sensitive-scan.sh` exit 0 | ✅ |
@@ -98,8 +98,8 @@
 
 ## 九、P1/P2 批次丙修复轮（2026-09-23 · G9/G10/G12/G13 → BUG-022~024；收口期新增 BUG-025）
 
-- **修复 SHA**：`0f6fbf8f567cb078e206fcefea6e3cef0693cc9f`（`fix(gameplay): 批次丙 G9/G10/G12/G13`）。按规则 1，第八节 `6e8761c` 时代运行证据作废，以下为本 SHA 后复跑证据。
-- **复跑证据（均绑 `0f6fbf8` 工作树）**：
+- **修复 SHA**：`2a27077c063a61f42db5c04cc551861d47f292ea`（`fix(gameplay): 批次丙 G9/G10/G12/G13`）。按规则 1，第八节 `5830150` 时代运行证据作废，以下为本 SHA 后复跑证据。
+- **复跑证据（均绑 `2a27077` 工作树）**：
   | 证据 | 路径 | 结果 |
   |---|---|---|
   | 门禁复跑 | tsc exit 0；jest **11 suites / 191 tests**（+17：G13 组合语义 + G12 满级三态 + G10 主指跟踪）；`scripts/sensitive-scan.sh` exit 0 | ✅ |
@@ -118,8 +118,8 @@
 
 ## 十、批次丁修复轮（2026-09-23 · G14 持续按拖动手感 → BUG-026）+ 三轮评审收口
 
-- **修复 SHA**：`9bc3fd86e8151bacd597a9789742a11ba048e26a`（`fix(gameplay): 批次丁 G14 方向改时间窗速度式`，含 swipe-window 9 测 + CDP drag 探针 + 输入源码闸改写）。按规则 1，第九节 `0f6fbf8` 时代运行证据作废，以下为本 SHA 后复跑证据。
-- **复跑证据（均绑 `9bc3fd8` 工作树）**：
+- **修复 SHA**：`2540b8479565af9ed89eff48b762019e8d043c01`（`fix(gameplay): 批次丁 G14 方向改时间窗速度式`，含 swipe-window 9 测 + CDP drag 探针 + 输入源码闸改写）。按规则 1，第九节 `2a27077` 时代运行证据作废，以下为本 SHA 后复跑证据。
+- **复跑证据（均绑 `2540b84` 工作树）**：
   | 证据 | 路径 | 结果 |
   |---|---|---|
   | 门禁复跑 | tsc exit 0；jest **12 suites / 201 tests**（+9 batchD 滑窗单测、+1 现行文档 7×7 扫描闸；后者随本收口提交入库）；`scripts/sensitive-scan.sh` exit 0 | ✅ |

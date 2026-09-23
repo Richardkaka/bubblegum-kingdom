@@ -2,7 +2,7 @@
 
 日期：2026-09-22  
 分支：`codex/v1.0-finalization`  
-基线：`86817b577dff93533c073af189d3658f23e66424`
+基线：`0b6474bff152e025c0018b8b48b0c81117d7deab`
 
 ## 已完成并有当前证据的整改
 
@@ -47,11 +47,11 @@ Jev 用于当前 UI 风险分类、测试缺口排序和证据隔离判断；真
 |---|---|---|
 | 六层真实输入通关 | **双尺寸 victory=true** | `current/keep/six-375-victory/`（238 金币，终局 HP 11/11）、`current/keep/six-430-victory/`（193 金币，终局 HP 2）；各含 layer0-5 截图 + 结算截图 + console/stderr |
 | 输入真实性 | `Input.dispatchTouchEvent` 真实触摸（含两段式 tap，TOOL-001）；技能/结算/商店/重开全部真实点击 | console `[real]` 决策日志逐条可查 |
-| BUG-006~009 | 四个 P0 真实输入缺陷修复 | `7819af4`；回归并入 jest（7 suites / 148 全绿） |
+| BUG-006~009 | 四个 P0 真实输入缺陷修复 | `48db7a3`；回归并入 jest（7 suites / 148 全绿） |
 | 取证基础设施 | TOOL-001 模拟器瞬时 tap、TOOL-002 rAF 节流冻结均已登记并修复 | `dev-docs/10-问题知识库.md`；`scripts/ui-check-cdp.mjs` |
 | 微信模拟器 | 正式构建主包 1924KB < 4MB；模拟器真实操作到战斗/技能页 | `current/wechat/wx-01~07.jpg` |
-| R-09 | 证据↔SHA 绑定台账 + 重跑触发线；`assets/` 自 `7819af4` 零变更 | `output/v1.0-finalization/02-evidence-sha-binding.md` |
-| R-11 | 入库范围明文 appid 清零；构建后自动脱敏；`sensitive-scan.sh` 门禁 exit 0 | `da07660` |
+| R-09 | 证据↔SHA 绑定台账 + 重跑触发线；`assets/` 自 `48db7a3` 零变更 | `output/v1.0-finalization/02-evidence-sha-binding.md` |
+| R-11 | 入库范围明文 appid 清零；构建后自动脱敏；`sensitive-scan.sh` 门禁 exit 0 | `4d5d27e` |
 
 ## 仍未宣称完成
 

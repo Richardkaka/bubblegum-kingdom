@@ -1,9 +1,9 @@
 # Phase 0 理解对齐 — 泡泡糖王国 v1.0 整改（qoder 分支）
 
-- 分支：`qoder/v1.0-rectify-20260921`（从 main `cdffe74` 新建 worktree）
+- 分支：`qoder/v1.0-rectify-20260921`（从 main `172ecab` 新建 worktree）
 - worktree：`/Users/momo/Documents/projects/bubblegum-kingdom-worktrees/qoder-v1.0-rectify-20260921`
 - 任务来源日志：《泡泡糖王国整改日志-2026-09-21》（本机交接材料，不随仓库分发）
-- 日志冻结基线：`7d530ae`；当前 HEAD：`cdffe74`（已含 2 个后续提交）
+- 日志冻结基线：`dc13af1`；当前 HEAD：`172ecab`（已含 2 个后续提交）
 
 ## 1. 任务指令（要点）
 > 从 main 新建 worktree 和分支（qoder/ 开头命名），按《泡泡糖王国整改日志-2026-09-21》开始任务；使用 typesafe ai skill 全程协助高效工作。
@@ -13,15 +13,15 @@
 ## 2. 一句话目标
 把当前 Cocos Creator 3.8.8 工程推进为"真实可运行、可复验"的 v1.0 候选版，逐项落实 R-01～R-12 与微信真机 4MB 超限问题，最终形成与单一 SHA 绑定的干净交付包。
 
-## 3. 已有事实（附来源，均基于当前 HEAD cdffe74 实跑/实读）
+## 3. 已有事实（附来源，均基于当前 HEAD 172ecab 实跑/实读）
 - F1 工作树干净，无未提交改动。R-12 要求的"开工先审阅差异"已满足（`git status` 干净）。来源：git status。
-- F2 日志基线 7d530ae 之后，main 已合入 `ceead21 fix(ui): FlowUI 每次重绘抬到 Canvas 顶层` 与证据文档更新 → R-01 的 UI 层级修复代码**已在当前 HEAD**。来源：git diff --stat 7d530ae..cdffe74。
+- F2 日志基线 dc13af1 之后，main 已合入 `7b6abd8 fix(ui): FlowUI 每次重绘抬到 Canvas 顶层` 与证据文档更新 → R-01 的 UI 层级修复代码**已在当前 HEAD**。来源：git diff --stat dc13af1..172ecab。
 - F3 `tsconfig.json` 仍 `extends "./temp/tsconfig.cocos.json"` → **R-06 未修**（全新检出无 temp 时 `npm run tsc` 必失败）。来源：读 tsconfig.json。
 - F4 `package.json.creator.dependencies` 仍声明 `localization-editor 1.0.4` → **R-07 未修**。来源：读 package.json。
 - F5 `GameDirector.ts`/`AudioManager.ts` 引用 `NullAudioPlayer`；`find` 全仓无任何 mp3/wav/ogg/m4a → **R-05 未修**（无真实音频、无素材文件）。来源：Grep + find。
 - F6 微信具体平台标识（appid 明文）经 `grep -l "wx[0-9a-f]\{16\}"` 实测命中 5 处：`build-config.json`（工程配置的既有合法位置）、`output/v1.0/builds-archive/20260921/cocos-wechat-build.log`（已入库旧构建日志）、`dev-docs/plan/工作交接文档.md`、`dev-docs/proposal/微信小游戏信息.md`、`__tests__/e2e/verification/v0.1-验证报告.md` → **R-11 标识传播风险属实**；整改日志原文里的 openid 在仓库内未命中（不存在该泄漏）。本报告不复现标识值。（本条初稿曾误写为 `settings/build-config.json`——该路径不存在，已按实测更正。）来源：Grep。
 - F7 存在 138 项单测（5 套件）与 `output/v1.0/` 双尺寸截图/web+wechat 构建日志/`dev-docs/v1.0/08 范围追踪矩阵`；矩阵自述 S18 双尺寸、S21 Web 构建、S22 微信 多为"未执行/待浏览器"，即**文档声称与运行证据尚未对齐**（R-09/R-10 核心）。来源：范围追踪矩阵、e2e-evidence 目录。
-- F8 并行分支：`mimo/v1.0-fix-20260921`（同 HEAD cdffe74）、`codex/v1.0-acceptance-fixes`（基线 7d530ae）也在做同一批 v1.0 修复。来源：git worktree list。
+- F8 并行分支：`mimo/v1.0-fix-20260921`（同 HEAD 172ecab）、`codex/v1.0-acceptance-fixes`（基线 dc13af1）也在做同一批 v1.0 修复。来源：git worktree list。
 - F9 项目已把 typesafe-ai 用于进度/证据判定（`output/v1.0/playtest-round1/judgments/*.typesafe.json`、commit 信息含 typesafe）。来源：diff 文件清单。
 
 ## 4. 假设清单（每条含验证方法，实现前须结清）

@@ -1,6 +1,6 @@
 # TypeSafe 深度可玩性实测聚合
 
-commit=8c024db sessions=15
+commit=f447acb sessions=15
 
 加权：{'手感': 1.995, '技能': 0.332, '难度': 1.653, '留存': 1.742}
 

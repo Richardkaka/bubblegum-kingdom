@@ -2,7 +2,7 @@
   "session": {
     "device": "375x667",
     "seed": "pt-cells375-base",
-    "build_commit": "5ad8fd3",
+    "build_commit": "334d3a9",
     "build": "web",
     "mode": "basic",
     "id": "cells375-base"

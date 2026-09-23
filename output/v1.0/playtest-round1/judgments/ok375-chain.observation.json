@@ -2,7 +2,7 @@
   "session": {
     "device": "375x667",
     "seed": "pt-ok375-chain",
-    "build_commit": "14d6628",
+    "build_commit": "700ad07",
     "build": "web",
     "mode": "chain",
     "id": "ok375-chain"

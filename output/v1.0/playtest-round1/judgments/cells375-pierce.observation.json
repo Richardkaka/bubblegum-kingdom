@@ -2,7 +2,7 @@
   "session": {
     "device": "375x667",
     "seed": "pt-cells375-pierce",
-    "build_commit": "5ad8fd3",
+    "build_commit": "334d3a9",
     "build": "web",
     "mode": "pierce",
     "id": "cells375-pierce"

@@ -2,7 +2,7 @@
 
 > 日期：2026-09-22
 > 分支：`codex/v1.0-finalization`
-> 基线：`86817b577dff93533c073af189d3658f23e66424`
+> 基线：`0b6474bff152e025c0018b8b48b0c81117d7deab`
 > 工作流：重量级（产品、玩法、Cocos 工程、Web/微信构建、测试、证据和交付文档跨模块）
 
 ## 1. 决策人要求（项目化转述）
@@ -19,7 +19,7 @@
 
 | ID | 事实 | 来源 |
 |---|---|---|
-| F1 | 当前开发基线为 `86817b5`，已从其新建 `codex/v1.0-finalization`；建分支前主工作树干净。 | `git status`、`git log`、决策人确认 |
+| F1 | 当前开发基线为 `0b6474b`，已从其新建 `codex/v1.0-finalization`；建分支前主工作树干净。 | `git status`、`git log`、决策人确认 |
 | F2 | 当前基线领先 `main` 5 个提交；`main` 已包含 qoder 的类型检查和构建门禁整改，当前基线另含 UI 适配与微信包体优化提交。 | Git 提交图与分支关系 |
 | F3 | 仓库仍有多个旧工作树：旧 mimo 工作树含脏生成物，qoder 工作树含未提交证据，旧 codex 工作树含未提交实验改动。本任务不得覆盖、清理或整体合并它们。 | `git worktree list`、各工作树 `git status` |
 | F4 | 原根目录 Phase 0、分析路线、任务卡仍描述 8 月 v0.2 网格任务，与当前状态文件的 v1.0 整改任务不一致；这是项目管理状态漂移。 | 原 `output/00-phase0-understanding.md`、`01a-analysis-route.md`、`01b-task-card.md` |

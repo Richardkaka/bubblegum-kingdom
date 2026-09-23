@@ -2,7 +2,7 @@
   "session": {
     "device": "430x932",
     "seed": "pt-web430-pierce",
-    "build_commit": "8c024db",
+    "build_commit": "f447acb",
     "build": "web",
     "mode": "pierce",
     "id": "web430-pierce"

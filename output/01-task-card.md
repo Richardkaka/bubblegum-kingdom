@@ -3,7 +3,7 @@
 > 任务编号：BGK-V1-FINALIZATION
 > 日期：2026-09-22
 > 当前分支：`codex/v1.0-finalization`
-> 基线：`86817b577dff93533c073af189d3658f23e66424`
+> 基线：`0b6474bff152e025c0018b8b48b0c81117d7deab`
 > 工作流：重量级
 > 分析路线：R-B → R-D → R-A；R-C 按需辅助；R-E 仅在结构性根因成立时局部启用
 

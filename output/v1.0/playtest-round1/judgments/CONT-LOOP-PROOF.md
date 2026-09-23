@@ -15,7 +15,7 @@ typesafe：settle_then_meta 0.51 / restart_stats 0.41（偏严）；**数字链�
 微信完整验收仍缺 → **暂不能进入微信最终验证**。
 
 
-## 430 宽度闭环（06bd7a4）
+## 430 宽度闭环（af7ab27）
 
 - SETTLEMENT coins=130 → 点击 → **META_SHOP**
 - buy maxBombLevel: coins **130→50**, meta.maxBombLevel=1, rangeLevel=1
@@ -40,7 +40,7 @@ confirmSettle → META_SHOP
 分支纪律：日更枝开发，未在 main 上继续堆开发提交。
 
 
-## 微信成长重开（日更枝 f2a465f / 8d7eae5）
+## 微信成长重开（日更枝 f6145a7 / 86134ac）
 
 ```
 click buy_hpLevel → coins 30→0

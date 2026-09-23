@@ -2,7 +2,7 @@
   "session": {
     "device": "430x932",
     "seed": "pt-web430-basic",
-    "build_commit": "8c024db",
+    "build_commit": "f447acb",
     "build": "web",
     "mode": "basic",
     "id": "web430-basic"

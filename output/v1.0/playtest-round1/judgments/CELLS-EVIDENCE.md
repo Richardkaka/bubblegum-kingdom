@@ -11,7 +11,7 @@ typesafe：cells_collected 0.31（仅基础局有）；skill_widens **0.83**（r
 结论：**技能改 range 有数字**；穿墙局的爆炸格子需冷却结束后再 e2eBombAt，下轮补。
 
 
-## 复测补录（cdb7e0d 后）
+## 复测补录（506ac4d 后）
 
 | 条件 | cells | 含义 |
 |------|-------|------|

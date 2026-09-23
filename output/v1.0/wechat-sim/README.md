@@ -15,7 +15,7 @@ console：`run_start`（safeArea top=47 bottom=34）、`layer loaded … enemies
 见 20-refresh.jpg ~ 26-meta-or-next.jpg；console 以 Director/GameScene grep 为准。
 
 
-## 40-45 微信闭环日志（bf2b606）
+## 40-45 微信闭环日志（ad60792）
 
 - skill_pick=cooldown；build_stats
 - player_died settle coins=20
