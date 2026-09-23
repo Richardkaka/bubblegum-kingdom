@@ -18,6 +18,29 @@ import { BombConfig } from '../core/BombSystem';
 import { resolveRunConfigs } from '../system/MetaProgression';
 import { FlowUI, SkillChoiceView, SettleView, MetaOfferView } from '../ui/FlowUI';
 
+// G4 回退默认值：与 assets/resources/config/player-config.json / bomb-config.json 保持一致
+// （jest 一致性闸 v1-config-single-source 锁死，防两处漂移）
+export const DEFAULT_PLAYER_BASE: PlayerConfig = {
+  baseHp: 3,
+  moveSpeed: 4,
+  invincibleDuration: 1,
+  startCol: 3,
+  startRow: 9,
+  cellPixelSize: 102,
+  maxBombs: 1,
+  bombRange: 2,
+  bombDamage: 1,
+  bombCooldown: 0.3,
+};
+export const DEFAULT_BOMB_BASE: BombConfig = {
+  fuseTime: 2,
+  baseRange: 2,
+  baseDamage: 1,
+  maxBombs: 1,
+  placeCooldown: 0.3,
+  chainDelay: 0.1,
+};
+
 const DEFAULT_LEVEL_CONFIG: LevelConfigFile = {
   startCol: 3,
   startRow: 4,
@@ -66,6 +89,8 @@ export interface DirectorHost {
   applySkillEffects?(fx: import('./SkillSystem').SkillEffects): void;
   /** 可选：按层更新掉落概率（economy.dropRateByLayer） */
   setDropTable?(drop: { none: number; item: number; coin: number }): void;
+  /** G4 可选：host 从 resources/config/*.json 加载的基础配置（单一真理源） */
+  getBaseConfigs?(): { player: PlayerConfig; bomb: BombConfig } | null;
 }
 
 export class GameDirector {
@@ -164,6 +189,28 @@ export class GameDirector {
     this.showMenu();
   }
 
+  /** G4 单一真理源：优先 host 的 resources/config JSON 加载值；startCol/Row 恒随关卡配置 */
+  private _baseRunConfigs(): { player: PlayerConfig; bomb: BombConfig } {
+    const hostBase = this._host.getBaseConfigs?.() ?? null;
+    const p = hostBase?.player;
+    const b = hostBase?.bomb;
+    return {
+      player: {
+        baseHp: p?.baseHp ?? DEFAULT_PLAYER_BASE.baseHp,
+        moveSpeed: p?.moveSpeed ?? DEFAULT_PLAYER_BASE.moveSpeed,
+        invincibleDuration: p?.invincibleDuration ?? DEFAULT_PLAYER_BASE.invincibleDuration,
+        startCol: this._levelConfig.startCol,
+        startRow: this._levelConfig.startRow,
+        cellPixelSize: p?.cellPixelSize ?? DEFAULT_PLAYER_BASE.cellPixelSize,
+        maxBombs: p?.maxBombs ?? DEFAULT_PLAYER_BASE.maxBombs,
+        bombRange: p?.bombRange ?? DEFAULT_PLAYER_BASE.bombRange,
+        bombDamage: p?.bombDamage ?? DEFAULT_PLAYER_BASE.bombDamage,
+        bombCooldown: p?.bombCooldown ?? DEFAULT_PLAYER_BASE.bombCooldown,
+      },
+      bomb: { ...DEFAULT_BOMB_BASE, ...(b ?? {}) },
+    };
+  }
+
   /** e2e：固定 seed 开局（?seed= 或显式传入） */
   startRunWithSeed(seed: number | string): boolean {
     return this._startRun(seed);
@@ -188,26 +235,7 @@ export class GameDirector {
     this._lastSettleApplied = false;
     const run = this.runController.run!;
     const skillFx = computeSkillEffects(run.skills);
-    const basePlayer: PlayerConfig = {
-      baseHp: 3,
-      moveSpeed: 4,
-      invincibleDuration: 1,
-      startCol: this._levelConfig.startCol,
-      startRow: this._levelConfig.startRow,
-      cellPixelSize: 88,
-      maxBombs: 1,
-      bombRange: 2,
-      bombDamage: 1,
-      bombCooldown: 0.3,
-    };
-    const baseBomb: BombConfig = {
-      fuseTime: 2,
-      baseRange: 2,
-      baseDamage: 1,
-      maxBombs: 1,
-      placeCooldown: 0.3,
-      chainDelay: 0.1,
-    };
+    const { player: basePlayer, bomb: baseBomb } = this._baseRunConfigs();
     const resolved = resolveRunConfigs(basePlayer, baseBomb, this._save.meta, skillFx, this._metaCfg);
     this._ui?.hide();
     void this.audio.play('bgm_battle', performance.now() / 1000);
@@ -363,7 +391,8 @@ export class GameDirector {
     if (!run) return;
     void this.audio.play('sfx_coin', performance.now() / 1000);
     if (itemId === 'coin') {
-      run.runCoins += 1;
+      // G5：coin_greed 消费点（金币掉落 +50%/级；结算处取整）
+      run.runCoins += 1 * computeSkillEffects(run.skills).coinDropMult;
       return;
     }
     const map: Record<string, string> = {
@@ -387,26 +416,7 @@ export class GameDirector {
     const run = this.runController.run;
     if (!run) return;
     const skillFx = computeSkillEffects(run.skills);
-    const basePlayer: PlayerConfig = {
-      baseHp: 3,
-      moveSpeed: 4,
-      invincibleDuration: 1,
-      startCol: this._levelConfig.startCol,
-      startRow: this._levelConfig.startRow,
-      cellPixelSize: 102,
-      maxBombs: 1,
-      bombRange: 2,
-      bombDamage: 1,
-      bombCooldown: 0.3,
-    };
-    const baseBomb: BombConfig = {
-      fuseTime: 2,
-      baseRange: 2,
-      baseDamage: 1,
-      maxBombs: 1,
-      placeCooldown: 0.3,
-      chainDelay: 0.1,
-    };
+    const { player: basePlayer, bomb: baseBomb } = this._baseRunConfigs();
     const resolved = resolveRunConfigs(basePlayer, baseBomb, this._save.meta, skillFx, this._metaCfg);
     this._host.onRunStarted(resolved.player, resolved.bomb);
     // 14号：技能效果快照交给爆炸系统

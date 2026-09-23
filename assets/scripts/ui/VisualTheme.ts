@@ -359,6 +359,18 @@ export function paintBomb(g: Graphics, fuseT: number): void {
   }
 }
 
+/** G1 苦味弹占位：深色小圆 + 飞行脉冲（t=脉冲相位，秒） */
+export function paintProjectile(g: Graphics, t: number): void {
+  const r = CELL * 0.14 * (1 + 0.18 * Math.sin(t * 12));
+  g.fillColor = new Color(70, 40, 60, 235);
+  g.circle(0, 0, r);
+  g.fill();
+  g.strokeColor = new Color(155, 89, 182, 200);
+  g.lineWidth = 2;
+  g.circle(0, 0, r * 1.45);
+  g.stroke();
+}
+
 export function paintBombButton(g: Graphics, pressed: boolean, cooling: boolean, hintPulse: number): void {
   const r = BOMB_BTN / 2;
   const fill = cooling ? C.bombBtnCool : pressed ? C.bombBtnDown : C.bombBtn;

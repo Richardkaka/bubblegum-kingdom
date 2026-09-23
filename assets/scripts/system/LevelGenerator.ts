@@ -149,15 +149,6 @@ export function generateLevel(
     grid.cells[row][col].type = CellType.BREAKABLE_WALL;
   }
 
-  // D-GAP-05：L1 必 1 宝箱
-  if (layerIndex === 0) {
-    const tSpots = emptySpots(grid, rng, avoid).filter((p) => p.row < startRow - 2);
-    if (tSpots[0]) {
-      const tc = grid.getCell(tSpots[0].col, tSpots[0].row);
-      if (tc) tc.type = CellType.TREASURE;
-    }
-  }
-
   const reach = reachableCells(grid, startCol, startRow);
   if (reach.size < 12) {
     repaired = true;
@@ -166,6 +157,26 @@ export function generateLevel(
       const [c, r] = key.split('_').map(Number);
       const cell = grid.getCell(c, r);
       if (cell && cell.type === CellType.BREAKABLE_WALL) cell.type = CellType.EMPTY;
+    }
+  }
+
+  // G7：宝箱每层 0-1（L1 必 1，其余 60%），只落 BFS 可达且偏上方的空格
+  // 注意：对 Set 用展开语法会被 Cocos 转译成 [].concat(Set)（不迭代），必须 forEach
+  const chestChance = layerIndex === 0 ? 1 : 0.6;
+  if (rng.chance(chestChance)) {
+    const tSpots: Array<{ col: number; row: number }> = [];
+    reach.forEach((k) => {
+      const [c, r] = k.split('_').map(Number);
+      if (avoid.has(`${c}_${r}`) || r > startRow - 3) return;
+      const cell = grid.getCell(c, r);
+      if (cell && cell.type === CellType.EMPTY) tSpots.push({ col: c, row: r });
+    });
+    const spot = tSpots.length ? rng.pick(tSpots) : null;
+    if (spot) {
+      const tc = grid.getCell(spot.col, spot.row);
+      if (tc) tc.type = CellType.TREASURE;
+    } else {
+      notes.push('chest_no_spot');
     }
   }
 

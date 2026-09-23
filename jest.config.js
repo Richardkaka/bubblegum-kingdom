@@ -5,7 +5,8 @@
  * - 测试目标: 核心算法 (GridSystem, PlayerController 纯函数)
  * - 排除策略: 不测 .ts 引擎组件 (cc.Component 子类),只测纯函数
  * - 跳过 cc.d.ts: 引擎 .d.ts 含绝对路径 import,ts-jest 跑不动 → 整个 assets/scripts/** 走 ts-jest
- *   但任何 `import ... from 'cc'` 在测试里都不应出现 (违反"逻辑与组件分离"原则)
+ *   测试禁止触碰真实引擎；确需导入依赖 cc 的编排模块时,走 __mocks__/cc.d.ts 类型桩
+ *   + __mocks__/cc.js 运行时桩 (jest.mock('cc', {virtual:true}),只保证可编译,不模拟行为)
  */
 
 module.exports = {
@@ -26,7 +27,11 @@ module.exports = {
         strict: true,
         esModuleInterop: true,
         skipLibCheck: true,
-        types: ['jest', 'node']
+        types: ['jest', 'node'],
+        // 'cc' 走类型桩 __mocks__/cc.d.ts（运行时用 __mocks__/cc.js + virtual mock），
+        // 使纯逻辑测试可 import 依赖 cc 的编排模块（GameDirector 等）
+        baseUrl: '<rootDir>',
+        paths: { cc: ['__mocks__/cc.d.ts'] }
       }
     }]
   },

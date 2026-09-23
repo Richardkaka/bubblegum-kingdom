@@ -197,7 +197,7 @@ async function readGameState() {
     const cells = g && g.cells ? g.cells.map(row => row.map(c => ({col:c.col,row:c.row,type:c.type,hasBomb:!!c.hasBomb}))) : [];
     return JSON.stringify({sm, ui: window.__game && window.__game.ui ? window.__game.ui.mode : null,
       player: s && s._playerState ? {col:s._playerState.gridCol,row:s._playerState.gridRow,hp:s._playerState.hp} : null,
-      enemies, cells, exit: s && s._exitCell ? {col:s._exitCell.c,row:s._exitCell.r} : null,
+      enemies, cells, proj: s && s._enemyProjectiles ? s._enemyProjectiles.map(p => ({col:p.col,row:p.row,dc:p.dirCol,dr:p.dirRow,traveled:p.traveled})) : [], exit: s && s._exitCell ? {col:s._exitCell.c,row:s._exitCell.r} : null,
       layer: window.__game && window.__game.runController && window.__game.runController.run ? window.__game.runController.run.layerIndex : null,
       boss: !!(window.__game && window.__game.runController && window.__game.runController.level && window.__game.runController.level.isBossLayer),
       bomb: s && s._bombConfig ? {range:s._bombConfig.baseRange ?? s._bombConfig.range,fuseTime:s._bombConfig.fuseTime,maxBombs:s._bombConfig.maxBombs} : null});
@@ -206,11 +206,21 @@ async function readGameState() {
 }
 
 // 远程怪弹道 = 同行/同列 1 格/拍推进的直线（EnemySystem: dist≤4 发射）。逃位/撤位避开弹道线。
+// G1 苦味弹：在飞弹体沿其轴向剩余射程内的直线为高威胁（比静态弹道线更重）。
 function lanePenalty(state, c, r) {
   let p = 0;
   for (const e of state.enemies || []) {
     if (e.kind !== 'ranged') continue;
     if ((e.col === c || e.row === r) && Math.abs(e.col - c) + Math.abs(e.row - r) <= 5) p = 4;
+  }
+  for (const pr of state.proj || []) {
+    let rem = Math.max(0, 4 - (pr.traveled || 0));
+    let cc = pr.col, rr = pr.row;
+    // 含当前格（本拍就可能踏入）与后续 rem 格
+    for (let i = 0; i <= rem; i++) {
+      if (cc === c && rr === r) return 8;
+      cc += pr.dc; rr += pr.dr;
+    }
   }
   return p;
 }

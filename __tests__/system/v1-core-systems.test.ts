@@ -261,6 +261,25 @@ describe('LevelGenerator seed', () => {
       }
     }
   });
+
+  test('G7 宝箱每层 0-1：L1 必 1，其余层不超过 1 且多数层有箱', () => {
+    const countChest = (lv: { gridSnapshot: number[][] }) =>
+      lv.gridSnapshot.flat().filter((t) => t === 4).length; // TREASURE=4
+    let chestsLayers1to5 = 0;
+    let runs = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      expect(countChest(generateLevel(seed, 0, levelConfig))).toBe(1);
+      for (let layer = 1; layer < 6; layer++) {
+        const n = countChest(generateLevel(seed, layer, levelConfig));
+        expect(n).toBeLessThanOrEqual(1);
+        chestsLayers1to5 += n;
+        runs++;
+      }
+    }
+    // 60% 概率：40×5 次里期望 ~120，放宽到 [40%, 90%] 防 RNG 流偏移误报
+    expect(chestsLayers1to5 / runs).toBeGreaterThanOrEqual(0.4);
+    expect(chestsLayers1to5 / runs).toBeLessThanOrEqual(0.9);
+  });
 });
 
 describe('SkillSystem', () => {

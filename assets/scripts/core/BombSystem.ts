@@ -403,12 +403,14 @@ export class BombSystem {
         destroyedWalls.push({ col, row });
         damagedCells.push({ col, row, effect: 'destroyed_wall' });
         const roll = this.rng();
-        if (roll < this.dropTable.item) {
+        // G5：item_greed 消费点（道具掉落率 +10%/级，挤占金币区间）
+        const itemCut = this.dropTable.item + (this._skills?.itemDropBonus ?? 0);
+        if (roll < itemCut) {
           const itemId = PLACEHOLDER_ITEM_IDS[Math.floor(this.rng() * PLACEHOLDER_ITEM_IDS.length)];
           c.hasItem = true;
           c.itemId = itemId;
           droppedItems.push({ col, row, kind: 'item', itemId });
-        } else if (roll < this.dropTable.item + this.dropTable.coin) {
+        } else if (roll < itemCut + this.dropTable.coin) {
           c.hasItem = true;
           c.itemId = 'coin';
           droppedItems.push({ col, row, kind: 'coin', itemId: 'coin' });

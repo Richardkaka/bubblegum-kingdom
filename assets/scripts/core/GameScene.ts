@@ -61,6 +61,11 @@ import {
 } from './BombSystem';
 import { ExplosionEffect } from './ExplosionEffect';
 import {
+  EnemyProjectile,
+  spawnEnemyProjectile,
+  tickEnemyProjectiles,
+} from './ProjectileSystem';
+import {
   EVT_INPUT_DIRECTION_CHANGED,
   EVT_PLAYER_GRID_CHANGED,
   EVT_PLAYER_DAMAGED,
@@ -87,6 +92,7 @@ import { SaveData } from '../system/SaveSystem';
 import { Rng } from '../system/Rng';
 import { CellType as CellTypeEnum } from './GridSystem';
 import { MetaConfigFile, metaConfigFromJson } from '../system/MetaProgression';
+import { configureSkillsFromJson } from '../system/SkillSystem';
 import type { LevelConfigFile } from '../system/LevelGenerator';
 
 const { ccclass } = _decorator;
@@ -123,6 +129,7 @@ import {
   paintPlayer,
   paintEnemy,
   paintBomb,
+  paintProjectile,
   paintBombButton,
   paintJoystickHint,
   paintTutorialBanner,
@@ -191,6 +198,9 @@ export class GameScene extends Component {
   private _bombSystem: BombSystem | null = null;
   private _bombConfig: BombConfig = DEFAULT_BOMB_CONFIG;
   private _dropTable: DropTable = DEFAULT_DROP_TABLE;
+  // G4 单一真理源：resources/config JSON 加载到的基础配置
+  private _playerBaseCfg: PlayerConfig | null = null;
+  private _bombBaseCfg: BombConfig | null = null;
 
   // 节点引用
   private _playerNode: Node | null = null;
@@ -236,6 +246,10 @@ export class GameScene extends Component {
   private _playerGfx: Graphics | null = null;
   private _bombGfxMap = new Map<string, Graphics>();
   private _bombNodeMap = new Map<string, Node>();
+  // G1 苦味弹（持久弹体）：逻辑列表 + 视觉占位圈
+  private _enemyProjectiles: EnemyProjectile[] = [];
+  private _projGfxMap = new Map<number, Graphics>();
+  private _projNodeMap = new Map<number, Node>();
   private _bombBtnGfx2: Graphics | null = null;
   private _joyNode: Node | null = null;
   private _joyGfx: Graphics | null = null;
@@ -278,6 +292,10 @@ export class GameScene extends Component {
         setSave: () => { /* save handled inside director */ },
         applySkillEffects: (fx) => this._applySkillEffects(fx),
         setDropTable: (d) => this._setDropTable(d),
+        getBaseConfigs: () =>
+          this._playerBaseCfg && this._bombBaseCfg
+            ? { player: { ...this._playerBaseCfg, cellPixelSize: TILE_PIXEL_SIZE }, bomb: this._bombBaseCfg }
+            : null,
       },
       W,
       H,
@@ -318,6 +336,9 @@ export class GameScene extends Component {
   }
 
   e2eLastExplosionCells: string[] = [];
+  /** G1 苦味弹 e2e 观测计数（CDP 断言用） */
+  e2eProjectileSpawned = 0;
+  e2eProjectileHits = 0;
 
   /** e2e：在指定格放弹 */
   e2eBombAt(col: number, row: number): boolean {
@@ -425,32 +446,16 @@ export class GameScene extends Component {
         return;
       }
     }
-    // Q-EN-01：远程弹命中（网格化，弹逻辑坐标=发射格；推进 1 格/次向玩家）
+    // Q-EN-01 / G1 苦味弹实体化：发射帧生成持久弹体，逐格直线推进（4 格射程，墙阻挡）
     for (const pr of er.projectiles) {
-      const towardC = pr.col + Math.sign(this._playerState.gridCol - pr.col);
-      const towardR = pr.row + Math.sign(this._playerState.gridRow - pr.row);
-      const cell = this._grid.getCell(towardC, towardR);
-      if (cell && cell.type !== CellType.SOLID_WALL) {
-        if (towardC === this._playerState.gridCol && towardR === this._playerState.gridRow) {
-          const hpBefore = this._playerState.hp;
-          const d = takeDamage(this._playerState, pr.damage);
-          this._playerState = d.state;
-          if (this._playerState.hp < hpBefore) this._director?.onPlayerHurt();
-          gameEventBus.emit(EVT_PLAYER_DAMAGED, { damage: pr.damage, currentHp: this._playerState.hp });
-          if (d.died) {
-            gameEventBus.emit(EVT_PLAYER_DIED, { finalCol: this._playerState.gridCol, finalRow: this._playerState.gridRow });
-            this._battleActive = false;
-            this._freezeBattleView();
-            this._director?.onPlayerDied();
-        // 确保结算 UI 出现（防止 host 漏调）
-        if (this._director && this._director.ui && this._director.ui.mode !== 'settle') {
-          const s = this._director.runController.settlement;
-          if (s) this._director.ui.showSettlement({ coins: s.coins, layerCoins: s.breakdown.layerCoins, pickupCoins: s.breakdown.pickupCoins, killCoins: s.breakdown.killCoins, bossCoins: s.breakdown.bossCoins, hpCoins: s.breakdown.hpCoins, cleared: false, deaths: 1 });
-        }
-            return;
-          }
-        }
-      }
+      const proj = spawnEnemyProjectile(
+        pr.col, pr.row,
+        this._playerState.gridCol, this._playerState.gridRow,
+        pr.damage,
+      );
+      this._enemyProjectiles.push(proj);
+      this._createProjectileMarker(proj);
+      this.e2eProjectileSpawned += 1;
     }
     // Q-EN-02：Boss 逻辑炸弹入场
     if (this._bombSystem) {
@@ -463,6 +468,8 @@ export class GameScene extends Component {
       }
     }
     }
+    // G1：在飞弹体推进不随清层暂停（与炸弹引信同权）
+    if (this._tickEnemyProjectiles(safeDt)) return;
     // Q-WD-02：踩格拾取
     this._tryPickupAtPlayer();
 
@@ -619,6 +626,9 @@ export class GameScene extends Component {
     }
     this._tileNodes.clear();
     this._bombMarkers.clear();
+    this._enemyProjectiles = [];
+    this._projGfxMap.clear();
+    this._projNodeMap.clear();
     this._clearEnemyNodes();
     this._enemies = level.enemies.map((s) => createEnemyState(s, VIS_CELL));
 
@@ -726,6 +736,9 @@ export class GameScene extends Component {
     this._bombMarkers.clear();
     this._bombGfxMap.clear();
     this._bombNodeMap.clear();
+    this._enemyProjectiles = [];
+    this._projGfxMap.clear();
+    this._projNodeMap.clear();
     this._enemies = [];
     this._clearEnemyNodes();
     this._bombSystem = null;
@@ -788,6 +801,7 @@ export class GameScene extends Component {
       'config/player-config',
       (json) => {
         const cfg = (json as PlayerConfigFile).player;
+        this._playerBaseCfg = cfg;
         this._playerState = createPlayerState(cfg);
       },
       () => {
@@ -795,6 +809,7 @@ export class GameScene extends Component {
           'config/bomb-config',
           (json) => {
             this._bombConfig = (json as BombConfigFile).bomb;
+            this._bombBaseCfg = this._bombConfig;
           },
           () => {
             this._loadConfig(
@@ -816,22 +831,31 @@ export class GameScene extends Component {
                       },
                       () => {
                         this._loadConfig(
-                          'config/meta-config',
-                          (metaJson) => {
-                            loadedMeta = metaJson as MetaConfigFile;
+                          'config/skill-config',
+                          (skillJson) => {
+                            // G5：技能表单一真理源（未知 id 过滤；失败保留硬编码默认）
+                            configureSkillsFromJson(skillJson as Parameters<typeof configureSkillsFromJson>[0]);
                           },
                           () => {
-                            if (loadedLevel && loadedEconomy && loadedMeta) {
-                              this._director?.configure(
-                                loadedLevel,
-                                { ...loadedEconomy.economy, dropRateByLayer: loadedEconomy.dropRateByLayer },
-                                metaConfigFromJson(loadedMeta),
-                              );
-                            } else {
-                              console.warn('[GameScene] runtime config bundle incomplete; using director defaults');
-                            }
-                            this._ready = true;
-                            this._director?.boot();
+                            this._loadConfig(
+                              'config/meta-config',
+                              (metaJson) => {
+                                loadedMeta = metaJson as MetaConfigFile;
+                              },
+                              () => {
+                                if (loadedLevel && loadedEconomy && loadedMeta) {
+                                  this._director?.configure(
+                                    loadedLevel,
+                                    { ...loadedEconomy.economy, dropRateByLayer: loadedEconomy.dropRateByLayer },
+                                    metaConfigFromJson(loadedMeta),
+                                  );
+                                } else {
+                                  console.warn('[GameScene] runtime config bundle incomplete; using director defaults');
+                                }
+                                this._ready = true;
+                                this._director?.boot();
+                              },
+                            );
                           },
                         );
                       },
@@ -1276,6 +1300,21 @@ export class GameScene extends Component {
         paintBomb(gfx, fuseT);
       }
     }
+    // G1 苦味弹视觉：格间插值定位 + 脉冲
+    for (const p of this._enemyProjectiles) {
+      const gfx = this._projGfxMap.get(p.id);
+      const n = this._projNodeMap.get(p.id);
+      if (n && this._gridRoot) {
+        const cell = this._grid.cellPixelSize;
+        const px = (p.col + 0.5 + p.dirCol * p.progress) * cell - VIS_GRID_HALF;
+        const py = VIS_GRID_HALF_Y - (p.row + 0.5 + p.dirRow * p.progress) * cell;
+        n.setPosition(px, py, 7);
+      }
+      if (gfx) {
+        gfx.clear();
+        paintProjectile(gfx, this._time);
+      }
+    }
     this._syncPlayerNode();
     // 出口脉冲已由 tile 绘制
   }
@@ -1406,6 +1445,63 @@ export class GameScene extends Component {
     }
     this._bombNodeMap.delete(key);
     this._bombGfxMap.delete(key);
+  }
+
+  // ==================== G1 苦味弹（敌人远程持久弹体） ====================
+
+  /** 推进弹体并结算命中；返回 true 表示玩家已死亡（调用方应中止本帧） */
+  private _tickEnemyProjectiles(dt: number): boolean {
+    if (this._enemyProjectiles.length === 0) return false;
+    const r = tickEnemyProjectiles(
+      this._enemyProjectiles, dt, this._grid,
+      this._playerState.gridCol, this._playerState.gridRow,
+    );
+    for (const item of r.removed) this._clearProjectileMarker(item.proj.id);
+    for (const w of r.destroyedWalls) {
+      this._repaintTile(w.col, w.row);
+      gameEventBus.emit(EVT_GRID_CELL_DESTROYED, { col: w.col, row: w.row, droppedKind: 'none' });
+    }
+    for (const damage of r.playerHits) {
+      this.e2eProjectileHits += 1;
+      const hpBefore = this._playerState.hp;
+      const d = takeDamage(this._playerState, damage);
+      this._playerState = d.state;
+      if (this._playerState.hp < hpBefore) this._director?.onPlayerHurt();
+      gameEventBus.emit(EVT_PLAYER_DAMAGED, { damage, currentHp: this._playerState.hp });
+      if (d.died) {
+        gameEventBus.emit(EVT_PLAYER_DIED, { finalCol: this._playerState.gridCol, finalRow: this._playerState.gridRow });
+        this._battleActive = false;
+        this._freezeBattleView();
+        if (this._tutorialNode) this._tutorialNode.active = false;
+        if (this._joyNode) this._joyNode.active = false;
+        this._director?.onPlayerDied();
+        if (this._director && this._director.ui && this._director.ui.mode !== 'settle') {
+          const s = this._director.runController.settlement;
+          if (s) this._director.ui.showSettlement({ coins: s.coins, layerCoins: s.breakdown.layerCoins, pickupCoins: s.breakdown.pickupCoins, killCoins: s.breakdown.killCoins, bossCoins: s.breakdown.bossCoins, hpCoins: s.breakdown.hpCoins, cleared: false, deaths: 1 });
+        }
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** 创建苦味弹占位圈（格内飞行的深色小圆） */
+  private _createProjectileMarker(proj: EnemyProjectile): void {
+    if (this._gridRoot === null) return;
+    const n = new Node(`Projectile_${proj.id}`);
+    setNodeSize(n, VIS_CELL, VIS_CELL);
+    const g = n.addComponent(Graphics);
+    paintProjectile(g, 0);
+    this._gridRoot.addChild(n);
+    this._projNodeMap.set(proj.id, n);
+    this._projGfxMap.set(proj.id, g);
+  }
+
+  private _clearProjectileMarker(id: number): void {
+    const n = this._projNodeMap.get(id);
+    if (n?.isValid) n.destroy();
+    this._projNodeMap.delete(id);
+    this._projGfxMap.delete(id);
   }
 
   // ==================== 爆炸结果分发 ====================

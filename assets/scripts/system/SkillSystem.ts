@@ -54,6 +54,40 @@ export const SKILL_POOL: SkillDef[] = [
 
 const RARITY_WEIGHT: Record<SkillRarity, number> = { common: 70, rare: 25, epic: 5 };
 
+// G5：运行时生效的技能池/稀有度权重（默认=硬编码；resources/config/skill-config.json 加载后覆盖，
+// 未知 id 会被过滤——保证"表内技能皆有消费点"）
+let activePool: SkillDef[] = SKILL_POOL;
+let activeRarityWeight: Record<SkillRarity, number> = { ...RARITY_WEIGHT };
+
+export function skillPool(): SkillDef[] {
+  return activePool;
+}
+
+export function configureSkillsFromJson(json: {
+  skills?: Array<{ id: string; name?: string; rarity?: SkillRarity; maxLevel?: number }>;
+  rarityWeights?: Partial<Record<SkillRarity, number>>;
+}): void {
+  if (Array.isArray(json.skills)) {
+    const merged: SkillDef[] = [];
+    for (const s of json.skills) {
+      const base = SKILL_POOL.find((d) => d.id === s.id);
+      if (!base) {
+        console.warn(`[SkillSystem] unknown skill id in config: ${s.id}`);
+        continue;
+      }
+      merged.push({ ...base, name: s.name ?? base.name, rarity: s.rarity ?? base.rarity, maxLevel: s.maxLevel ?? base.maxLevel });
+    }
+    if (merged.length) activePool = merged;
+  }
+  if (json.rarityWeights) activeRarityWeight = { ...activeRarityWeight, ...json.rarityWeights };
+}
+
+/** 测试/e2e 复位到硬编码默认 */
+export function resetSkillConfig(): void {
+  activePool = SKILL_POOL;
+  activeRarityWeight = { ...RARITY_WEIGHT };
+}
+
 export function emptySkillLevels(): Record<string, number> {
   return {};
 }
@@ -68,7 +102,7 @@ export function canGain(def: SkillDef, levels: Record<string, number>): boolean 
 
 /** 抽取 3 个可选项；至少 1 个 common；已满级排除 */
 export function rollSkillChoices(levels: Record<string, number>, rng: Rng, count = 3): SkillDef[] {
-  const available = SKILL_POOL.filter((s) => canGain(s, levels));
+  const available = activePool.filter((s) => canGain(s, levels));
   if (available.length === 0) return [];
   const byRarity: Record<SkillRarity, SkillDef[]> = { common: [], rare: [], epic: [] };
   for (const s of available) byRarity[s.rarity].push(s);
@@ -89,7 +123,7 @@ export function rollSkillChoices(levels: Record<string, number>, rng: Rng, count
     const groups: Array<{ list: SkillDef[]; w: number }> = (
       ['common', 'rare', 'epic'] as SkillRarity[]
     )
-      .map((r) => ({ list: candidates.filter((c) => c.rarity === r), w: RARITY_WEIGHT[r] }))
+      .map((r) => ({ list: candidates.filter((c) => c.rarity === r), w: activeRarityWeight[r] }))
       .filter((g) => g.list.length > 0);
     const total = groups.reduce((a, g) => a + g.w, 0);
     let t = rng.next() * total;
@@ -142,5 +176,5 @@ export function computeSkillEffects(levels: Record<string, number>): SkillEffect
 }
 
 export function findSkillDef(id: string): SkillDef | null {
-  return SKILL_POOL.find((s) => s.id === id) ?? null;
+  return activePool.find((s) => s.id === id) ?? null;
 }

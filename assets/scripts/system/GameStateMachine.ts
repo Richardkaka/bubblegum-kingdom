@@ -200,7 +200,7 @@ export interface SettleResult {
 
 export function computeSettlement(input: ComputeSettleInput): SettleResult {
   const layerCoins = Math.max(0, input.run.layersCleared) * input.economy.coinPerLayer;
-  const pickupCoins = Math.max(0, input.run.runCoins);
+  const pickupCoins = Math.floor(Math.max(0, input.run.runCoins));
   const killCoins = Math.max(0, input.run.kills) * input.economy.coinPerKill;
   const bossCoins = input.bossKilled ? input.economy.bossBonus : 0;
   const hpCoins = Math.max(0, input.playerHpLeft) * input.economy.coinPerHpLeft;
