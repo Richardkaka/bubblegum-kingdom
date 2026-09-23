@@ -56,3 +56,22 @@
   | 六层真实输入 430×932 | `current/keep/six-430-victory-postfix/`：victory=true，225 金币（层60/拾6/杀69/Boss50/生命40） | ✅ |
   | Jev 分诊记录 | `output/v1.0-finalization/jev-fieldreport-triage.*.json`（三路由 p=1.0）+ `jev-exhaustive-triage.*.json`（15 缺陷轻重缓急全量路由，blocker 0.94） | 留痕 |
 - **仍缺**：`npm run build:wechat` 本 SHA 复跑 + 微信开发者工具/真机验证（BUG-012 120Hz 效应仅真机可终审）——列入 T8/T9 收口后统一重跑。
+
+## 七、P0 批次甲修复轮（2026-09-23 · G2/G2b/G3/G6/G8 → BUG-013~016）
+
+- **修复 SHA**：`ba8fa40`（`fix(gameplay): P0批次甲 G2/G3/G6/G8`，含 owner 语义 4 条回归用例）。
+  按规则 1，第六节 `ae6d181` 时代的全部运行证据作废，以下为本 SHA 后复跑证据。
+- **复跑证据（均绑 `ba8fa40` 工作树）**：
+  | 证据 | 路径 | 结果 |
+  |---|---|---|
+  | 门禁复跑 | tsc exit 0；jest **7 suites / 154 tests**（+4 条 owner/RNG 回归）；`scripts/sensitive-scan.sh` exit 0 | ✅ |
+  | web 构建裁决 | `output/v1.0/builds/cocos-web-build.verdict.json` + `.log`（批次甲后重建） | ✅ |
+  | wechat 构建裁决 | `output/v1.0/builds/cocos-wechat-build.verdict.json` + `.log`（exit 36+三条件 pass；postBuild deviceOrientation→portrait） | ✅ |
+  | G8 seed 复现探针 | `output/v1.0-finalization/seedrepro.console.log` + `seedrepro-01-seedrepro-battle.png`（steps：`steps-seedrepro-verify.json`）：同 seed 两局快照 `equal:true`（`t8-repro-alpha:L0:1320058229`），异 seed `differs:true` | ✅ |
+  | 火焰/引信复验 | `output/v1.0-finalization/bombfix-recheck.console.log` + png：`pass:true`，boomT 2027/2017ms，火焰 dx=dy=0 全对齐 | ✅ |
+  | 六层真实输入 375×667（固定 seed=abA1） | `current/keep/six-375-victory-batchA/`：victory=true，234 金币（层60/拾5/杀69/Boss50/生命50），阵亡 4 次 | ✅ |
+  | 六层真实输入 430×932（固定 seed=abA1） | `current/keep/six-430-victory-batchA/`：victory=true，203 金币（层60/拾9/杀69/Boss50/生命15），逐层 0–5 全过 | ✅ |
+  | Jev 归因留痕 | `output/v1.0-finalization/jev-batchA-stalltriage.*.json`：随机 seed 首跑 guard 耗尽主因判 `B_bot_conservatism`（conf 1.0），非游戏难度回归 | 留痕 |
+  | 归因素材（**非放行证据**） | `current/keep/batchA-randomseed-fail/`：随机 seed 双尺寸首跑失败日志+截图，仅供归因分析 | — |
+- **定标结论**：`ENEMY_MAX_BOMBS=3` 经固定 seed A/B 双尺寸通关验证保留，未回退（见 BUG-013 定标依据）。
+- **仍缺**：微信开发者工具模拟器 + 真机扫码复验（BUG-010~012 遗留 + 批次甲行为）——T9 进行中。

@@ -1,0 +1,26 @@
+[
+  { "action": "sleep", "ms": 2500 },
+  { "wait": "!!(window.__scene && window.__game)", "timeout": 30000 },
+  { "action": "eval", "label": "startAlpha1", "expr": "window.__game.startRunWithSeed('t8-repro-alpha') + ''" },
+  { "wait": "window.__game.smState()===\"BATTLE\"", "timeout": 30000 },
+  {
+    "action": "eval",
+    "label": "snapAlpha1",
+    "expr": "window.__t8a = (JSON.stringify({ seed: window.__scene._levelSeedShown, tiles: window.__scene._grid.cells.flat().map(c=>c.type).join(''), enemies: window.__scene._enemies.map(e=>e.kind+'@'+e.col+','+e.row).join(';'), start: [window.__scene._playerState.gridCol, window.__scene._playerState.gridRow] }))"
+  },
+  { "action": "eval", "label": "startAlpha2", "expr": "window.__game.startRunWithSeed('t8-repro-alpha') + ''" },
+  { "wait": "window.__game.smState()===\"BATTLE\"", "timeout": 30000 },
+  {
+    "action": "eval",
+    "label": "reproSameSeed",
+    "expr": "JSON.stringify({ equal: window.__t8a === (JSON.stringify({ seed: window.__scene._levelSeedShown, tiles: window.__scene._grid.cells.flat().map(c=>c.type).join(''), enemies: window.__scene._enemies.map(e=>e.kind+'@'+e.col+','+e.row).join(';'), start: [window.__scene._playerState.gridCol, window.__scene._playerState.gridRow] })), a: window.__t8a.slice(0,90), b: window.__t8a === undefined ? 'na' : JSON.stringify({ seed: window.__scene._levelSeedShown, tiles: window.__scene._grid.cells.flat().map(c=>c.type).join(''), enemies: window.__scene._enemies.map(e=>e.kind+'@'+e.col+','+e.row).join(';'), start: [window.__scene._playerState.gridCol, window.__scene._playerState.gridRow] }).slice(0,90) })"
+  },
+  { "action": "eval", "label": "startBeta", "expr": "window.__game.startRunWithSeed('t8-repro-beta') + ''" },
+  { "wait": "window.__game.smState()===\"BATTLE\"", "timeout": 30000 },
+  {
+    "action": "eval",
+    "label": "differOtherSeed",
+    "expr": "JSON.stringify({ differs: window.__t8a !== (JSON.stringify({ seed: window.__scene._levelSeedShown, tiles: window.__scene._grid.cells.flat().map(c=>c.type).join(''), enemies: window.__scene._enemies.map(e=>e.kind+'@'+e.col+','+e.row).join(';'), start: [window.__scene._playerState.gridCol, window.__scene._playerState.gridRow] })), seedShown: window.__scene._levelSeedShown })"
+  },
+  { "action": "shot", "name": "01-seedrepro-battle" }
+]

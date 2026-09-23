@@ -1,0 +1,47 @@
+{
+  "model": "jev-1.13.0",
+  "state": {
+    "project": "泡泡糖王国 v1.0 (Cocos 微信小游戏, 7x12 网格炸弹玩法)",
+    "change_under_test": "批次甲 P0 修复：G2=敌人/Boss 弹不再受玩家放弹冷却约束、敌人独立活弹上限(3)；G3=自伤减免只对玩家自己的弹生效；G8=敌人 AI 随机源从『每帧用 Date.now 重新播种』改为『每层从关卡种子派生的连续随机流』；G2b=敌人放弹失败不再创建幽灵标记。改动后 tsc/jest 154 全绿，同 seed 两次开局地图/敌人复现探针 pass。",
+    "old_evidence": "修复前证据(同 bot 同脚本, 375x667 六层真实输入)：阵亡 19 次后在预算内最终 victory:true, 242 coins, 到达 layer5。阵亡后重开使用随机新 seed（不同地图布局轮换）。",
+    "new_evidence": "修复后同尺寸同脚本复跑：阵亡 42 次，最高到 layer4，最终 guard 迭代耗尽未通关。失败尾部（layer2, 仅剩 2 个敌人, 玩家 hp=12 满增益 build range=4 bombs=2）反复出现 unsafe_path to <目标格> n=1..3 → approach_prefix 走半步 → skip_bomb_no_escape，场上活弹均为 bot 自己放置的 bomb#96x（该层无 Boss，敌人不会放弹），hp 仅从 12 缓降到 11（接触伤）。",
+    "candidate_causes": [
+      "A 敌方压力实质上升：G2 放行敌人弹/G8 连续流使普通敌人追击更连贯（但 layer2 无 Boss，enemyBombs 仅 Boss 产生）",
+      "B bot 安全闸模型过保守：bot 把『自己活弹的十字炸线』建模为禁区，range=4 时自封走位，出现『放弹→无路可退→拒绝放弹→僵持→被接触伤磨死』的决策震荡",
+      "C 种子方差：新跑每局仍用随机 seed（旧跑 19 次阵亡里也在轮换布局），可能单纯运气差",
+      "D 观测/环境伪影：无头 Chrome 刚重启，或 rAF/帧率差异导致 dt 行为不同"
+    ],
+    "ab_experiment": "为单变量归因：正在用固定 seed=abA1（每局同布局）重跑 A=当前代码；随后 B=仅把 G8 的 AI 随机源改回『每帧按 种子:帧号 重播种』（保持解相关、仍确定性）对照。两跑对比最高层/阵亡数。"
+  },
+  "questions": {
+    "gameplay_regression": {
+      "type": "noul",
+      "instructions": "仅依据 state：当前失败证据表明『批次甲改动使游戏对真实玩家实质变得更难通关（平衡回归）』是否为真？注意失败发生在无 Boss 的第 2 层、场上活弹全部是自动化 bot 自己放的。",
+      "criteria": { "yes": "存在面向玩家的实质难度回归", "no": "失败主要不由游戏难度变化造成" }
+    },
+    "bot_model_cause": {
+      "type": "noul",
+      "instructions": "判定『bot 卡层的直接原因是其自身安全闸决策震荡（对自己的大范围弹拒放/半路折返循环），属测试代理模型问题而非游戏缺陷』是否为真。",
+      "criteria": { "yes": "主要是 bot 决策模型问题", "no": "不太可能是 bot 模型问题" }
+    },
+    "primary_stall_cause": {
+      "type": "choice",
+      "instructions": "从 state 的 candidate_causes 中选择最能解释『新跑卡在无 Boss 的第 2 层、场上只有 bot 自己的活弹、反复 unsafe_path/skip_bomb_no_escape 直至 guard 耗尽』这一具体现象的主因。",
+      "criteria": {
+        "A_enemy_pressure": "敌方压力实质上升（G2/G8）",
+        "B_bot_conservatism": "bot 对自弹安全闸过保守导致决策震荡",
+        "C_seed_variance": "随机布局运气差",
+        "D_observation_artifact": "观测或环境伪影"
+      }
+    },
+    "ab_enough": {
+      "type": "choice",
+      "instructions": "评估 state.ab_experiment 的归因效力：为区分『G8 连续随机流改变敌人行为』与『其他改动/方差』，当前 A/B 设计（固定 seed、仅切 AI 播种方式）是否足以定位主因？",
+      "criteria": {
+        "sufficient": "足以区分主要假设",
+        "needs_seed_pool": "单一种子不够，应多种子池对比",
+        "needs_enemy_count_probe": "应加直接观测变量（如逐层敌人存活时长/接触伤害计数）"
+      }
+    }
+  }
+}

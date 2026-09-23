@@ -1,0 +1,35 @@
+[console.timeEnd] Init Base: 4.343017578125 ms
+[console.timeEnd] Init Infrastructure: 8.458984375 ms
+[console.timeEnd] Init SubSystem: 35.822021484375 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 25.660888671875 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 16.842041015625 ms
+[console.timeEnd] InitScene: 0.2099609375 ms
+[console.timeEnd] AttachPersist: 0.0009765625 ms
+[console.timeEnd] AutoRelease: 0.093994140625 ms
+[console.timeEnd] Destroy: 0.136962890625 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 8.93896484375 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=t8-repro-alpha:L0:1320058229 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [Director] run_start id=run_1790135747929_661535 seed=t8-repro-alpha layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[eval] startAlpha1="true"
+[eval] snapAlpha1="{\"seed\":\"t8-repro-alpha:L0:1320058229\",\"tiles\":\"222222220100122121112200101220004022101002200001221000022100012200000220000022222222\",\"enemies\":\"patrol@3,7\",\"start\":[3,9]}"
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=t8-repro-alpha:L0:1320058229 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [Director] run_start id=run_1790135747968_648114 seed=t8-repro-alpha layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[eval] startAlpha2="true"
+[eval] reproSameSeed="{\"equal\":true,\"a\":\"{\\\"seed\\\":\\\"t8-repro-alpha:L0:1320058229\\\",\\\"tiles\\\":\\\"222222220100122121112200101220004022101002\",\"b\":\"{\\\"seed\\\":\\\"t8-repro-alpha:L0:1320058229\\\",\\\"tiles\\\":\\\"222222220100122121112200101220004022101002\"}"
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=t8-repro-beta:L0:1329349241 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [Director] run_start id=run_1790135747987_242669 seed=t8-repro-beta layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[eval] startBeta="true"
+[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[eval] differOtherSeed="{\"differs\":true,\"seedShown\":\"t8-repro-beta:L0:1329349241\"}"
+[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[shot] output/v1.0-finalization/seedrepro-01-seedrepro-battle.png
