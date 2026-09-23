@@ -220,6 +220,10 @@ export class GameScene extends Component {
   private _enemyNodes = new Map<string, Node>();
   private _enemyGfx = new Map<string, Graphics>();
   private _levelSeedShown = '';
+  /** G8：与关卡种子派生的世界随机源（掉落等），每层加载时重建 */
+  private _worldRng: Rng | null = null;
+  /** G8：敌人 AI 决策随机源，每层加载时从关卡种子派生，替代 Date.now 播种 */
+  private _enemyAiRng: Rng | null = null;
   private _layerClearedNotified = false;
 
   // 视觉急救状态
@@ -388,14 +392,14 @@ export class GameScene extends Component {
 
     // 清敌后仅暂停敌人推进；炸弹引信/伤害继续，玩家可挖开挡路的可破坏墙去出口（BUG-009）
     if (!this._layerClearedNotified) {
-    // 2. 敌人 tick
-    const enemyRng = new Rng(`${Date.now()}:${safeDt}`);
+    // 2. 敌人 tick — G8：AI 随机源从关卡种子派生（每层重建），不再用 Date.now 播种
+    if (!this._enemyAiRng) this._enemyAiRng = new Rng(`${this._levelSeedShown || 'fallback'}:ai`);
     const er = tickEnemies(this._enemies, {
       grid: this._grid,
       playerCol: this._playerState.gridCol,
       playerRow: this._playerState.gridRow,
       dt: safeDt,
-      rng: enemyRng,
+      rng: this._enemyAiRng,
       cellPixelSize: TILE_PIXEL_SIZE,
     });
     this._enemies = er.enemies;
@@ -452,8 +456,10 @@ export class GameScene extends Component {
     if (this._bombSystem) {
       for (const eb of er.enemyBombs) {
         const pr = this._bombSystem.place(eb.col, eb.row, 'enemy', this._grid, this._playerState);
+        // G2b：放置被拒（冷却/上限/不可放）时不再创建幽灵弹标记
+        if (!pr.success || !pr.bomb) continue;
         this._createBombMarker(eb.col, eb.row);
-        if (pr.success && pr.bomb) this._armFuseFallback(pr.bomb.id); // BUG-011：敌人弹同样单弹兜底
+        this._armFuseFallback(pr.bomb.id); // BUG-011：敌人弹同样单弹兜底
       }
     }
     }
@@ -598,6 +604,8 @@ export class GameScene extends Component {
     this._grid = new GridSystem({ width: VIS_COLS, height: VIS_ROWS, cellPixelSize: VIS_CELL });
     applyLevelToGrid(this._grid, level);
     this._levelSeedShown = `${String(level.seed)}:L${level.layerIndex}:${level.layerSeed}`;
+    this._worldRng = new Rng(`${this._levelSeedShown}:world`);
+    this._enemyAiRng = new Rng(`${this._levelSeedShown}:ai`);
     this._layerClearedNotified = false;
     this._exitCell = null;
     this._exitPulseNode = null;
@@ -643,7 +651,7 @@ export class GameScene extends Component {
     this._syncPlayerNode();
     this._spawnEnemyNodes();
     if (this._bombSystem === null) {
-      this._bombSystem = new BombSystem(this._bombConfig, this._dropTable);
+      this._bombSystem = new BombSystem(this._bombConfig, this._dropTable, () => this._worldRandom());
     }
     // 与其他战斗控件一致每层重建：freeze 只隐藏不销毁，条件复用会让第 2 层起按钮永远不可见（BUG-007）
     this._createBombButton(DESIGN_W, DESIGN_H);
@@ -655,11 +663,17 @@ export class GameScene extends Component {
     this._refreshTutorial();
   }
 
+  /** G8：掉落等随机统一走关卡种子派生的世界随机源；首层加载前的兜底保证可用 */
+  private _worldRandom(): number {
+    if (!this._worldRng) this._worldRng = new Rng(`${this._levelSeedShown || 'fallback'}:world`);
+    return this._worldRng.next();
+  }
+
   private _onRunStarted(playerCfg: PlayerConfig, bombCfg: BombConfig): void {
     this._bombConfig = bombCfg;
     const prevSkills = this._bombSystem?.skillEffects ?? null;
     this._playerState = createPlayerState(playerCfg);
-    this._bombSystem = new BombSystem(bombCfg, this._dropTable);
+    this._bombSystem = new BombSystem(bombCfg, this._dropTable, () => this._worldRandom());
     if (prevSkills) this._bombSystem.setSkillEffects(prevSkills);
   }
 

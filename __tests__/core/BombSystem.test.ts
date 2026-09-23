@@ -32,6 +32,7 @@ import {
   PlayerConfig,
   PlayerState,
 } from '../../assets/scripts/core/PlayerController';
+import type { SkillEffects } from '../../assets/scripts/system/SkillSystem';
 
 // ==================== 测试工具 ====================
 
@@ -471,5 +472,68 @@ describe('BombSystem — 边界情况', () => {
     const r = bs.tick(2.5, grid, newPlayer());
     expect(r.explosions.length).toBe(0);
     expect(r.playerDamageApplied).toBeNull();
+  });
+});
+
+// ==================== T8 批次甲：owner 语义 (G2/G3/G6) ====================
+
+describe('BombSystem — owner 语义 (G2：冷却/上限按 owner 分离)', () => {
+  it('玩家冷却中不放弹，但敌人仍可放弹 (G2：冷却只约束玩家)', () => {
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE);
+    const grid = newEmptyGrid();
+    const cooling = { ...newPlayer(), bombCooldownRemaining: 0.2 };
+    const r1 = bs.place(3, 3, 'player', grid, cooling);
+    expect(r1.success).toBe(false);
+    expect(r1.failureReason).toBe('cooldown');
+    const r2 = bs.place(4, 4, 'enemy', grid, cooling);
+    expect(r2.success).toBe(true);
+  });
+
+  it('敌人活弹独立上限 3 颗，与玩家 maxBombs=1 互不挤占 (G2)', () => {
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE); // maxBombs: 1
+    const grid = newEmptyGrid();
+    expect(bs.place(3, 3, 'player', grid, newPlayer()).success).toBe(true);
+    // 玩家已有 1 颗 → 玩家第二颗被拒，但敌人不受影响
+    expect(bs.place(2, 2, 'player', grid, { ...newPlayer(), bombCooldownRemaining: 0 }).failureReason).toBe('max_reached');
+    const seats: Array<[number, number]> = [[1, 1], [1, 3], [3, 1], [5, 5]];
+    const results = seats.map(([c, r]) => bs.place(c, r, 'enemy', grid, newPlayer()).success);
+    expect(results).toEqual([true, true, true, false]); // 第 4 颗敌人弹超独立上限 3
+    expect(bs.bombs.filter((b) => b.owner === 'enemy').length).toBe(3);
+  });
+
+  it('noSelfDamage 只豁免玩家自己的弹，敌人弹照常伤玩家 (G3)', () => {
+    const mk = (): BombSystem => {
+      const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE, () => 0.9);
+      bs.setSkillEffects({ noSelfDamage: true } as SkillEffects);
+      return bs;
+    };
+    // 玩家弹命中玩家 → 豁免：hitPlayer=true 但不扣血
+    const bs1 = mk();
+    const g1 = newEmptyGrid();
+    bs1.place(3, 3, 'player', g1, newPlayer());
+    const r1 = bs1.tick(2.5, g1, newPlayer());
+    expect(r1.explosions[0].hitPlayer).toBe(true);
+    expect(r1.playerDamageApplied).toBeNull();
+    // 敌人弹命中玩家 → 正常扣血
+    const bs2 = mk();
+    const g2 = newEmptyGrid();
+    bs2.place(3, 3, 'enemy', g2, newPlayer());
+    const r2 = bs2.tick(2.5, g2, newPlayer());
+    expect(r2.playerDamageApplied).not.toBeNull();
+    expect(r2.playerDamageApplied!.didDmg).toBe(true);
+    expect(r2.playerDamageApplied!.newPlayerState.hp).toBe(2);
+  });
+
+  it('焦糖 item_damage_up 在道具掉落池中 (G6：技能掉落与物品 id 对齐)', () => {
+    // roll1<item 区间命中道具, roll2=0.70 → floor(0.70*5)=3 → item_damage_up
+    const seq = [0.10, 0.70];
+    let i = 0;
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE, () => seq[Math.min(i++, seq.length - 1)]);
+    const grid = newEmptyGrid();
+    grid.getCell(3, 2)!.type = CellType.BREAKABLE_WALL;
+    bs.place(3, 3, 'player', grid, newPlayer());
+    const r = bs.tick(2.5, grid, newPlayer());
+    expect(r.explosions[0].droppedItems[0].itemId).toBe('item_damage_up');
+    expect(grid.getCell(3, 2)?.itemId).toBe('item_damage_up');
   });
 });

@@ -147,14 +147,19 @@ export interface PlaceResult {
 
 /**
  * 道具 ID 占位池 (v0.3 临时)。v0.5+ 引入 inventory 包时换成数据驱动。
- * 当前含 4 种常见炸弹人道具: 移速 / 范围 / 炸弹数 / 生命。
+ * 当前含 5 种炸弹人道具: 移速 / 范围 / 炸弹数 / 伤害 / 生命（G6：补 item_damage_up，
+ * 否则焦糖道具永不掉落，GameDirector.applyPickup 已有该 id 映射）。
  */
 const PLACEHOLDER_ITEM_IDS: ReadonlyArray<string> = [
   'item_speed_up',
   'item_range_up',
   'item_bomb_up',
+  'item_damage_up',
   'item_heart',
 ] as const;
+
+/** G2：敌人/Boss 场上活弹独立上限（与玩家 maxBombs 分离） */
+const ENEMY_MAX_BOMBS = 3;
 
 // ==================== 核心类 ====================
 
@@ -229,13 +234,15 @@ export class BombSystem {
     grid: GridSystem,
     player: PlayerState,
   ): PlaceResult {
-    // 1. 冷却 (§3.5 步骤 1)
-    if (player.bombCooldownRemaining > 0) {
+    // 1. 冷却 (§3.5 步骤 1) — G2：仅玩家受放弹冷却约束；
+    //    敌人/Boss 弹由 AI 自身节奏驱动，借用玩家冷却会导致 Boss 弹静默失败（真机"炸弹不爆炸"残余）
+    if (owner === 'player' && player.bombCooldownRemaining > 0) {
       return { success: false, failureReason: 'cooldown' };
     }
-    // 2. 上限 (§3.5 步骤 2)
+    // 2. 上限 (§3.5 步骤 2) — G2：玩家按 config.maxBombs；敌人独立上限，不占玩家额度
     const myBombs = this.bombs.filter(b => b.owner === owner).length;
-    if (myBombs >= this.config.maxBombs) {
+    const cap = owner === 'player' ? this.config.maxBombs : ENEMY_MAX_BOMBS;
+    if (myBombs >= cap) {
       return { success: false, failureReason: 'max_reached' };
     }
     // 3. 可放置 (§3.5 步骤 3 + §1.4 通行性)
@@ -436,7 +443,8 @@ export class BombSystem {
     const playerInRange = rangeCells.some(
       ({ col, row }) => col === player.gridCol && row === player.gridRow,
     );
-    if (playerInRange && !this._skills?.noSelfDamage) {
+    if (playerInRange && !(this._skills?.noSelfDamage && bomb.owner === 'player')) {
+      // G3：自伤减免只对**玩家自己**的炸弹生效，敌人/Boss 弹照常伤害（否则 Boss 战失衡）
       const prevHp = player.hp;
       const r = takeDamage(player, bomb.damage || this.config.baseDamage);
       const newHp = r.state.hp;
