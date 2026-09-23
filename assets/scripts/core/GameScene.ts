@@ -323,18 +323,9 @@ export class GameScene extends Component {
       this._director?.onBombPlaced();
       this._createBombMarker(col, row);
       const fuseMs = Math.max(400, this._bombConfig.fuseTime * 1000);
-      setTimeout(() => {
-        if (!this._bombSystem) return;
-        const tick = this._bombSystem.tick(fuseMs / 1000 + 0.05, this._grid, this._playerState);
-        for (const ex of tick.explosions) {
-          this._applyExplosionToEnemies(ex);
-          this._dispatchExplosion(ex);
-          this.e2eLastExplosionCells = ex.damagedCells.map((d) => `${d.col},${d.row}`);
-          console.log(`[GameScene] explosion feedback n=${this.e2eLastExplosionCells.length} src=${ex.sourceCol},${ex.sourceRow} cells=${this.e2eLastExplosionCells.join('|')}`);
-        }
-        this._syncEnemyNodes();
-        this._checkLayerProgress();
-      }, fuseMs);
+      const bid = r.bomb.id;
+      // BUG-011：与生产路径一致，只引爆本弹（force=true 兼容清层后挖墙 e2e）
+      setTimeout(() => this._forceExplodeBomb(bid, true), fuseMs);
       console.log(`[GameScene] e2eBombAt ${col},${row}`);
     }
     return r.success;
@@ -361,7 +352,9 @@ export class GameScene extends Component {
 
   update(dt: number): void {
     if (!this._ready) return;
-    const dtSec0 = !Number.isFinite(dt) || dt < 0 ? 0 : dt > 10 ? dt * 0.001 : dt;
+    // BUG-012：毫秒判定阈值 10→1。120Hz 设备 dt≈8.3ms 落在 ≤10 区间曾被当 8.3 秒
+    // (钳到 0.1s/帧 → 12 倍速)；真实秒制帧时不可能 >1s（>1 一律按毫秒处理更安全）。
+    const dtSec0 = !Number.isFinite(dt) || dt < 0 ? 0 : dt > 1 ? dt * 0.001 : dt;
     const safeDt0 = Math.min(dtSec0, 0.1);
     this._time += safeDt0;
     this._repaintAmbient();
@@ -458,8 +451,9 @@ export class GameScene extends Component {
     // Q-EN-02：Boss 逻辑炸弹入场
     if (this._bombSystem) {
       for (const eb of er.enemyBombs) {
-        this._bombSystem.place(eb.col, eb.row, 'enemy', this._grid, this._playerState);
+        const pr = this._bombSystem.place(eb.col, eb.row, 'enemy', this._grid, this._playerState);
         this._createBombMarker(eb.col, eb.row);
+        if (pr.success && pr.bomb) this._armFuseFallback(pr.bomb.id); // BUG-011：敌人弹同样单弹兜底
       }
     }
     }
@@ -498,6 +492,7 @@ export class GameScene extends Component {
     for (const ex of bombResult.explosions) {
       this._applyExplosionToEnemies(ex);
       this._dispatchExplosion(ex);
+      this.e2eLastExplosionCells = ex.damagedCells.map((d) => `${d.col},${d.row}`);
     }
     this._syncEnemyNodes();
     this._checkLayerProgress();
@@ -1310,50 +1305,63 @@ export class GameScene extends Component {
       this._director?.onBombPlaced();
       // 在玩家当前格显示炸弹占位黑点 (独立节点, 方便 zIndex 控制 + 爆炸后销毁)
       this._createBombMarker(bomb.col, bomb.row);
-      // 墙钟兜底：页面后台/rAF 停滞时 dt 可能长期为 0，引信不会推进
-      const fuseMs = Math.max(400, this._bombConfig.fuseTime * 1000);
-      const expectedId = bomb.id;
-      setTimeout(() => {
-        if (!this._ready || !this._battleActive || this._bombSystem === null) return;
-        const still = this._bombSystem.bombs.some((b) => b.id === expectedId);
-        if (!still) return;
-        // 用足够大的 dt 触发该炸弹到期爆炸
-        const r = this._bombSystem.tick(fuseMs / 1000 + 0.05, this._grid, this._playerState);
-        if (r.playerDamageApplied) {
-          this._playerState = r.playerDamageApplied.newPlayerState;
-          if (r.playerDamageApplied.didDmg) {
-            this._director?.onPlayerHurt();
-            gameEventBus.emit(EVT_PLAYER_DAMAGED, {
-              damage: r.playerDamageApplied.amount,
-              currentHp: this._playerState.hp,
-            });
-          }
-          if (r.playerDamageApplied.died) {
-            gameEventBus.emit(EVT_PLAYER_DIED, { finalCol: this._playerState.gridCol, finalRow: this._playerState.gridRow });
-            this._battleActive = false;
-            this._freezeBattleView();
-            this._director?.onPlayerDied();
-        // 确保结算 UI 出现（防止 host 漏调）
-        if (this._director && this._director.ui && this._director.ui.mode !== 'settle') {
-          const s = this._director.runController.settlement;
-          if (s) this._director.ui.showSettlement({ coins: s.coins, layerCoins: s.breakdown.layerCoins, pickupCoins: s.breakdown.pickupCoins, killCoins: s.breakdown.killCoins, bossCoins: s.breakdown.bossCoins, hpCoins: s.breakdown.hpCoins, cleared: false, deaths: 1 });
-        }
-            return;
-          }
-        }
-        for (const ex of r.explosions) {
-          this._applyExplosionToEnemies(ex);
-          this._dispatchExplosion(ex);
-        }
-        this._syncEnemyNodes();
-        this._checkLayerProgress();
-        this._syncBombButtonState();
-      }, fuseMs);
+      // BUG-011：墙钟兜底只引爆"本弹"。旧实现 setTimeout 后用巨 dt tick 全场，
+      // 会把其他玩家弹/敌人弹引信一次清零 → 真机"炸弹乱炸/不炸"。
+      this._armFuseFallback(bomb.id);
       console.log(`[GameScene] bomb placed col=${bomb.col} row=${bomb.row}`);
     } else if (result.failureReason !== undefined) {
       // 失败: 可加提示 UI (v0.3 留日志,后续接 HUD)
       console.log(`[GameScene] 放弹失败: ${result.failureReason}`);
     }
+  }
+
+  /** BUG-011：单弹墙钟兜底调度（页面后台/rAF 停走时引信仍按时到期） */
+  private _armFuseFallback(bombId: number): void {
+    const fuseMs = Math.max(400, this._bombConfig.fuseTime * 1000);
+    setTimeout(() => this._forceExplodeBomb(bombId), fuseMs);
+  }
+
+  /**
+   * BUG-011：只引爆指定炸弹 — 把目标引信压到 0 后用极小 dt 走正常 tick 流程。
+   * 极小 dt 对其他炸弹引信影响 <1ms；严禁用巨 dt 扫全场（会串炸他人炸弹）。
+   */
+  private _forceExplodeBomb(bombId: number, force = false): void {
+    if (!this._ready || (!force && !this._battleActive) || this._bombSystem === null) return;
+    const target = this._bombSystem.bombs.find((b) => b.id === bombId);
+    if (target === undefined) return; // 已被正常帧引爆
+    target.fuseRemaining = Math.min(target.fuseRemaining, 1e-6);
+    const r = this._bombSystem.tick(1e-4, this._grid, this._playerState);
+    if (r.playerDamageApplied) {
+      this._playerState = r.playerDamageApplied.newPlayerState;
+      if (r.playerDamageApplied.didDmg) {
+        this._director?.onPlayerHurt();
+        gameEventBus.emit(EVT_PLAYER_DAMAGED, {
+          damage: r.playerDamageApplied.amount,
+          currentHp: this._playerState.hp,
+        });
+      }
+      if (r.playerDamageApplied.died) {
+        gameEventBus.emit(EVT_PLAYER_DIED, { finalCol: this._playerState.gridCol, finalRow: this._playerState.gridRow });
+        this._battleActive = false;
+        this._freezeBattleView();
+        this._director?.onPlayerDied();
+        // 确保结算 UI 出现（防止 host 漏调）
+        if (this._director && this._director.ui && this._director.ui.mode !== 'settle') {
+          const s = this._director.runController.settlement;
+          if (s) this._director.ui.showSettlement({ coins: s.coins, layerCoins: s.breakdown.layerCoins, pickupCoins: s.breakdown.pickupCoins, killCoins: s.breakdown.killCoins, bossCoins: s.breakdown.bossCoins, hpCoins: s.breakdown.hpCoins, cleared: false, deaths: 1 });
+        }
+        return;
+      }
+    }
+    for (const ex of r.explosions) {
+      this._applyExplosionToEnemies(ex);
+      this._dispatchExplosion(ex);
+      this.e2eLastExplosionCells = ex.damagedCells.map((d) => `${d.col},${d.row}`);
+      console.log(`[GameScene] explosion feedback n=${this.e2eLastExplosionCells.length} src=${ex.sourceCol},${ex.sourceRow} cells=${this.e2eLastExplosionCells.join('|')}`);
+    }
+    this._syncEnemyNodes();
+    this._checkLayerProgress();
+    this._syncBombButtonState();
   }
 
   /** 创建炸弹占位（引信可视化） */

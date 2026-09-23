@@ -88,23 +88,26 @@ export class ExplosionEffect extends Component {
   }
 
   private _initFlames(grid: GridSystem, cells: ReadonlyArray<FlameCoord>): void {
-    // ⚠️ BugFix v0.3: parent 是 GridRoot (锚点 0.5,0.5),子节点需扣掉 GRID_HALF 才能与 tile 坐标系对齐
-    // (参 _createOneTileNode: setPosition(c * cellPixelSize - GRID_HALF, r * cellPixelSize - GRID_HALF))
-    const half = grid.width * grid.cellPixelSize / 2;
+    // BUG-010 修复 (2026-09-23 真机反馈"爆炸不在炸弹处")：
+    // 火焰必须与 tile 同一坐标约定（行0在顶、GridRoot 锚点居中）。
+    // 旧实现两轴都用 width 半宽且行0在底 → 垂直镜像+偏移。
+    const cs = grid.cellPixelSize;
+    const halfX = grid.width * cs / 2;
+    const halfY = grid.height * cs / 2;
     for (const { col, row } of cells) {
       const flame = new Node(`Flame_${col}_${row}`);
       const t = flame.addComponent(UITransform);
-      t.setContentSize(grid.cellPixelSize, grid.cellPixelSize);
+      t.setContentSize(cs, cs);
       t.setAnchorPoint(0, 0);
-      // 格子左上角在 grid 局部坐标 = (col * cellPixelSize - GRID_HALF, row * cellPixelSize - GRID_HALF)
-      flame.setPosition(col * grid.cellPixelSize - half, row * grid.cellPixelSize - half, 0);
+      // 格子左上角 = (col*cs - halfX, halfY - (row+1)*cs)，与 _createOneTileNode 中心坐标差半格
+      flame.setPosition(col * cs - halfX, halfY - (row + 1) * cs, 0);
       const g = flame.addComponent(Graphics);
       g.fillColor = COLOR_FLAME;
-      g.rect(0, 0, grid.cellPixelSize, grid.cellPixelSize);
+      g.rect(0, 0, cs, cs);
       g.fill();
       g.strokeColor = COLOR_FLAME_STROKE;
       g.lineWidth = 1;
-      g.rect(0, 0, grid.cellPixelSize, grid.cellPixelSize);
+      g.rect(0, 0, cs, cs);
       g.stroke();
       this.node.addChild(flame);
       this._flameNodes.push(flame);
@@ -120,7 +123,8 @@ export class ExplosionEffect extends Component {
     // 与 GameScene 保持一致: wechatgame 下 dt 可能为毫秒,按秒归一化。
     // 额外上限 0.05s: 若单帧 dt 异常大(如模拟器卡顿/只在交互时推进), 防止 0.3s 火焰被一帧跳过。
     // 注意: 不拦截 dt<=0, 否则空闲帧 dt=0 会让 lifetime 永远不前进 → 特效卡死在屏幕(用户实测"始终显示")。负值/0 仅本帧不推进。
-    const raw = dt > 10 ? dt * 0.001 : dt;
+    // BUG-012：与 GameScene 同步，毫秒判定阈值 10→1（120Hz 设备 dt≈8.3ms 不再被误当秒）
+    const raw = dt > 1 ? dt * 0.001 : dt;
     const dtSec = Math.max(0, Math.min(raw, 0.05));
     this._lifetime += dtSec;
 

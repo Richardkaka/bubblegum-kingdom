@@ -176,6 +176,45 @@ describe('BombSystem — 引信 + 触发爆炸 (§2.1 + §2.3)', () => {
   });
 });
 
+describe('BombSystem — 单弹强制引爆不误伤其他炸弹 (BUG-011 回归)', () => {
+  it('只把炸弹 A 引变压到 ≈0 + 极小 dt tick → 仅 A 爆炸,B 留在场上且引信几乎不减', () => {
+    const cfg: BombConfig = { ...TEST_BOMB_CONFIG, maxBombs: 2 };
+    const bs = new BombSystem(cfg, TEST_DROP_TABLE);
+    const grid = newEmptyGrid();
+    const rA = bs.place(1, 1, 'player', grid, newPlayer());
+    const rB = bs.place(5, 5, 'player', grid, { ...newPlayer(), bombCooldownRemaining: 0 });
+    expect(rA.success).toBe(true);
+    expect(rB.success).toBe(true);
+    const bombA = rA.bomb as NonNullable<typeof rA.bomb>;
+    const bombB = rB.bomb as NonNullable<typeof rB.bomb>;
+
+    // 兜底定时器语义: 只压目标弹引信,再用极小 dt 走正常 tick
+    bombA.fuseRemaining = Math.min(bombA.fuseRemaining, 1e-6);
+    const r = bs.tick(1e-4, grid, newPlayer());
+
+    expect(r.explosions.length).toBe(1);
+    expect(r.explosions[0].sourceCol).toBe(1);
+    expect(r.explosions[0].sourceRow).toBe(1);
+    expect(bs.bombs.map((b) => b.id)).toEqual([bombB.id]);
+    expect(bombB.fuseRemaining).toBeGreaterThan(1.9);
+  });
+
+  it('反证旧法: 对整系统 tick(巨 dt) 会把场上所有炸弹同帧引爆 (交叉爆炸 = BUG-011 根因)', () => {
+    const cfg: BombConfig = { ...TEST_BOMB_CONFIG, maxBombs: 2 };
+    const bs = new BombSystem(cfg, TEST_DROP_TABLE);
+    const grid = newEmptyGrid();
+    const rA = bs.place(1, 1, 'player', grid, newPlayer());
+    const rB = bs.place(5, 5, 'player', grid, { ...newPlayer(), bombCooldownRemaining: 0 });
+    expect(rA.success).toBe(true);
+    expect(rB.success).toBe(true);
+
+    // 旧兜底: tick(fuseMs/1000 + 0.05) 扫全场 → A、B 引信一起清零
+    const r = bs.tick(2.05, grid, newPlayer());
+    expect(r.explosions.length).toBe(2);
+    expect(bs.bombs.length).toBe(0);
+  });
+});
+
 describe('BombSystem — 十字范围 (§2.2)', () => {
   it('空地地图中心 (3,3), 范围=2 → 9 格 (中心 + 四方向各 2)', () => {
     const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE, makeRng(1));
