@@ -19,10 +19,10 @@ describe('纵滑方向（BUG-006 防回归）', () => {
     expect(discretizeSwipe(100, 100, 100, 50)).toBe(Direction.UP);
   });
 
-  test('GameScene 适配器把 UI y 向上换算为 y 向下后再送 discretizeSwipe', () => {
+  test('GameScene 滑动采样把 UI y 向上换算为 y 向下（G14 窗口式语义）', () => {
     const src = readSrc('assets/scripts/core/GameScene.ts');
-    expect(src).toMatch(/this\._touchStartY = -loc\.y;/);
-    expect(src).toMatch(/-loc\.y,\s*\n\s*SWIPE_THRESHOLD_PX/);
-    expect(src).not.toMatch(/this\._touchStartY = loc\.y;/);
+    expect(src).toMatch(/y: -loc\.y/);
+    expect(src).toMatch(/swipeDirectionFromSamples\(this\._swipeSamples/);
+    expect(src).not.toMatch(/y: loc\.y/);
   });
 });

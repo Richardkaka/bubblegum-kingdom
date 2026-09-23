@@ -52,7 +52,7 @@ import {
   PlayerState,
   PlayerConfig,
 } from './PlayerController';
-import { discretizeSwipe, SWIPE_THRESHOLD_PX } from './InputManager';
+import { swipeDirectionFromSamples, type SwipeSample } from './InputManager';
 import { Direction } from '../utils/direction';
 import {
   BombSystem,
@@ -214,9 +214,8 @@ export class GameScene extends Component {
   // v0.3: 炸弹占位节点 (col_row → Node), 独立节点避免和 tile Graphics 混叠
   private _bombMarkers = new Map<string, Node>();
 
-  // 输入状态
-  private _touchStartX = 0;
-  private _touchStartY = 0;
+  // 输入状态 (G14: 方向 = 最近时间窗内手指位移，见 InputManager.swipeDirectionFromSamples)
+  private _swipeSamples: SwipeSample[] = [];
   private _touchActive = false;
   private _activeTouchId = -1;
   private _lastEmittedDir: Direction = Direction.NONE;
@@ -395,6 +394,10 @@ export class GameScene extends Component {
     const safeDt = safeDt0;
 
     // 1. 玩家移动 tick
+    // G14：按住期间每帧按「最近时间窗手指位移」重估方向——停指即停、中途可变向
+    if (this._touchActive) {
+      this._emitDirectionIfChanged(swipeDirectionFromSamples(this._swipeSamples, performance.now()));
+    }
     const moveResult = tick(this._playerState, safeDt, this._currentDirection, this._grid);
     this._playerState = moveResult.state;
     this._syncPlayerNode();
@@ -709,6 +712,7 @@ export class GameScene extends Component {
     this._lastEmittedDir = Direction.NONE;
     this._touchActive = false;
     this._activeTouchId = -1;
+    this._swipeSamples.length = 0;
     this._setBattleControlsVisible(false);
   }
 
@@ -1651,13 +1655,13 @@ export class GameScene extends Component {
       this._ignoreSwipe = true;
       return;
     }
-    // G10：双指并发只认主指——第二指不覆盖滑动起点（旧版会被顶掉导致走位漂移）
+    // G10：双指并发只认主指——第二指不接管滑动（旧版会被顶掉导致走位漂移）
     const tid = ev.getID() ?? -2; // 平台 getID 类型为 number|null，统一兜底
     if (this._touchActive && tid !== this._activeTouchId) return;
     const loc = ev.getUILocation();
-    this._touchStartX = loc.x;
-    // UI 坐标 y 向上；discretizeSwipe 约定屏幕 y 向下（单测同口径），此处换算防纵滑倒置
-    this._touchStartY = -loc.y;
+    // UI 坐标 y 向上；采样约定屏幕 y 向下（单测同口径），此处换算防纵滑倒置
+    this._swipeSamples.length = 0;
+    this._swipeSamples.push({ x: loc.x, y: -loc.y, t: performance.now() });
     this._activeTouchId = tid;
     this._touchActive = true;
   }
@@ -1667,14 +1671,8 @@ export class GameScene extends Component {
     if (!this._touchActive) return;
     if ((ev.getID() ?? -2) !== this._activeTouchId) return; // G10：非主指移动不进滑动状态机
     const loc = ev.getUILocation();
-    const dir = discretizeSwipe(
-      this._touchStartX,
-      this._touchStartY,
-      loc.x,
-      -loc.y,
-      SWIPE_THRESHOLD_PX,
-    );
-    this._emitDirectionIfChanged(dir);
+    this._swipeSamples.push({ x: loc.x, y: -loc.y, t: performance.now() });
+    if (this._swipeSamples.length > 32) this._swipeSamples.shift();
   }
 
   private _onTouchEnd(ev: EventTouch): void {
@@ -1683,6 +1681,7 @@ export class GameScene extends Component {
     this._touchActive = false;
     this._activeTouchId = -1;
     this._ignoreSwipe = false;
+    this._swipeSamples.length = 0;
     this._emitDirectionIfChanged(Direction.NONE);
     // 注: 放弹按钮的点击由按钮自身的 Node.EventType.TOUCH_END 监听 (Cocos UI 节点 hit test)
   }

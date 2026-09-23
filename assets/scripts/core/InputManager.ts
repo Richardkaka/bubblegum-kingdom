@@ -4,27 +4,61 @@
  * 设计输入: dev-docs/design/技术方案设计文档.md §3.3
  * 设计目标: 滑动→方向核心逻辑提取为纯函数,可单测
  *
- * 关键规则:
- * - 记录手指按下坐标 (TOUCH_START)
- * - 手指移动时计算位移 (TOUCH_MOVE)
- * - 位移阈值 20 像素,低于视为误触
- * - 取位移更大轴为方向 (|dx| > |dy| → 水平,否则 → 垂直)
- * - 根据正负确定最终方向
- * - 手指抬起 (TOUCH_END) 方向设为 NONE
- * - 方向状态持久: 手指不抬起期间持续保持方向
+ * G14 语义修订 (2026-09-23): 方向不再相对"按下点累计位移"持久保持，
+ * 而是每帧按「最近 SWIPE_WINDOW_MS 窗口内的手指位移」判定：
+ * - 变向只需相对窗口内新位移过阈值，长按中途可连续拐弯
+ * - 手指停住/回拢 → 窗口位移不足 → NONE（停指即停）
+ * - 抬手 → 直接 NONE
+ * discretizeSwipe 保留为"两点位移→方向"的离散化内核。
  */
 
 import { Direction } from '../utils/direction';
 
-/** 滑动阈值 (像素),低于此视为误触 */
+/** 滑动阈值 (设计分辨率像素),低于此视为误触 */
 export const SWIPE_THRESHOLD_PX = 20;
+
+/** G14: 速度式方向判定的时间窗 (毫秒)。90ms ⇒ 维持方向需约 222 设计px/s 的拖动速度；停指后最多多起步 1 格（tick 在到格时才采样） */
+export const SWIPE_WINDOW_MS = 90;
+
+/** G14: 手指位移采样点 (坐标为"屏幕 y 向下"约定的 UI 坐标) */
+export interface SwipeSample {
+  x: number;
+  y: number;
+  t: number;
+}
+
+/**
+ * 核心纯函数: 采样序列 → 方向
+ *
+ * 取最后一个采样点相对「windowMs 之前最近采样」的位移做离散化；
+ * 手指静止超过窗口 (nowT - 末采样 ≥ windowMs) → NONE。
+ * 方向自末采样起最多再存活 windowMs，即轻扫一步 ≈ 拖动时长 + 窗口。
+ */
+export function swipeDirectionFromSamples(
+  samples: readonly SwipeSample[],
+  nowT: number,
+  windowMs: number = SWIPE_WINDOW_MS,
+  threshold: number = SWIPE_THRESHOLD_PX,
+): Direction {
+  if (samples.length === 0) return Direction.NONE;
+  const last = samples[samples.length - 1];
+  if (nowT - last.t >= windowMs) return Direction.NONE;
+  let ref = samples[0];
+  for (let i = samples.length - 1; i >= 0; i--) {
+    if (samples[i].t <= last.t - windowMs) {
+      ref = samples[i];
+      break;
+    }
+  }
+  return discretizeSwipe(ref.x, ref.y, last.x, last.y, threshold);
+}
 
 /**
  * 核心纯函数: 滑动坐标 → 方向
  *
- * @param startX 手指按下时的 x
- * @param startY 手指按下时的 y
- * @param currentX 当前 x (TOUCH_MOVE 时)
+ * @param startX 参考点 x (G14 语义下为窗口起点采样)
+ * @param startY 参考点 y
+ * @param currentX 当前 x
  * @param currentY 当前 y
  * @param threshold 阈值 (像素)
  * @returns 离散后的方向,不足阈值返 NONE

@@ -188,6 +188,27 @@ async function swipeDirection(dir) {
   await sleep(180);
 }
 
+// G14 手感探针：一次不抬手的连续多段拖动。segs: [{uiDx,uiDy,ms,pauseMs}]，
+// 位移单位是设计分辨率 px（720 宽），pauseMs=手指停在原地不发事件。
+async function dragGesture(segs, endHoldMs = 0) {
+  const scale = 720 / +W;
+  let cx = +W / 2, cy = +H / 2;
+  await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: cx, y: cy }] });
+  await sleep(30);
+  for (const g of segs) {
+    const tx = cx + (g.uiDx || 0) / scale, ty = cy + (g.uiDy || 0) / scale;
+    const n = Math.max(1, Math.round((g.ms || 300) / 50));
+    for (let i = 1; i <= n; i++) {
+      await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: cx + (tx - cx) * i / n, y: cy + (ty - cy) * i / n }] });
+      await sleep((g.ms || 300) / n);
+    }
+    cx = tx; cy = ty;
+    if (g.pauseMs) await sleep(g.pauseMs);
+  }
+  if (endHoldMs) await sleep(endHoldMs);
+  await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+}
+
 async function readGameState() {
   const raw = await evaluate(`(() => {
     const s = window.__scene;
@@ -722,6 +743,9 @@ async function run() {
     } else if (s.action === 'swipe') {
       await swipeOnce(s.dx, s.dy);
       logs.push(`[swipe] dx=${s.dx} dy=${s.dy}`);
+    } else if (s.action === 'drag') {
+      await dragGesture(s.segments, s.endHoldMs || 0);
+      logs.push(`[drag] ${JSON.stringify(s.segments)} endHoldMs=${s.endHoldMs || 0}`);
     } else if (s.action === 'swipeToward') {
       const ok = await swipeToward(s.node, s.maxSteps || 12);
       logs.push(`[swipeToward] ${s.node} ok=${ok}`);
