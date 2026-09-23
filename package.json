@@ -5,14 +5,16 @@
   "uuid": "d06dd0a2-2dc2-4808-916d-8344572efc9d",
   "creator": {
     "version": "3.8.8",
-    "registry": { "remote": {} }
+    "registry": {
+      "remote": {}
+    }
   },
   "scripts": {
     "tsc": "tsc --noEmit",
     "test": "jest --runInBand",
     "test:watch": "jest --watch",
     "build:web": "REQUIRED_SYMBOL=GameScene ./scripts/cocos-build.sh web-mobile ./build-config.web-mobile.json output/v1.0/builds/cocos-web-build.log index.html assets/main/index.js",
-    "build:wechat": "REQUIRED_SYMBOL=GameScene ./scripts/cocos-build.sh wechatgame ./build-config.json output/v1.0/builds/cocos-wechat-build.log game.json game.js assets/main/index.js && ./fix-wechat-build.sh",
+    "build:wechat": "REQUIRED_SYMBOL=GameScene ./scripts/cocos-build.sh wechatgame ./build-config.json output/v1.0/builds/cocos-wechat-build.log game.json game.js assets/main/index.js",
     "serve:web": "python3 -m http.server 8788 --directory build/web-mobile"
   },
   "devDependencies": {

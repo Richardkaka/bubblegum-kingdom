@@ -59,6 +59,23 @@ else
   MARKER_FOUND=0
 fi
 
+# wechatgame 构建后修复并入门禁本体（BUG-025：曾有直接调用本脚本绕过
+# npm 脚本尾部 fix-wechat-build.sh，产出 deviceOrientation 对象格式，DevTools 拒绝编译）：
+# 1) 调 fix-wechat-build.sh 归一 game.json；2) schema 断言字段为合法字符串枚举
+POSTFIX_OK=1
+if [ "$PLATFORM" = "wechatgame" ] && [ "$MARKER_FOUND" = 1 ]; then
+  "$PROJECT_ROOT/fix-wechat-build.sh" || POSTFIX_OK=0
+  ORI=$(python3 -c "
+import json
+v = json.load(open('$BUILD_DIR/game.json')).get('deviceOrientation')
+ok = isinstance(v, str) and v in ('portrait', 'landscape', 'landscapeLeft', 'landscapeRight')
+print(v if ok else 'INVALID')" 2>/dev/null || echo INVALID)
+  if [ "$ORI" = "INVALID" ]; then
+    POSTFIX_OK=0
+    echo "  ❌ game.json deviceOrientation 非合法字符串枚举（微信编译必失败）"
+  fi
+fi
+
 # 关键产物逐项校验：存在、非空、本次生成
 # 新鲜度用 stat mtime 与启动时刻比较（BSD find 的 -newermt 不认 @epoch 格式）
 FRESH_OK=1
@@ -91,20 +108,21 @@ if [ -n "${REQUIRED_SYMBOL:-}" ]; then
   fi
 fi
 
-if [ "$MARKER_FOUND" = "1" ] && [ "$FRESH_OK" = "1" ] && [ "$SYMBOL_OK" = "1" ]; then
+if [ "$MARKER_FOUND" = "1" ] && [ "$FRESH_OK" = "1" ] && [ "$SYMBOL_OK" = "1" ] && [ "$POSTFIX_OK" = "1" ]; then
   VERDICT="pass"
 else
   VERDICT="fail"
 fi
 
 # 判定记录（含 Cocos 原始退出码，异常事实不隐藏）
-printf '{"platform":"%s","config":"%s","cocosExitCode":%s,"completionMarkerFound":%s,"allEntriesFresh":%s,"requiredSymbol":"%s","symbolFound":%s,"verdict":"%s","startedAt":"%s","endedAt":"%s","logFile":"%s","entries":%s}\n' \
-  "$PLATFORM" "$CONFIG" "$RC" "$MARKER_FOUND" "$FRESH_OK" "${REQUIRED_SYMBOL:-}" "$SYMBOL_OK" "$VERDICT" "$STARTED_AT" "$ENDED_AT" "$LOG" "$CHECKS" \
+printf '{"platform":"%s","config":"%s","cocosExitCode":%s,"completionMarkerFound":%s,"allEntriesFresh":%s,"requiredSymbol":"%s","symbolFound":%s,"postBuildFixOk":%s,"verdict":"%s","startedAt":"%s","endedAt":"%s","logFile":"%s","entries":%s}\n' \
+  "$PLATFORM" "$CONFIG" "$RC" "$MARKER_FOUND" "$FRESH_OK" "${REQUIRED_SYMBOL:-}" "$SYMBOL_OK" "$POSTFIX_OK" "$VERDICT" "$STARTED_AT" "$ENDED_AT" "$LOG" "$CHECKS" \
   > "${LOG%.log}.verdict.json"
 
 echo "  Cocos 原始退出码：${RC}"
 echo "  完成标记「${MARKER}」：$([ "$MARKER_FOUND" = 1 ] && echo 命中 || echo 未命中)"
 echo "  关键产物（本次生成且非空）：$([ "$FRESH_OK" = 1 ] && echo 全部通过 || echo 存在缺失/陈旧)"
+[ "$PLATFORM" = "wechatgame" ] && echo "  构建后修复+game.json schema：$([ "$POSTFIX_OK" = 1 ] && echo 通过 || echo 失败)"
 echo "  判定记录：${LOG%.log}.verdict.json"
 
 if [ "$VERDICT" = "pass" ]; then
