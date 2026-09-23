@@ -386,14 +386,14 @@ export class GameDirector {
   }
 
   /** Q-WD-02：踩格拾取 */
-  applyPickup(itemId: string): void {
+  applyPickup(itemId: string): 'ok' | 'maxed' | 'none' {
     const run = this.runController.run;
-    if (!run) return;
+    if (!run) return 'none';
     void this.audio.play('sfx_coin', performance.now() / 1000);
     if (itemId === 'coin') {
       // G5：coin_greed 消费点（金币掉落 +50%/级；结算处取整）
       run.runCoins += 1 * computeSkillEffects(run.skills).coinDropMult;
-      return;
+      return 'ok';
     }
     const map: Record<string, string> = {
       item_range_up: 'strawberry',
@@ -403,12 +403,18 @@ export class GameDirector {
       item_heart: 'lollipop',
     };
     const skillId = map[itemId];
-    if (!skillId) return;
+    if (!skillId) return 'none';
     const def = findSkillDef(skillId);
-    if (!def) return;
+    if (!def) return 'none';
+    // G12：满级拾取不再静默消耗等级——回传 maxed 由战斗层给"已满级"提示
+    if ((run.skills[skillId] ?? 0) >= def.maxLevel) {
+      console.log(`[Director] pickup_maxed item=${itemId} skill=${skillId}`);
+      return 'maxed';
+    }
     run.skills = applySkillChoice(run.skills, def);
     this.analytics.track('skill_chosen', this.runController.runId || 'run', { skillId, source: 'pickup' }, `p_${itemId}_${String(run.skills[skillId])}`);
     this.applyRunBuildToHost();
+    return 'ok';
   }
 
   /** 把 run.skills + save.meta 合并进 host 的 player/bomb 配置 */
@@ -465,6 +471,11 @@ export class GameDirector {
   buyUpgrade(id: string): void {
     const def = this._metaCfg.upgrades.find((u) => u.id === id);
     if (!def) return;
+    // G12：API 层独立封顶——满级时不再走扣款（applyUpgrade 的静默钳制会让金币蒸发）
+    if (this._save.meta[def.id] >= def.maxLevel) {
+      console.log(`[Director] upgrade_maxed id=${id}`);
+      return;
+    }
     const cost = upgradeCost(def, this._save.meta[def.id]);
     const spent = this.saveSystem.trySpend(this._save, cost);
     if (!spent.ok) return;

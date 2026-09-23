@@ -218,6 +218,7 @@ export class GameScene extends Component {
   private _touchStartX = 0;
   private _touchStartY = 0;
   private _touchActive = false;
+  private _activeTouchId = -1;
   private _lastEmittedDir: Direction = Direction.NONE;
 
   // 防崩守卫:场景构建完成前 update 不推进逻辑
@@ -349,8 +350,8 @@ export class GameScene extends Component {
       this._createBombMarker(col, row);
       const fuseMs = Math.max(400, this._bombConfig.fuseTime * 1000);
       const bid = r.bomb.id;
-      // BUG-011：与生产路径一致，只引爆本弹（force=true 兼容清层后挖墙 e2e）
-      setTimeout(() => this._forceExplodeBomb(bid, true), fuseMs);
+      // BUG-011 单弹兜底；G9：走生产路径（面板期只压引信不越权引爆），不再 force 绕守卫
+      setTimeout(() => this._forceExplodeBomb(bid), fuseMs);
       console.log(`[GameScene] e2eBombAt ${col},${row}`);
     }
     return r.success;
@@ -363,8 +364,9 @@ export class GameScene extends Component {
     cell.hasItem = false;
     cell.itemId = null;
     this._repaintTile(this._playerState.gridCol, this._playerState.gridRow);
-    this._director?.applyPickup?.(id);
-    console.log(`[GameScene] pickup ${id}`);
+    const pickRes = this._director?.applyPickup?.(id);
+    console.log(`[GameScene] pickup ${id}${pickRes === 'maxed' ? ' maxed' : ''}`);
+    if (pickRes === 'maxed') this._showPickupMaxedHint();
   }
 
   private _setDropTable(drop: { none: number; item: number; coin: number }): void {
@@ -706,6 +708,7 @@ export class GameScene extends Component {
     this._currentDirection = Direction.NONE;
     this._lastEmittedDir = Direction.NONE;
     this._touchActive = false;
+    this._activeTouchId = -1;
     this._setBattleControlsVisible(false);
   }
 
@@ -1209,8 +1212,31 @@ export class GameScene extends Component {
     }
   }
 
-  private _createTutorial(): void {
-    if (this._tutorialNode) this._tutorialNode.destroy();
+  /** G12：满级道具拾取给 1s 浮动"已满级"提示，不再静默吞掉 */
+  private _showPickupMaxedHint(): void {
+    if (this._gridRoot === null) return;
+    const cell = this._grid.cellPixelSize;
+    const n = new Node('PickupMaxed');
+    setNodeSize(n, 260, 56);
+    const lab = n.addComponent(Label);
+    lab.string = '已满级';
+    lab.fontSize = 26;
+    lab.isBold = true;
+    lab.color = new Color(255, 248, 231, 255);
+    lab.horizontalAlign = Label.HorizontalAlign.CENTER;
+    lab.verticalAlign = Label.VerticalAlign.CENTER;
+    n.setPosition(
+      this._playerState.pixelX - VIS_GRID_HALF,
+      VIS_GRID_HALF_Y - this._playerState.pixelY + cell,
+      20,
+    );
+    this._gridRoot.addChild(n);
+    this.scheduleOnce(() => {
+      if (n.isValid) n.destroy();
+    }, 1.0);
+  }
+
+  private _createTutorial(): void {    if (this._tutorialNode) this._tutorialNode.destroy();
     const n = new Node('Tutorial');
     setNodeSize(n, DESIGN_W, 90);
     n.setPosition(0, 40, 30);
@@ -1323,6 +1349,12 @@ export class GameScene extends Component {
     // 清层后仍须可放弹：去出口的路可能被可破坏墙封死（BUG-009）
     if (!this._ready || this._bombSystem === null || !this._battleActive) return;
     if (this._director?.ui?.isBlockingBattleInput()) return;
+    // G10：滑动进行中按按钮 → 放弹被丢弃（互斥此前只做了单向：按下后滑动被吞）
+    if (this._touchActive) {
+      this._syncBombButtonState();
+      console.log('[GameScene] bomb_tap_dropped_during_swipe');
+      return;
+    }
     this._ignoreSwipe = true;
     this._tryPlaceBomb();
     this._btnPressed = false;
@@ -1378,10 +1410,16 @@ export class GameScene extends Component {
    * BUG-011：只引爆指定炸弹 — 把目标引信压到 0 后用极小 dt 走正常 tick 流程。
    * 极小 dt 对其他炸弹引信影响 <1ms；严禁用巨 dt 扫全场（会串炸他人炸弹）。
    */
-  private _forceExplodeBomb(bombId: number, force = false): void {
-    if (!this._ready || (!force && !this._battleActive) || this._bombSystem === null) return;
+  private _forceExplodeBomb(bombId: number): void {
+    if (!this._ready || !this._battleActive || this._bombSystem === null) return;
     const target = this._bombSystem.bombs.find((b) => b.id === bombId);
     if (target === undefined) return; // 已被正常帧引爆
+    // G9：3选1/结算面板期 update() 已早退（世界暂停），墙钟兜底不得越权引爆；
+    // 只把引血压到到期，面板关闭后第一帧正常 tick 补爆（爆炸语义仍单一入口）
+    if (this._director?.ui?.isBlockingBattleInput()) {
+      target.fuseRemaining = 0;
+      return;
+    }
     target.fuseRemaining = Math.min(target.fuseRemaining, 1e-6);
     const r = this._bombSystem.tick(1e-4, this._grid, this._playerState);
     if (r.playerDamageApplied) {
@@ -1613,16 +1651,21 @@ export class GameScene extends Component {
       this._ignoreSwipe = true;
       return;
     }
+    // G10：双指并发只认主指——第二指不覆盖滑动起点（旧版会被顶掉导致走位漂移）
+    const tid = ev.getID() ?? -2; // 平台 getID 类型为 number|null，统一兜底
+    if (this._touchActive && tid !== this._activeTouchId) return;
     const loc = ev.getUILocation();
     this._touchStartX = loc.x;
     // UI 坐标 y 向上；discretizeSwipe 约定屏幕 y 向下（单测同口径），此处换算防纵滑倒置
     this._touchStartY = -loc.y;
+    this._activeTouchId = tid;
     this._touchActive = true;
   }
 
   private _onTouchMove(ev: EventTouch): void {
     if (this._ignoreSwipe) return;
     if (!this._touchActive) return;
+    if ((ev.getID() ?? -2) !== this._activeTouchId) return; // G10：非主指移动不进滑动状态机
     const loc = ev.getUILocation();
     const dir = discretizeSwipe(
       this._touchStartX,
@@ -1634,8 +1677,11 @@ export class GameScene extends Component {
     this._emitDirectionIfChanged(dir);
   }
 
-  private _onTouchEnd(_ev: EventTouch): void {
+  private _onTouchEnd(ev: EventTouch): void {
+    // G10：仅主指抬起才复位滑动态（第二指先抬不再打断滑动）
+    if (this._touchActive && (ev.getID() ?? -2) !== this._activeTouchId) return;
     this._touchActive = false;
+    this._activeTouchId = -1;
     this._ignoreSwipe = false;
     this._emitDirectionIfChanged(Direction.NONE);
     // 注: 放弹按钮的点击由按钮自身的 Node.EventType.TOUCH_END 监听 (Cocos UI 节点 hit test)
