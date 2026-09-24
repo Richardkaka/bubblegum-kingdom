@@ -112,10 +112,17 @@ export class GameDirector {
     this._levelConfig = DEFAULT_LEVEL_CONFIG;
     // 配置文件优先（若 resources 加载成功由场景注入）；此处同步 L0 教学速
     this._levelConfig.layers[0] = { ...this._levelConfig.layers[0], speedMult: 0 };
-    this.platform = createPlatformAdapter('browser');
-    const storage = typeof localStorage !== 'undefined'
-      ? localStorage
-      : new MemoryStorage();
+    this.platform = createPlatformAdapter('auto');
+    // 微信侧存档必须走平台适配器（同步存储经 wx-bridge 落盘）；浏览器保持直用 localStorage
+    const storage = this.platform.name === 'wechat'
+      ? {
+        getItem: (k: string) => this.platform.getStorage(k),
+        setItem: (k: string, v: string) => this.platform.setStorage(k, v),
+        removeItem: (k: string) => this.platform.removeStorage(k),
+      }
+      : typeof localStorage !== 'undefined'
+        ? localStorage
+        : new MemoryStorage();
     this.saveSystem = new SaveSystem(storage);
     const loaded = this.saveSystem.load();
     this._save = loaded.data;

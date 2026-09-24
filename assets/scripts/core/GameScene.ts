@@ -465,7 +465,8 @@ export class GameScene extends Component {
     // Q-EN-02：Boss 逻辑炸弹入场
     if (this._bombSystem) {
       for (const eb of er.enemyBombs) {
-        const pr = this._bombSystem.place(eb.col, eb.row, 'enemy', this._grid, this._playerState);
+        // E08：敌/Boss 弹携带自身 damage/range，不再被玩家配置快照放大
+        const pr = this._bombSystem.place(eb.col, eb.row, 'enemy', this._grid, this._playerState, { damage: eb.damage, range: eb.range });
         // G2b：放置被拒（冷却/上限/不可放）时不再创建幽灵弹标记
         if (!pr.success || !pr.bomb) continue;
         this._createBombMarker(eb.col, eb.row);
@@ -521,9 +522,12 @@ export class GameScene extends Component {
 
   /** 爆炸范围对敌人造成伤害 */
   private _applyExplosionToEnemies(ex: import('./BombSystem').ExplosionResult): void {
+    // E07：仅玩家炸弹对敌结算；敌弹/Boss 弹不伤小怪、不误伤 Boss、kill 不计玩家
+    if (ex.owner !== 'player') return;
     const hit = new Set(ex.damagedCells.map((c) => `${c.col}_${c.row}`));
     hit.add(`${ex.sourceCol}_${ex.sourceRow}`);
-    const dmg = ex.playerDamage > 0 ? ex.playerDamage : this._bombConfig.baseDamage;
+    // E09：对敌伤害取爆点炸弹快照，与玩家在不在爆区无关
+    const dmg = ex.bombDamage > 0 ? ex.bombDamage : this._bombConfig.baseDamage;
     const fx = this._bombSystem?.skillEffects;
     const next: EnemyState[] = [];
     for (const e of this._enemies) {

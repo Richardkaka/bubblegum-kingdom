@@ -537,3 +537,47 @@ describe('BombSystem — owner 语义 (G2：冷却/上限按 owner 分离)', () 
     expect(grid.getCell(3, 2)?.itemId).toBe('item_damage_up');
   });
 });
+
+// ==================== 批W 爆炸归属/快照 (E07/E08/E09) ====================
+
+describe('BombSystem — 爆炸结果携带归属与伤害快照 (E07/E08/E09)', () => {
+  it('爆炸结果暴露 owner 与 bombDamage（caller 据此分敌我、取爆点快照）', () => {
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE);
+    const grid = newEmptyGrid();
+    bs.place(3, 3, 'player', grid, newPlayer());
+    const r = bs.tick(2.5, grid, newPlayer());
+    const ex = r.explosions.find((e) => e.sourceCol === 3 && e.sourceRow === 3)!;
+    expect(ex.owner).toBe('player');
+    expect(ex.bombDamage).toBe(TEST_BOMB_CONFIG.baseDamage);
+  });
+
+  it('敌人弹爆炸结果 owner=enemy 且 bombDamage/range 取敌人给定值（不被玩家配置顶替）', () => {
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE);
+    const grid = newEmptyGrid();
+    bs.place(3, 3, 'enemy', grid, newPlayer(), { damage: 5, range: 1 });
+    const r = bs.tick(2.5, grid, newPlayer());
+    const ex = r.explosions.find((e) => e.sourceCol === 3 && e.sourceRow === 3)!;
+    expect(ex.owner).toBe('enemy');
+    expect(ex.bombDamage).toBe(5);
+    expect(ex.range).toBe(1);
+  });
+
+  it('rageWhenFullHp 只对玩家满血弹增伤，敌人弹即便玩家满血也不被放大 (E08)', () => {
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE);
+    bs.setSkillEffects({ rageWhenFullHp: true } as unknown as SkillEffects);
+    const grid = newEmptyGrid();
+    // 敌人弹：玩家满血，敌人给定 damage=2 → 保持 2
+    bs.place(1, 1, 'enemy', grid, newPlayer(), { damage: 2, range: 1 });
+    const re = bs.tick(2.5, grid, newPlayer());
+    const exE = re.explosions.find((e) => e.sourceCol === 1 && e.sourceRow === 1)!;
+    expect(exE.bombDamage).toBe(2);
+    // 玩家弹：满血 rage → 1×1.5
+    const bs2 = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE);
+    bs2.setSkillEffects({ rageWhenFullHp: true } as unknown as SkillEffects);
+    const grid2 = newEmptyGrid();
+    bs2.place(5, 5, 'player', grid2, newPlayer());
+    const rp = bs2.tick(2.5, grid2, newPlayer());
+    const exP = rp.explosions.find((e) => e.sourceCol === 5 && e.sourceRow === 5)!;
+    expect(exP.bombDamage).toBeCloseTo(1.5, 5);
+  });
+});

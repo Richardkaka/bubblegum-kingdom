@@ -113,6 +113,10 @@ export interface ExplosionResult {
   hitPlayer: boolean;
   /** 实际扣血值 (无敌中为 0) */
   playerDamage: number;
+  /** E07：炸弹归属 (caller 据此决定敌人是否受本爆炸伤害) */
+  owner: BombOwner;
+  /** E09：爆点炸弹的伤害快照 (对敌结算唯一真值) */
+  bombDamage: number;
   /** 本次爆炸触发的连锁列表 (caller 发 bomb:chain_triggered 用) */
   chainTriggered: Array<{ sourceCol: number; sourceRow: number; targetCol: number; targetRow: number }>;
 }
@@ -233,6 +237,7 @@ export class BombSystem {
     owner: BombOwner,
     grid: GridSystem,
     player: PlayerState,
+    overrides?: { damage?: number; range?: number },
   ): PlaceResult {
     // 1. 冷却 (§3.5 步骤 1) — G2：仅玩家受放弹冷却约束；
     //    敌人/Boss 弹由 AI 自身节奏驱动，借用玩家冷却会导致 Boss 弹静默失败（真机"炸弹不爆炸"残余）
@@ -258,8 +263,11 @@ export class BombSystem {
     }
 
     // 全部通过 → 放置
-    let dmg = this.config.baseDamage;
-    if (this._skills?.rageWhenFullHp && player.hp >= player.maxHp) {
+    // E08：敌人/Boss 弹用 AI 给出的 damage/range，不被玩家 meta（baseRange/rage）放大；
+    //      rage 增伤是玩家技能，仅对玩家弹生效
+    let dmg = owner === 'player' ? this.config.baseDamage : (overrides?.damage ?? this.config.baseDamage);
+    let range = owner === 'player' ? this.config.baseRange : (overrides?.range ?? this.config.baseRange);
+    if (owner === 'player' && this._skills?.rageWhenFullHp && player.hp >= player.maxHp) {
       dmg = Math.round(dmg * 1.5 * 100) / 100;
     }
     const bomb: Bomb = {
@@ -268,7 +276,7 @@ export class BombSystem {
       row,
       fuseRemaining: this.config.fuseTime,
       owner,
-      range: this.config.baseRange,
+      range,
       damage: dmg,
       chainTriggered: false,
     };
@@ -473,6 +481,8 @@ export class BombSystem {
       droppedItems,
       hitPlayer,
       playerDamage,
+      owner: bomb.owner,
+      bombDamage: bomb.damage || this.config.baseDamage,
       chainTriggered,
     };
 
@@ -506,6 +516,8 @@ export class BombSystem {
         droppedItems: [],
         hitPlayer: sHit,
         playerDamage: sHit ? bomb.damage : 0,
+        owner: bomb.owner,
+        bombDamage: bomb.damage || this.config.baseDamage,
         chainTriggered: [],
       });
       if (sHit && playerDamageApplied === null) {

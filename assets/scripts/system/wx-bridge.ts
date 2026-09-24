@@ -6,6 +6,7 @@
 interface WxLike {
   setStorageSync?: (k: string, v: string) => void;
   getStorageSync?: (k: string) => unknown;
+  removeStorageSync?: (k: string) => void;
 }
 
 function getWx(): WxLike | null {
@@ -38,11 +39,23 @@ export function wxGetStorage(key: string): string | null {
   if (!wx || typeof wx.getStorageSync !== 'function') return null;
   try {
     const v = wx.getStorageSync(key);
-    if (typeof v === 'string') return v;
+    // 微信对不存在 key 返回 ''；存档均为 JSON，空串一律视为无数据
+    if (typeof v === 'string') return v === '' ? null : v;
     if (v === undefined || v === null) return null;
     return JSON.stringify(v);
   } catch {
     return null;
+  }
+}
+
+export function wxRemoveStorage(key: string): boolean {
+  const wx = getWx();
+  if (!wx || typeof wx.removeStorageSync !== 'function') return false;
+  try {
+    wx.removeStorageSync(key);
+    return true;
+  } catch {
+    return false;
   }
 }
 

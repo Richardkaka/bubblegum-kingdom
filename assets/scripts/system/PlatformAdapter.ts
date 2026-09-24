@@ -7,7 +7,7 @@
 
 export type PlatformResultStatus = 'success' | 'fail' | 'cancel' | 'timeout' | 'duplicate' | 'unavailable';
 
-import { wxAvailable, wxGetStorage, wxSetStorage } from './wx-bridge';
+import { wxAvailable, wxGetStorage, wxRemoveStorage, wxSetStorage } from './wx-bridge';
 
 export interface PlatformResult<T = unknown> {
   status: PlatformResultStatus;
@@ -33,6 +33,7 @@ export interface PlatformAdapter {
   leaderboardAvailable(): boolean;
   setStorage(key: string, value: string): void;
   getStorage(key: string): string | null;
+  removeStorage(key: string): void;
 }
 
 /**
@@ -84,6 +85,15 @@ export class BrowserPlatformAdapter implements PlatformAdapter {
       /* ignore */
     }
     return null;
+  }
+
+  removeStorage(key: string): void {
+    this._mem.delete(key);
+    try {
+      if (typeof localStorage !== 'undefined') localStorage.removeItem(key);
+    } catch {
+      /* ignore */
+    }
   }
 
   /** 测试桩：仅测试代码调用，禁止接到正式 UI */
@@ -156,10 +166,21 @@ export class WeChatPlatformAdapter implements PlatformAdapter {
     }
     return null;
   }
+
+  removeStorage(key: string): void {
+    if (wxRemoveStorage(key)) return;
+    try {
+      if (typeof localStorage !== 'undefined') localStorage.removeItem(key);
+    } catch {
+      /* ignore */
+    }
+  }
 }
 
-export function createPlatformAdapter(prefer: 'browser' | 'wechat' = 'browser'): PlatformAdapter {
-  if (prefer === 'wechat') return new WeChatPlatformAdapter(null);
+export function createPlatformAdapter(prefer: 'browser' | 'wechat' | 'auto' = 'auto'): PlatformAdapter {
+  if (prefer === 'wechat' || (prefer === 'auto' && wxAvailable())) {
+    return new WeChatPlatformAdapter(null);
+  }
   return new BrowserPlatformAdapter();
 }
 
