@@ -1,25 +1,32 @@
 {
-  "current_phase": "phase3",
-  "workflow": "heavyweight",
-  "task_title": "泡泡糖王国 v1.0 整改 R-01~R-12 + 微信真机4MB",
-  "branch": "codex/v1.0-finalization",
-  "gates_passed": [],
-  "gates_pending": [
+  "current_phase": "business-acceptance",
+  "workflow": "lightweight",
+  "task_title": "音乐音效体系重设计（BGM暂停/结束续播修复+难听问题）",
+  "branch": "feature/music-sfx",
+  "started_at": "2026-09-24T08:52:53+08:00",
+  "updated_at": "2026-09-24T12:22:52+08:00",
+  "gates_passed": [
     "selftest",
-    "verification-exit",
+    "verification-exit"
+  ],
+  "gates_pending": [
+    "phase0",
+    "phase1",
+    "qa",
     "phase3"
   ],
   "artifacts": [
-    "output/00-phase0-understanding.md",
+    "output/jev-music-style-judgment.json",
     "output/analysis-route.md",
-    "output/01-task-card.md",
-    "output/01a-analysis-route.md",
-    "output/01b-task-card.md",
-    "output/qoder-20260921/00-phase0-understanding.md",
-    "output/qoder-20260921/analysis-route.md"
+    "output/music-verify-e2e.json",
+    "output/acceptance-criteria.json",
+    "output/music-design.md",
+    "output/music-repro-h1.json"
   ],
   "blocked_by": null,
-  "next_action": "执行 T08 全量回归：双尺寸真实流程、音频诊断、微信工具授权验证",
-  "updated_at": "2026-09-22T09:37:00+08:00",
-  "available_tools": "Cocos Creator 3.8.8; Funplay MCP online; harady MCP online; 微信开发者工具 CLI; browser/CDP; Jest; TypeScript; TypeSafe Jev"
+  "next_action": "执行阶段 0：理解对齐",
+  "task_type": "",
+  "roles_active": [
+    "R0"
+  ]
 }

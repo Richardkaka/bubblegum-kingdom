@@ -23,6 +23,8 @@ export class CocosAudioPlayer implements AudioPlayerLike {
   private readonly _sfx: AudioSource;
   private readonly _cache = new Map<string, AudioClip>();
   private _currentBgm: string | null = null;
+  // 单飞代际号：背靠背换 BGM 时，旧请求加载完成若已被更新请求取代则丢弃（修 H6 竞态）
+  private _bgmSeq = 0;
 
   constructor(parent: Node) {
     const bgmNode = new Node('AudioBgm');
@@ -36,30 +38,62 @@ export class CocosAudioPlayer implements AudioPlayerLike {
   }
 
   async play(id: string, opts: { loop?: boolean; volume?: number } = {}): Promise<void> {
-    const clip = await this._load(id);
-    const volume = Math.max(0, Math.min(1, opts.volume ?? (opts.loop ? 0.35 : 0.7)));
-    if (opts.loop) {
-      this._bgm.stop();
-      this._bgm.clip = clip;
-      this._bgm.loop = true;
-      this._bgm.volume = volume;
-      this._currentBgm = id;
-      this._bgm.play();
+    if (!opts.loop) {
+      const clip = await this._load(id);
+      this._sfx.playOneShot(clip, Math.max(0, Math.min(1, opts.volume ?? 0.7)));
       return;
     }
-    this._sfx.playOneShot(clip, volume);
+    // BGM 单飞：请求发起即占代际号；加载是异步的，await 后若已有更新的 BGM 请求则丢弃本次落地（修 H6）
+    const seq = ++this._bgmSeq;
+    const volume = Math.max(0, Math.min(1, opts.volume ?? 0.35));
+    const clip = await this._load(id);
+    if (seq !== this._bgmSeq) return;
+    // 同曲幂等：若正播放同一 clip 且 loop，只调音量不重播
+    if (this._currentBgm === id && this._bgm.clip === clip && this._bgm.playing && this._bgm.loop) {
+      this._bgm.volume = volume;
+      return;
+    }
+    this._bgm.stop();
+    this._bgm.clip = clip;
+    this._bgm.loop = true;
+    this._bgm.volume = volume;
+    this._currentBgm = id;
+    this._bgm.play();
   }
 
   stop(id: string): void {
     if (id !== this._currentBgm) return;
+    this._bgmSeq++; // 作废进行中的加载
     this._bgm.stop();
     this._currentBgm = null;
   }
 
   stopAll(): void {
+    this._bgmSeq++;
     this._bgm.stop();
     this._sfx.stop();
     this._currentBgm = null;
+  }
+
+  setBgmVolume(volume: number): void {
+    if (!this._currentBgm) return;
+    this._bgm.volume = Math.max(0, Math.min(1, volume));
+  }
+
+  pauseBgm(): void {
+    if (this._bgm.playing) this._bgm.pause();
+  }
+
+  resumeBgm(): void {
+    if (this._currentBgm && !this._bgm.playing) this._bgm.play();
+  }
+
+  isBgmPlaying(): boolean {
+    return !!this._currentBgm && this._bgm.playing;
+  }
+
+  bgmState(): { clip: string | null; playing: boolean; volume: number } {
+    return { clip: this._currentBgm, playing: this._bgm.playing, volume: this._bgm.volume };
   }
 
   diagnostics(): unknown {
@@ -67,6 +101,7 @@ export class CocosAudioPlayer implements AudioPlayerLike {
       adapter: 'cocos-audio-source',
       currentBgm: this._currentBgm,
       bgmPlaying: this._bgm.playing,
+      bgmVolume: this._bgm.volume,
       loadedCount: this._cache.size,
       loadedIds: Array.from(this._cache.keys(), (id) => String(id)).sort(),
     };

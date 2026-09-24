@@ -1,0 +1,26 @@
+{
+  "task": "TASK-FEATURE-MUSIC-SFX-001",
+  "hypothesis": "H1 - 暂停/结算/商店期间 BGM 不停",
+  "method": "browser-use 真实点击 + __game e2e 钩子（startNewRun/e2e_forceDeath/e2e_confirmSettle），每步采样 AudioBgm 节点 cc.AudioSource 状态",
+  "environment": "Web 浏览器（build/web-mobile, http://127.0.0.1:8788/?e2e=1&seed=musicrepro1），修复前基线",
+  "date": "2026-09-24",
+  "result": "REPRODUCED",
+  "timeline": [
+    {"label": "0_boot", "sm": "BATTLE", "uiMode": "hidden", "bgm": {"clip": "bgm_battle", "playing": true, "loop": true, "vol": 0.35}},
+    {"label": "1_run_started(战斗中再次startNewRun)", "sm": "BATTLE", "uiMode": "hidden", "bgm": {"clip": "bgm_menu", "playing": true, "loop": true}},
+    {"label": "2_after_death_settle_open", "sm": "SETTLEMENT", "uiMode": "settle", "bgm": {"clip": "bgm_menu", "playing": true, "loop": true}},
+    {"label": "3_settle_+3s_bgm_check", "sm": "SETTLEMENT", "uiMode": "settle", "bgm": {"clip": "bgm_menu", "playing": true, "loop": true}},
+    {"label": "4_meta_shop_open", "sm": "META_SHOP", "uiMode": "meta", "bgm": {"clip": "bgm_menu", "playing": true, "loop": true}},
+    {"label": "5_meta_+2.5s_bgm_check", "sm": "META_SHOP", "uiMode": "meta", "bgm": {"clip": "bgm_menu", "playing": true, "loop": true}}
+  ],
+  "findings": [
+    "F-A(H1实锤): 死亡→SETTLEMENT→META_SHOP 全程 AudioSource.playing=true 且 loop=true，无任何相位触发 stop/pause —— 用户投诉'BGM一直播'成立",
+    "F-B(新发现缺陷): _startRun 中 backToMenu()→play(bgm_menu) 与 play(bgm_battle) 背靠背异步竞态（GameDirector.ts:235-248 + AudioManager.ts:114-122），后完成者胜——实测战斗中错误播放菜单音乐并在结算/商店延续",
+    "F-C(量级): 面板冻结期(技能三选一同 settle/meta 路径)与结束期行为一致，均不触碰音频通道"
+  ],
+  "expected_after_fix": {
+    "2_after_death_settle_open": "bgm playing=false 或切换为结算音乐",
+    "4_meta_shop_open": "仅允许商店专属/菜单 BGM，且与相位一致",
+    "1_run_started": "稳定为 bgm_battle（消除竞态：单飞切换）"
+  }
+}

@@ -53,6 +53,8 @@ export interface FlowUICallbacks {
   onMetaBack: () => void;
   onRestart: () => void;
   onMessageOk: () => void;
+  onToggleSound: () => void;
+  getSoundMuted: () => boolean;
 }
 
 const PANEL_BG = new Color(255, 248, 231, 255);
@@ -202,12 +204,12 @@ export class FlowUI {
     return label;
   }
 
-  private _addButton(parent: Node, id: string, text: string, y: number, w = 280, h = 64, color: Color = BTN_PRIMARY): void {
+  private _addButton(parent: Node, id: string, text: string, y: number, w = 280, h = 64, color: Color = BTN_PRIMARY, x = 0): void {
     const n = new Node(`Btn_${id}`);
     const t = n.addComponent(UITransform);
     t.setContentSize(w, h);
     t.setAnchorPoint(0.5, 0.5);
-    n.setPosition(0, y, 0);
+    n.setPosition(x, y, 0);
     const g = n.addComponent(Graphics);
     g.fillColor = color;
     g.rect(-w / 2, -h / 2, w, h);
@@ -266,7 +268,12 @@ export class FlowUI {
     this._addLabel(root, `金币：${this._payloadCoins}`, 90, 26);
     this._addButton(root, 'start', '开始游戏', 10, 360, 88, BTN_PRIMARY);
     this._addButton(root, 'meta', '局外成长', -90, 300, 64, BTN_OK);
-    this._addLabel(root, '滑动移动 · 右下角放炸弹', -180, 18, TEXT_DIM);
+    this._addButton(root, 'sound', this._soundLabel(), -165, 220, 52, BTN_WARN);
+    this._addLabel(root, '滑动移动 · 右下角放炸弹', -225, 18, TEXT_DIM);
+  }
+
+  private _soundLabel(): string {
+    return this.cb.getSoundMuted() ? '音乐：关' : '音乐：开';
   }
 
   private _renderSkill(): void {
@@ -336,6 +343,7 @@ export class FlowUI {
       }
     });
     this._addButton(root, 'meta_back', '返回主菜单', -this.viewH / 2 + 120, 280, 64, BTN_WARN);
+    this._addButton(root, 'sound', this._soundLabel(), -this.viewH / 2 + 120, 180, 64, BTN_PRIMARY, 260);
   }
 
   private _renderMessage(): void {
@@ -355,6 +363,10 @@ export class FlowUI {
     else if (id === 'skill_skip') this.cb.onPickSkill('');
     else if (id.startsWith('skill_')) this.cb.onPickSkill(id.slice('skill_'.length));
     else if (id.startsWith('buy_')) this.cb.onBuyUpgrade(id.slice('buy_'.length));
+    else if (id === 'sound') {
+      this.cb.onToggleSound();
+      this._render(); // 刷新按钮文案（音乐：开/关）
+    }
   }
 
   destroy(): void {

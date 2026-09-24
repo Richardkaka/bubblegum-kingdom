@@ -145,7 +145,24 @@ export class GameDirector {
       onMetaBack: () => this.backToMenu(),
       onRestart: () => this.startNewRun(),
       onMessageOk: () => this.showMenu(),
+      onToggleSound: () => this.toggleSound(),
+      getSoundMuted: () => this._save.settings.bgmMuted === true,
     });
+  }
+
+  /** 静音开关（矩阵 v1.1 决策人要求）：BGM+SFX 一并切换，随存档持久 */
+  toggleSound(): void {
+    const next = !(this._save.settings.bgmMuted === true);
+    this.setBgmMuted(next);
+    this.setSfxMuted(next);
+    if (!next) {
+      // 解除静音时按当前相位恢复应有垫乐
+      const st = this.runController.sm.state;
+      if (st === 'BATTLE') void this.audio.play('bgm_battle', performance.now() / 1000);
+      else if (st === 'MENU' || st === 'META_SHOP' || st === 'SETTLEMENT') {
+        void this.audio.play('bgm_menu', performance.now() / 1000);
+      }
+    }
   }
 
   get ui(): FlowUI | null {
@@ -185,6 +202,9 @@ export class GameDirector {
   }
 
   openMeta(): void {
+    // 相位 META_SHOP：菜单主题低音量垫乐（Jev 审查修订：不静默，保重开欲）
+    this.audio.setBgmMode('shop');
+    void this.audio.play('bgm_menu', performance.now() / 1000);
     const offers = listUpgradeOffers(this._save.meta, this._save.coins, this._metaCfg);
     this._ui?.showMeta(offers, this._save.coins);
   }
@@ -192,6 +212,7 @@ export class GameDirector {
   backToMenu(): void {
     this.runController.backToMenu();
     this._host.onRunEnded();
+    this.audio.setBgmMode('normal');
     void this.audio.play('bgm_menu', performance.now() / 1000);
     this.showMenu();
   }
@@ -245,6 +266,7 @@ export class GameDirector {
     const { player: basePlayer, bomb: baseBomb } = this._baseRunConfigs();
     const resolved = resolveRunConfigs(basePlayer, baseBomb, this._save.meta, skillFx, this._metaCfg);
     this._ui?.hide();
+    this.audio.setBgmMode('normal');
     void this.audio.play('bgm_battle', performance.now() / 1000);
     this._host.onRunStarted(resolved.player, resolved.bomb);
     this._host.applySkillEffects?.(skillFx);
@@ -271,12 +293,17 @@ export class GameDirector {
     console.log(`[Director] layer_cleared hp=${hp} to=${r?.to ?? 'none'} settle=${r && 'settle' in r ? JSON.stringify(r.settle) : ''}`);
     if (!r) return;
     this._host.onBattleFrozen?.();
-    void this.audio.play(wasBoss ? 'sfx_victory' : 'sfx_level_clear', performance.now() / 1000);
     if (r.to === 'settlement') {
+      // 矩阵 v1.1（决策人纠偏+Jev 0.96）：结算不静默——胜利乐句后切入菜单曲垫乐
+      this.audio.stopBgm();
+      void this.audio.play(wasBoss ? 'sfx_victory' : 'sfx_level_clear', performance.now() / 1000);
+      this.audio.setBgmMode('shop');
+      void this.audio.play('bgm_menu', performance.now() / 1000);
       this._persistSettlementOnce();
       this._showSettle(r.settle);
       return;
     }
+    void this.audio.play('sfx_level_clear', performance.now() / 1000);
     const run = this.runController.run!;
     const rng = new Rng(`${run.seed}:${run.layerIndex}:skill`);
     const choices = rollSkillChoices(run.skills, rng, 3);
@@ -287,6 +314,8 @@ export class GameDirector {
       rarity: c.rarity,
     }));
     void this.audio.play('sfx_skill_pick', performance.now() / 1000);
+    // 相位 SKILL_PICK（暂停面板）：BGM 降音不暂停（H1 修复点）
+    this.audio.duckBgm();
     this._ui?.showSkillPick(views);
   }
 
@@ -309,9 +338,13 @@ export class GameDirector {
   }
 
   onPlayerDied(): void {
+    // 矩阵 v1.1：阵亡停战斗曲→死亡短乐句→切菜单垫乐（结算有音乐是主流常态）
+    this.audio.stopBgm();
     const r = this.runController.onPlayerDied({ playerHpLeft: 0 });
     if (r) this._host.onBattleFrozen?.();
     void this.audio.play('sfx_death', performance.now() / 1000);
+    this.audio.setBgmMode('shop');
+    void this.audio.play('bgm_menu', performance.now() / 1000);
     console.log(`[Director] player_died settle=${JSON.stringify(r?.settle ?? null)}`);
     console.log('[Director] audio_dump '+JSON.stringify(this.audio.triggerLog.slice(-12)));
     this._persistSettlementOnce();
@@ -341,6 +374,7 @@ export class GameDirector {
     this._syncDropForLayer(this.runController.run?.layerIndex ?? 0);
     const level = this.runController.level;
     this._ui?.hide();
+    this.audio.unduckBgm(); // 面板关闭回 BATTLE：恢复满幅 BGM（不重播）
     if (level) this._host.onLevelLoaded(level);
   }
 
@@ -390,6 +424,11 @@ export class GameDirector {
 
   smState(): string {
     return this.runController.sm.state;
+  }
+
+  /** e2e/自动化取证：BGM 通道真实状态（clip/playing/volume/mode/muted） */
+  audioState(): { clip: string | null; playing: boolean; volume: number; mode: string; muted: boolean } {
+    return this.audio.bgmState();
   }
 
   /** Q-WD-02：踩格拾取 */

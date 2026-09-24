@@ -1,0 +1,72 @@
+[
+ {
+  "m4a": "preview/battle-1-gameboy.m4a",
+  "title": "Game Boy",
+  "role": "battle",
+  "sec": 43.2,
+  "kb": 695
+ },
+ {
+  "m4a": "preview/battle-2-agame.m4a",
+  "title": "A Game",
+  "role": "battle",
+  "sec": 43.6,
+  "kb": 695
+ },
+ {
+  "m4a": "preview/battle-3-rockthegame.m4a",
+  "title": "Rock the Game",
+  "role": "battle",
+  "sec": 46.8,
+  "kb": 756
+ },
+ {
+  "m4a": "preview/battle-4-fungames.m4a",
+  "title": "Fun and Games",
+  "role": "battle",
+  "sec": 42.9,
+  "kb": 692
+ },
+ {
+  "m4a": "preview/battle-5-playgroundfun.m4a",
+  "title": "Playground Fun",
+  "role": "battle",
+  "sec": 43.5,
+  "kb": 705
+ },
+ {
+  "m4a": "preview/battle-6-playful.m4a",
+  "title": "Playful",
+  "role": "battle",
+  "sec": 43.7,
+  "kb": 713
+ },
+ {
+  "m4a": "preview/menu-1-secretgarden.m4a",
+  "title": "Secret Garden",
+  "role": "menu",
+  "sec": 54.2,
+  "kb": 873
+ },
+ {
+  "m4a": "preview/menu-2-ahappychild.m4a",
+  "title": "A Happy Child",
+  "role": "menu",
+  "sec": 49.6,
+  "kb": 795
+ },
+ {
+  "m4a": "preview/menu-3-magicalmoment.m4a",
+  "title": "Magical Moment",
+  "role": "menu",
+  "sec": 46.7,
+  "kb": 748
+ },
+ {
+  "m4a": "preview/menu-4-owiesukulele.m4a",
+  "title": "Owies Ukulele",
+  "role": "menu",
+  "sec": 48.2,
+  "kb": 766
+ }
+]

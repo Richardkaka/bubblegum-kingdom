@@ -577,3 +577,54 @@ describe('结算入档', () => {
     expect(again.coins).toBeGreaterThanOrEqual(once);
   });
 });
+
+describe('AudioManager 相位×BGM 策略（音乐T2）', () => {
+  test('duck/unduck 只改音量不重播；shop 模式播放即低音量', async () => {
+    const player = new NullAudioPlayer();
+    const am = new AudioManager(player);
+    expect(await am.play('bgm_battle', 0)).toBe(true);
+    expect(player.bgmState()).toMatchObject({ clip: 'bgm_battle', playing: true, volume: 0.35 });
+    const playsBefore = player.played.length;
+    am.duckBgm();
+    expect(player.bgmState().volume).toBeCloseTo(0.12);
+    am.unduckBgm();
+    expect(player.bgmState().volume).toBeCloseTo(0.35);
+    expect(player.played.length).toBe(playsBefore); // 无 restart
+    am.setBgmMode('shop');
+    expect(await am.play('bgm_menu', 10)).toBe(true);
+    expect(player.bgmState().volume).toBeCloseTo(0.25);
+  });
+
+  test('stopBgm 彻底停（结算/死亡核心修复点）', async () => {
+    const player = new NullAudioPlayer();
+    const am = new AudioManager(player);
+    await am.play('bgm_battle', 0);
+    am.stopBgm();
+    expect(player.bgmState().clip).toBeNull();
+    expect(player.bgmState().playing).toBe(false);
+    // 停后再起新曲正常
+    expect(await am.play('bgm_menu', 5)).toBe(true);
+    expect(player.bgmState().clip).toBe('bgm_menu');
+  });
+
+  test('pause/resume 保留曲目进度语义；静音时 resume 不恢复', async () => {
+    const player = new NullAudioPlayer();
+    const am = new AudioManager(player);
+    await am.play('bgm_battle', 0);
+    am.pauseBgm();
+    expect(player.bgmState()).toMatchObject({ clip: 'bgm_battle', playing: false });
+    am.setBgmMuted(true);
+    am.resumeBgm();
+    expect(player.bgmState().playing).toBe(false); // 静音门控
+    am.setBgmMuted(false);
+    am.resumeBgm();
+    expect(player.bgmState().playing).toBe(true);
+  });
+
+  test('bgmState 暴露 mode/muted 供 e2e 断言', async () => {
+    const am = new AudioManager(new NullAudioPlayer());
+    await am.play('bgm_battle', 0);
+    am.duckBgm();
+    expect(am.bgmState()).toMatchObject({ clip: 'bgm_battle', mode: 'duck', muted: false });
+  });
+});

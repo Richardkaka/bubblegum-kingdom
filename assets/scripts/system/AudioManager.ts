@@ -7,6 +7,10 @@ export interface AudioPlayerLike {
   play(id: string, opts?: { loop?: boolean; volume?: number }): Promise<void> | void;
   stop(id: string): void;
   stopAll(): void;
+  setBgmVolume?(volume: number): void;
+  pauseBgm?(): void;
+  resumeBgm?(): void;
+  bgmState?(): { clip: string | null; playing: boolean; volume: number };
   diagnostics?(): unknown;
 }
 
@@ -38,10 +42,16 @@ export const AUDIO_EVENTS: Record<string, AudioEventId> = {
   sfx_victory: { id: 'sfx_victory', kind: 'sfx', minIntervalSec: 0.3 },
 };
 
+export type BgmMode = 'normal' | 'duck' | 'shop';
+
+/** 相位×音量策略（music-design.md §1 v1.1）：normal 0.35 / duck(技能面板) 0.12 / shop(结算+商店垫乐) 0.25 */
+export const BGM_MODE_VOLUME: Record<BgmMode, number> = { normal: 0.35, duck: 0.12, shop: 0.25 };
+
 export class AudioManager {
   private _settings: AudioSettings = { bgmMuted: false, sfxMuted: false };
   private _lastPlay = new Map<string, number>();
   private _currentBgm: string | null = null;
+  private _bgmMode: BgmMode = 'normal';
   private _failed = new Set<string>();
   private _triggerLog: Array<{ id: string; at: number; skipped: boolean; reason?: string }> = [];
 
@@ -119,7 +129,7 @@ export class AudioManager {
           }
         }
         this._currentBgm = eventKey;
-        await this.player.play(eventKey, { loop: true });
+        await this.player.play(eventKey, { loop: true, volume: BGM_MODE_VOLUME[this._bgmMode] });
       } else {
         await this.player.play(eventKey, { loop: false });
       }
@@ -131,6 +141,63 @@ export class AudioManager {
       this.log(eventKey, true, `error:${String(err)}`);
       return false; // 不阻断游戏
     }
+  }
+
+  /** 切换 BGM 音量相位并即时作用于正在播放的 BGM（不重播，避免爆音/跳头） */
+  setBgmMode(mode: BgmMode): void {
+    this._bgmMode = mode;
+    if (!this._settings.bgmMuted && this._currentBgm) {
+      try {
+        this.player.setBgmVolume?.(BGM_MODE_VOLUME[mode]);
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+
+  duckBgm(): void {
+    this.setBgmMode('duck');
+  }
+
+  unduckBgm(): void {
+    this.setBgmMode('normal');
+  }
+
+  /** 结束/结算：完全停掉当前 BGM（用户核心抱怨点：音乐永不停） */
+  stopBgm(): void {
+    if (this._currentBgm) {
+      try {
+        this.player.stop(this._currentBgm);
+      } catch {
+        /* ignore */
+      }
+    }
+    this._currentBgm = null;
+  }
+
+  /** 切后台：挂起当前 BGM（保留进度，配合 onShow 恢复） */
+  pauseBgm(): void {
+    try {
+      this.player.pauseBgm?.();
+    } catch {
+      /* ignore */
+    }
+  }
+
+  /** 切回前台：从挂起点恢复，不重新 play（防 FAQ「切回爆音」） */
+  resumeBgm(): void {
+    if (this._settings.bgmMuted) return;
+    try {
+      this.player.resumeBgm?.();
+    } catch {
+      /* ignore */
+    }
+  }
+
+  /** 供 e2e/自动化断言：当前 BGM 通道真实状态 */
+  bgmState(): { clip: string | null; playing: boolean; volume: number; mode: BgmMode; muted: boolean } {
+    const s = this.player.bgmState?.() ?? { clip: this._currentBgm, playing: false, volume: 0 };
+    return { ...s, mode: this._bgmMode, muted: this._settings.bgmMuted };
   }
 
   stopAll(): void {
@@ -146,14 +213,38 @@ export class AudioManager {
 /** 空播放器：用于无资源环境，保证链路可测 */
 export class NullAudioPlayer implements AudioPlayerLike {
   played: string[] = [];
-  play(id: string): void {
+  private _clip: string | null = null;
+  private _playing = false;
+  private _vol = 0.35;
+  play(id: string, opts?: { loop?: boolean; volume?: number }): void {
     this.played.push(id);
+    if (opts?.loop) {
+      this._clip = id;
+      this._playing = true;
+      this._vol = opts.volume ?? 0.35;
+    }
   }
-  stop(): void {
-    /* noop */
+  stop(id: string): void {
+    if (this._clip === id) {
+      this._clip = null;
+      this._playing = false;
+    }
   }
   stopAll(): void {
-    /* noop */
+    this._clip = null;
+    this._playing = false;
+  }
+  setBgmVolume(volume: number): void {
+    this._vol = volume;
+  }
+  pauseBgm(): void {
+    if (this._clip) this._playing = false;
+  }
+  resumeBgm(): void {
+    if (this._clip) this._playing = true;
+  }
+  bgmState(): { clip: string | null; playing: boolean; volume: number } {
+    return { clip: this._clip, playing: this._playing, volume: this._vol };
   }
   diagnostics(): unknown {
     return { adapter: 'null', played: [...this.played] };

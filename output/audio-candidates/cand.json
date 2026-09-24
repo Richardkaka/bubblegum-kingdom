@@ -1,0 +1,92 @@
+[
+ {
+  "mp3": "raw/mixkit-491.mp3",
+  "title": "Game Boy",
+  "role": "battle",
+  "start": 5,
+  "keep": 45,
+  "wav": "wav/b1-gameboy.wav",
+  "m4a": "preview/battle-1-gameboy.m4a"
+ },
+ {
+  "mp3": "raw/mixkit-777.mp3",
+  "title": "A Game",
+  "role": "battle",
+  "start": 6,
+  "keep": 45,
+  "wav": "wav/b2-agame.wav",
+  "m4a": "preview/battle-2-agame.m4a"
+ },
+ {
+  "mp3": "raw/mixkit-49.mp3",
+  "title": "Rock the Game",
+  "role": "battle",
+  "start": 8,
+  "keep": 48,
+  "wav": "wav/b3-rock.wav",
+  "m4a": "preview/battle-3-rockthegame.m4a"
+ },
+ {
+  "mp3": "raw/mixkit-6.mp3",
+  "title": "Fun and Games",
+  "role": "battle",
+  "start": 5,
+  "keep": 45,
+  "wav": "wav/b4-fungames.wav",
+  "m4a": "preview/battle-4-fungames.m4a"
+ },
+ {
+  "mp3": "raw/mixkit-12.mp3",
+  "title": "Playground Fun",
+  "role": "battle",
+  "start": 6,
+  "keep": 45,
+  "wav": "wav/b5-playground.wav",
+  "m4a": "preview/battle-5-playgroundfun.m4a"
+ },
+ {
+  "mp3": "raw/mixkit-10.mp3",
+  "title": "Playful",
+  "role": "battle",
+  "start": 7,
+  "keep": 45,
+  "wav": "wav/b6-playful.wav",
+  "m4a": "preview/battle-6-playful.m4a"
+ },
+ {
+  "mp3": "raw/mixkit-595.mp3",
+  "title": "Secret Garden",
+  "role": "menu",
+  "start": 4,
+  "keep": 55,
+  "wav": "wav/m1-garden.wav",
+  "m4a": "preview/menu-1-secretgarden.m4a"
+ },
+ {
+  "mp3": "raw/mixkit-532.mp3",
+  "title": "A Happy Child",
+  "role": "menu",
+  "start": 4,
+  "keep": 50,
+  "wav": "wav/m2-happychild.wav",
+  "m4a": "preview/menu-2-ahappychild.m4a"
+ },
+ {
+  "mp3": "raw/mixkit-813.mp3",
+  "title": "Magical Moment",
+  "role": "menu",
+  "start": 3,
+  "keep": 48,
+  "wav": "wav/m3-magical.wav",
+  "m4a": "preview/menu-3-magicalmoment.m4a"
+ },
+ {
+  "mp3": "raw/mixkit-1072.mp3",
+  "title": "Owies Ukulele",
+  "role": "menu",
+  "start": 5,
+  "keep": 50,
+  "wav": "wav/m4-ukulele.wav",
+  "m4a": "preview/menu-4-owiesukulele.m4a"
+ }
+]

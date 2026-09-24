@@ -1,0 +1,161 @@
+{
+ "menu_boot": {
+  "clip": null,
+  "playing": false,
+  "volume": 1,
+  "mode": "normal",
+  "muted": false
+ },
+ "battle_start": {
+  "clip": "bgm_battle",
+  "playing": true,
+  "volume": 0.35,
+  "mode": "normal",
+  "muted": false
+ },
+ "settlement": {
+  "clip": "bgm_menu",
+  "playing": true,
+  "volume": 0.25,
+  "mode": "shop",
+  "muted": false
+ },
+ "meta_shop": {
+  "clip": "bgm_menu",
+  "playing": true,
+  "volume": 0.25,
+  "mode": "shop",
+  "muted": false
+ },
+ "skill_pick": {
+  "clip": "bgm_battle",
+  "playing": true,
+  "volume": 0.12,
+  "mode": "duck",
+  "muted": false
+ },
+ "after_pick": {
+  "clip": "bgm_battle",
+  "playing": true,
+  "volume": 0.35,
+  "mode": "normal",
+  "muted": false
+ },
+ "restart_race": {
+  "clip": "bgm_battle",
+  "playing": true,
+  "volume": 0.35,
+  "mode": "normal",
+  "muted": false
+ },
+ "app_hide": {
+  "clip": "bgm_battle",
+  "playing": false,
+  "volume": 0.35,
+  "mode": "normal",
+  "muted": false
+ },
+ "app_show": {
+  "clip": "bgm_battle",
+  "playing": true,
+  "volume": 0.35,
+  "mode": "normal",
+  "muted": false
+ },
+ "mute_off": {
+  "clip": null,
+  "playing": false,
+  "volume": 0.25,
+  "mode": "shop",
+  "muted": true
+ },
+ "mute_on": {
+  "clip": "bgm_menu",
+  "playing": true,
+  "volume": 0.25,
+  "mode": "shop",
+  "muted": false
+ },
+ "sm_state": null,
+ "seed": "musice2e-s5",
+ "note": "S5：BGM 已替换为 Mixkit 成品曲（battle=Magical Moment, menu=Owies Ukulele）后重建跑的完整时间线",
+ "raw_timeline": {
+  "menu": {
+   "clip": null,
+   "playing": false,
+   "volume": 1,
+   "mode": "normal",
+   "muted": false
+  },
+  "battle_start": {
+   "clip": "bgm_battle",
+   "playing": true,
+   "volume": 0.35,
+   "mode": "normal",
+   "muted": false
+  },
+  "skill_pick": {
+   "clip": "bgm_battle",
+   "playing": true,
+   "volume": 0.12,
+   "mode": "duck",
+   "muted": false
+  },
+  "after_pick": {
+   "clip": "bgm_battle",
+   "playing": true,
+   "volume": 0.35,
+   "mode": "normal",
+   "muted": false
+  },
+  "death_settle": {
+   "clip": "bgm_menu",
+   "playing": true,
+   "volume": 0.25,
+   "mode": "shop",
+   "muted": false
+  },
+  "after_settle_meta": {
+   "clip": "bgm_menu",
+   "playing": true,
+   "volume": 0.25,
+   "mode": "shop",
+   "muted": false
+  },
+  "mute_off": {
+   "clip": null,
+   "playing": false,
+   "volume": 0.25,
+   "mode": "shop",
+   "muted": true
+  },
+  "mute_on": {
+   "clip": "bgm_menu",
+   "playing": true,
+   "volume": 0.25,
+   "mode": "shop",
+   "muted": false
+  },
+  "restart_race": {
+   "clip": "bgm_battle",
+   "playing": true,
+   "volume": 0.35,
+   "mode": "normal",
+   "muted": false
+  },
+  "app_hide": {
+   "clip": "bgm_battle",
+   "playing": false,
+   "volume": 0.35,
+   "mode": "normal",
+   "muted": false
+  },
+  "app_show": {
+   "clip": "bgm_battle",
+   "playing": true,
+   "volume": 0.35,
+   "mode": "normal",
+   "muted": false
+  }
+ }
+}

@@ -1,0 +1,57 @@
+{
+  "state": {
+    "game": "《泡泡糖王国》：泡泡糖（Bomberman）类微信小游戏休闲闯关。美术为粉蓝糖果/泡泡糖风、角色软萌圆润。玩法为短局（1-3分钟）：放炸弹、炸敌人、吃金币与技能。目标人群：休闲玩家。音乐需求：战斗 BGM 需要有推进感与变化以激发游玩欲，但不能刺耳或攻击性；菜单/结算/商店 BGM 需要轻松可爱垫乐；玩家会长时间循环聆听，要求耐听。音效需要短促、清脆、卡通糖果感。",
+    "bgm_candidates": [
+      {"id": "battle-1", "title": "Game Boy", "energy": 0.26, "brightness": 29, "rhythm_strength": 0.91, "structure_variation": 0.52, "note": "芯片音乐风（8-bit 复古游戏感），节奏清晰，段落变化小"},
+      {"id": "battle-2", "title": "A Game", "energy": 0.31, "brightness": 72, "rhythm_strength": 0.78, "structure_variation": 0.94, "note": "明亮活泼电子游戏风，能量较高，变化明显"},
+      {"id": "battle-3", "title": "Rock the Game", "energy": 0.31, "brightness": 70, "rhythm_strength": 0.35, "structure_variation": 1.06, "note": "摇滚游戏风，能量高，节奏冲击力弱于前两者，变化大"},
+      {"id": "battle-4", "title": "Fun and Games", "energy": 0.19, "brightness": 38, "rhythm_strength": 0.36, "structure_variation": 1.02, "note": "卡通配乐风，能量偏低，节奏感弱，变化大"},
+      {"id": "battle-5", "title": "Playground Fun", "energy": 0.15, "brightness": 36, "rhythm_strength": 0.53, "structure_variation": 0.78, "note": "卡通俏皮风，能量低，音色偏暗"},
+      {"id": "battle-6", "title": "Playful", "energy": 0.21, "brightness": 33, "rhythm_strength": 0.31, "structure_variation": 0.97, "note": "俏皮风，能量中低，节奏感弱"},
+      {"id": "menu-1", "title": "Secret Garden", "energy": 0.29, "brightness": 30, "rhythm_strength": 0.63, "structure_variation": 0.59, "note": "神秘花园风，音色偏暗，动态范围大"},
+      {"id": "menu-2", "title": "A Happy Child", "energy": 0.25, "brightness": 26, "rhythm_strength": 0.43, "structure_variation": 0.78, "note": "快乐童年风，柔和，动态范围大"},
+      {"id": "menu-3", "title": "Magical Moment", "energy": 0.19, "brightness": 48, "rhythm_strength": 0.54, "structure_variation": 0.83, "note": "魔法时刻风，轻盈，音色中等明亮"},
+      {"id": "menu-4", "title": "Owies Ukulele", "energy": 0.13, "brightness": 56, "rhythm_strength": 0.50, "structure_variation": 1.10, "note": "尤克里里风，最轻能量，明亮，变化最大"}
+    ],
+    "sfx_candidates": [
+      {"id": "sfx_bomb_place", "desc": "放炸弹，0.16s 程序合成短音"},
+      {"id": "sfx_explosion", "desc": "爆炸，0.42s 程序合成噪声样短音"},
+      {"id": "sfx_player_hurt", "desc": "玩家受伤，0.28s 程序合成短音"},
+      {"id": "sfx_enemy_die", "desc": "敌人死亡，0.2s 程序合成短音"},
+      {"id": "sfx_coin", "desc": "吃金币，0.14s 程序合成高频短音"},
+      {"id": "sfx_skill_pick", "desc": "拾取技能，0.34s 程序合成短音"},
+      {"id": "sfx_ui_click", "desc": "UI 点击，0.08s 程序合成咔哒声"},
+      {"id": "sfx_level_clear", "desc": "过关提示，0.45s 程序合成短旋律"},
+      {"id": "sfx_death", "desc": "玩家死亡，0.7s 程序合成下滑音"},
+      {"id": "sfx_victory", "desc": "胜利音效，0.8s 程序合成短旋律"}
+    ]
+  },
+  "questions": {
+    "battle_fit_1": {"type": "score", "instructions": "曲目《Game Boy》（8-bit 芯片风、节奏清晰、段落变化小）作为《泡泡糖王国》的战斗 BGM 的匹配度", "criteria": ["完全不适合：与软萌糖果风冲突（恐怖/攻击性/噪音）或极短循环即生倦意", "不适合：单调平坦没有变化，或节奏能量撑不起战斗推进感", "中性：可用不出错，但不激发游玩欲", "适合：有推进感与活力，契合卡通闯关气氛，可耐受循环", "非常适合：显著强化糖果王国游玩欲，节奏带动力强，百听不厌"]},
+    "battle_fit_2": {"type": "score", "instructions": "曲目《A Game》（明亮活泼电子游戏风、能量较高、变化明显）作为《泡泡糖王国》的战斗 BGM 的匹配度", "criteria": ["完全不适合：与软萌糖果风冲突（恐怖/攻击性/噪音）或极短循环即生倦意", "不适合：单调平坦没有变化，或节奏能量撑不起战斗推进感", "中性：可用不出错，但不激发游玩欲", "适合：有推进感与活力，契合卡通闯关气氛，可耐受循环", "非常适合：显著强化糖果王国游玩欲，节奏带动力强，百听不厌"]},
+    "battle_fit_3": {"type": "score", "instructions": "曲目《Rock the Game》（摇滚游戏风、能量高、节奏冲击力中等、变化大）作为《泡泡糖王国》的战斗 BGM 的匹配度", "criteria": ["完全不适合：与软萌糖果风冲突（恐怖/攻击性/噪音）或极短循环即生倦意", "不适合：单调平坦没有变化，或节奏能量撑不起战斗推进感", "中性：可用不出错，但不激发游玩欲", "适合：有推进感与活力，契合卡通闯关气氛，可耐受循环", "非常适合：显著强化糖果王国游玩欲，节奏带动力强，百听不厌"]},
+    "battle_fit_4": {"type": "score", "instructions": "曲目《Fun and Games》（卡通配乐风、能量偏低、节奏感弱、变化大）作为《泡泡糖王国》的战斗 BGM 的匹配度", "criteria": ["完全不适合：与软萌糖果风冲突（恐怖/攻击性/噪音）或极短循环即生倦意", "不适合：单调平坦没有变化，或节奏能量撑不起战斗推进感", "中性：可用不出错，但不激发游玩欲", "适合：有推进感与活力，契合卡通闯关气氛，可耐受循环", "非常适合：显著强化糖果王国游玩欲，节奏带动力强，百听不厌"]},
+    "battle_fit_5": {"type": "score", "instructions": "曲目《Playground Fun》（卡通俏皮风、能量低、音色偏暗）作为《泡泡糖王国》的战斗 BGM 的匹配度", "criteria": ["完全不适合：与软萌糖果风冲突（恐怖/攻击性/噪音）或极短循环即生倦意", "不适合：单调平坦没有变化，或节奏能量撑不起战斗推进感", "中性：可用不出错，但不激发游玩欲", "适合：有推进感与活力，契合卡通闯关气氛，可耐受循环", "非常适合：显著强化糖果王国游玩欲，节奏带动力强，百听不厌"]},
+    "battle_fit_6": {"type": "score", "instructions": "曲目《Playful》（俏皮风、能量中低、节奏感弱）作为《泡泡糖王国》的战斗 BGM 的匹配度", "criteria": ["完全不适合：与软萌糖果风冲突（恐怖/攻击性/噪音）或极短循环即生倦意", "不适合：单调平坦没有变化，或节奏能量撑不起战斗推进感", "中性：可用不出错，但不激发游玩欲", "适合：有推进感与活力，契合卡通闯关气氛，可耐受循环", "非常适合：显著强化糖果王国游玩欲，节奏带动力强，百听不厌"]},
+    "menu_fit_1": {"type": "score", "instructions": "曲目《Secret Garden》（偏暗神秘风、动态范围大）作为《泡泡糖王国》菜单/结算/商店 BGM 的匹配度", "criteria": ["完全不适合：与轻松可爱氛围冲突、令人紧张或压抑", "不适合：情绪不符（过激或过沉），玩家想跳过", "中性：可以垫底但无特色", "适合：轻松耐听，符合商店/结算的停留气氛", "非常适合：治愈可爱，与泡泡糖王国软萌气质完全一致，久听不厌"]},
+    "menu_fit_2": {"type": "score", "instructions": "曲目《A Happy Child》（柔和童年风、动态范围大）作为《泡泡糖王国》菜单/结算/商店 BGM 的匹配度", "criteria": ["完全不适合：与轻松可爱氛围冲突、令人紧张或压抑", "不适合：情绪不符（过激或过沉），玩家想跳过", "中性：可以垫底但无特色", "适合：轻松耐听，符合商店/结算的停留气氛", "非常适合：治愈可爱，与泡泡糖王国软萌气质完全一致，久听不厌"]},
+    "menu_fit_3": {"type": "score", "instructions": "曲目《Magical Moment》（轻盈魔法风、音色中等明亮）作为《泡泡糖王国》菜单/结算/商店 BGM 的匹配度", "criteria": ["完全不适合：与轻松可爱氛围冲突、令人紧张或压抑", "不适合：情绪不符（过激或过沉），玩家想跳过", "中性：可以垫底但无特色", "适合：轻松耐听，符合商店/结算的停留气氛", "非常适合：治愈可爱，与泡泡糖王国软萌气质完全一致，久听不厌"]},
+    "menu_fit_4": {"type": "score", "instructions": "曲目《Owies Ukulele》（尤克里里、最轻能量、明亮、变化最大）作为《泡泡糖王国》菜单/结算/商店 BGM 的匹配度", "criteria": ["完全不适合：与轻松可爱氛围冲突、令人紧张或压抑", "不适合：情绪不符（过激或过沉），玩家想跳过", "中性：可以垫底但无特色", "适合：轻松耐听，符合商店/结算的停留气氛", "非常适合：治愈可爱，与泡泡糖王国软萌气质完全一致，久听不厌"]},
+    "battle_fit_menu1": {"type": "score", "instructions": "若跨界使用：曲目《Secret Garden》作为战斗 BGM 的匹配度", "criteria": ["完全不适合：与软萌糖果风冲突或无战斗推进感", "不适合：节奏能量撑不起战斗", "中性：勉强可用", "适合：有一定推进感", "非常适合：理想战斗曲"]},
+    "battle_fit_menu3": {"type": "score", "instructions": "若跨界使用：曲目《Magical Moment》作为战斗 BGM 的匹配度", "criteria": ["完全不适合：与软萌糖果风冲突或无战斗推进感", "不适合：节奏能量撑不起战斗", "中性：勉强可用", "适合：有一定推进感", "非常适合：理想战斗曲"]},
+    "menu_fit_battle1": {"type": "score", "instructions": "若跨界使用：曲目《Game Boy》（8-bit 芯片风）作为菜单/结算/商店 BGM 的匹配度", "criteria": ["完全不适合：与轻松可爱氛围冲突", "不适合：能量过高或情绪不符", "中性：可以垫底", "适合：轻松且带游戏怀旧趣味", "非常适合：与软萌气质一致的理想菜单曲"]},
+    "menu_fit_battle5": {"type": "score", "instructions": "若跨界使用：曲目《Playground Fun》（卡通俏皮风、能量低）作为菜单/结算/商店 BGM 的匹配度", "criteria": ["完全不适合：与轻松可爱氛围冲突", "不适合：能量过高或情绪不符", "中性：可以垫底", "适合：轻松且带游戏趣味", "非常适合：与软萌气质一致的理想菜单曲"]},
+    "best_battle": {"type": "choice", "instructions": "从候选中选择最适合《泡泡糖王国》的战斗 BGM（综合考虑推进感、变化、耐听、与糖果风契合）", "criteria": {"battle-1": "Game Boy（8-bit 芯片风）", "battle-2": "A Game（明亮活泼电子游戏风）", "battle-3": "Rock the Game（摇滚游戏风）", "battle-4": "Fun and Games（卡通配乐风）", "battle-5": "Playground Fun（卡通俏皮风）", "battle-6": "Playful（俏皮风）", "none": "全部候选都不达标，应从其他渠道/AI 生成重新选"}},
+    "best_menu": {"type": "choice", "instructions": "从候选中选择最适合《泡泡糖王国》菜单/结算/商店的 BGM", "criteria": {"menu-1": "Secret Garden", "menu-2": "A Happy Child", "menu-3": "Magical Moment", "menu-4": "Owies Ukulele", "none": "全部候选都不达标，重新选"}},
+    "sfx_fit_bomb_place": {"type": "noul", "instructions": "现有占位音效 sfx_bomb_place（放炸弹，0.16s 程序合成短音）与游戏匹配、可保留上线吗", "criteria": {"true": "音色短促清脆、与糖果卡通风相称，可保留", "false": "合成器感重/廉价突兀，应换成卡通 Foley 音效"}},
+    "sfx_fit_explosion": {"type": "noul", "instructions": "现有占位音效 sfx_explosion（爆炸，0.42s 程序合成噪声样短音）与游戏匹配、可保留上线吗", "criteria": {"true": "听感符合软萌炸弹爆炸（卡通 puff 感），可保留", "false": "噪音样难听，应换成卡通爆炸音"}},
+    "sfx_fit_player_hurt": {"type": "noul", "instructions": "现有占位音效 sfx_player_hurt（玩家受伤，0.28s 程序合成短音）与游戏匹配、可保留上线吗", "criteria": {"true": "反馈清晰且不刺耳，符合可爱风，可保留", "false": "合成感强或令人不适，应重做"}},
+    "sfx_fit_enemy_die": {"type": "noul", "instructions": "现有占位音效 sfx_enemy_die（敌人死亡，0.2s 程序合成短音）与游戏匹配、可保留上线吗", "criteria": {"true": "俏皮可爱地表现敌人被炸飞，可保留", "false": "单调合成音，应重做"}},
+    "sfx_fit_coin": {"type": "noul", "instructions": "现有占位音效 sfx_coin（吃金币，0.14s 程序合成高频短音）与游戏匹配、可保留上线吗", "criteria": {"true": "清脆悦耳的收集反馈，可保留", "false": "尖刺或不悦，应重做"}},
+    "sfx_fit_skill_pick": {"type": "noul", "instructions": "现有占位音效 sfx_skill_pick（拾取技能，0.34s 程序合成短音）与游戏匹配、可保留上线吗", "criteria": {"true": "有奖励感的上扬音，可保留", "false": "平淡合成音缺乏奖励感，应重做"}},
+    "sfx_fit_ui_click": {"type": "noul", "instructions": "现有占位音效 sfx_ui_click（UI 点击，0.08s 程序合成咔哒声）与游戏匹配、可保留上线吗", "criteria": {"true": "轻快不烦的点击声，可保留", "false": "生硬廉价，应重做"}},
+    "sfx_fit_level_clear": {"type": "noul", "instructions": "现有占位音效 sfx_level_clear（过关提示，0.45s 程序合成短旋律）与游戏匹配、可保留上线吗", "criteria": {"true": "有庆祝感的小旋律，可保留", "false": "合成味重缺乏庆祝感，应重做"}},
+    "sfx_fit_death": {"type": "noul", "instructions": "现有占位音效 sfx_death（玩家死亡，0.7s 程序合成下滑音）与游戏匹配、可保留上线吗", "criteria": {"true": "夸张搞笑的失败音（卡通下滑），可保留", "false": "听感消极或粗糙，应重做"}},
+    "sfx_fit_victory": {"type": "noul", "instructions": "现有占位音效 sfx_victory（胜利音效，0.8s 程序合成短旋律）与游戏匹配、可保留上线吗", "criteria": {"true": "明亮的胜利号角感旋律，可保留", "false": "寒酸合成音配不上胜利时刻，应重做"}}
+  }
+}

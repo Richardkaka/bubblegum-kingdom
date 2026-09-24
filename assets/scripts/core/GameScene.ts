@@ -43,6 +43,8 @@ import {
   JsonAsset,
   resources,
   view,
+  game,
+  Game,
 } from 'cc';
 import { GridSystem, CellType } from './GridSystem';
 import {
@@ -316,7 +318,18 @@ export class GameScene extends Component {
    * 启动后延迟再关一次 — 部分 cocos 3.x 子版本 onLoad 时尚未创建 stats 节点,
    * 会在 start 后延迟创建导致 FPS 重新出现。scheduleOnce 兜底。
    */
+  private _onAppHide = (): void => {
+    // 切后台：挂起当前 BGM（H3；微信/web 通用，交由 AudioSource.pause 保进度）
+    this._director?.audio.pauseBgm();
+  };
+  private _onAppShow = (): void => {
+    // 切回前台：从挂起点恢复，不重新 play（防 FAQ「切回爆音」）
+    this._director?.audio.resumeBgm();
+  };
+
   start(): void {
+    game.on(Game.EVENT_HIDE, this._onAppHide, this);
+    game.on(Game.EVENT_SHOW, this._onAppShow, this);
     if (this.scheduleOnce) {
       this.scheduleOnce(() => {
         type _CocosNS2 = { debug?: { setDisplayStats?: (b: boolean) => void } };
@@ -373,6 +386,8 @@ export class GameScene extends Component {
   }
 
   onDestroy(): void {
+    game.off(Game.EVENT_HIDE, this._onAppHide, this);
+    game.off(Game.EVENT_SHOW, this._onAppShow, this);
     this._unregisterInput();
   }
 
