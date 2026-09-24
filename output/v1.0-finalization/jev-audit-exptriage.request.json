@@ -1,0 +1,101 @@
+{
+ "model": "jev-1.13.0",
+ "state": {
+  "project": "Cocos Creator微信小游戏《泡泡糖王国》v1.0 正式版候选（竖屏 7x12 网格，炸弹/技能/层间推进 roguelike）。发布前静态体验审计发现以下候选问题，全部来自代码逐行走查（file:line 证据在案），修复需决策人确认后按批执行。",
+  "definitions": "is_real_issue 判定标准：真实玩家在正常游玩路径下会感知到负面体验或数值/存档/公平性偏差，值得进入修复台账。已拍板设计语义（停指即停、面板期屏蔽等）不算问题；纯文档缺口、无实害的内部一致性不算问题。"
+ },
+ "questions": {
+  "E01": {
+   "type": "noul",
+   "instructions": "以下候选问题是否构成应入修复台账的真实体验/正确性问题？\nE01: WeChat mini-game runtime save regression: production code hardcodes the browser platform adapter even in WeChat, so saves go through a localStorage shim instead of wx.setStorage. On real WeChat, killing the app process may wipe all coins and meta progression. Simulator/browser evidence cannot catch this."
+  },
+  "E02": {
+   "type": "noul",
+   "instructions": "以下候选问题是否构成应入修复台账的真实体验/正确性问题？\nE02: Backgrounded-tab bomb fallback: while the page is hidden, the game clock (rAF) freezes but the wall-clock fuse fallback still explodes bombs and applies damage, so the player can take hits or die while everything else is frozen and input is impossible."
+  },
+  "E03": {
+   "type": "noul",
+   "instructions": "以下候选问题是否构成应入修复台账的真实体验/正确性问题？\nE03: The mute button node and the global touch handler both claim the same finger: dragging on the mute icon can move the player AND toggle mute in one gesture; the project's own rule says one-way input exclusion counts as not done."
+  },
+  "E04": {
+   "type": "noul",
+   "instructions": "以下候选问题是否构成应入修复台账的真实体验/正确性问题？\nE04: After the board changed to small portrait cells, the approved swipe-window rule (lose at most one step) now drops a full step more often: one interpolation step takes 75-125ms at 375px width, so fast direction reversal feels more sluggish than when the rule was accepted."
+  },
+  "E05": {
+   "type": "noul",
+   "instructions": "以下候选问题是否构成应入修复台账的真实体验/正确性问题？\nE05: Holding and dragging slowly below the speed threshold registers no direction at all; the approved swipe rules never covered slow drags, so gentle continuous drags can look like dead input."
+  },
+  "E06": {
+   "type": "noul",
+   "instructions": "以下候选问题是否构成应入修复台账的真实体验/正确性问题？\nE06: A leftover ignore-swipe flag can be cleared by any finger lift, so after a panel or death swallows a button release, the next swipe's first step may be wrongly ignored (tiny window, hard to reproduce)."
+  },
+  "E07": {
+   "type": "noul",
+   "instructions": "以下候选问题是否构成应入修复台账的真实体验/正确性问题？\nE07: Explosion damage to enemies ignores bomb ownership: enemy and boss bombs can kill other enemies or damage the boss itself, and the resulting kill is credited to the player (coins and kill count), enabling a boss-cheese strategy."
+  },
+  "E08": {
+   "type": "noul",
+   "instructions": "以下候选问题是否构成应入修复台账的真实体验/正确性问题？\nE08: Enemy bomb damage and range values returned by the enemy system are discarded when placing the bomb; the bomb instead uses the global player bomb config, so player upgrades (range, damage) also enlarge enemy bombs."
+  },
+  "E09": {
+   "type": "noul",
+   "instructions": "以下候选问题是否构成应入修复台账的真实体验/正确性问题？\nE09: Damage applied to enemies from an explosion does not use the exploded bomb's snapshot: if the player is not inside the blast, it silently falls back to base damage, so conditional damage skills (e.g. rage at full HP) never apply to enemies in normal play."
+  },
+  "E10": {
+   "type": "noul",
+   "instructions": "以下候选问题是否构成应入修复台账的真实体验/正确性问题？\nE10: Player HP resets to full at every layer transition (new layer rebuilds player state), so damage does not persist across layers; this flattens roguelike pressure and inflates the HP-based settlement bonus every run."
+  },
+  "E11": {
+   "type": "noul",
+   "instructions": "以下候选问题是否构成应入修复台账的真实体验/正确性问题？\nE11: Chain-detonated bombs explode one frame later than the flag claims, and two adjacent bombs reaching zero fuse in the same frame emit a redundant chain event; cosmetic timing nit."
+  },
+  "E12": {
+   "type": "noul",
+   "instructions": "以下候选问题是否构成应入修复台账的真实体验/正确性问题？\nE12: Piercing projectile walls never roll item drops while bomb-destroyed walls do, and the two wall-destruction feedbacks differ; minor consistency gap."
+  },
+  "E13": {
+   "type": "noul",
+   "instructions": "以下候选问题是否构成应入修复台账的真实体验/正确性问题？\nE13: Explosion visual nodes are created per cell with no pooling or cap; worst case around 150 nodes in a chain storm on low-end devices; no guard constant exists."
+  },
+  "E14": {
+   "type": "noul",
+   "instructions": "以下候选问题是否构成应入修复台账的真实体验/正确性问题？\nE14: Enemy bombs and player bombs are painted identically with no ownership marker, so players cannot tell whose bomb is whose before it explodes."
+  },
+  "E15": {
+   "type": "noul",
+   "instructions": "以下候选问题是否构成应入修复台账的真实体验/正确性问题？\nE15: When an enemy dies it is destroyed in the same frame and removed from the list, so the designed death pose code never runs: corpse visibility is 0 seconds (accepted experience bar is >=0.4s of readable death feedback)."
+  },
+  "E16": {
+   "type": "noul",
+   "instructions": "以下候选问题是否构成应入修复台账的真实体验/正确性问题？\nE16: Player death shows the settlement panel in the same frame, freezing the scene: the player never sees what killed them or any death animation."
+  },
+  "E17": {
+   "type": "noul",
+   "instructions": "以下候选问题是否构成应入修复台账的真实体验/正确性问题？\nE17: Bomb placement failure (cooldown or max reached) only writes a console log: no sound, no toast, no button rejection state; rapid tapping is fully silent."
+  },
+  "E18": {
+   "type": "noul",
+   "instructions": "以下候选问题是否构成应入修复台账的真实体验/正确性问题？\nE18: In the meta shop, an unaffordable upgrade renders as a grayed button but still accepts taps and does nothing visible; players cannot tell dead from live buttons."
+  },
+  "E19": {
+   "type": "noul",
+   "instructions": "以下候选问题是否构成应入修复台账的真实体验/正确性问题？\nE19: Only 1 of 8 menu/settlement/shop callbacks plays a click sound; with BGM muted, most UI presses feel dead."
+  },
+  "E20": {
+   "type": "noul",
+   "instructions": "以下候选问题是否构成应入修复台账的真实体验/正确性问题？\nE20: In-run coin pickup has no in-run counter or floating number (HUD shows no coin total) and coins vs items share one pickup sound."
+  },
+  "E21": {
+   "type": "noul",
+   "instructions": "以下候选问题是否构成应入修复台账的真实体验/正确性问题？\nE21: An enemy damaged but not killed gets no hit flash, no HP display and no hit sound; players cannot tell they are dealing damage (e.g. against high-HP enemies)."
+  },
+  "E22": {
+   "type": "noul",
+   "instructions": "以下候选问题是否构成应入修复台账的真实体验/正确性问题？\nE22: Opening the meta shop from the main menu does not dispatch the state-machine transition, leaving the state machine in MENU while UI shows the shop; currently harmless."
+  },
+  "E23": {
+   "type": "noul",
+   "instructions": "以下候选问题是否构成应入修复台账的真实体验/正确性问题？\nE23: The player character is nearly the same size and color family as the most common enemy, making the avatar hard to spot in busy scenes; subjective identifiability issue tied to pending formal art assets."
+  }
+ }
+}

@@ -1,0 +1,54 @@
+{
+ "meta": {
+  "audit": "T-11 穷举体验审计 pass（含 T-12 节奏专项、T-13 反馈三角）",
+  "date": "2026-09-24",
+  "code_bound": "eb8f674 (assets/** 自 2540b84 零变更，本审计为只读，不触发 R-09 复跑)",
+  "method": "静态逐行走查（三路并行：输入×角色 / 炸弹×连锁×道具×地形 / 状态机×UI×反馈）+ 决策人复核 file:line 抽验 + Jev noul is_real_issue 分流（jev-audit-exptriage.{request,result}.json）",
+  "jev_buckets": ">=0.7 真实问题；0.4~0.7 待裁决/边界；<0.4 记录不修（人工复核一致）",
+  "dedup": "已对 BUG-001~026 / G1~G14 / Q-* 知识台账去重；已拍板语义（G14 停指、G10 互斥、G9 面板延爆、G12 满级提示、结算幂等）不重报"
+ },
+ "dimensions": [
+  "D1 输入跟手与多指语义", "D2 炸弹/连锁/倒计时候选规则", "D3 数值与归属正确性",
+  "D4 层间与存档连续性", "D5 死亡/受击表演节奏(T-12)", "D6 UI 操作与反馈三件套(T-13)",
+  "D7 辨识度/警示可读性", "D8 状态机与竞态", "D9 性能与极限守卫"
+ ],
+ "findings": [
+  {"id":"E01","dim":"D4/D8","title":"微信运行期存档通道错位：GameDirector 固定 createPlatformAdapter('browser')，微信侧走 localStorage shim 而非 wx.setStorage","evidence":["assets/scripts/system/GameDirector.ts:115","assets/scripts/system/PlatformAdapter.ts:70-83,140-153"],"severity":"P0","jev":0.93,"verdict":"真实问题","dynamic":"微信模拟器/真机冷启动复验（结算后杀进程重进）","batch":"批W（发布级，建议即刻修）","note":"浏览器 reload 证据（product-loop）掩盖本问题；wx 无 onHide 挂点（全库 grep=0）"},
+  {"id":"E02","dim":"D2/D8","title":"页签/后台期墙钟兜底引爆：rAF 停走世界冻结但 setTimeout 引信照爆并可结算伤害/死亡","evidence":["assets/scripts/core/GameScene.ts:1408-1428"],"severity":"P1","jev":0.88,"verdict":"真实问题（BUG-011 兜底语义派生：面板旁路已堵，后台旁路未堵）","dynamic":"web 切 hidden >2s 回前台看 EVT_PLAYER_DAMAGED","batch":"批P1","note":"修复方向：hidden/失焦时压引信不结算，回第一帧走正常 tick（G9 同族语义）"},
+  {"id":"E03","dim":"D1","title":"静音按钮与全局主指认领并行：按住静音拖动=同手势走位+切静音，G10 互斥对静音未闭合","evidence":["assets/scripts/core/GameScene.ts:1113-1117","assets/scripts/core/GameScene.ts:1651-1667"],"severity":"P2","jev":0.81,"verdict":"真实问题","dynamic":"CDP 按住静音图标划动+抬手","batch":"批P2"},
+  {"id":"E04","dim":"D1","title":"G14 采样窗对小格尺寸敏感：375 宽单步 75~125ms < 90ms 窗，急变向吞整步占比高于拍板评估时","evidence":["assets/scripts/core/PlayerController.ts:207","assets/scripts/core/InputManager.ts:20-21"],"severity":"P2","jev":0.64,"verdict":"待裁决（拍板边界复验，非新语义）","dynamic":"真人快速左右短划统计意图/实际步","batch":"手感复验（决策人）"},
+  {"id":"E05","dim":"D1","title":"慢速拖动低于速度阈值逐帧判 NONE：'按住了划不动'死区，G14 拍板条文未覆盖此姿势","evidence":["assets/scripts/core/InputManager.ts:20-21,53"],"severity":"P2","jev":0.62,"verdict":"待裁决（若属拍板内则降 P3 补 19 号口径）","dynamic":"匀速慢拖观察","batch":"手感复验（决策人）"},
+  {"id":"E06","dim":"D1/D8","title":"_onTouchEnd 不校验指归属：面板/死亡吞掉带 _btnPressed 的抬起后，ignoreSwipe 残留窗口可误吞下一次滑动首步","evidence":["assets/scripts/core/GameScene.ts:1678-1687"],"severity":"P3","jev":0.57,"verdict":"边界（窗口极小）","dynamic":"CDP 双指同帧探针","batch":"记录"},
+  {"id":"E07","dim":"D3","title":"爆炸对敌结算不分炸弹归属：敌弹/Boss 弹可清小怪、伤 Boss 自己，kill 计玩家（金币+计数）","evidence":["assets/scripts/core/GameScene.ts:523-557","assets/scripts/core/BombSystem.ts:98-118(owner 存在但消费侧未用)"],"severity":"P1","jev":0.86,"verdict":"真实问题","dynamic":"Boss 邻格候其放弹观察 Boss 掉血","batch":"批P1"},
+  {"id":"E08","dim":"D3","title":"敌弹 damage/range 字段被丢弃：place() 用玩家配置快照，玩家范围/伤害 meta 同步放大 Boss 弹","evidence":["assets/scripts/system/EnemySystem.ts:286","assets/scripts/core/GameScene.ts:466-472","assets/scripts/core/BombSystem.ts:262-273"],"severity":"P1","jev":0.85,"verdict":"真实问题","dynamic":"草莓×3 后 Boss 弹十字格数断言","batch":"批P1"},
+  {"id":"E09","dim":"D3","title":"对敌伤害不取爆点炸弹快照：玩家不在爆区时回落 baseDamage，rage 等条件伤害对敌常态失效","evidence":["assets/scripts/core/BombSystem.ts:444-455,475,508","assets/scripts/core/GameScene.ts:526"],"severity":"P1","jev":0.89,"verdict":"真实问题","dynamic":"注入 rage 放弹炸敌不站场内比对掉血","batch":"批P1"},
+  {"id":"E10","dim":"D4","title":"层间切关血量回满：RUN_STARTED 每层重建 playerState(hp=baseHp)，伤害不跨层延续，结算生命奖励恒高","evidence":["assets/scripts/core/GameScene.ts:687-693","assets/scripts/system/GameDirector.ts:242,427"],"severity":"P1","jev":0.83,"verdict":"真实问题（含设计裁决：若刻意层间回满需写入表2 并解释 roguelike 压力曲线）","dynamic":"L1 卖血→清层→L2 HUD 断言","batch":"批P1+裁决"},
+  {"id":"E11","dim":"D2","title":"chainInstant 实为延迟 1 帧；双弹同帧归零冗余 chain 事件","evidence":["assets/scripts/core/BombSystem.ts:277-386"],"severity":"P3","jev":0.24,"verdict":"非问题（记录）","batch":"记录"},
+  {"id":"E12","dim":"D2","title":"苦味弹击碎可破坏墙不 roll 掉落，与炸弹毁墙反馈不一致","evidence":["assets/scripts/core/ProjectileSystem.ts:113-117"],"severity":"P3","jev":0.42,"verdict":"边界（一致性小缺口，随批P2顺带）","batch":"记录/顺带"},
+  {"id":"E13","dim":"D9","title":"爆炸视觉节点无池无上限（最坏 ~150 节点/连锁风暴）；同屏弹上限为隐式","evidence":["assets/scripts/core/ExplosionEffect.ts:74-118","assets/scripts/core/BombSystem.ts:162"],"severity":"P3","jev":0.74,"verdict":"真实问题（低端机性能守卫，非当下可感知缺陷则随批排期）","dynamic":"全技能+Boss 层密集放弹 FPS","batch":"批P2"},
+  {"id":"E14","dim":"D7","title":"敌弹与玩家弹完全同视觉，无归属标识，无法预判躲谁的弹","evidence":["assets/scripts/ui/VisualTheme.ts:337-357（paintBomb 不分 owner）"],"severity":"P2","jev":0.73,"verdict":"真实问题（正式素材接入期一并解决更省）","batch":"批P2/关联T-10"},
+  {"id":"E15","dim":"D5","title":"击杀尸体 0 秒：死亡当帧 destroy 且移出列表，_enemyDying 死亡演出为死代码（验收线 ≥0.4s）【T-12 核心】","evidence":["assets/scripts/core/GameScene.ts:544-551","assets/scripts/core/GameScene.ts:770-787"],"severity":"P1","jev":0.87,"verdict":"真实问题","dynamic":"逐帧截图：击杀帧序列","batch":"批P1(T-12)"},
+  {"id":"E16","dim":"D5","title":"玩家死亡→结算面板 0 秒：看不到被谁杀死，死亡演出未播即被面板覆盖【T-12 核心】","evidence":["assets/scripts/core/GameScene.ts:439-451"],"severity":"P1","jev":0.83,"verdict":"真实问题","dynamic":"HP=1 触弹逐帧取证","batch":"批P1(T-12)"},
+  {"id":"E17","dim":"D6","title":"放弹失败（冷却/上限/不可放）纯静默：无音效/提示/按钮拒绝态","evidence":["assets/scripts/core/GameScene.ts:1401-1404"],"severity":"P2","jev":0.71,"verdict":"真实问题","batch":"批P2（廉价）"},
+  {"id":"E18","dim":"D6","title":"商店金币不足灰按钮仍可点且零反馈，死键/活键不可辨","evidence":["assets/scripts/ui/FlowUI.ts:326-336","assets/scripts/system/GameDirector.ts:480-481"],"severity":"P2","jev":0.81,"verdict":"真实问题","batch":"批P2（廉价）"},
+  {"id":"E19","dim":"D6","title":"8 个 FlowUI 回调仅 1 个有按键音：静音 BGM 时点按钮如死机","evidence":["assets/scripts/system/GameDirector.ts:461-469"],"severity":"P2","jev":0.69,"verdict":"真实问题（临界，人工复核判真：反馈三件套缺项一致）","batch":"批P2（廉价）"},
+  {"id":"E20","dim":"D6","title":"局内金币无计数/飘字（HUD 无金币位），金币与道具共用拾取音效","evidence":["assets/scripts/core/GameScene.ts:359-369","assets/scripts/system/GameDirector.ts:389-396"],"severity":"P2","jev":0.62,"verdict":"边界→裁决（HUD 是否加金币位属布局决策，关联 T-10 素材）","batch":"裁决"},
+  {"id":"E21","dim":"D5/D6","title":"敌人受击不死无受击帧/无 HP 表现/无专属音效：不知造成伤害【T-12 核心】","evidence":["assets/scripts/core/GameScene.ts:523-557"],"severity":"P1","jev":0.86,"verdict":"真实问题","batch":"批P1(T-12)"},
+  {"id":"E22","dim":"D8","title":"openMeta 不 dispatch OPEN_META_SHOP：菜单进店 SM 滞留 MENU（当前无实害）","evidence":["assets/scripts/system/GameDirector.ts:180-183"],"severity":"P3","jev":0.25,"verdict":"非问题（记录）","batch":"记录"},
+  {"id":"E23","dim":"D7","title":"主角与巡逻虫近同尺寸(0.28 vs 0.26 CELL)近同色系，混战辨识度弱【T-13 裁决材料】","evidence":["assets/scripts/ui/VisualTheme.ts:244,303,65,67"],"severity":"P3","jev":0.46,"verdict":"待裁决（主观项，交决策人；与 T-10 正式素材绑定）","batch":"裁决(T-13)"}
+ ],
+ "feedback_triangle": {
+  "rows": [
+   {"behavior":"移动","visual":"呼吸+闪","sfx":"设计无声","state":"格子","missing":null},
+   {"behavior":"放弹成功","visual":"黑点+引信渐变","sfx":"place","state":"冷却灰","missing":null},
+   {"behavior":"放弹失败","visual":"无","sfx":"无","state":"无","missing":"E17"},
+   {"behavior":"命中敌(未死)","visual":"无","sfx":"无","state":"仅内部hp","missing":"E21"},
+   {"behavior":"击杀敌","visual":"火焰0.4s/尸体0s","sfx":"enemy_die","state":"kills","missing":"E15"},
+   {"behavior":"受击","visual":"1s闪白","sfx":"hurt","state":"HP心","missing":null},
+   {"behavior":"拾取金币","visual":"仅色块消失","sfx":"通用coin","state":"无局内计数","missing":"E20"},
+   {"behavior":"技能3选1","visual":"HUD变化","sfx":"面板音(无按键音)","state":"HUD×N","missing":"E19"},
+   {"behavior":"死亡","visual":"0s即面板","sfx":"death","state":"结算","missing":"E16"},
+   {"behavior":"购买成功/不足","visual":"重绘/无","sfx":"click/无","state":"金币/无","missing":"E18,E19"}
+  ]
+ }
+}
