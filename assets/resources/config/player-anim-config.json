@@ -1,0 +1,70 @@
+{
+  "anim": {
+    "fps": 8,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "footMarginBottom": 8,
+    "renderScale": 1.0,
+    "groundYOffset": -24,
+    "idleFrameIndex": 1,
+    "framePaths": [
+      "textures/player/male_walk_01",
+      "textures/player/male_walk_02",
+      "textures/player/male_walk_03",
+      "textures/player/male_walk_04"
+    ],
+    "walkFramePaths": [
+      "textures/player/male_walk_01",
+      "textures/player/male_walk_02",
+      "textures/player/male_walk_03",
+      "textures/player/male_walk_04"
+    ],
+    "idleFramePaths": [
+      "textures/player/male_idle_01",
+      "textures/player/male_idle_02",
+      "textures/player/male_idle_03",
+      "textures/player/male_idle_04"
+    ],
+    "idle": {
+      "mode": "natural",
+      "loopFps": 8,
+      "breathInterval": 0.8,
+      "blinkIntervalMin": 3.0,
+      "blinkIntervalMax": 5.0,
+      "blinkDuration": 0.12
+    },
+    "bombFramePaths": [
+      "textures/player/male_bomb_01",
+      "textures/player/male_bomb_02",
+      "textures/player/male_bomb_03",
+      "textures/player/male_bomb_04"
+    ],
+    "bomb": {
+      "fps": 8,
+      "spawnFrameIndex": 3,
+      "allowMoveInterruptAfterSpawn": true
+    },
+    "hurtFramePaths": [
+      "textures/player/male_hurt_01",
+      "textures/player/male_hurt_02",
+      "textures/player/male_hurt_03"
+    ],
+    "hurt": {
+      "fps": 8,
+      "flashInterval": 0.08
+    },
+    "deathFramePaths": [
+      "textures/player/male_death_01",
+      "textures/player/male_death_02",
+      "textures/player/male_death_03",
+      "textures/player/male_death_04",
+      "textures/player/male_death_05",
+      "textures/player/male_death_06"
+    ],
+    "death": {
+      "fps": 8,
+      "skipDuplicateHurtPeak": true,
+      "settleDelayAfterVanish": 0.5
+    }
+  }
+}

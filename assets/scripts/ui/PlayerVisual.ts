@@ -1,0 +1,944 @@
+/**
+ * PlayerVisual.ts — 角色动画表现组件
+ *
+ * 职责:
+ * 1. 负责主角行走 (walk)、待机 (idle)、放炸弹 (bomb) 与受击 (hurt) 动作的 SpriteFrame 动画播放与状态控制
+ * 2. 锚点设为脚底中心 (0.5, footMargin / height)，确保脚底贴合地面，各动作切换无抖动
+ * 3. 移动时以可配置帧率 (默认 8fps, 125ms/帧) 循环播放 4 帧行走动画
+ * 4. 待机静止时支持自然节奏 (01/02 呼吸交替，每 3~5 秒触发 03 短暂眨眼) 与 8fps 循环模式
+ * 5. 放炸弹时播放一次性 4 帧动作 (01取弹 -> 02持弹 -> 03下放 -> 04回位后撤)，并在进入 04 帧时触发炸弹实体生成
+ * 6. 受击时播放一次性 3 帧动作 (01惊讶抬手 -> 02后仰踉跄 -> 03回稳恢复)，并在无敌期间配合 80ms 红白闪烁
+ * 7. 尺寸与帧率完全参数化，不硬编码固定尺寸，保持原始像素无变形
+ * 8. 支持左右朝向翻转
+ */
+
+import {
+  _decorator,
+  Component,
+  Node,
+  Sprite,
+  SpriteFrame,
+  Texture2D,
+  UITransform,
+  Color,
+  Vec3,
+  resources,
+  JsonAsset,
+  error,
+  log,
+} from 'cc';
+import { Direction } from '../utils/direction';
+
+const { ccclass, property } = _decorator;
+
+/** 待机动画配置接口 */
+export interface IdleAnimConfig {
+  /** 待机模式：'natural' (自然呼吸+定时眨眼) | 'loop' (固定帧率测试循环) */
+  mode?: 'natural' | 'loop';
+  /** 循环模式帧率 (fps)，默认 8 */
+  loopFps?: number;
+  /** 自然模式下呼吸交替间隔 (秒)，默认 0.8 */
+  breathInterval?: number;
+  /** 自然模式下眨眼最小间隔 (秒)，默认 3.0 */
+  blinkIntervalMin?: number;
+  /** 自然模式下眨眼最大间隔 (秒)，默认 5.0 */
+  blinkIntervalMax?: number;
+  /** 自然模式下眨眼持续时间 (秒)，默认 0.12 */
+  blinkDuration?: number;
+}
+
+/** 放炸弹动画配置接口 */
+export interface BombAnimConfig {
+  /** 播放帧率 (fps)，默认 8 (每帧 125ms) */
+  fps?: number;
+  /** 触发产生真实炸弹实体的帧索引 (从 0 起算，默认 3 对应第 04 帧) */
+  spawnFrameIndex?: number;
+  /** 是否允许在生成炸弹后被移动立即打断切入 walk (默认 true，提升操作手感) */
+  allowMoveInterruptAfterSpawn?: boolean;
+}
+
+/** 受击动画配置接口 */
+export interface HurtAnimConfig {
+  /** 播放帧率 (fps)，默认 8 (每帧 125ms, 3 帧总计 375ms) */
+  fps?: number;
+  /** 受击无敌期红白闪烁交替周期 (秒)，默认 0.08 (80ms) */
+  flashInterval?: number;
+}
+
+/** 死亡动画配置接口 */
+export interface DeathAnimConfig {
+  /** 播放帧率 (fps)，默认 8 (每帧 125ms, 6 帧总计 750ms) */
+  fps?: number;
+  /** 若死亡紧随受击（已处于受击姿态），是否跳过重复的受击峰值 01 帧，从 02 倾倒帧起播 (默认 true) */
+  skipDuplicateHurtPeak?: boolean;
+  /** 角色全透明消失后，延迟进入结算页面的缓冲时间 (秒)，默认 0.5 */
+  settleDelayAfterVanish?: number;
+}
+
+/** 动画总配置接口 */
+export interface PlayerAnimConfig {
+  /** 行走播放帧率 (fps)，默认 8 (每帧 125ms) */
+  fps: number;
+  /** 帧宽度 (像素)，默认 128 (可通过配置覆写) */
+  frameHeight: number;
+  /** 帧高度 (像素)，默认 128 (可通过配置覆写) */
+  frameWidth: number;
+  /** 角色脚底在帧内距底边的像素距离，默认 8 */
+  footMarginBottom: number;
+  /** 玩家节点相对格子中心的 Y 偏移 (像素)，默认 -20 */
+  groundYOffset?: number;
+  /** 渲染缩放，默认 1.0 (保持原始像素) */
+  renderScale: number;
+  /** 兜底静止帧索引 (当无 idle 素材时回退到 walk 序列帧，默认 1 收步帧) */
+  idleFrameIndex: number;
+  /** 4 帧行走序列路径 (兼容老字段) */
+  framePaths: string[];
+  /** 行走序列帧路径 */
+  walkFramePaths?: string[];
+  /** 待机序列帧路径 */
+  idleFramePaths?: string[];
+  /** 放炸弹序列帧路径 */
+  bombFramePaths?: string[];
+  /** 受击序列帧路径 */
+  hurtFramePaths?: string[];
+  /** 死亡序列帧路径 */
+  deathFramePaths?: string[];
+  /** 待机特定配置 */
+  idle?: IdleAnimConfig;
+  /** 放炸弹特定配置 */
+  bomb?: BombAnimConfig;
+  /** 受击特定配置 */
+  hurt?: HurtAnimConfig;
+  /** 死亡特定配置 */
+  death?: DeathAnimConfig;
+}
+
+/** 默认动画配置 */
+export const DEFAULT_PLAYER_ANIM_CONFIG: PlayerAnimConfig = {
+  fps: 8,
+  frameWidth: 128,
+  frameHeight: 128,
+  footMarginBottom: 8,
+  renderScale: 1.0,
+  idleFrameIndex: 1, // 第 2 帧：male_walk_02（收步）作为备用
+  framePaths: [
+    'textures/player/male_walk_01',
+    'textures/player/male_walk_02',
+    'textures/player/male_walk_03',
+    'textures/player/male_walk_04',
+  ],
+  walkFramePaths: [
+    'textures/player/male_walk_01',
+    'textures/player/male_walk_02',
+    'textures/player/male_walk_03',
+    'textures/player/male_walk_04',
+  ],
+  idleFramePaths: [
+    'textures/player/male_idle_01',
+    'textures/player/male_idle_02',
+    'textures/player/male_idle_03',
+    'textures/player/male_idle_04',
+  ],
+  bombFramePaths: [
+    'textures/player/male_bomb_01',
+    'textures/player/male_bomb_02',
+    'textures/player/male_bomb_03',
+    'textures/player/male_bomb_04',
+  ],
+  hurtFramePaths: [
+    'textures/player/male_hurt_01',
+    'textures/player/male_hurt_02',
+    'textures/player/male_hurt_03',
+  ],
+  deathFramePaths: [
+    'textures/player/male_death_01',
+    'textures/player/male_death_02',
+    'textures/player/male_death_03',
+    'textures/player/male_death_04',
+    'textures/player/male_death_05',
+    'textures/player/male_death_06',
+  ],
+  idle: {
+    mode: 'natural',
+    loopFps: 8,
+    breathInterval: 0.8,
+    blinkIntervalMin: 3.0,
+    blinkIntervalMax: 5.0,
+    blinkDuration: 0.12,
+  },
+  bomb: {
+    fps: 8,
+    spawnFrameIndex: 3,
+    allowMoveInterruptAfterSpawn: true,
+  },
+  hurt: {
+    fps: 8,
+    flashInterval: 0.08,
+  },
+  death: {
+    fps: 8,
+    skipDuplicateHurtPeak: true,
+    settleDelayAfterVanish: 0.5,
+  },
+};
+
+@ccclass('PlayerVisual')
+export class PlayerVisual extends Component {
+  private _config: PlayerAnimConfig = { ...DEFAULT_PLAYER_ANIM_CONFIG };
+
+  // 帧资源
+  private _walkFrames: SpriteFrame[] = [];
+  private _idleFrames: SpriteFrame[] = [];
+  private _bombFrames: SpriteFrame[] = [];
+  private _hurtFrames: SpriteFrame[] = [];
+  private _deathFrames: SpriteFrame[] = [];
+  // 保持对现有单元测试及兼容引用的 _spriteFrames
+  private _spriteFrames: SpriteFrame[] = [];
+
+  private _sprite: Sprite | null = null;
+  private _transform: UITransform | null = null;
+
+  // 动画状态机
+  private _currentClip: 'idle' | 'walk' | 'bomb' | 'hurt' | 'death' = 'idle';
+  private _isMoving = false;
+  private _facing: Direction = Direction.DOWN;
+  private _isLoaded = false;
+  private _lastFacingH: Direction = Direction.RIGHT; // 默认朝右
+
+  // 行走播放状态
+  private _walkSeqIndex = 0;
+  private _walkTimer = 0;
+
+  // 待机播放状态 (自然呼吸+眨眼)
+  private _idleMode: 'natural' | 'loop' = 'natural';
+  private _idleBreathState = 0; // 0: 站立 (idle_01), 1: 吸气 (idle_02)
+  private _idleBreathTimer = 0;
+  private _isBlinking = false;
+  private _blinkTimer = 0;
+  private _nextBlinkCountdown = 3.5;
+
+  // 待机播放状态 (8fps loop 模式)
+  private _idleLoopIndex = 0;
+  private _idleLoopTimer = 0;
+
+  // 放炸弹动作状态
+  private _bombFrameIndex = 0;
+  private _bombTimer = 0;
+  private _bombSpawnTriggered = false;
+  private _onSpawnBombCallback: (() => void) | null = null;
+  private _onBombCompleteCallback: (() => void) | null = null;
+
+  // 受击动作状态
+  private _hurtFrameIndex = 0;
+  private _hurtTimer = 0;
+  private _onHurtCompleteCallback: (() => void) | null = null;
+
+  // 死亡动作状态
+  private _deathFrameIndex = 0;
+  private _deathTimer = 0;
+  private _deathFinished = false;
+  private _onDeathCompleteCallback: (() => void) | null = null;
+
+  // 无敌闪烁计时器
+  private _invincibleFlashTimer = 0;
+
+  onLoad(): void {
+    this._transform = this.node.getComponent(UITransform);
+    if (!this._transform) {
+      this._transform = this.node.addComponent(UITransform);
+    }
+    this._applyTransformSettings();
+
+    this._sprite = this.node.getComponent(Sprite);
+    if (!this._sprite) {
+      this._sprite = this.node.addComponent(Sprite);
+    }
+    this._sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+
+    // 尝试读取独立动画配置文件
+    resources.load('config/player-anim-config', JsonAsset, (err, asset) => {
+      const parsed = asset?.json as { anim?: PlayerAnimConfig } | undefined;
+      if (!err && parsed?.anim) {
+        this.setConfig(parsed.anim);
+      }
+    });
+  }
+
+  /**
+   * 应用尺寸与脚底中心锚点
+   */
+  private _applyTransformSettings(): void {
+    if (!this._transform) return;
+    const w = this._config.frameWidth;
+    const h = this._config.frameHeight;
+    // 锚点 X 居中 0.5；锚点 Y 为脚底距底边比例 (8 / 128 = 0.0625)
+    const anchorX = 0.5;
+    const anchorY = h > 0 ? this._config.footMarginBottom / h : 0;
+    this._transform.setContentSize(w, h);
+    this._transform.setAnchorPoint(anchorX, anchorY);
+    this.node.setScale(new Vec3(this._config.renderScale, this._config.renderScale, 1));
+  }
+
+  /**
+   * 动态设置动画配置
+   */
+  public setConfig(customCfg: Partial<PlayerAnimConfig>): void {
+    this._config = {
+      ...this._config,
+      ...customCfg,
+      idle: {
+        ...this._config.idle,
+        ...(customCfg.idle ?? {}),
+      },
+      bomb: {
+        ...this._config.bomb,
+        ...(customCfg.bomb ?? {}),
+      },
+      hurt: {
+        ...this._config.hurt,
+        ...(customCfg.hurt ?? {}),
+      },
+      death: {
+        ...this._config.death,
+        ...(customCfg.death ?? {}),
+      },
+    };
+    if (this._config.idle?.mode) {
+      this._idleMode = this._config.idle.mode;
+    }
+    this._applyTransformSettings();
+  }
+
+  public getConfig(): Readonly<PlayerAnimConfig> {
+    return this._config;
+  }
+
+  public isReady(): boolean {
+    return this._isLoaded && (this._walkFrames.length > 0 || this._idleFrames.length > 0);
+  }
+
+  public getCurrentClip(): 'idle' | 'walk' | 'bomb' | 'hurt' | 'death' {
+    return this._currentClip;
+  }
+
+  public isBlinking(): boolean {
+    return this._isBlinking;
+  }
+
+  public isBombing(): boolean {
+    return this._currentClip === 'bomb';
+  }
+
+  public isHurting(): boolean {
+    return this._currentClip === 'hurt';
+  }
+
+  public isDead(): boolean {
+    return this._currentClip === 'death';
+  }
+
+  public setIdleMode(mode: 'natural' | 'loop'): void {
+    this._idleMode = mode;
+  }
+
+  /**
+   * 随机生成眨眼倒计时 (秒)
+   */
+  private _getRandomBlinkInterval(): number {
+    const min = this._config.idle?.blinkIntervalMin ?? 3.0;
+    const max = this._config.idle?.blinkIntervalMax ?? 5.0;
+    return min + Math.random() * Math.max(0, max - min);
+  }
+
+  /**
+   * 异步加载动画所有帧 (同时加载 walk、idle、bomb、hurt 与 death 序列)
+   */
+  public loadFrames(onComplete?: (success: boolean) => void): void {
+    const walkPaths = this._config.walkFramePaths ?? this._config.framePaths;
+    const idlePaths = this._config.idleFramePaths ?? [];
+    const bombPaths = this._config.bombFramePaths ?? [];
+    const hurtPaths = this._config.hurtFramePaths ?? [];
+    const deathPaths = this._config.deathFramePaths ?? [];
+
+    const totalToLoad = walkPaths.length + idlePaths.length + bombPaths.length + hurtPaths.length + deathPaths.length;
+    let loadedCount = 0;
+
+    const walkLoaded: SpriteFrame[] = new Array(walkPaths.length);
+    const idleLoaded: SpriteFrame[] = new Array(idlePaths.length);
+    const bombLoaded: SpriteFrame[] = new Array(bombPaths.length);
+    const hurtLoaded: SpriteFrame[] = new Array(hurtPaths.length);
+    const deathLoaded: SpriteFrame[] = new Array(deathPaths.length);
+
+    const onSingleDone = () => {
+      loadedCount++;
+      if (loadedCount === totalToLoad) {
+        this._walkFrames = walkLoaded.filter(Boolean);
+        this._idleFrames = idleLoaded.filter(Boolean);
+        this._bombFrames = bombLoaded.filter(Boolean);
+        this._hurtFrames = hurtLoaded.filter(Boolean);
+        this._deathFrames = deathLoaded.filter(Boolean);
+        // 向后兼容：_spriteFrames 指向 walkFrames
+        this._spriteFrames = this._walkFrames;
+
+        this._isLoaded = this._walkFrames.length === walkPaths.length;
+        if (this._isLoaded) {
+          log(`[PlayerVisual] 动画素材全部加载成功: Walk=${this._walkFrames.length}帧, Idle=${this._idleFrames.length}帧, Bomb=${this._bombFrames.length}帧, Hurt=${this._hurtFrames.length}帧, Death=${this._deathFrames.length}帧`);
+          // 初始处于待机状态
+          this._currentClip = 'idle';
+          this._resetIdleState();
+          this._applyCurrentIdleFrame();
+        } else {
+          error(`[PlayerVisual] 动画素材部分加载失败`);
+        }
+        onComplete?.(this._isLoaded);
+      }
+    };
+
+    const loadSingleFrame = (pathStr: string, callback: (sf: SpriteFrame | null) => void) => {
+      resources.load(`${pathStr}/spriteFrame`, SpriteFrame, (err, sf) => {
+        if (!err && sf) {
+          callback(sf);
+          return;
+        }
+
+        resources.load(pathStr, Texture2D, (texErr, tex) => {
+          if (!texErr && tex) {
+            const fallbackSf = new SpriteFrame();
+            fallbackSf.texture = tex;
+            callback(fallbackSf);
+            return;
+          }
+
+          error(`[PlayerVisual] 加载帧失败: ${pathStr}`, err || texErr);
+          callback(null);
+        });
+      });
+    };
+
+    walkPaths.forEach((path, idx) => {
+      loadSingleFrame(path, (sf) => {
+        if (sf) walkLoaded[idx] = sf;
+        onSingleDone();
+      });
+    });
+
+    idlePaths.forEach((path, idx) => {
+      loadSingleFrame(path, (sf) => {
+        if (sf) idleLoaded[idx] = sf;
+        onSingleDone();
+      });
+    });
+
+    bombPaths.forEach((path, idx) => {
+      loadSingleFrame(path, (sf) => {
+        if (sf) bombLoaded[idx] = sf;
+        onSingleDone();
+      });
+    });
+
+    hurtPaths.forEach((path, idx) => {
+      loadSingleFrame(path, (sf) => {
+        if (sf) hurtLoaded[idx] = sf;
+        onSingleDone();
+      });
+    });
+
+    deathPaths.forEach((path, idx) => {
+      loadSingleFrame(path, (sf) => {
+        if (sf) deathLoaded[idx] = sf;
+        onSingleDone();
+      });
+    });
+  }
+
+  /**
+   * 显示指定 SpriteFrame
+   */
+  private _setSpriteFrame(frame: SpriteFrame | null): void {
+    if (!this._sprite || !frame) return;
+    this._sprite.spriteFrame = frame;
+  }
+
+  /**
+   * 重置待机状态机
+   */
+  private _resetIdleState(): void {
+    this._idleBreathState = 0;
+    this._idleBreathTimer = 0;
+    this._isBlinking = false;
+    this._blinkTimer = 0;
+    this._nextBlinkCountdown = this._getRandomBlinkInterval();
+    this._idleLoopIndex = 0;
+    this._idleLoopTimer = 0;
+  }
+
+  /**
+   * 刷新当前待机帧渲染
+   */
+  private _applyCurrentIdleFrame(): void {
+    if (this._idleFrames.length === 0) {
+      // 兜底：使用 walk 序列的收步帧
+      const fallbackIdx = Math.max(0, Math.min(this._config.idleFrameIndex, this._walkFrames.length - 1));
+      if (this._walkFrames[fallbackIdx]) {
+        this._setSpriteFrame(this._walkFrames[fallbackIdx]);
+      }
+      return;
+    }
+
+    if (this._idleMode === 'loop') {
+      const idx = Math.max(0, Math.min(this._idleLoopIndex, this._idleFrames.length - 1));
+      this._setSpriteFrame(this._idleFrames[idx]);
+      return;
+    }
+
+    // 自然节奏模式
+    if (this._isBlinking) {
+      // 03: 眨眼帧 (索引 2)
+      const blinkIdx = Math.min(2, this._idleFrames.length - 1);
+      this._setSpriteFrame(this._idleFrames[blinkIdx]);
+    } else {
+      // 呼吸交替：0 对应 01(平稳站立)，1 对应 02(吸气)
+      const breathIdx = this._idleBreathState === 0 ? 0 : Math.min(1, this._idleFrames.length - 1);
+      this._setSpriteFrame(this._idleFrames[breathIdx]);
+    }
+  }
+
+  /**
+   * 启动放炸弹一次性动作
+   *
+   * @param callbacks.onSpawnBomb 在进入第 04 帧时触发（此时画面上角色已后撤空手，用于生成地面炸弹实体）
+   * @param callbacks.onComplete 4 帧播完后切回待机/移动时触发
+   * @returns 是否成功启动放弹动作（若当前已处于放弹或受击中返回 false）
+   */
+  public playBombAction(callbacks?: {
+    onSpawnBomb?: () => void;
+    onComplete?: () => void;
+  }): boolean {
+    if (this._currentClip === 'bomb' || this._currentClip === 'hurt') {
+      return false; // 防止重复重入
+    }
+
+    this._currentClip = 'bomb';
+    this._bombFrameIndex = 0;
+    this._bombTimer = 0;
+    this._bombSpawnTriggered = false;
+    this._onSpawnBombCallback = callbacks?.onSpawnBomb ?? null;
+    this._onBombCompleteCallback = callbacks?.onComplete ?? null;
+
+    if (this._bombFrames.length > 0) {
+      this._setSpriteFrame(this._bombFrames[0]);
+    } else {
+      // 容错：若无 bomb 素材，直接同步触发生成与完成
+      this._triggerSpawnBomb();
+      this._finishBombAction();
+      this._currentClip = 'idle';
+      this._applyCurrentIdleFrame();
+    }
+    return true;
+  }
+
+  private _triggerSpawnBomb(): void {
+    if (!this._bombSpawnTriggered) {
+      this._bombSpawnTriggered = true;
+      if (this._onSpawnBombCallback) {
+        const cb = this._onSpawnBombCallback;
+        this._onSpawnBombCallback = null;
+        cb();
+      }
+    }
+  }
+
+  private _finishBombAction(): void {
+    if (this._onBombCompleteCallback) {
+      const cb = this._onBombCompleteCallback;
+      this._onBombCompleteCallback = null;
+      cb();
+    }
+  }
+
+  /**
+   * 启动受击 (Hurt) 一次性动作
+   *
+   * @param onComplete 3 帧播完切回待机/移动时的回调
+   */
+  public playHurtAction(onComplete?: () => void): boolean {
+    // 受击优先级最高，可打断 walk、idle、bomb
+    if (this._currentClip === 'bomb') {
+      this._finishBombAction();
+    }
+
+    this._currentClip = 'hurt';
+    this._hurtFrameIndex = 0;
+    this._hurtTimer = 0;
+    this._onHurtCompleteCallback = onComplete ?? null;
+
+    if (this._hurtFrames.length > 0) {
+      this._setSpriteFrame(this._hurtFrames[0]);
+    } else {
+      this._finishHurtAction();
+      this._currentClip = 'idle';
+      this._applyCurrentIdleFrame();
+    }
+    return true;
+  }
+
+  private _finishHurtAction(): void {
+    if (this._onHurtCompleteCallback) {
+      const cb = this._onHurtCompleteCallback;
+      this._onHurtCompleteCallback = null;
+      cb();
+    }
+  }
+
+  /**
+   * 启动死亡 (Death) 一次性动作
+   *
+   * @param onComplete 6 帧播完（停留在第 06 帧全透明）时的回调
+   * @param fromHurt 是否由受击状态衔接进入死亡（若为 true 且配置开启，将跳过重复的 01 帧）
+   */
+  public playDeathAction(onComplete?: () => void, fromHurt?: boolean): boolean {
+    const isFromHurt = fromHurt ?? (this._currentClip === 'hurt');
+
+    // 死亡为最高绝对优先级，中断所有其他可能动作
+    if (this._currentClip === 'bomb') {
+      this._finishBombAction();
+    }
+    if (this._currentClip === 'hurt') {
+      this._finishHurtAction();
+    }
+
+    this._currentClip = 'death';
+    this._onDeathCompleteCallback = onComplete ?? null;
+    this._deathTimer = 0;
+    this._deathFinished = false;
+
+    // 死亡期间重置受击无敌闪烁，锁定正常色彩以完整呈现淡出效果
+    this._invincibleFlashTimer = 0;
+    if (this._sprite && this._sprite.color !== Color.WHITE) {
+      this._sprite.color = Color.WHITE;
+    }
+
+    if (this._deathFrames.length === 0) {
+      this._finishDeathAction();
+      return true;
+    }
+
+    const skipPeak = this._config.death?.skipDuplicateHurtPeak ?? true;
+    if (isFromHurt && skipPeak && this._deathFrames.length > 1) {
+      this._deathFrameIndex = 1;
+    } else {
+      this._deathFrameIndex = 0;
+    }
+
+    this._setSpriteFrame(this._deathFrames[this._deathFrameIndex]);
+    return true;
+  }
+
+  private _finishDeathAction(): void {
+    this._deathFinished = true;
+    if (this._onDeathCompleteCallback) {
+      const cb = this._onDeathCompleteCallback;
+      this._onDeathCompleteCallback = null;
+      cb();
+    }
+  }
+
+  /**
+   * 外部同步驱动角色动画与视觉状态
+   *
+   * @param isMoving 是否处于移动插值中
+   * @param facing 移动朝向
+   * @param invincible 是否处于受击无敌中
+   * @param dt 帧间隔 (秒)
+   */
+  public updateVisualState(
+    isMoving: boolean,
+    facing: Direction,
+    invincible: boolean,
+    dt: number,
+  ): void {
+    if (!this._isLoaded) return;
+
+    // 死亡为终极锁定动作，优先独占推进，不被移动/无敌染色打断
+    if (this._currentClip === 'death') {
+      this._updateDeathState(dt);
+      return;
+    }
+
+    this._isMoving = isMoving;
+    this._facing = facing;
+
+    // 1. 水平朝向控制 (向左翻转 X 缩放，向右恢复正向，垂直移动保持上一次水平翻转)
+    if (facing === Direction.LEFT) {
+      this._lastFacingH = Direction.LEFT;
+    } else if (facing === Direction.RIGHT) {
+      this._lastFacingH = Direction.RIGHT;
+    }
+
+    const scaleBase = this._config.renderScale;
+    const scaleX = this._lastFacingH === Direction.LEFT ? -scaleBase : scaleBase;
+    this.node.setScale(new Vec3(scaleX, scaleBase, 1));
+
+    // 2. 状态机推进与切帧
+    if (this._currentClip === 'hurt') {
+      this._updateHurtState(isMoving, dt);
+    } else if (this._currentClip === 'bomb') {
+      this._updateBombState(isMoving, dt);
+    } else if (this._isMoving) {
+      // 从待机切入行走
+      if (this._currentClip !== 'walk') {
+        this._currentClip = 'walk';
+        this._walkSeqIndex = 0;
+        this._walkTimer = 0;
+        if (this._walkFrames.length > 0) {
+          this._setSpriteFrame(this._walkFrames[0]);
+        }
+      }
+
+      // 行走动画推进 (4 帧循环：0 -> 1 -> 2 -> 3 -> 0)
+      if (this._walkFrames.length > 0) {
+        const frameDuration = 1.0 / Math.max(1, this._config.fps);
+        this._walkTimer += dt;
+        if (this._walkTimer >= frameDuration) {
+          this._walkTimer -= frameDuration;
+          this._walkSeqIndex = (this._walkSeqIndex + 1) % this._walkFrames.length;
+          this._setSpriteFrame(this._walkFrames[this._walkSeqIndex]);
+        }
+      }
+    } else {
+      // 从行走切入待机
+      if (this._currentClip !== 'idle') {
+        this._currentClip = 'idle';
+        this._resetIdleState();
+        this._applyCurrentIdleFrame();
+      }
+
+      // 待机动画推进
+      this._updateIdleState(dt);
+    }
+
+    // 3. 受击无敌期红白闪烁 (80ms 交替) 与常态色彩锁定
+    if (invincible) {
+      this._invincibleFlashTimer += dt;
+      const flashInterval = this._config.hurt?.flashInterval ?? 0.08;
+      const isRed = Math.floor(this._invincibleFlashTimer / flashInterval) % 2 === 0;
+      if (this._sprite) {
+        this._sprite.color = isRed ? new Color(255, 120, 120, 255) : Color.WHITE;
+      }
+    } else {
+      this._invincibleFlashTimer = 0;
+      if (this._sprite && this._sprite.color !== Color.WHITE) {
+        this._sprite.color = Color.WHITE;
+      }
+    }
+  }
+
+  /**
+   * 受击逻辑推进 (3 帧一次性动作：01惊讶 -> 02踉跄后仰 -> 03回稳)
+   */
+  private _updateHurtState(isMoving: boolean, dt: number): void {
+    if (this._hurtFrames.length === 0) {
+      this._finishHurtAction();
+      this._currentClip = 'idle';
+      this._applyCurrentIdleFrame();
+      return;
+    }
+
+    const hurtFps = this._config.hurt?.fps ?? 8;
+    const frameDuration = 1.0 / Math.max(1, hurtFps);
+
+    this._hurtTimer += dt;
+    if (this._hurtTimer >= frameDuration) {
+      this._hurtTimer -= frameDuration;
+      this._hurtFrameIndex++;
+
+      // 3 帧完整播完：切回待机或移动
+      if (this._hurtFrameIndex >= this._hurtFrames.length) {
+        this._finishHurtAction();
+        if (isMoving) {
+          this._currentClip = 'walk';
+          this._walkSeqIndex = 0;
+          this._walkTimer = 0;
+          if (this._walkFrames.length > 0) {
+            this._setSpriteFrame(this._walkFrames[0]);
+          }
+        } else {
+          this._currentClip = 'idle';
+          this._resetIdleState();
+          this._applyCurrentIdleFrame();
+        }
+        return;
+      }
+
+      this._setSpriteFrame(this._hurtFrames[this._hurtFrameIndex]);
+    }
+  }
+
+  /**
+   * 死亡逻辑推进 (6 帧一次性动作：01承接受击 -> 02倾倒 -> 03侧身落地 -> 04回弹离地 -> 05淡出 -> 06全透明消失)
+   */
+  private _updateDeathState(dt: number): void {
+    if (this._deathFrames.length === 0) {
+      this._finishDeathAction();
+      return;
+    }
+
+    // 死亡全部帧已播放完毕并触发回调后，保持当前全透明帧状态
+    if (this._deathFinished) {
+      return;
+    }
+
+    const deathFps = this._config.death?.fps ?? 8;
+    const frameDuration = 1.0 / Math.max(1, deathFps);
+
+    this._deathTimer += dt;
+    if (this._deathTimer >= frameDuration) {
+      this._deathTimer -= frameDuration;
+      this._deathFrameIndex++;
+
+      // 所有帧（包括全透明消失帧）均已足额播放完毕
+      if (this._deathFrameIndex >= this._deathFrames.length) {
+        this._deathFrameIndex = this._deathFrames.length - 1;
+        this._finishDeathAction();
+        return;
+      }
+
+      this._setSpriteFrame(this._deathFrames[this._deathFrameIndex]);
+    }
+  }
+
+  /**
+   * 放炸弹逻辑推进
+   */
+  private _updateBombState(isMoving: boolean, dt: number): void {
+    if (this._bombFrames.length === 0) {
+      this._finishBombAction();
+      this._currentClip = 'idle';
+      this._applyCurrentIdleFrame();
+      return;
+    }
+
+    const bombFps = this._config.bomb?.fps ?? 8;
+    const frameDuration = 1.0 / Math.max(1, bombFps);
+    const spawnIdx = this._config.bomb?.spawnFrameIndex ?? 3;
+    const allowInterruptAfterSpawn = this._config.bomb?.allowMoveInterruptAfterSpawn ?? true;
+
+    if (this._bombSpawnTriggered && isMoving && allowInterruptAfterSpawn) {
+      this._finishBombAction();
+      this._currentClip = 'walk';
+      this._walkSeqIndex = 0;
+      this._walkTimer = 0;
+      if (this._walkFrames.length > 0) {
+        this._setSpriteFrame(this._walkFrames[0]);
+      }
+      return;
+    }
+
+    this._bombTimer += dt;
+    if (this._bombTimer >= frameDuration) {
+      this._bombTimer -= frameDuration;
+      this._bombFrameIndex++;
+
+      if (this._bombFrameIndex === spawnIdx) {
+        this._triggerSpawnBomb();
+      }
+
+      if (this._bombFrameIndex >= this._bombFrames.length) {
+        this._triggerSpawnBomb();
+        this._finishBombAction();
+        if (isMoving) {
+          this._currentClip = 'walk';
+          this._walkSeqIndex = 0;
+          this._walkTimer = 0;
+          if (this._walkFrames.length > 0) {
+            this._setSpriteFrame(this._walkFrames[0]);
+          }
+        } else {
+          this._currentClip = 'idle';
+          this._resetIdleState();
+          this._applyCurrentIdleFrame();
+        }
+        return;
+      }
+
+      this._setSpriteFrame(this._bombFrames[this._bombFrameIndex]);
+    }
+  }
+
+  /**
+   * 待机逻辑推进
+   */
+  private _updateIdleState(dt: number): void {
+    if (this._idleFrames.length === 0) {
+      this._applyCurrentIdleFrame();
+      return;
+    }
+
+    if (this._idleMode === 'loop') {
+      const loopFps = this._config.idle?.loopFps ?? 8;
+      const duration = 1.0 / Math.max(1, loopFps);
+      this._idleLoopTimer += dt;
+      if (this._idleLoopTimer >= duration) {
+        this._idleLoopTimer -= duration;
+        this._idleLoopIndex = (this._idleLoopIndex + 1) % this._idleFrames.length;
+        this._applyCurrentIdleFrame();
+      }
+      return;
+    }
+
+    const breathInterval = this._config.idle?.breathInterval ?? 0.8;
+    const blinkDuration = this._config.idle?.blinkDuration ?? 0.12;
+
+    if (this._isBlinking) {
+      this._blinkTimer += dt;
+      if (this._blinkTimer >= blinkDuration) {
+        this._isBlinking = false;
+        this._blinkTimer = 0;
+        this._nextBlinkCountdown = this._getRandomBlinkInterval();
+        const frame04Idx = Math.min(3, this._idleFrames.length - 1);
+        this._setSpriteFrame(this._idleFrames[frame04Idx]);
+      } else {
+        const blinkIdx = Math.min(2, this._idleFrames.length - 1);
+        this._setSpriteFrame(this._idleFrames[blinkIdx]);
+      }
+    } else {
+      this._nextBlinkCountdown -= dt;
+      if (this._nextBlinkCountdown <= 0) {
+        this._isBlinking = true;
+        this._blinkTimer = 0;
+        const blinkIdx = Math.min(2, this._idleFrames.length - 1);
+        this._setSpriteFrame(this._idleFrames[blinkIdx]);
+        return;
+      }
+
+      this._idleBreathTimer += dt;
+      if (this._idleBreathTimer >= breathInterval) {
+        this._idleBreathTimer -= breathInterval;
+        this._idleBreathState = this._idleBreathState === 0 ? 1 : 0;
+      }
+      const breathIdx = this._idleBreathState === 0 ? 0 : Math.min(1, this._idleFrames.length - 1);
+      this._setSpriteFrame(this._idleFrames[breathIdx]);
+    }
+  }
+
+  /**
+   * 手动设置显示帧 (用于测试单帧)
+   */
+  public forceFrame(index: number): void {
+    if (this._spriteFrames.length > 0) {
+      const safeIdx = Math.max(0, Math.min(index, this._spriteFrames.length - 1));
+      this._setSpriteFrame(this._spriteFrames[safeIdx]);
+    }
+  }
+
+  /**
+   * 手动触发一次眨眼 (方便测试与表现联调)
+   */
+  public triggerBlink(): void {
+    if (this._idleFrames.length > 2) {
+      this._isBlinking = true;
+      this._blinkTimer = 0;
+      this._applyCurrentIdleFrame();
+    }
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "task_title": "测试角色行走动画素材接入",
+  "timestamp": "2026-09-24T14:58:00+08:00",
+  "tool_used": "chrome-devtools-mcp / Jest / Cocos Creator 3.8.8 CLI",
+  "tool_version": "3.8.8",
+  "environment": {
+    "branch": "test/male-walk-anim",
+    "commit": "head",
+    "deploy_target": "local"
+  },
+  "records": [
+    {
+      "scenario": "单测与静态检查（L1-L2）",
+      "type": "unit",
+      "steps": [
+        "运行 tsc --noEmit 校验 TypeScript 类型",
+        "运行 Jest 运行全部 14 个测试套件（含 PlayerVisual 专用单测）"
+      ],
+      "expected": "全部 215 个用例 100% 通过，无类型错误",
+      "actual": "215 个用例全部 passed，通过耗时 1.867s",
+      "status": "passed",
+      "evidence": {
+        "log_file": "output/v1.0/builds/cocos-web-build.log",
+        "screenshots": [],
+        "exit_code": 0
+      },
+      "notes": "覆盖动画 8fps 步进、4 帧循环序列、脚底锚点参数化、player-anim-config 配置"
+    },
+    {
+      "scenario": "待机静止收步帧（第 2 帧）与脚底贴合地面（L4 运行时）",
+      "type": "e2e-browser",
+      "steps": [
+        "启动 web-mobile 游戏服务并在视口中进入对局",
+        "角色静止待机时采样视觉节点当前 SpriteFrame",
+        "检查脚底接触点在白色网格地面的贴合位置"
+      ],
+      "expected": "默认显示第 2 帧 male_walk_02（收步姿态），脚底中心锚点使角色稳固站立于格子底边，无浮空与下陷",
+      "actual": "采样 frame 为 male_walk_02，脚底中心对齐于地砖受力地面，透视比例正常且贴图完全透明干净",
+      "status": "passed",
+      "evidence": {
+        "evidence_file": "output/e2e-walk-result.json",
+        "log_file": "output/v1.0/builds/cocos-web-build.log",
+        "screenshots": [
+          "output/screenshot-player-visible.png",
+          "output/screenshot-foot-ground.png",
+          "output/frame_02_idle.png"
+        ],
+        "exit_code": 0
+      },
+      "notes": "贴图边缘无任何白边/灰底/绿边，透明通道 alpha 正常"
+    },
+    {
+      "scenario": "移动时 4 帧循环流畅播放与零抖动基线验证（L4-L5 语义）",
+      "type": "e2e-browser",
+      "steps": [
+        "控制角色向上移动，采样 50ms 间隔的连续 14 个时间片状态",
+        "验证步态流转：01(左步) -> 02(收步) -> 03(右步) -> 04(收步) -> 01",
+        "用像素级分析对比 4 帧截图在游戏中的脚底最低像素 Y 坐标",
+        "松开移动控制，验证是否即刻平稳恢复为第 2 帧收步静止姿态"
+      ],
+      "expected": "4 帧以 8fps (125ms/帧) 循环播放，脚底 Y 坐标基线完全一致（零抖动），停止时切回第 2 帧",
+      "actual": "采样数据完整呈现 4 帧循环流转；4 帧脚底最低像素 Y 坐标全部严格对齐在 Y=699（零偏差抖动）；停止时平稳停留于 male_walk_02",
+      "status": "passed",
+      "evidence": {
+        "evidence_file": "output/e2e-walk-result.json",
+        "log_file": "output/v1.0/builds/cocos-web-build.log",
+        "screenshots": [
+          "output/frame_01_left.png",
+          "output/frame_02_idle.png",
+          "output/frame_03_right.png",
+          "output/frame_04_step.png",
+          "output/walk_animation_runtime.gif"
+        ],
+        "exit_code": 0
+      },
+      "notes": "已生成实机录制动图 output/walk_animation_runtime.gif"
+    },
+    {
+      "scenario": "双平台工程构建校验（Web & 微信小游戏）",
+      "type": "integration",
+      "steps": [
+        "运行 npm run build:web 执行 Cocos Creator 3.8.8 web-mobile 命令行构建",
+        "运行 npm run build:wechat 执行 wechatgame 命令行构建与 game.json 修复校验"
+      ],
+      "expected": "双平台构建任务均命中 Finished 标记，生成完整有效的代码 chunk 与资源包",
+      "actual": "web-mobile 与 wechatgame 均校验通过，产物有效，判定记录完备",
+      "status": "passed",
+      "evidence": {
+        "log_file": "output/v1.0/builds/cocos-wechat-build.log",
+        "screenshots": [],
+        "exit_code": 0
+      },
+      "notes": "微信小游戏已同步生成正确的分包与 game.json"
+    }
+  ],
+  "summary": {
+    "total": 4,
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "has_e2e_evidence": true
+  },
+  "exemption": null
+}

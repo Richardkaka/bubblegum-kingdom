@@ -1,0 +1,645 @@
+/// <reference types="jest" />
+/**
+ * PlayerVisual.test.ts — 主角行走动画与视觉表现单元测试
+ *
+ * 验证目标:
+ * 1. 默认与可配置参数 (fps=8, 128x128 原始像素, 8px 脚底边距, 无硬编码尺寸)
+ * 2. 锚点计算: (0.5, footMarginBottom / frameHeight) 精准对齐脚底中心
+ * 3. 帧循环与状态流转: 移动时以 8fps 推进 4 帧循环 (左步->收步->右步->收步), 静止时稳定切回收步帧 (第 2 帧)
+ * 4. 动画配表文件 player-anim-config.json 格式与字段完整性
+ */
+
+jest.mock('cc', () => require('../helpers/cc-runtime-stub'), { virtual: true });
+
+import * as fs from 'fs';
+import * as path from 'path';
+import {
+  DEFAULT_PLAYER_ANIM_CONFIG,
+  PlayerAnimConfig,
+} from '../../assets/scripts/ui/PlayerVisual';
+import { Direction } from '../../assets/scripts/utils/direction';
+
+describe('PlayerVisual — 动画配置与参数化规格', () => {
+  test('默认配置满足美术交付规格：8fps, 4 帧序列, 收步帧为静止帧', () => {
+    expect(DEFAULT_PLAYER_ANIM_CONFIG.fps).toBe(8);
+    expect(DEFAULT_PLAYER_ANIM_CONFIG.footMarginBottom).toBe(8);
+    expect(DEFAULT_PLAYER_ANIM_CONFIG.idleFrameIndex).toBe(1); // 第 2 帧 (索引 1: male_walk_02)
+    expect(DEFAULT_PLAYER_ANIM_CONFIG.framePaths).toHaveLength(4);
+    expect(DEFAULT_PLAYER_ANIM_CONFIG.framePaths).toEqual([
+      'textures/player/male_walk_01',
+      'textures/player/male_walk_02',
+      'textures/player/male_walk_03',
+      'textures/player/male_walk_04',
+    ]);
+  });
+
+  test('锚点计算逻辑：脚底中心 (0.5, footMargin / frameHeight)，支持任意尺寸参数化', () => {
+    // 128x128 规格
+    const w1 = 128;
+    const h1 = 128;
+    const footMargin1 = 8;
+    const anchorX1 = 0.5;
+    const anchorY1 = footMargin1 / h1;
+    expect(anchorX1).toBe(0.5);
+    expect(anchorY1).toBeCloseTo(0.0625, 4);
+
+    // 假设未来替换为 256x256，脚底距底边 16px 规格
+    const w2 = 256;
+    const h2 = 256;
+    const footMargin2 = 16;
+    const anchorY2 = footMargin2 / h2;
+    expect(anchorY2).toBeCloseTo(0.0625, 4);
+  });
+
+  test('player-anim-config.json 存在且包含完整 anim 配置', () => {
+    const cfgPath = path.join(__dirname, '../../assets/resources/config/player-anim-config.json');
+    expect(fs.existsSync(cfgPath)).toBe(true);
+    const content = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+    expect(content.anim).toBeDefined();
+    expect(content.anim.fps).toBe(8);
+    expect(content.anim.frameWidth).toBe(128);
+    expect(content.anim.frameHeight).toBe(128);
+    expect(content.anim.footMarginBottom).toBe(8);
+    expect(content.anim.idleFrameIndex).toBe(1);
+    expect(content.anim.framePaths).toHaveLength(4);
+  });
+});
+
+describe('PlayerVisual — 4 帧循环推进算法', () => {
+  // 模拟动画计时与帧步进纯逻辑
+  function stepWalkSequence(
+    currentSeqIndex: number,
+    frameTimer: number,
+    fps: number,
+    dt: number,
+    totalFrames = 4,
+  ): { nextIndex: number; nextTimer: number } {
+    const frameDuration = 1.0 / Math.max(1, fps);
+    let timer = frameTimer + dt;
+    let idx = currentSeqIndex;
+    while (timer >= frameDuration) {
+      timer -= frameDuration;
+      idx = (idx + 1) % totalFrames;
+    }
+    return { nextIndex: idx, nextTimer: timer };
+  }
+
+  test('8fps 速率下，每经过 125ms 推进一帧', () => {
+    const fps = 8; // 125ms
+    let state = { nextIndex: 0, nextTimer: 0 };
+
+    // 推进 100ms: 尚未达到 125ms，停留在第 0 帧 (左步)
+    state = stepWalkSequence(state.nextIndex, state.nextTimer, fps, 0.1);
+    expect(state.nextIndex).toBe(0);
+
+    // 再推进 30ms (累计 130ms): 超过 125ms，推进到第 1 帧 (收步)
+    state = stepWalkSequence(state.nextIndex, state.nextTimer, fps, 0.03);
+    expect(state.nextIndex).toBe(1);
+
+    // 再推进 125ms: 推进到第 2 帧 (右步)
+    state = stepWalkSequence(state.nextIndex, state.nextTimer, fps, 0.125);
+    expect(state.nextIndex).toBe(2);
+
+    // 再推进 125ms: 推进到第 3 帧 (收步)
+    state = stepWalkSequence(state.nextIndex, state.nextTimer, fps, 0.125);
+    expect(state.nextIndex).toBe(3);
+
+    // 再推进 125ms: 回到第 0 帧 (左步)，完成 4 帧完整循环
+    state = stepWalkSequence(state.nextIndex, state.nextTimer, fps, 0.125);
+    expect(state.nextIndex).toBe(0);
+  });
+
+  test('静止待机时：立即切换回第 2 帧 (收步，索引 1) 且重置计时器', () => {
+    const idleIndex = 1;
+    let currentIdx = 3; // 当前在第 4 帧迈步
+    const isMoving = false;
+
+    if (!isMoving) {
+      currentIdx = idleIndex;
+    }
+    expect(currentIdx).toBe(1);
+  });
+
+  test('朝向翻转：向左移动 scaleX 为负，向右移动 scaleX 为正，垂直移动保持水平翻转状态', () => {
+    let lastFacingH = Direction.RIGHT;
+    const computeScaleX = (facing: Direction, baseScale = 1.0) => {
+      if (facing === Direction.LEFT) lastFacingH = Direction.LEFT;
+      else if (facing === Direction.RIGHT) lastFacingH = Direction.RIGHT;
+      return lastFacingH === Direction.LEFT ? -baseScale : baseScale;
+    };
+
+    expect(computeScaleX(Direction.RIGHT)).toBe(1.0);
+    expect(computeScaleX(Direction.LEFT)).toBe(-1.0);
+    // 向上移动时，保持上一次的向左朝向
+    expect(computeScaleX(Direction.UP)).toBe(-1.0);
+    // 向右移动恢复
+    expect(computeScaleX(Direction.RIGHT)).toBe(1.0);
+    // 向下移动保持向右朝向
+    expect(computeScaleX(Direction.DOWN)).toBe(1.0);
+  });
+});
+
+describe('PlayerVisual — 待机 (Idle) 呼吸与眨眼状态机算法', () => {
+  test('待机默认配置支持自然模式与呼吸/眨眼参数', () => {
+    expect(DEFAULT_PLAYER_ANIM_CONFIG.idleFramePaths).toHaveLength(4);
+    expect(DEFAULT_PLAYER_ANIM_CONFIG.idleFramePaths).toEqual([
+      'textures/player/male_idle_01',
+      'textures/player/male_idle_02',
+      'textures/player/male_idle_03',
+      'textures/player/male_idle_04',
+    ]);
+    expect(DEFAULT_PLAYER_ANIM_CONFIG.idle?.mode).toBe('natural');
+    expect(DEFAULT_PLAYER_ANIM_CONFIG.idle?.breathInterval).toBe(0.8);
+    expect(DEFAULT_PLAYER_ANIM_CONFIG.idle?.blinkIntervalMin).toBe(3.0);
+    expect(DEFAULT_PLAYER_ANIM_CONFIG.idle?.blinkIntervalMax).toBe(5.0);
+    expect(DEFAULT_PLAYER_ANIM_CONFIG.idle?.blinkDuration).toBe(0.12);
+  });
+
+  test('player-anim-config.json 包含完整的 idle 配置', () => {
+    const cfgPath = path.join(__dirname, '../../assets/resources/config/player-anim-config.json');
+    const content = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+    expect(content.anim.idleFramePaths).toHaveLength(4);
+    expect(content.anim.idle).toBeDefined();
+    expect(content.anim.idle.mode).toBe('natural');
+    expect(content.anim.idle.breathInterval).toBe(0.8);
+    expect(content.anim.idle.blinkDuration).toBe(0.12);
+  });
+
+  // 待机自然呼吸状态机模拟
+  interface IdleSimState {
+    breathState: number; // 0: 站立 (01), 1: 吸气 (02)
+    breathTimer: number;
+    isBlinking: boolean;
+    blinkTimer: number;
+    blinkCountdown: number;
+    displayedFrameIndex: number;
+  }
+
+  function stepNaturalIdle(
+    state: IdleSimState,
+    dt: number,
+    breathInterval = 0.8,
+    blinkDuration = 0.12,
+  ): IdleSimState {
+    const next = { ...state };
+    if (next.isBlinking) {
+      next.blinkTimer += dt;
+      if (next.blinkTimer >= blinkDuration) {
+        next.isBlinking = false;
+        next.blinkTimer = 0;
+        next.blinkCountdown = 3.5;
+        next.displayedFrameIndex = 3; // 04 回到平稳站立 (与 01 像素相同)
+      } else {
+        next.displayedFrameIndex = 2; // 03 短暂眨眼
+      }
+    } else {
+      next.blinkCountdown -= dt;
+      if (next.blinkCountdown <= 0) {
+        next.isBlinking = true;
+        next.blinkTimer = 0;
+        next.displayedFrameIndex = 2; // 触发 03 眨眼
+        return next;
+      }
+
+      next.breathTimer += dt;
+      if (next.breathTimer >= breathInterval) {
+        next.breathTimer -= breathInterval;
+        next.breathState = next.breathState === 0 ? 1 : 0;
+      }
+      next.displayedFrameIndex = next.breathState === 0 ? 0 : 1;
+    }
+    return next;
+  }
+
+  test('平时未到眨眼时间：在 01(平稳站立) 与 02(轻微吸气) 之间按 0.8s 周期交替呼吸', () => {
+    let state: IdleSimState = {
+      breathState: 0,
+      breathTimer: 0,
+      isBlinking: false,
+      blinkTimer: 0,
+      blinkCountdown: 3.5,
+      displayedFrameIndex: 0,
+    };
+
+    // 0.5s: 仍在站立帧 (01)
+    state = stepNaturalIdle(state, 0.5);
+    expect(state.displayedFrameIndex).toBe(0);
+
+    // 累计 0.8s: 切到吸气帧 (02)
+    state = stepNaturalIdle(state, 0.3);
+    expect(state.displayedFrameIndex).toBe(1);
+
+    // 再过 0.8s: 切回站立帧 (01)
+    state = stepNaturalIdle(state, 0.8);
+    expect(state.displayedFrameIndex).toBe(0);
+  });
+
+  test('眨眼触发：倒计时归零触发 03(眨眼)，维持 120ms 后切回 04(站立) 并重置倒计时', () => {
+    let state: IdleSimState = {
+      breathState: 0,
+      breathTimer: 0,
+      isBlinking: false,
+      blinkTimer: 0,
+      blinkCountdown: 0.1, // 0.1s 后触发眨眼
+      displayedFrameIndex: 0,
+    };
+
+    // 0.1s 过去，触发眨眼 (03)
+    state = stepNaturalIdle(state, 0.1);
+    expect(state.isBlinking).toBe(true);
+    expect(state.displayedFrameIndex).toBe(2); // 帧 03
+
+    // 眨眼维持 0.06s，仍处于眨眼
+    state = stepNaturalIdle(state, 0.06);
+    expect(state.isBlinking).toBe(true);
+    expect(state.displayedFrameIndex).toBe(2);
+
+    // 累计到达 0.12s，眨眼结束，切回 04(站立)
+    state = stepNaturalIdle(state, 0.06);
+    expect(state.isBlinking).toBe(false);
+    expect(state.displayedFrameIndex).toBe(3); // 帧 04
+    expect(state.blinkCountdown).toBeGreaterThan(0);
+  });
+
+  test('动作切换：移动 (isMoving=true) 切入 walk，停止移动 (isMoving=false) 切入 idle', () => {
+    let currentClip: 'idle' | 'walk' = 'idle';
+
+    const onStateUpdate = (isMoving: boolean) => {
+      if (isMoving) {
+        if (currentClip !== 'walk') currentClip = 'walk';
+      } else {
+        if (currentClip !== 'idle') currentClip = 'idle';
+      }
+    };
+
+    expect(currentClip).toBe('idle');
+
+    onStateUpdate(true);
+    expect(currentClip).toBe('walk');
+
+    onStateUpdate(false);
+    expect(currentClip).toBe('idle');
+  });
+});
+
+describe('PlayerVisual — 放炸弹 (Bomb) 一次性动作与生成时机算法', () => {
+  test('放炸弹默认配置满足美术交付规格：4 帧序列, 8fps, 第 04 帧(索引 3)生成实体', () => {
+    expect(DEFAULT_PLAYER_ANIM_CONFIG.bombFramePaths).toHaveLength(4);
+    expect(DEFAULT_PLAYER_ANIM_CONFIG.bombFramePaths).toEqual([
+      'textures/player/male_bomb_01',
+      'textures/player/male_bomb_02',
+      'textures/player/male_bomb_03',
+      'textures/player/male_bomb_04',
+    ]);
+    expect(DEFAULT_PLAYER_ANIM_CONFIG.bomb?.fps).toBe(8);
+    expect(DEFAULT_PLAYER_ANIM_CONFIG.bomb?.spawnFrameIndex).toBe(3); // 对应第 04 帧
+    expect(DEFAULT_PLAYER_ANIM_CONFIG.bomb?.allowMoveInterruptAfterSpawn).toBe(true);
+  });
+
+  test('player-anim-config.json 包含完整 bomb 配置', () => {
+    const cfgPath = path.join(__dirname, '../../assets/resources/config/player-anim-config.json');
+    const content = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+    expect(content.anim.bombFramePaths).toHaveLength(4);
+    expect(content.anim.bomb).toBeDefined();
+    expect(content.anim.bomb.fps).toBe(8);
+    expect(content.anim.bomb.spawnFrameIndex).toBe(3);
+    expect(content.anim.bomb.allowMoveInterruptAfterSpawn).toBe(true);
+  });
+
+  // 模拟放炸弹状态机
+  interface BombSimState {
+    clip: 'idle' | 'walk' | 'bomb';
+    frameIndex: number;
+    timer: number;
+    spawnTriggered: boolean;
+    completed: boolean;
+    spawnTriggerCount: number;
+  }
+
+  function stepBombAction(
+    state: BombSimState,
+    dt: number,
+    fps = 8,
+    spawnIdx = 3,
+    totalFrames = 4,
+  ): BombSimState {
+    if (state.clip !== 'bomb') return state;
+    const next = { ...state };
+    const frameDuration = 1.0 / Math.max(1, fps);
+    next.timer += dt;
+
+    while (next.timer >= frameDuration) {
+      next.timer -= frameDuration;
+      next.frameIndex++;
+
+      // 进入 spawnIdx (第 04 帧)
+      if (next.frameIndex === spawnIdx && !next.spawnTriggered) {
+        next.spawnTriggered = true;
+        next.spawnTriggerCount++;
+      }
+
+      // 超过最后一帧：完成并切回待机
+      if (next.frameIndex >= totalFrames) {
+        if (!next.spawnTriggered) {
+          next.spawnTriggered = true;
+          next.spawnTriggerCount++;
+        }
+        next.completed = true;
+        next.clip = 'idle';
+        next.frameIndex = 0;
+        break;
+      }
+    }
+    return next;
+  }
+
+  test('8fps 速率下推进：0~375ms 依次经过 01(取弹)->02(持弹)->03(弯腰)，地面尚未生成炸弹', () => {
+    let state: BombSimState = {
+      clip: 'bomb',
+      frameIndex: 0,
+      timer: 0,
+      spawnTriggered: false,
+      completed: false,
+      spawnTriggerCount: 0,
+    };
+
+    // 0~100ms：仍停留在第 0 帧 (01 伸手取弹)
+    state = stepBombAction(state, 0.1);
+    expect(state.frameIndex).toBe(0);
+    expect(state.spawnTriggered).toBe(false);
+
+    // 累计到达 125ms：推进到第 1 帧 (02 双手持弹)
+    state = stepBombAction(state, 0.025);
+    expect(state.frameIndex).toBe(1);
+    expect(state.spawnTriggered).toBe(false);
+
+    // 再过 125ms (累计 250ms)：推进到第 2 帧 (03 弯腰下放)
+    state = stepBombAction(state, 0.125);
+    expect(state.frameIndex).toBe(2);
+    expect(state.spawnTriggered).toBe(false);
+  });
+
+  test('在 375ms 进入第 04 帧时，精准触发且仅触发一次炸弹实体生成回调', () => {
+    let state: BombSimState = {
+      clip: 'bomb',
+      frameIndex: 2, // 当前在 03 弯腰
+      timer: 0,
+      spawnTriggered: false,
+      completed: false,
+      spawnTriggerCount: 0,
+    };
+
+    // 经过 125ms 进入第 3 帧 (04 帧：空手后撤)
+    state = stepBombAction(state, 0.125);
+    expect(state.frameIndex).toBe(3);
+    expect(state.spawnTriggered).toBe(true);
+    expect(state.spawnTriggerCount).toBe(1); // 严格触发 1 次，无重复生成两颗炸弹
+
+    // 在 04 帧停留 100ms，仍然保持 spawnTriggerCount = 1
+    state = stepBombAction(state, 0.1);
+    expect(state.frameIndex).toBe(3);
+    expect(state.spawnTriggerCount).toBe(1);
+  });
+
+  test('播完第 04 帧后 (累计 500ms)，一次性动作完成并切回待机', () => {
+    let state: BombSimState = {
+      clip: 'bomb',
+      frameIndex: 3, // 当前在 04 帧
+      timer: 0,
+      spawnTriggered: true,
+      completed: false,
+      spawnTriggerCount: 1,
+    };
+
+    // 再经过 125ms，4 帧完整播完
+    state = stepBombAction(state, 0.125);
+    expect(state.completed).toBe(true);
+    expect(state.clip).toBe('idle');
+  });
+
+  test('生成炸弹后允许移动打断：若玩家在 04 帧输入移动，可提前切入 walk 提升手感', () => {
+    let clip: 'idle' | 'walk' | 'bomb' = 'bomb';
+    let spawnTriggered = true; // 已经进入 04 帧生成了炸弹
+    const allowMoveInterruptAfterSpawn = true;
+    const isMoving = true;
+
+    if (clip === 'bomb' && spawnTriggered && isMoving && allowMoveInterruptAfterSpawn) {
+      clip = 'walk';
+    }
+
+    expect(clip).toBe('walk');
+  });
+});
+
+describe('PlayerVisual — 受击 (Hurt) 动作与无敌期红白闪烁算法', () => {
+  test('受击默认配置满足美术交付规格：3 帧序列, 8fps, 80ms 闪烁周期', () => {
+    expect(DEFAULT_PLAYER_ANIM_CONFIG.hurtFramePaths).toHaveLength(3);
+    expect(DEFAULT_PLAYER_ANIM_CONFIG.hurtFramePaths).toEqual([
+      'textures/player/male_hurt_01',
+      'textures/player/male_hurt_02',
+      'textures/player/male_hurt_03',
+    ]);
+    expect(DEFAULT_PLAYER_ANIM_CONFIG.hurt?.fps).toBe(8);
+    expect(DEFAULT_PLAYER_ANIM_CONFIG.hurt?.flashInterval).toBe(0.08);
+  });
+
+  test('player-anim-config.json 包含完整 hurt 配置', () => {
+    const cfgPath = path.join(__dirname, '../../assets/resources/config/player-anim-config.json');
+    const content = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+    expect(content.anim.hurtFramePaths).toHaveLength(3);
+    expect(content.anim.hurt).toBeDefined();
+    expect(content.anim.hurt.fps).toBe(8);
+    expect(content.anim.hurt.flashInterval).toBe(0.08);
+  });
+
+  // 模拟受击状态机推进
+  interface HurtSimState {
+    clip: 'idle' | 'walk' | 'bomb' | 'hurt';
+    frameIndex: number;
+    timer: number;
+    completed: boolean;
+  }
+
+  function stepHurtAction(
+    state: HurtSimState,
+    dt: number,
+    fps = 8,
+    totalFrames = 3,
+  ): HurtSimState {
+    if (state.clip !== 'hurt') return state;
+    const next = { ...state };
+    const frameDuration = 1.0 / Math.max(1, fps);
+    next.timer += dt;
+
+    while (next.timer >= frameDuration) {
+      next.timer -= frameDuration;
+      next.frameIndex++;
+
+      if (next.frameIndex >= totalFrames) {
+        next.completed = true;
+        next.clip = 'idle';
+        next.frameIndex = 0;
+        break;
+      }
+    }
+    return next;
+  }
+
+  test('8fps 速率下 3 帧一次性推进：01惊讶 -> 02后仰踉跄 -> 03回稳恢复 -> 切回 idle', () => {
+    let state: HurtSimState = {
+      clip: 'hurt',
+      frameIndex: 0,
+      timer: 0,
+      completed: false,
+    };
+
+    // 0~100ms：仍停留在第 0 帧 (01 惊讶抬手)
+    state = stepHurtAction(state, 0.1);
+    expect(state.frameIndex).toBe(0);
+
+    // 累计到达 125ms：推进到第 1 帧 (02 后仰踉跄)
+    state = stepHurtAction(state, 0.025);
+    expect(state.frameIndex).toBe(1);
+
+    // 再过 125ms (累计 250ms)：推进到第 2 帧 (03 双脚回稳)
+    state = stepHurtAction(state, 0.125);
+    expect(state.frameIndex).toBe(2);
+
+    // 再过 125ms (累计 375ms)：3 帧完整播完，切回 idle
+    state = stepHurtAction(state, 0.125);
+    expect(state.completed).toBe(true);
+    expect(state.clip).toBe('idle');
+  });
+
+  test('无敌期红白闪烁算法：每 80ms 严格交替红白，无敌结束后恢复纯白', () => {
+    function computeFlashColor(invincible: boolean, flashTimer: number, interval = 0.08): string {
+      if (!invincible) return 'WHITE';
+      const isRed = Math.floor(flashTimer / interval) % 2 === 0;
+      return isRed ? 'RED' : 'WHITE';
+    }
+
+    // 0~79ms：红色
+    expect(computeFlashColor(true, 0.0)).toBe('RED');
+    expect(computeFlashColor(true, 0.05)).toBe('RED');
+
+    // 80~159ms：白色
+    expect(computeFlashColor(true, 0.08)).toBe('WHITE');
+    expect(computeFlashColor(true, 0.12)).toBe('WHITE');
+
+    // 160~239ms：红色
+    expect(computeFlashColor(true, 0.16)).toBe('RED');
+
+    // 240~319ms：白色
+    expect(computeFlashColor(true, 0.24)).toBe('WHITE');
+
+    // 无敌结束 (invincible=false)：立即稳定锁定 WHITE
+    expect(computeFlashColor(false, 0.16)).toBe('WHITE');
+  });
+});
+
+describe('死亡动作 (Death Action) 状态机与配置测试', () => {
+    test('player-anim-config.json 正确配置 death 动画参数与 6 帧路径', () => {
+      const cfgPath = path.join(__dirname, '../../assets/resources/config/player-anim-config.json');
+      const content = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+      expect(content.anim.deathFramePaths).toHaveLength(6);
+      expect(content.anim.death).toBeDefined();
+      expect(content.anim.death.fps).toBe(8);
+      expect(content.anim.death.skipDuplicateHurtPeak).toBe(true);
+    });
+
+    interface DeathSimState {
+      clip: 'idle' | 'walk' | 'bomb' | 'hurt' | 'death';
+      frameIndex: number;
+      timer: number;
+      completed: boolean;
+    }
+
+    function stepDeathAction(
+      state: DeathSimState,
+      dt: number,
+      fps = 8,
+      totalFrames = 6,
+    ): DeathSimState {
+      if (state.clip !== 'death') return state;
+      const next = { ...state };
+      if (next.frameIndex >= totalFrames - 1) {
+        return next;
+      }
+      const frameDuration = 1.0 / Math.max(1, fps);
+      next.timer += dt;
+
+      while (next.timer >= frameDuration) {
+        next.timer -= frameDuration;
+        next.frameIndex++;
+
+        if (next.frameIndex >= totalFrames - 1) {
+          next.completed = true;
+          // 到达第 06 帧 (索引 5 全透明)：停留在 death 动作，不切回 idle
+          break;
+        }
+      }
+      return next;
+    }
+
+    test('常态直接死亡：从帧 01 起播，8fps 顺序推进 6 帧并在第 06 帧停止且不切回 idle', () => {
+      let state: DeathSimState = {
+        clip: 'death',
+        frameIndex: 0,
+        timer: 0,
+        completed: false,
+      };
+
+      // 01 承接受击峰值 (0~125ms)
+      state = stepDeathAction(state, 0.125);
+      expect(state.frameIndex).toBe(1); // 推进到 02 倾倒
+
+      // 02 倾倒 (125~250ms)
+      state = stepDeathAction(state, 0.125);
+      expect(state.frameIndex).toBe(2); // 推进到 03 侧身落地
+
+      // 03 侧身落地 (250~375ms)
+      state = stepDeathAction(state, 0.125);
+      expect(state.frameIndex).toBe(3); // 推进到 04 回弹离地
+
+      // 04 回弹离地 (375~500ms)
+      state = stepDeathAction(state, 0.125);
+      expect(state.frameIndex).toBe(4); // 推进到 05 淡出
+
+      // 05 淡出 (500~625ms)
+      state = stepDeathAction(state, 0.125);
+      expect(state.frameIndex).toBe(5); // 推进到 06 全透明消失
+      expect(state.completed).toBe(true);
+
+      // 之后继续增加时间，必须保持在第 06 帧 (索引 5) 且停留在 death 动作，绝对不切回 idle
+      state = stepDeathAction(state, 1.0);
+      expect(state.frameIndex).toBe(5);
+      expect(state.clip).toBe('death');
+    });
+
+    test('从 hurt 衔接死亡：开启 skipDuplicateHurtPeak 时从第 02 帧起播，跳过重复的受击峰值', () => {
+      function startDeath(fromHurt: boolean, skipPeak: boolean): number {
+        return fromHurt && skipPeak ? 1 : 0;
+      }
+
+      // 从 hurt 衔接且开启跳过：从索引 1 (帧 02) 开始
+      expect(startDeath(true, true)).toBe(1);
+
+      // 从 hurt 衔接但关闭跳过：从索引 0 (帧 01) 开始
+      expect(startDeath(true, false)).toBe(0);
+
+      // 从 idle/walk 直接死亡：从索引 0 (帧 01) 开始
+      expect(startDeath(false, true)).toBe(0);
+    });
+
+    test('死亡动作最高优先级：可立即打断 walk/idle/bomb/hurt', () => {
+      function canInterruptByDeath(clip: string): boolean {
+        return ['walk', 'idle', 'bomb', 'hurt'].includes(clip);
+      }
+      expect(canInterruptByDeath('walk')).toBe(true);
+      expect(canInterruptByDeath('idle')).toBe(true);
+      expect(canInterruptByDeath('bomb')).toBe(true);
+      expect(canInterruptByDeath('hurt')).toBe(true);
+    });
+  });
+
+

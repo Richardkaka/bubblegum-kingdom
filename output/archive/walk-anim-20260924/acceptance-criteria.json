@@ -1,0 +1,19 @@
+{
+  "task_id": "TASK-TEST-MALE-WALK-ANIM-001",
+  "source": "bug-report",
+  "manual_repro_steps": [
+    "在未接入动画前，角色为程序化 Graphics 绘制的纯色圆球，无任何行走帧动画与待机动作"
+  ],
+  "manual_verify_steps": [
+    "在浏览器或微信开发者工具运行游戏并进入战斗关卡",
+    "观察主角小男孩待机时稳定显示第 2 帧（收步帧 male_walk_02）",
+    "控制主角上下左右移动，观察 4 帧行走动画流畅循环播放（左步→收步→右步→收步），脚底基线平稳无上下抖动，停下时平稳恢复收步姿势"
+  ],
+  "acceptance_assertions": [
+    { "key": "walk_test.frames_count", "op": "==", "value": 4 },
+    { "key": "walk_test.idle_frame", "op": "==", "value": "male_walk_02" },
+    { "key": "walk_test.foot_baseline_aligned", "op": "==", "value": true },
+    { "key": "walk_test.transparent_clean", "op": "==", "value": true },
+    { "key": "walk_test.cycle_order_correct", "op": "==", "value": true }
+  ]
+}

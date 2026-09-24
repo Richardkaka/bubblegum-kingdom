@@ -1,0 +1,9 @@
+{
+  "walk_test": {
+    "frames_count": 4,
+    "idle_frame": "male_walk_02",
+    "foot_baseline_aligned": true,
+    "transparent_clean": true,
+    "cycle_order_correct": true
+  }
+}

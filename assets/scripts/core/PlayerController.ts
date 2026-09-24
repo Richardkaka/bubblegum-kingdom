@@ -67,6 +67,15 @@ export interface PlayerConfig {
   bombRange?: number;
   bombDamage?: number;
   bombCooldown?: number;
+  /** 角色行走动画配置 (完全参数化管理尺寸与帧率) */
+  anim?: {
+    fps?: number;
+    frameWidth?: number;
+    frameHeight?: number;
+    footMarginBottom?: number;
+    renderScale?: number;
+    groundYOffset?: number;
+  };
 }
 
 /** 到达阈值 (距离平方小于此值视为到达) */

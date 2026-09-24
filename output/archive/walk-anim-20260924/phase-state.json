@@ -1,0 +1,24 @@
+{
+  "current_phase": "phase0",
+  "workflow": "lightweight",
+  "task_title": "测试角色行走动画素材接入",
+  "branch": "test/male-walk-anim",
+  "started_at": "2026-09-24T06:02:26+08:00",
+  "updated_at": "2026-09-24T07:00:37+08:00",
+  "gates_passed": [
+    "selftest"
+  ],
+  "gates_pending": [
+    "phase0",
+    "phase1",
+    "qa",
+    "phase3"
+  ],
+  "artifacts": [],
+  "blocked_by": "awaiting:e2e-verification signoff",
+  "next_action": "执行阶段 0：理解对齐",
+  "task_type": "",
+  "roles_active": [
+    "R0"
+  ]
+}

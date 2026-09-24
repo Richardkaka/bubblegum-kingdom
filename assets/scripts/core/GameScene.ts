@@ -96,6 +96,7 @@ import { CellType as CellTypeEnum } from './GridSystem';
 import { MetaConfigFile, metaConfigFromJson } from '../system/MetaProgression';
 import { configureSkillsFromJson } from '../system/SkillSystem';
 import type { LevelConfigFile } from '../system/LevelGenerator';
+import { PlayerVisual } from '../ui/PlayerVisual';
 
 const { ccclass } = _decorator;
 
@@ -206,6 +207,7 @@ export class GameScene extends Component {
 
   // 节点引用
   private _playerNode: Node | null = null;
+  private _playerVisual: PlayerVisual | null = null;
   private _gridRoot: Node | null = null;
   // 网格 tile 节点引用 (col,row) → Node, 用于爆炸后重绘格子
   private _tileNodes: Map<string, Node> = new Map();
@@ -228,6 +230,7 @@ export class GameScene extends Component {
   // v1.0 产品流程
   private _director: GameDirector | null = null;
   private _battleActive = false;
+  private _isPlayerDying = false;
   private _enemies: EnemyState[] = [];
   private _enemyNodes = new Map<string, Node>();
   private _enemyGfx = new Map<string, Graphics>();
@@ -402,6 +405,9 @@ export class GameScene extends Component {
 
     const blocked = this._director?.ui?.isBlockingBattleInput() === true;
     if (!this._battleActive || this._bombSystem === null || blocked) {
+      if (this._isPlayerDying && this._playerVisual) {
+        this._syncPlayerNode(safeDt0);
+      }
       this._syncBombButtonState();
       return;
     }
@@ -415,7 +421,7 @@ export class GameScene extends Component {
     }
     const moveResult = tick(this._playerState, safeDt, this._currentDirection, this._grid);
     this._playerState = moveResult.state;
-    this._syncPlayerNode();
+    this._syncPlayerNode(safeDt);
     if (moveResult.arrivedNewCell) {
       gameEventBus.emit(EVT_PLAYER_GRID_CHANGED, {
         col: this._playerState.gridCol,
@@ -449,22 +455,15 @@ export class GameScene extends Component {
       const hpBefore = this._playerState.hp;
       const d = takeDamage(this._playerState, dmg.damage);
       this._playerState = d.state;
-      if (this._playerState.hp < hpBefore) this._director?.onPlayerHurt();
-      gameEventBus.emit(EVT_PLAYER_DAMAGED, { damage: dmg.damage, currentHp: this._playerState.hp });
       if (d.died) {
-        gameEventBus.emit(EVT_PLAYER_DIED, { finalCol: this._playerState.gridCol, finalRow: this._playerState.gridRow });
-        this._battleActive = false;
-        this._freezeBattleView();
-        if (this._tutorialNode) this._tutorialNode.active = false;
-        if (this._joyNode) this._joyNode.active = false;
-        this._director?.onPlayerDied();
-        // 确保结算 UI 出现（防止 host 漏调）
-        if (this._director && this._director.ui && this._director.ui.mode !== 'settle') {
-          const s = this._director.runController.settlement;
-          if (s) this._director.ui.showSettlement({ coins: s.coins, layerCoins: s.breakdown.layerCoins, pickupCoins: s.breakdown.pickupCoins, killCoins: s.breakdown.killCoins, bossCoins: s.breakdown.bossCoins, hpCoins: s.breakdown.hpCoins, cleared: false, deaths: 1 });
-        }
+        this._handlePlayerDied();
         return;
       }
+      if (this._playerState.hp < hpBefore) {
+        this._director?.onPlayerHurt();
+        this._playerVisual?.playHurtAction();
+      }
+      gameEventBus.emit(EVT_PLAYER_DAMAGED, { damage: dmg.damage, currentHp: this._playerState.hp });
     }
     // Q-EN-01 / G1 苦味弹实体化：发射帧生成持久弹体，逐格直线推进（4 格射程，墙阻挡）
     for (const pr of er.projectiles) {
@@ -500,26 +499,17 @@ export class GameScene extends Component {
     if (bombResult.playerDamageApplied !== null) {
       const dmg = bombResult.playerDamageApplied;
       this._playerState = dmg.newPlayerState;
+      if (dmg.died) {
+        this._handlePlayerDied();
+        return;
+      }
       if (dmg.didDmg) {
         this._director?.onPlayerHurt();
+        this._playerVisual?.playHurtAction();
         gameEventBus.emit(EVT_PLAYER_DAMAGED, {
           damage: dmg.amount,
           currentHp: dmg.newPlayerState.hp,
         });
-      }
-      if (dmg.died) {
-        gameEventBus.emit(EVT_PLAYER_DIED, { finalCol: this._playerState.gridCol, finalRow: this._playerState.gridRow });
-        this._battleActive = false;
-        this._freezeBattleView();
-        if (this._tutorialNode) this._tutorialNode.active = false;
-        if (this._joyNode) this._joyNode.active = false;
-        this._director?.onPlayerDied();
-        // 确保结算 UI 出现（防止 host 漏调）
-        if (this._director && this._director.ui && this._director.ui.mode !== 'settle') {
-          const s = this._director.runController.settlement;
-          if (s) this._director.ui.showSettlement({ coins: s.coins, layerCoins: s.breakdown.layerCoins, pickupCoins: s.breakdown.pickupCoins, killCoins: s.breakdown.killCoins, bossCoins: s.breakdown.bossCoins, hpCoins: s.breakdown.hpCoins, cleared: false, deaths: 1 });
-        }
-        return;
       }
     }
     // 4. 分发爆炸结果（含敌人伤害）
@@ -631,6 +621,64 @@ export class GameScene extends Component {
     this._director?.onBattleCleared();
   }
 
+  /**
+   * 玩家生命归零时触发死亡流程：
+   * 1. 立即冻结输入与战斗逻辑；
+   * 2. 播放角色死亡动画 (6 帧完整倒地、回弹、淡出消失，约 750ms)；
+   * 3. 待角色全透明消失后，停顿缓冲 (默认 0.5s)，再弹出游戏结算面板。
+   */
+  private _handlePlayerDied(): void {
+    if (this._isPlayerDying) return;
+    this._isPlayerDying = true;
+
+    // 1. 禁用战斗输入并隐藏战斗交互按钮 (摇杆、放弹按钮、教程等)
+    this._freezeBattleView();
+    this._battleActive = false;
+    this._playerState.isMoving = false;
+
+    // 2. 播放角色死亡动画 (6 帧完整倒地、回弹、淡出消失，约 750ms)
+    const animCfg = this._playerVisual?.getConfig();
+    const settleDelay = animCfg?.death?.settleDelayAfterVanish ?? 0.5;
+
+    const onDeathFinished = () => {
+      // 角色动画播放完成，隐藏节点
+      if (this._playerNode) this._playerNode.active = false;
+
+      // 3. 稍作停顿延迟，给予玩家自然的空气感停顿后，再进入游戏结算页面
+      const delayMs = Math.max(100, settleDelay * 1000);
+      setTimeout(() => {
+        this._triggerGameOverSettlement();
+      }, delayMs);
+    };
+
+    if (this._playerVisual && this._playerVisual.isReady()) {
+      this._playerVisual.playDeathAction(onDeathFinished);
+    } else {
+      onDeathFinished();
+    }
+  }
+
+  private _triggerGameOverSettlement(): void {
+    gameEventBus.emit(EVT_PLAYER_DIED, { finalCol: this._playerState.gridCol, finalRow: this._playerState.gridRow });
+    this._director?.onPlayerDied();
+    // 确保结算 UI 出现（防止 host 漏调）
+    if (this._director && this._director.ui && this._director.ui.mode !== 'settle') {
+      const s = this._director.runController.settlement;
+      if (s) {
+        this._director.ui.showSettlement({
+          coins: s.coins,
+          layerCoins: s.breakdown.layerCoins,
+          pickupCoins: s.breakdown.pickupCoins,
+          killCoins: s.breakdown.killCoins,
+          bossCoins: s.breakdown.bossCoins,
+          hpCoins: s.breakdown.hpCoins,
+          cleared: false,
+          deaths: 1,
+        });
+      }
+    }
+  }
+
   private _onLevelLoaded(level: GeneratedLevel): void {
     this._grid = new GridSystem({ width: VIS_COLS, height: VIS_ROWS, cellPixelSize: VIS_CELL });
     applyLevelToGrid(this._grid, level);
@@ -638,6 +686,7 @@ export class GameScene extends Component {
     this._worldRng = new Rng(`${this._levelSeedShown}:world`);
     this._enemyAiRng = new Rng(`${this._levelSeedShown}:ai`);
     this._layerClearedNotified = false;
+    this._isPlayerDying = false;
     this._exitCell = null;
     this._exitPulseNode = null;
     this._battleStartMs = Date.now();
@@ -743,6 +792,7 @@ export class GameScene extends Component {
     this._gridRoot = null;
     this._playerNode = null;
     this._playerGfx = null;
+    this._playerVisual = null;
     this._hudNode = null;
     this._hudGfx = null;
     this._hudLabels = [];
@@ -1051,30 +1101,37 @@ export class GameScene extends Component {
   private _createPlayerNode(): void {
     if (this._playerNode) this._playerNode.destroy();
     const node = new Node('Player');
-    setNodeSize(node, VIS_CELL, VIS_CELL);
-    const gfx = node.addComponent(Graphics);
-    paintPlayer(gfx, this._playerState.facing, 1, false);
+    const visual = node.addComponent(PlayerVisual);
+    if (this._playerBaseCfg?.anim) {
+      visual.setConfig(this._playerBaseCfg.anim);
+    }
+    visual.loadFrames();
+
     if (this._gridRoot) this._gridRoot.addChild(node);
     else this.node.addChild(node);
     this._playerNode = node;
-    this._playerGfx = gfx;
+    this._playerVisual = visual;
   }
 
-  private _syncPlayerNode(): void {
+  private _syncPlayerNode(dt = 0): void {
     if (this._playerNode === null || this._gridRoot === null) return;
-    const half = VIS_GRID_HALF;
+    const animCfg = this._playerVisual?.getConfig();
+    const groundOffsetY = animCfg?.groundYOffset ?? -20;
     this._playerNode.setPosition(
       new Vec3(
         this._playerState.pixelX - VIS_GRID_HALF,
-        VIS_GRID_HALF_Y - this._playerState.pixelY,
+        VIS_GRID_HALF_Y - this._playerState.pixelY + groundOffsetY,
         5,
       ),
     );
-    if (this._playerGfx) {
-      this._playerGfx.clear();
+    if (this._playerVisual) {
       const inv = this._playerState.invincibleRemaining > 0;
-      const flash = inv && Math.floor(this._time * 12) % 2 === 0;
-      paintPlayer(this._playerGfx, this._playerState.facing, breatheScale(this._time), flash);
+      this._playerVisual.updateVisualState(
+        this._playerState.isMoving,
+        this._playerState.facing,
+        inv,
+        dt,
+      );
     }
   }
 
@@ -1385,41 +1442,75 @@ export class GameScene extends Component {
     this._ignoreSwipe = false;
   };
 
-  /** 尝试在玩家当前格放弹 — §3.5 流程 */
+  /** 尝试在玩家当前格放弹 — §3.5 流程 (支持放弹动作与第 04 帧精准生成炸弹实体) */
   private _tryPlaceBomb(): void {
     if (this._bombSystem === null) return;
-    const result = this._bombSystem.place(
-      this._playerState.gridCol,
-      this._playerState.gridRow,
-      'player',
-      this._grid,
-      this._playerState,
-    );
-    if (result.success && result.bomb !== undefined) {
-      const bomb = result.bomb;
-      this._tutorialBombDone = true;
-      this._bombHintPulse = 0;
-      this._refreshTutorial();
-      this._playerState = {
-        ...this._playerState,
-        bombCooldownRemaining: this._bombConfig.placeCooldown,
-      };
-      // 发事件
-      gameEventBus.emit(EVT_BOMB_PLACED, {
-        col: bomb.col,
-        row: bomb.row,
-        owner: bomb.owner,
+    if (this._playerVisual?.isBombing()) return;
+
+    const col = this._playerState.gridCol;
+    const row = this._playerState.gridRow;
+
+    // 前置预检：若当前不可放置（冷却中 / 炸弹超上限 / 该格有障碍物或炸弹），则不播放动作
+    const cell = this._grid.getCell(col, row);
+    if (!cell || (cell.type !== CellType.EMPTY && cell.type !== CellType.EXIT) || cell.hasBomb) {
+      console.log(`[GameScene] 放弹失败: unplaceable`);
+      return;
+    }
+    if (this._playerState.bombCooldownRemaining > 0) {
+      console.log(`[GameScene] 放弹失败: cooldown`);
+      return;
+    }
+    const myBombs = this._bombSystem.bombs.filter(b => b.owner === 'player').length;
+    if (myBombs >= this._bombConfig.maxBombs) {
+      console.log(`[GameScene] 放弹失败: max_reached`);
+      return;
+    }
+
+    const doActualSpawn = () => {
+      if (this._bombSystem === null) return;
+      const result = this._bombSystem.place(
+        col,
+        row,
+        'player',
+        this._grid,
+        this._playerState,
+      );
+      if (result.success && result.bomb !== undefined) {
+        const bomb = result.bomb;
+        this._tutorialBombDone = true;
+        this._bombHintPulse = 0;
+        this._refreshTutorial();
+        this._playerState = {
+          ...this._playerState,
+          bombCooldownRemaining: this._bombConfig.placeCooldown,
+        };
+        this._syncBombButtonState();
+        // 发事件
+        gameEventBus.emit(EVT_BOMB_PLACED, {
+          col: bomb.col,
+          row: bomb.row,
+          owner: bomb.owner,
+        });
+        this._director?.onBombPlaced();
+        // 在当前格显示炸弹占位标记 (独立实体)
+        this._createBombMarker(bomb.col, bomb.row);
+        this._armFuseFallback(bomb.id);
+        console.log(`[GameScene] bomb placed col=${bomb.col} row=${bomb.row}`);
+      } else if (result.failureReason !== undefined) {
+        console.log(`[GameScene] 放弹失败: ${result.failureReason}`);
+      }
+    };
+
+    if (this._playerVisual && this._playerVisual.isReady()) {
+      // 播放一次性放弹动作，在进入第 04 帧时生成独立炸弹实体
+      this._playerVisual.playBombAction({
+        onSpawnBomb: () => {
+          doActualSpawn();
+        },
       });
-      this._director?.onBombPlaced();
-      // 在玩家当前格显示炸弹占位黑点 (独立节点, 方便 zIndex 控制 + 爆炸后销毁)
-      this._createBombMarker(bomb.col, bomb.row);
-      // BUG-011：墙钟兜底只引爆"本弹"。旧实现 setTimeout 后用巨 dt tick 全场，
-      // 会把其他玩家弹/敌人弹引信一次清零 → 真机"炸弹乱炸/不炸"。
-      this._armFuseFallback(bomb.id);
-      console.log(`[GameScene] bomb placed col=${bomb.col} row=${bomb.row}`);
-    } else if (result.failureReason !== undefined) {
-      // 失败: 可加提示 UI (v0.3 留日志,后续接 HUD)
-      console.log(`[GameScene] 放弹失败: ${result.failureReason}`);
+    } else {
+      // 视觉未就绪（如测试环境），同步生成
+      doActualSpawn();
     }
   }
 
@@ -1447,24 +1538,17 @@ export class GameScene extends Component {
     const r = this._bombSystem.tick(1e-4, this._grid, this._playerState);
     if (r.playerDamageApplied) {
       this._playerState = r.playerDamageApplied.newPlayerState;
+      if (r.playerDamageApplied.died) {
+        this._handlePlayerDied();
+        return;
+      }
       if (r.playerDamageApplied.didDmg) {
         this._director?.onPlayerHurt();
+        this._playerVisual?.playHurtAction();
         gameEventBus.emit(EVT_PLAYER_DAMAGED, {
           damage: r.playerDamageApplied.amount,
           currentHp: this._playerState.hp,
         });
-      }
-      if (r.playerDamageApplied.died) {
-        gameEventBus.emit(EVT_PLAYER_DIED, { finalCol: this._playerState.gridCol, finalRow: this._playerState.gridRow });
-        this._battleActive = false;
-        this._freezeBattleView();
-        this._director?.onPlayerDied();
-        // 确保结算 UI 出现（防止 host 漏调）
-        if (this._director && this._director.ui && this._director.ui.mode !== 'settle') {
-          const s = this._director.runController.settlement;
-          if (s) this._director.ui.showSettlement({ coins: s.coins, layerCoins: s.breakdown.layerCoins, pickupCoins: s.breakdown.pickupCoins, killCoins: s.breakdown.killCoins, bossCoins: s.breakdown.bossCoins, hpCoins: s.breakdown.hpCoins, cleared: false, deaths: 1 });
-        }
-        return;
       }
     }
     for (const ex of r.explosions) {
@@ -1527,21 +1611,15 @@ export class GameScene extends Component {
       const hpBefore = this._playerState.hp;
       const d = takeDamage(this._playerState, damage);
       this._playerState = d.state;
-      if (this._playerState.hp < hpBefore) this._director?.onPlayerHurt();
-      gameEventBus.emit(EVT_PLAYER_DAMAGED, { damage, currentHp: this._playerState.hp });
       if (d.died) {
-        gameEventBus.emit(EVT_PLAYER_DIED, { finalCol: this._playerState.gridCol, finalRow: this._playerState.gridRow });
-        this._battleActive = false;
-        this._freezeBattleView();
-        if (this._tutorialNode) this._tutorialNode.active = false;
-        if (this._joyNode) this._joyNode.active = false;
-        this._director?.onPlayerDied();
-        if (this._director && this._director.ui && this._director.ui.mode !== 'settle') {
-          const s = this._director.runController.settlement;
-          if (s) this._director.ui.showSettlement({ coins: s.coins, layerCoins: s.breakdown.layerCoins, pickupCoins: s.breakdown.pickupCoins, killCoins: s.breakdown.killCoins, bossCoins: s.breakdown.bossCoins, hpCoins: s.breakdown.hpCoins, cleared: false, deaths: 1 });
-        }
+        this._handlePlayerDied();
         return true;
       }
+      if (this._playerState.hp < hpBefore) {
+        this._director?.onPlayerHurt();
+        this._playerVisual?.playHurtAction();
+      }
+      gameEventBus.emit(EVT_PLAYER_DAMAGED, { damage, currentHp: this._playerState.hp });
     }
     return false;
   }
