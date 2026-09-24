@@ -1,0 +1,76 @@
+{
+  "booted": true,
+  "a03_start": {
+    "clip": null,
+    "playing": false,
+    "volume": 1,
+    "mode": "normal",
+    "muted": false
+  },
+  "a03_battle": {
+    "clip": "bgm_battle",
+    "playing": true,
+    "volume": 0.35,
+    "mode": "normal",
+    "muted": false
+  },
+  "a03_muted": {
+    "clip": null,
+    "playing": false,
+    "volume": 0.35,
+    "mode": "normal",
+    "muted": true
+  },
+  "a03_unmuted": {
+    "clip": "bgm_battle",
+    "playing": true,
+    "volume": 0.35,
+    "mode": "normal",
+    "muted": false
+  },
+  "a04_meta": {
+    "clip": "bgm_menu",
+    "playing": true,
+    "volume": 0.25,
+    "mode": "shop",
+    "muted": false
+  },
+  "a04_muted": {
+    "clip": null,
+    "playing": false,
+    "volume": 0.25,
+    "mode": "shop",
+    "muted": true
+  },
+  "a04_unmuted": {
+    "clip": "bgm_menu",
+    "playing": true,
+    "volume": 0.25,
+    "mode": "shop",
+    "muted": false
+  },
+  "checks": [
+    {
+      "id": "A03 战斗静音即停",
+      "pass": true
+    },
+    {
+      "id": "A03 取消静音恢复战斗曲",
+      "pass": true
+    },
+    {
+      "id": "A04 商店页垫乐 0.25",
+      "pass": true
+    },
+    {
+      "id": "A04 取消静音恢复菜单曲 0.25",
+      "pass": true
+    },
+    {
+      "id": "无未捕获异常",
+      "pass": true
+    }
+  ],
+  "logs": [],
+  "exceptions": []
+}

@@ -257,6 +257,8 @@ export class PlayerVisual extends Component {
 
     // 尝试读取独立动画配置文件
     resources.load('config/player-anim-config', JsonAsset, (err, asset) => {
+      // 节点可能已随重开对局销毁；销毁后组件属性被引擎置 null，继续执行会崩溃
+      if (!this.isValid) return;
       const parsed = asset?.json as { anim?: PlayerAnimConfig } | undefined;
       if (!err && parsed?.anim) {
         this.setConfig(parsed.anim);
@@ -370,6 +372,8 @@ export class PlayerVisual extends Component {
     const deathLoaded: SpriteFrame[] = new Array(deathPaths.length);
 
     const onSingleDone = () => {
+      // 异步加载完成时组件可能已销毁（重开对局替换角色节点），销毁后属性被置 null
+      if (!this.isValid) return;
       loadedCount++;
       if (loadedCount === totalToLoad) {
         this._walkFrames = walkLoaded.filter(Boolean);

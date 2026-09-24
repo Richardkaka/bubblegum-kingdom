@@ -1,0 +1,771 @@
+{
+  "seed": "merged-full-20260925",
+  "url": "http://127.0.0.1:8788/index.html?e2e=1&seed=merged-full",
+  "cases": {
+    "a01_pre_gesture": {
+      "audio": {
+        "clip": null,
+        "playing": false,
+        "volume": 1,
+        "mode": "normal",
+        "muted": false
+      },
+      "hasScene": true
+    },
+    "a05_race_after_clear": {
+      "clip": "bgm_battle",
+      "playing": true,
+      "volume": 0.12,
+      "mode": "duck",
+      "muted": false
+    },
+    "a05_after_pick": {
+      "clip": "bgm_battle",
+      "playing": true,
+      "volume": 0.35,
+      "mode": "normal",
+      "muted": false
+    },
+    "a09_sfx_ret": "true",
+    "a09_during_duck": {
+      "clip": "bgm_battle",
+      "playing": true,
+      "volume": 0.12,
+      "mode": "duck",
+      "muted": false
+    },
+    "a09_trigger_tail": [
+      {
+        "id": "sfx_skill_pick",
+        "at": 1790266686444,
+        "skipped": false
+      },
+      {
+        "id": "sfx_level_clear",
+        "at": 1790266694293,
+        "skipped": false
+      },
+      {
+        "id": "sfx_skill_pick",
+        "at": 1790266694293,
+        "skipped": false
+      },
+      {
+        "id": "sfx_coin",
+        "at": 1790266695509,
+        "skipped": false
+      }
+    ],
+    "a10_after_rapid": {
+      "clip": "bgm_battle",
+      "playing": true,
+      "volume": 0.35,
+      "mode": "normal",
+      "muted": false
+    },
+    "a11_ticks": {
+      "loaded": true,
+      "clipWalk": "walk",
+      "scaleRight": 1,
+      "clipWalkLeft": "walk",
+      "scaleLeft": -1,
+      "clipIdle": "idle",
+      "clipInvincible": "walk",
+      "ok": true
+    },
+    "a12_bomb": {
+      "first": true,
+      "reentry": false,
+      "clipAfterBomb": "bomb",
+      "afterHurt": "hurt",
+      "afterHurt2": "hurt"
+    },
+    "a13_early": {
+      "isDead": true,
+      "dying": true,
+      "clip": "death"
+    },
+    "a13_late": {
+      "isDead": true,
+      "dying": true,
+      "clip": "death",
+      "sm": "SETTLEMENT"
+    },
+    "a22_log_tail": [
+      "sfx_level_clear",
+      "sfx_skill_pick",
+      "sfx_player_hurt",
+      "sfx_player_hurt",
+      "sfx_death",
+      "bgm_menu"
+    ],
+    "a13_after_settle": {
+      "clip": "bgm_menu",
+      "playing": true,
+      "volume": 0.25,
+      "mode": "shop",
+      "muted": false
+    },
+    "a17_reset": {
+      "dying": false,
+      "isDead": false,
+      "clip": "idle"
+    },
+    "a17_audio": {
+      "clip": "bgm_battle",
+      "playing": true,
+      "volume": 0.35,
+      "mode": "normal",
+      "muted": false
+    },
+    "a06_hide_during_death": {
+      "clip": "bgm_battle",
+      "playing": false,
+      "volume": 0.35,
+      "mode": "normal",
+      "muted": false
+    },
+    "a07_show_after_death_hide": {
+      "clip": "bgm_menu",
+      "playing": true,
+      "volume": 0.25,
+      "mode": "shop",
+      "muted": false
+    },
+    "a06_flags": {
+      "isDead": true,
+      "dying": true
+    },
+    "a06_meta": {
+      "clip": "bgm_menu",
+      "playing": true,
+      "volume": 0.25,
+      "mode": "shop",
+      "muted": false
+    },
+    "a07_battle_hide": {
+      "clip": "bgm_battle",
+      "playing": false,
+      "volume": 0.35,
+      "mode": "normal",
+      "muted": false
+    },
+    "a07_battle_show": {
+      "clip": "bgm_battle",
+      "playing": true,
+      "volume": 0.35,
+      "mode": "normal",
+      "muted": false
+    },
+    "a08_loops": [
+      {
+        "loop": 1,
+        "afterClear": {
+          "clip": "bgm_battle",
+          "playing": true,
+          "volume": 0.12,
+          "mode": "duck",
+          "muted": false
+        },
+        "afterPick": {
+          "clip": "bgm_battle",
+          "playing": true,
+          "volume": 0.35,
+          "mode": "normal",
+          "muted": false
+        },
+        "afterSettle": {
+          "clip": "bgm_menu",
+          "playing": true,
+          "volume": 0.25,
+          "mode": "shop",
+          "muted": false
+        },
+        "afterRestart": {
+          "clip": "bgm_battle",
+          "playing": true,
+          "volume": 0.35,
+          "mode": "normal",
+          "muted": false
+        }
+      },
+      {
+        "loop": 2,
+        "afterClear": {
+          "clip": "bgm_battle",
+          "playing": true,
+          "volume": 0.12,
+          "mode": "duck",
+          "muted": false
+        },
+        "afterPick": {
+          "clip": "bgm_battle",
+          "playing": true,
+          "volume": 0.35,
+          "mode": "normal",
+          "muted": false
+        },
+        "afterSettle": {
+          "clip": "bgm_menu",
+          "playing": true,
+          "volume": 0.25,
+          "mode": "shop",
+          "muted": false
+        },
+        "afterRestart": {
+          "clip": "bgm_battle",
+          "playing": true,
+          "volume": 0.35,
+          "mode": "normal",
+          "muted": false
+        }
+      },
+      {
+        "loop": 3,
+        "afterClear": {
+          "clip": "bgm_battle",
+          "playing": true,
+          "volume": 0.12,
+          "mode": "duck",
+          "muted": false
+        },
+        "afterPick": {
+          "clip": "bgm_battle",
+          "playing": true,
+          "volume": 0.35,
+          "mode": "normal",
+          "muted": false
+        },
+        "afterSettle": {
+          "clip": "bgm_menu",
+          "playing": true,
+          "volume": 0.25,
+          "mode": "shop",
+          "muted": false
+        },
+        "afterRestart": {
+          "clip": "bgm_battle",
+          "playing": true,
+          "volume": 0.35,
+          "mode": "normal",
+          "muted": false
+        }
+      }
+    ],
+    "a21_muted_hide_show": {
+      "clip": null,
+      "playing": false,
+      "volume": 0.35,
+      "mode": "normal",
+      "muted": true
+    },
+    "a21_unmuted_again": {
+      "clip": "bgm_battle",
+      "playing": true,
+      "volume": 0.35,
+      "mode": "normal",
+      "muted": false
+    },
+    "a02_after_reload_unmuted": {
+      "clip": null,
+      "playing": false,
+      "volume": 1,
+      "mode": "normal",
+      "muted": false
+    },
+    "a02_muted_before_reload": {
+      "clip": null,
+      "playing": false,
+      "volume": 1,
+      "mode": "normal",
+      "muted": true
+    },
+    "a02_persist_after_reload": {
+      "clip": null,
+      "playing": false,
+      "volume": 1,
+      "mode": "normal",
+      "muted": true
+    },
+    "a20_t0": {
+      "clip": "bgm_menu",
+      "playing": true,
+      "volume": 0.35,
+      "mode": "normal",
+      "muted": false
+    },
+    "a20_t50": {
+      "clip": "bgm_menu",
+      "playing": true,
+      "volume": 0.35,
+      "mode": "normal",
+      "muted": false
+    },
+    "a15": {
+      "booted": true,
+      "hasPv": true,
+      "loaded": true,
+      "clip": "idle",
+      "cfgIdleFps": null,
+      "audio": {
+        "clip": "bgm_battle",
+        "playing": true,
+        "volume": 0.35,
+        "mode": "normal",
+        "muted": false
+      }
+    },
+    "a15_exceptions": [],
+    "d1_stress": {
+      "alive": true,
+      "ready": true,
+      "clip": "idle",
+      "audio": {
+        "clip": "bgm_battle",
+        "playing": true,
+        "volume": 0.35,
+        "mode": "normal",
+        "muted": false
+      }
+    },
+    "d1_exceptions": []
+  },
+  "fatal": null,
+  "logs_phase1": [
+    "[timeEnd] Init Base: 1.995849609375 ms",
+    "[timeEnd] Init Infrastructure: 8.883056640625 ms",
+    "[timeEnd] Init SubSystem: 34.015869140625 ms",
+    "[log] Cocos Creator v3.8.8",
+    "[log] Using custom pipeline: Builtin",
+    "[timeEnd] Init Project: 28.864013671875 ms",
+    "[timeEnd] LoadScene db://assets/scenes/main.scene: 17.5458984375 ms",
+    "[timeEnd] InitScene: 0.365966796875 ms",
+    "[timeEnd] AttachPersist: 0.0029296875 ms",
+    "[timeEnd] AutoRelease: 0.1259765625 ms",
+    "[timeEnd] Destroy: 0.162841796875 ms",
+    "[log] [GameScene] e2e hook enabled",
+    "[timeEnd] Activate: 8.724853515625 ms",
+    "[log] Success to load scene: db://assets/scenes/main.scene",
+    "[log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=10",
+    "[log] [GameScene] layer loaded seed=merged-full:L0:2013777989 enemies=1 pos=e_0_0@3,7 cell=102",
+    "[log] [Director] run_start id=run_1790266686250_749118 seed=merged-full layer=0 safe={\"top\":0,\"bottom\":0,\"left\":0,\"right\":0}",
+    "[log] [Audio] settings={\"bgmMuted\":false,\"sfxMuted\":false} log_n=0",
+    "[log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=4帧, Bomb=4帧, Hurt=3帧, Death=6帧",
+    "[log] [Director] layer_cleared hp=10 to=skill_pick settle=",
+    "[log] [FlowUI] showSkillPick n=3",
+    "[log] [Director] skill_pick=strawberry",
+    "[log] [Director] build_stats range=3 dmg=1 bombs=1 fuse=2 hp=10",
+    "[log] [GameScene] layer loaded seed=merged-full:L1:1997000370 enemies=3 pos=e_1_0@3,1 | e_1_1@3,4 | e_1_2@5,4 cell=102",
+    "[log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=4帧, Bomb=4帧, Hurt=3帧, Death=6帧",
+    "[log] [Director] layer_cleared hp=10 to=skill_pick settle=",
+    "[log] [FlowUI] showSkillPick n=3",
+    "[log] [Director] layer_cleared hp=10 to=none settle=",
+    "[log] [Director] skill_pick=strawberry",
+    "[log] [Director] build_stats range=4 dmg=1 bombs=1 fuse=2 hp=10",
+    "[log] [GameScene] layer loaded seed=merged-full:L2:1980222751 enemies=5 pos=e_2_0@4,5 | e_2_1@2,7 | e_2_2@5,6 | e_2_3@5,5 | e_2_4@3,1 cell=102",
+    "[log] [Director] layer_cleared hp=10 to=skill_pick settle=",
+    "[log] [FlowUI] showSkillPick n=3",
+    "[log] [Director] skill_pick=strawberry",
+    "[log] [Director] build_stats range=5 dmg=1 bombs=1 fuse=2 hp=10",
+    "[log] [GameScene] layer loaded seed=merged-full:L3:1963445132 enemies=6 pos=e_3_0@4,6 | e_3_1@5,1 | e_3_2@1,4 | e_3_3@2,3 | e_3_4@1,2 | e_3_5@4,4 cell=102",
+    "[log] [Director] layer_cleared hp=10 to=skill_pick settle=",
+    "[log] [FlowUI] showSkillPick n=3",
+    "[log] [Director] skill_pick=strawberry",
+    "[log] [Director] build_stats range=5 dmg=1 bombs=1 fuse=2 hp=10",
+    "[log] [GameScene] layer loaded seed=merged-full:L4:1946667513 enemies=7 pos=e_4_0@1,2 | e_4_1@2,1 | e_4_2@3,6 | e_4_3@1,6 | e_4_4@2,5 | e_4_5@1,1 | e_4_6@4,7 cell=102",
+    "[log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=4帧, Bomb=4帧, Hurt=3帧, Death=6帧",
+    "[log] [Director] player_died settle={\"coins\":40,\"breakdown\":{\"layerCoins\":40,\"pickupCoins\":0,\"killCoins\":0,\"bossCoins\":0,\"hpCoins\":0}}",
+    "[log] [Director] audio_dump [{\"id\":\"bgm_battle\",\"at\":1790266686394,\"skipped\":false},{\"id\":\"sfx_level_clear\",\"at\":1790266686444,\"skipped\":false},{\"id\":\"sfx_skill_pick\",\"at\":1790266686444,\"skipped\":false},{\"id\":\"sfx_level_clear\",\"at\":1790266694293,\"skipped\":false},{\"id\":\"sfx_skill_pick\",\"at\":179026669",
+    "[log] [Director] settle_persisted coins 150 -> 190",
+    "[log] [FlowUI] showSettlement coins=40 mode=settle",
+    "[log] [Director] confirmSettle -> openMeta sm=META_SHOP",
+    "[log] [FlowUI] showMeta coins=190 n=4",
+    "[log] [Director] upgrade_maxed id=hpLevel",
+    "[log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=10",
+    "[log] [GameScene] layer loaded seed=20260922:L0:2319263342 enemies=1 pos=e_0_0@3,7 cell=102",
+    "[log] [Director] run_start id=run_1790266706157_769826 seed=20260922 layer=0 safe={\"top\":0,\"bottom\":0,\"left\":0,\"right\":0}",
+    "[log] [Audio] settings={\"bgmMuted\":false,\"sfxMuted\":false} log_n=15",
+    "[log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=4帧, Bomb=4帧, Hurt=3帧, Death=6帧",
+    "[log] [Director] player_died settle={\"coins\":0,\"breakdown\":{\"layerCoins\":0,\"pickupCoins\":0,\"killCoins\":0,\"bossCoins\":0,\"hpCoins\":0}}",
+    "[log] [Director] audio_dump [{\"id\":\"sfx_coin\",\"at\":1790266695509,\"skipped\":false},{\"id\":\"sfx_level_clear\",\"at\":1790266696237,\"skipped\":false},{\"id\":\"sfx_skill_pick\",\"at\":1790266696237,\"skipped\":false},{\"id\":\"sfx_level_clear\",\"at\":1790266696237,\"skipped\":false},{\"id\":\"sfx_skill_pick\",\"at\":17902666962",
+    "[log] [Director] settle_persisted coins 290 -> 290",
+    "[log] [FlowUI] showSettlement coins=0 mode=settle",
+    "[log] [Director] confirmSettle -> openMeta sm=META_SHOP",
+    "[log] [FlowUI] showMeta coins=290 n=4",
+    "[log] [Director] upgrade_maxed id=hpLevel",
+    "[log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=10",
+    "[log] [GameScene] layer loaded seed=20260922:L0:2319263342 enemies=1 pos=e_0_0@3,7 cell=102",
+    "[log] [Director] run_start id=run_1790266714879_155441 seed=20260922 layer=0 safe={\"top\":0,\"bottom\":0,\"left\":0,\"right\":0}",
+    "[log] [Audio] settings={\"bgmMuted\":false,\"sfxMuted\":false} log_n=20",
+    "[log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=4帧, Bomb=4帧, Hurt=3帧, Death=6帧",
+    "[log] [Director] layer_cleared hp=10 to=skill_pick settle=",
+    "[log] [FlowUI] showSkillPick n=3",
+    "[log] [Director] skill_pick=strawberry",
+    "[log] [Director] build_stats range=3 dmg=1 bombs=1 fuse=2 hp=10",
+    "[log] [GameScene] layer loaded seed=20260922:L1:2336040961 enemies=3 pos=e_1_0@4,2 | e_1_1@5,6 | e_1_2@3,1 cell=102",
+    "[log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=4帧, Bomb=4帧, Hurt=3帧, Death=6帧",
+    "[log] [Director] player_died settle={\"coins\":10,\"breakdown\":{\"layerCoins\":10,\"pickupCoins\":0,\"killCoins\":0,\"bossCoins\":0,\"hpCoins\":0}}",
+    "[log] [Director] audio_dump [{\"id\":\"sfx_death\",\"at\":1790266701879,\"skipped\":false},{\"id\":\"bgm_menu\",\"at\":1790266701976,\"skipped\":false},{\"id\":\"bgm_menu\",\"at\":1790266703649,\"skipped\":false},{\"id\":\"bgm_menu\",\"at\":1790266706165,\"skipped\":false},{\"id\":\"bgm_battle\",\"at\":1790266706165,\"skipped\":false},{\"i",
+    "[log] [Director] settle_persisted coins 390 -> 400",
+    "[log] [FlowUI] showSettlement coins=10 mode=settle",
+    "[log] [Director] confirmSettle -> openMeta sm=META_SHOP",
+    "[log] [FlowUI] showMeta coins=400 n=4",
+    "[log] [Director] upgrade_maxed id=hpLevel",
+    "[log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=10",
+    "[log] [GameScene] layer loaded seed=20260922:L0:2319263342 enemies=1 pos=e_0_0@3,7 cell=102",
+    "[log] [Director] run_start id=run_1790266730926_228522 seed=20260922 layer=0 safe={\"top\":0,\"bottom\":0,\"left\":0,\"right\":0}",
+    "[log] [Audio] settings={\"bgmMuted\":false,\"sfxMuted\":false} log_n=27",
+    "[log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=4帧, Bomb=4帧, Hurt=3帧, Death=6帧",
+    "[log] [Director] layer_cleared hp=10 to=skill_pick settle=",
+    "[log] [FlowUI] showSkillPick n=3",
+    "[log] [Director] skill_pick=strawberry",
+    "[log] [Director] build_stats range=3 dmg=1 bombs=1 fuse=2 hp=10",
+    "[log] [GameScene] layer loaded seed=20260922:L1:2336040961 enemies=3 pos=e_1_0@4,2 | e_1_1@5,6 | e_1_2@3,1 cell=102",
+    "[log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=4帧, Bomb=4帧, Hurt=3帧, Death=6帧",
+    "[log] [Director] player_died settle={\"coins\":10,\"breakdown\":{\"layerCoins\":10,\"pickupCoins\":0,\"killCoins\":0,\"bossCoins\":0,\"hpCoins\":0}}",
+    "[log] [Director] audio_dump [{\"id\":\"bgm_menu\",\"at\":1790266712675,\"skipped\":false},{\"id\":\"bgm_menu\",\"at\":1790266714882,\"skipped\":false},{\"id\":\"bgm_battle\",\"at\":1790266714882,\"skipped\":false},{\"id\":\"sfx_level_clear\",\"at\":1790266721198,\"skipped\":false},{\"id\":\"sfx_skill_pick\",\"at\":1790266721198,\"skipped",
+    "[log] [Director] settle_persisted coins 500 -> 510",
+    "[log] [FlowUI] showSettlement coins=10 mode=settle",
+    "[log] [Director] confirmSettle -> openMeta sm=META_SHOP",
+    "[log] [FlowUI] showMeta coins=510 n=4",
+    "[log] [Director] upgrade_maxed id=hpLevel",
+    "[log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=10",
+    "[log] [GameScene] layer loaded seed=20260922:L0:2319263342 enemies=1 pos=e_0_0@3,7 cell=102",
+    "[log] [Director] run_start id=run_1790266744174_857268 seed=20260922 layer=0 safe={\"top\":0,\"bottom\":0,\"left\":0,\"right\":0}",
+    "[log] [Audio] settings={\"bgmMuted\":false,\"sfxMuted\":false} log_n=34",
+    "[log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=4帧, Bomb=4帧, Hurt=3帧, Death=6帧",
+    "[log] [Director] layer_cleared hp=10 to=skill_pick settle=",
+    "[log] [FlowUI] showSkillPick n=3",
+    "[log] [Director] skill_pick=strawberry",
+    "[log] [Director] build_stats range=3 dmg=1 bombs=1 fuse=2 hp=10",
+    "[log] [GameScene] layer loaded seed=20260922:L1:2336040961 enemies=3 pos=e_1_0@4,2 | e_1_1@5,6 | e_1_2@3,1 cell=102",
+    "[log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=4帧, Bomb=4帧, Hurt=3帧, Death=6帧",
+    "[log] [Director] player_died settle={\"coins\":10,\"breakdown\":{\"layerCoins\":10,\"pickupCoins\":0,\"killCoins\":0,\"bossCoins\":0,\"hpCoins\":0}}",
+    "[log] [Director] audio_dump [{\"id\":\"bgm_menu\",\"at\":1790266728720,\"skipped\":false},{\"id\":\"bgm_menu\",\"at\":1790266730933,\"skipped\":false},{\"id\":\"bgm_battle\",\"at\":1790266730933,\"skipped\":false},{\"id\":\"sfx_level_clear\",\"at\":1790266734440,\"skipped\":false},{\"id\":\"sfx_skill_pick\",\"at\":1790266734440,\"skipped",
+    "[log] [Director] settle_persisted coins 610 -> 620",
+    "[log] [FlowUI] showSettlement coins=10 mode=settle",
+    "[log] [Director] confirmSettle -> openMeta sm=META_SHOP",
+    "[log] [FlowUI] showMeta coins=620 n=4",
+    "[log] [Director] upgrade_maxed id=hpLevel",
+    "[log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=10",
+    "[log] [GameScene] layer loaded seed=20260922:L0:2319263342 enemies=1 pos=e_0_0@3,7 cell=102",
+    "[log] [Director] run_start id=run_1790266757414_608474 seed=20260922 layer=0 safe={\"top\":0,\"bottom\":0,\"left\":0,\"right\":0}",
+    "[log] [Audio] settings={\"bgmMuted\":false,\"sfxMuted\":false} log_n=41",
+    "[log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=4帧, Bomb=4帧, Hurt=3帧, Death=6帧"
+  ],
+  "logs_phase2": [
+    "[timeEnd] Init Base: 1.70703125 ms",
+    "[timeEnd] Init Infrastructure: 6.220947265625 ms",
+    "[timeEnd] Init SubSystem: 30.321044921875 ms",
+    "[log] Cocos Creator v3.8.8",
+    "[log] Using custom pipeline: Builtin",
+    "[timeEnd] Init Project: 17.864013671875 ms",
+    "[timeEnd] LoadScene db://assets/scenes/main.scene: 16.76611328125 ms",
+    "[timeEnd] InitScene: 0.026123046875 ms",
+    "[timeEnd] AttachPersist: 0.0029296875 ms",
+    "[timeEnd] AutoRelease: 0.009033203125 ms",
+    "[timeEnd] Destroy: 0.027099609375 ms",
+    "[log] [GameScene] e2e hook enabled",
+    "[timeEnd] Activate: 2.7880859375 ms",
+    "[log] Success to load scene: db://assets/scenes/main.scene",
+    "[timeEnd] Init Base: 0.954833984375 ms",
+    "[timeEnd] Init Infrastructure: 9.058837890625 ms",
+    "[timeEnd] Init SubSystem: 45.93408203125 ms",
+    "[log] Cocos Creator v3.8.8",
+    "[log] Using custom pipeline: Builtin",
+    "[timeEnd] Init Project: 20.333984375 ms",
+    "[timeEnd] LoadScene db://assets/scenes/main.scene: 18.650146484375 ms",
+    "[timeEnd] InitScene: 0.031005859375 ms",
+    "[timeEnd] AttachPersist: 0.001953125 ms",
+    "[timeEnd] AutoRelease: 0.007080078125 ms",
+    "[timeEnd] Destroy: 0.027099609375 ms",
+    "[log] [GameScene] e2e hook enabled",
+    "[timeEnd] Activate: 2.1611328125 ms",
+    "[log] Success to load scene: db://assets/scenes/main.scene"
+  ],
+  "logs_phase3": [
+    "[timeEnd] Init Base: 1.97802734375 ms",
+    "[timeEnd] Init Infrastructure: 5.988037109375 ms",
+    "[timeEnd] Init SubSystem: 30.366943359375 ms",
+    "[log] Cocos Creator v3.8.8",
+    "[log] Using custom pipeline: Builtin",
+    "[timeEnd] Init Project: 19.14111328125 ms",
+    "[timeEnd] LoadScene db://assets/scenes/main.scene: 18.60205078125 ms",
+    "[timeEnd] InitScene: 0.029052734375 ms",
+    "[timeEnd] AttachPersist: 0.0009765625 ms",
+    "[timeEnd] AutoRelease: 0.0087890625 ms",
+    "[timeEnd] Destroy: 0.02685546875 ms",
+    "[log] [GameScene] e2e hook enabled",
+    "[timeEnd] Activate: 2.177978515625 ms",
+    "[log] Success to load scene: db://assets/scenes/main.scene",
+    "[log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=10",
+    "[log] [GameScene] layer loaded seed=merged-full:L0:2013777989 enemies=1 pos=e_0_0@3,7 cell=102",
+    "[log] [Director] run_start id=run_1790266831945_113335 seed=merged-full layer=0 safe={\"top\":0,\"bottom\":0,\"left\":0,\"right\":0}",
+    "[log] [Audio] settings={\"bgmMuted\":false,\"sfxMuted\":false} log_n=0",
+    "[log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=4帧, Bomb=4帧, Hurt=3帧, Death=6帧"
+  ],
+  "assertions": [
+    {
+      "id": "A01 boot 前无崩溃",
+      "pass": true,
+      "detail": "pre-gesture state captured"
+    },
+    {
+      "id": "A05 竞速→选技页状态与常规一致(战斗曲压低)",
+      "pass": true,
+      "detail": "{\"race\":{\"clip\":\"bgm_battle\",\"playing\":true,\"volume\":0.12,\"mode\":\"duck\",\"muted\":false},\"pick\":{\"clip\":\"bgm_battle\",\"playing\":true,\"volume\":0.35,\"mode\":\"normal\",\"muted\":false}}"
+    },
+    {
+      "id": "A05 竞速后音量已压低到 duck 0.12",
+      "pass": true,
+      "detail": "{\"clip\":\"bgm_battle\",\"playing\":true,\"volume\":0.12,\"mode\":\"duck\",\"muted\":false}"
+    },
+    {
+      "id": "A05 选技后回战斗曲",
+      "pass": true,
+      "detail": "{\"clip\":\"bgm_battle\",\"playing\":true,\"volume\":0.35,\"mode\":\"normal\",\"muted\":false}"
+    },
+    {
+      "id": "A09 duck 中播 SFX 不破坏 BGM",
+      "pass": true,
+      "detail": "{\"ret\":\"true\",\"st\":{\"clip\":\"bgm_battle\",\"playing\":true,\"volume\":0.12,\"mode\":\"duck\",\"muted\":false}}"
+    },
+    {
+      "id": "A10 连点 3 次状态稳定",
+      "pass": true,
+      "detail": "{\"clip\":\"bgm_battle\",\"playing\":true,\"volume\":0.35,\"mode\":\"normal\",\"muted\":false}"
+    },
+    {
+      "id": "A11 walk 帧切换",
+      "pass": true,
+      "detail": "{\"loaded\":true,\"clipWalk\":\"walk\",\"scaleRight\":1,\"clipWalkLeft\":\"walk\",\"scaleLeft\":-1,\"clipIdle\":\"idle\",\"clipInvincible\":\"walk\",\"ok\":true}"
+    },
+    {
+      "id": "A14 朝向镜像翻转",
+      "pass": true,
+      "detail": "{\"r\":1,\"l\":-1}"
+    },
+    {
+      "id": "A12 bomb 首发 true / 重入 false",
+      "pass": true,
+      "detail": "{\"first\":true,\"reentry\":false,\"clipAfterBomb\":\"bomb\",\"afterHurt\":\"hurt\",\"afterHurt2\":\"hurt\"}"
+    },
+    {
+      "id": "A12 bomb→hurt 抢占",
+      "pass": true,
+      "detail": "{\"first\":true,\"reentry\":false,\"clipAfterBomb\":\"bomb\",\"afterHurt\":\"hurt\",\"afterHurt2\":\"hurt\"}"
+    },
+    {
+      "id": "A18 hurt×2 稳定",
+      "pass": true,
+      "detail": "{\"first\":true,\"reentry\":false,\"clipAfterBomb\":\"bomb\",\"afterHurt\":\"hurt\",\"afterHurt2\":\"hurt\"}"
+    },
+    {
+      "id": "A13 死亡标记与动画",
+      "pass": true,
+      "detail": "{\"e\":{\"isDead\":true,\"dying\":true,\"clip\":\"death\"},\"l\":{\"isDead\":true,\"dying\":true,\"clip\":\"death\",\"sm\":\"SETTLEMENT\"}}"
+    },
+    {
+      "id": "A13 结算后回到菜单曲",
+      "pass": true,
+      "detail": "{\"clip\":\"bgm_menu\",\"playing\":true,\"volume\":0.25,\"mode\":\"shop\",\"muted\":false}"
+    },
+    {
+      "id": "A22 死亡 SFX 触发记录",
+      "pass": true,
+      "detail": "[\"sfx_level_clear\",\"sfx_skill_pick\",\"sfx_player_hurt\",\"sfx_player_hurt\",\"sfx_death\",\"bgm_menu\"]"
+    },
+    {
+      "id": "A17 重开后死亡态复位",
+      "pass": true,
+      "detail": "{\"f\":{\"dying\":false,\"isDead\":false,\"clip\":\"idle\"},\"a\":{\"clip\":\"bgm_battle\",\"playing\":true,\"volume\":0.35,\"mode\":\"normal\",\"muted\":false}}"
+    },
+    {
+      "id": "A06 死亡中切后台 BGM 停",
+      "pass": true,
+      "detail": "{\"clip\":\"bgm_battle\",\"playing\":false,\"volume\":0.35,\"mode\":\"normal\",\"muted\":false}"
+    },
+    {
+      "id": "A06 回前台恢复且死亡态保留",
+      "pass": true,
+      "detail": "{\"show\":{\"clip\":\"bgm_menu\",\"playing\":true,\"volume\":0.25,\"mode\":\"shop\",\"muted\":false},\"flags\":{\"isDead\":true,\"dying\":true}}"
+    },
+    {
+      "id": "A07 战斗切后台停/回前台恢复",
+      "pass": true,
+      "detail": "{\"h\":{\"clip\":\"bgm_battle\",\"playing\":false,\"volume\":0.35,\"mode\":\"normal\",\"muted\":false},\"s\":{\"clip\":\"bgm_battle\",\"playing\":true,\"volume\":0.35,\"mode\":\"normal\",\"muted\":false}}"
+    },
+    {
+      "id": "A08 三轮循环状态一致",
+      "pass": true,
+      "detail": "3 loops identical at 4 checkpoints"
+    },
+    {
+      "id": "A21 静音+切后台保持静音",
+      "pass": true,
+      "detail": "{\"clip\":null,\"playing\":false,\"volume\":0.35,\"mode\":\"normal\",\"muted\":true}"
+    },
+    {
+      "id": "A21 解除静音恢复播放",
+      "pass": true,
+      "detail": "{\"clip\":\"bgm_battle\",\"playing\":true,\"volume\":0.35,\"mode\":\"normal\",\"muted\":false}"
+    },
+    {
+      "id": "A02 重载后保持未静音",
+      "pass": true,
+      "detail": "{\"clip\":null,\"playing\":false,\"volume\":1,\"mode\":\"normal\",\"muted\":false}"
+    },
+    {
+      "id": "A02 静音跨重载持久化",
+      "pass": true,
+      "detail": "{\"b\":{\"clip\":null,\"playing\":false,\"volume\":1,\"mode\":\"normal\",\"muted\":true},\"a\":{\"clip\":null,\"playing\":false,\"volume\":1,\"mode\":\"normal\",\"muted\":true}}"
+    },
+    {
+      "id": "A20 菜单曲 50s 持续播放",
+      "pass": true,
+      "detail": "{\"t0\":{\"clip\":\"bgm_menu\",\"playing\":true,\"volume\":0.35,\"mode\":\"normal\",\"muted\":false},\"t50\":{\"clip\":\"bgm_menu\",\"playing\":true,\"volume\":0.35,\"mode\":\"normal\",\"muted\":false}}"
+    },
+    {
+      "id": "A15 动画配置加载失败仍可进战斗且不崩溃",
+      "pass": true,
+      "detail": "{\"a15\":{\"booted\":true,\"hasPv\":true,\"loaded\":true,\"clip\":\"idle\",\"cfgIdleFps\":null,\"audio\":{\"clip\":\"bgm_battle\",\"playing\":true,\"volume\":0.35,\"mode\":\"normal\",\"muted\":false}},\"exc\":[]}"
+    },
+    {
+      "id": "D1 快速重开竞态无异常且角色可用",
+      "pass": true,
+      "detail": "{\"s\":{\"alive\":true,\"ready\":true,\"clip\":\"idle\",\"audio\":{\"clip\":\"bgm_battle\",\"playing\":true,\"volume\":0.35,\"mode\":\"normal\",\"muted\":false}},\"exc\":[]}"
+    },
+    {
+      "id": "全局 无未捕获异常",
+      "pass": true,
+      "detail": "clean"
+    }
+  ],
+  "summary": {
+    "pass": 27,
+    "fail": 0,
+    "total": 27
+  },
+  "allLogs": [
+    "[log] [Director] confirmSettle -> openMeta sm=META_SHOP",
+    "[log] [FlowUI] showMeta coins=400 n=4",
+    "[log] [Director] upgrade_maxed id=hpLevel",
+    "[log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=10",
+    "[log] [GameScene] layer loaded seed=20260922:L0:2319263342 enemies=1 pos=e_0_0@3,7 cell=102",
+    "[log] [Director] run_start id=run_1790266730926_228522 seed=20260922 layer=0 safe={\"top\":0,\"bottom\":0,\"left\":0,\"right\":0}",
+    "[log] [Audio] settings={\"bgmMuted\":false,\"sfxMuted\":false} log_n=27",
+    "[log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=4帧, Bomb=4帧, Hurt=3帧, Death=6帧",
+    "[log] [Director] layer_cleared hp=10 to=skill_pick settle=",
+    "[log] [FlowUI] showSkillPick n=3",
+    "[log] [Director] skill_pick=strawberry",
+    "[log] [Director] build_stats range=3 dmg=1 bombs=1 fuse=2 hp=10",
+    "[log] [GameScene] layer loaded seed=20260922:L1:2336040961 enemies=3 pos=e_1_0@4,2 | e_1_1@5,6 | e_1_2@3,1 cell=102",
+    "[log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=4帧, Bomb=4帧, Hurt=3帧, Death=6帧",
+    "[log] [Director] player_died settle={\"coins\":10,\"breakdown\":{\"layerCoins\":10,\"pickupCoins\":0,\"killCoins\":0,\"bossCoins\":0,\"hpCoins\":0}}",
+    "[log] [Director] audio_dump [{\"id\":\"bgm_menu\",\"at\":1790266712675,\"skipped\":false},{\"id\":\"bgm_menu\",\"at\":1790266714882,\"skipped\":false},{\"id\":\"bgm_battle\",\"at\":1790266714882,\"skipped\":false},{\"id\":\"sfx_level_clear\",\"at\":1790266721198,\"skipped\":false},{\"id\":\"sfx_skill_pick\",\"at\":1790266721198,\"skipped",
+    "[log] [Director] settle_persisted coins 500 -> 510",
+    "[log] [FlowUI] showSettlement coins=10 mode=settle",
+    "[log] [Director] confirmSettle -> openMeta sm=META_SHOP",
+    "[log] [FlowUI] showMeta coins=510 n=4",
+    "[log] [Director] upgrade_maxed id=hpLevel",
+    "[log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=10",
+    "[log] [GameScene] layer loaded seed=20260922:L0:2319263342 enemies=1 pos=e_0_0@3,7 cell=102",
+    "[log] [Director] run_start id=run_1790266744174_857268 seed=20260922 layer=0 safe={\"top\":0,\"bottom\":0,\"left\":0,\"right\":0}",
+    "[log] [Audio] settings={\"bgmMuted\":false,\"sfxMuted\":false} log_n=34",
+    "[log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=4帧, Bomb=4帧, Hurt=3帧, Death=6帧",
+    "[log] [Director] layer_cleared hp=10 to=skill_pick settle=",
+    "[log] [FlowUI] showSkillPick n=3",
+    "[log] [Director] skill_pick=strawberry",
+    "[log] [Director] build_stats range=3 dmg=1 bombs=1 fuse=2 hp=10",
+    "[log] [GameScene] layer loaded seed=20260922:L1:2336040961 enemies=3 pos=e_1_0@4,2 | e_1_1@5,6 | e_1_2@3,1 cell=102",
+    "[log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=4帧, Bomb=4帧, Hurt=3帧, Death=6帧",
+    "[log] [Director] player_died settle={\"coins\":10,\"breakdown\":{\"layerCoins\":10,\"pickupCoins\":0,\"killCoins\":0,\"bossCoins\":0,\"hpCoins\":0}}",
+    "[log] [Director] audio_dump [{\"id\":\"bgm_menu\",\"at\":1790266728720,\"skipped\":false},{\"id\":\"bgm_menu\",\"at\":1790266730933,\"skipped\":false},{\"id\":\"bgm_battle\",\"at\":1790266730933,\"skipped\":false},{\"id\":\"sfx_level_clear\",\"at\":1790266734440,\"skipped\":false},{\"id\":\"sfx_skill_pick\",\"at\":1790266734440,\"skipped",
+    "[log] [Director] settle_persisted coins 610 -> 620",
+    "[log] [FlowUI] showSettlement coins=10 mode=settle",
+    "[log] [Director] confirmSettle -> openMeta sm=META_SHOP",
+    "[log] [FlowUI] showMeta coins=620 n=4",
+    "[log] [Director] upgrade_maxed id=hpLevel",
+    "[log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=10",
+    "[log] [GameScene] layer loaded seed=20260922:L0:2319263342 enemies=1 pos=e_0_0@3,7 cell=102",
+    "[log] [Director] run_start id=run_1790266757414_608474 seed=20260922 layer=0 safe={\"top\":0,\"bottom\":0,\"left\":0,\"right\":0}",
+    "[log] [Audio] settings={\"bgmMuted\":false,\"sfxMuted\":false} log_n=41",
+    "[log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=4帧, Bomb=4帧, Hurt=3帧, Death=6帧",
+    "[timeEnd] Init Base: 1.70703125 ms",
+    "[timeEnd] Init Infrastructure: 6.220947265625 ms",
+    "[timeEnd] Init SubSystem: 30.321044921875 ms",
+    "[log] Cocos Creator v3.8.8",
+    "[log] Using custom pipeline: Builtin",
+    "[timeEnd] Init Project: 17.864013671875 ms",
+    "[timeEnd] LoadScene db://assets/scenes/main.scene: 16.76611328125 ms",
+    "[timeEnd] InitScene: 0.026123046875 ms",
+    "[timeEnd] AttachPersist: 0.0029296875 ms",
+    "[timeEnd] AutoRelease: 0.009033203125 ms",
+    "[timeEnd] Destroy: 0.027099609375 ms",
+    "[log] [GameScene] e2e hook enabled",
+    "[timeEnd] Activate: 2.7880859375 ms",
+    "[log] Success to load scene: db://assets/scenes/main.scene",
+    "[timeEnd] Init Base: 0.954833984375 ms",
+    "[timeEnd] Init Infrastructure: 9.058837890625 ms",
+    "[timeEnd] Init SubSystem: 45.93408203125 ms",
+    "[log] Cocos Creator v3.8.8",
+    "[log] Using custom pipeline: Builtin",
+    "[timeEnd] Init Project: 20.333984375 ms",
+    "[timeEnd] LoadScene db://assets/scenes/main.scene: 18.650146484375 ms",
+    "[timeEnd] InitScene: 0.031005859375 ms",
+    "[timeEnd] AttachPersist: 0.001953125 ms",
+    "[timeEnd] AutoRelease: 0.007080078125 ms",
+    "[timeEnd] Destroy: 0.027099609375 ms",
+    "[log] [GameScene] e2e hook enabled",
+    "[timeEnd] Activate: 2.1611328125 ms",
+    "[log] Success to load scene: db://assets/scenes/main.scene",
+    "[timeEnd] Init Base: 1.97802734375 ms",
+    "[timeEnd] Init Infrastructure: 5.988037109375 ms",
+    "[timeEnd] Init SubSystem: 30.366943359375 ms",
+    "[log] Cocos Creator v3.8.8",
+    "[log] Using custom pipeline: Builtin",
+    "[timeEnd] Init Project: 19.14111328125 ms",
+    "[timeEnd] LoadScene db://assets/scenes/main.scene: 18.60205078125 ms",
+    "[timeEnd] InitScene: 0.029052734375 ms",
+    "[timeEnd] AttachPersist: 0.0009765625 ms",
+    "[timeEnd] AutoRelease: 0.0087890625 ms",
+    "[timeEnd] Destroy: 0.02685546875 ms",
+    "[log] [GameScene] e2e hook enabled",
+    "[timeEnd] Activate: 2.177978515625 ms",
+    "[log] Success to load scene: db://assets/scenes/main.scene",
+    "[log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=10",
+    "[log] [GameScene] layer loaded seed=merged-full:L0:2013777989 enemies=1 pos=e_0_0@3,7 cell=102",
+    "[log] [Director] run_start id=run_1790266831945_113335 seed=merged-full layer=0 safe={\"top\":0,\"bottom\":0,\"left\":0,\"right\":0}",
+    "[log] [Audio] settings={\"bgmMuted\":false,\"sfxMuted\":false} log_n=0",
+    "[log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=4帧, Bomb=4帧, Hurt=3帧, Death=6帧",
+    "[timeEnd] Init Base: 2.72998046875 ms",
+    "[timeEnd] Init Infrastructure: 6.323974609375 ms",
+    "[timeEnd] Init SubSystem: 51.39697265625 ms",
+    "[log] Cocos Creator v3.8.8",
+    "[log] Using custom pipeline: Builtin",
+    "[timeEnd] Init Project: 18.51708984375 ms",
+    "[timeEnd] LoadScene db://assets/scenes/main.scene: 18.30419921875 ms",
+    "[timeEnd] InitScene: 0.06689453125 ms",
+    "[timeEnd] AttachPersist: 0.004150390625 ms",
+    "[timeEnd] AutoRelease: 0.01806640625 ms",
+    "[timeEnd] Destroy: 0.074951171875 ms",
+    "[log] [GameScene] e2e hook enabled",
+    "[timeEnd] Activate: 4.260986328125 ms",
+    "[log] Success to load scene: db://assets/scenes/main.scene",
+    "[log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=10",
+    "[log] [GameScene] layer loaded seed=merged-full:L0:2013777989 enemies=1 pos=e_0_0@3,7 cell=102",
+    "[log] [Director] run_start id=run_1790266840512_294678 seed=merged-full layer=0 safe={\"top\":0,\"bottom\":0,\"left\":0,\"right\":0}",
+    "[log] [Audio] settings={\"bgmMuted\":false,\"sfxMuted\":false} log_n=0",
+    "[log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=4帧, Bomb=4帧, Hurt=3帧, Death=6帧",
+    "[log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=10",
+    "[log] [GameScene] layer loaded seed=merged-full:L0:2013777989 enemies=1 pos=e_0_0@3,7 cell=102",
+    "[log] [Director] run_start id=run_1790266841232_510177 seed=merged-full layer=0 safe={\"top\":0,\"bottom\":0,\"left\":0,\"right\":0}",
+    "[log] [Audio] settings={\"bgmMuted\":false,\"sfxMuted\":false} log_n=2",
+    "[log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=4帧, Bomb=4帧, Hurt=3帧, Death=6帧",
+    "[log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=10",
+    "[log] [GameScene] layer loaded seed=merged-full:L0:2013777989 enemies=1 pos=e_0_0@3,7 cell=102",
+    "[log] [Director] run_start id=run_1790266841932_666952 seed=merged-full layer=0 safe={\"top\":0,\"bottom\":0,\"left\":0,\"right\":0}",
+    "[log] [Audio] settings={\"bgmMuted\":false,\"sfxMuted\":false} log_n=4",
+    "[log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=4帧, Bomb=4帧, Hurt=3帧, Death=6帧"
+  ]
+}
