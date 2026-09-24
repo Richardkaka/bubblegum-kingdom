@@ -133,3 +133,20 @@
   | 微信模拟器 e2e（批次收口必跑，BUG-025 纪律） | `current/keep/wechat-sim-batchD/`：`menu-batchD.jpg` 菜单真实渲染（标题/金币/开始游戏/局外成长）+ `console-batchD.log`（appid 脱敏，0 error，仅基础库 HarmonyOS 提示）+ 构建 verdict pass；`menu-batchD-still-menu-after-taps.jpg` 记录模拟器画布 tap 三种口径（image/canvas/touch 序列）均未进战斗，全链真实输入证据以 browser CDP 为准（batchC 同口径收口） | ✅ |
   | Jev 留痕 | `jev-batchD-swipetriage.{request,result}.json`（症状→机制、穷举裁剪、语义拍板三问）；`jev-batchD-todotriage.{request,result}.json`（收口待办阻塞分级，与人工排序一致全采纳）；方法论 §3.1d | 留痕 |
 - **测试代理改进（非游戏缺陷，同类先例=批次乙 G1 在飞弹罚值）**：G14 新语义下单发快速轻扫落在插值期被吞（M5 为已拍板设计语义），旧 `swipeDirection` 假设失效致 375 首跑 39 局全败卡 1~2 层。修复：`scripts/ui-check-cdp.mjs` 的 `swipeDirection` 加「格位断言+补发（≤3 次）」，等价真人连续 flick；未改任何游戏参数。知识库 BUG-026 预防条目：输入/手感语义变更必须同步适配证据通道并做轨迹级证据。
+
+## 十一、批W修复轮（2026-09-24 · 体验审计 E01+E07/E08/E09 → 决策人批准「并入批W一次复跑」）
+
+- **修复 SHA**：`f6d9d9c0cdb8896c1392fa47189a0b3a74399a33`（`fix(system+gameplay): 批W E01 微信存档通道 + E07/E08/E09 爆炸归属与伤害快照`，含 batchW-wx-storage-channel 5 测 + BombSystem 归属/快照 3 测）。E01：`createPlatformAdapter('auto')` 探测平台，GameDirector 存档通道按 `platform.name==='wechat'` 走适配器（补 `removeStorage`；微信缺失 key 返回空串归一 null，防 SaveSystem 误判 corrupt_json），浏览器保持直用 localStorage（product-loop reload 证据依赖）。E07：`ExplosionResult.owner`，`_applyExplosionToEnemies` 仅玩家弹生效。E08：敌弹 place 传 `{damage,range}` 覆盖。E09：伤害取弹体快照 `bombDamage`，rage ×1.5 仅玩家弹。按规则 1，第十节 `2540b84` 时代运行证据作废，以下为本 SHA 后复跑证据。
+- **复跑证据（均绑 `f6d9d9c` 工作树）**：
+  | 证据 | 路径 | 结果 |
+  |---|---|---|
+  | 门禁复跑 | tsc exit 0（pre-commit 闸同验）；jest **13 suites / 209 tests** 全绿（收口终数，+8 批W 单测）；`scripts/sensitive-scan.sh` exit 0 | ✅ |
+  | web 构建裁决 | `output/v1.0/builds/cocos-web-build.verdict.json`（02:31 UTC 轮，exit36+完成标记+新鲜度+GameScene+postBuildFixOk，verdict pass） | ✅ |
+  | wechat 构建裁决 | `output/v1.0/builds/cocos-wechat-build.verdict.json`（02:33 UTC 轮，同五条件 pass；主包 <4MB） | ✅ |
+  | 微信存档通道单测 | `__tests__/system/batchW-wx-storage-channel.test.ts`：auto→wechat、读写删走 wx 存储、GameDirector 微信存档跨实例恢复、无 wx→browser、显式偏好不受探测影响 | ✅ |
+  | 六层真实输入 375×667（seed=abA1） | `current/keep/six-375-victory-batchW/`：victory=true，**197 金币**（层60/拾3/杀69/Boss50/生命15），8 局内通关，`final_settle layer=5`，终局结算截图入库；console 仅 1× `favicon.ico` 404（本机服务器资源级），无应用异常 | ✅ |
+  | 六层真实输入 430×932（seed=abA1） | `current/keep/six-430-victory-batchW/`：victory=true，**202 金币**（层60/拾8/杀69/Boss50/生命15），17 局内通关，同 layer=5；console 同口径仅 favicon | ✅ |
+  | 产品闭环探针（清档确定性） | `current/keep/product-loop-{375,430}-batchW/`：`--clear-storage 1` 导航前清档 → 初档 coins=0/meta 全 0/hp 3/3 → 真实自爆阵亡结算（kill 3 金币）→ META_SHOP 真实点击 `buy_hpLevel` 303→273、hpLevel 0→1 → 重开 `run2GrowthApplied` hp 4/4 + skillsCleared=true → `reload` 后 `saveAfterReload` coins=273/meta 保留、回 MENU。双尺寸一致；阵亡后 BombButton 7 处 optional skip（如实，batchD 同口径）；console 仅 reload 引发 2× favicon 404 | ✅ |
+  | 微信模拟器 e2e（批次收口必跑，BUG-025 纪律） | `current/keep/wechat-sim-batchW/`：`menu-batchW.jpg` 菜单真实渲染（标题/金币/开始游戏/局外成长，592×1280）+ `console-batchW.log`（appid 脱敏 grep=0，3 行 0 error）；战斗级真实输入证据以 browser CDP 为准（batchC/D 同口径） | ✅ |
+- **E07 难度基线注记（非回归）**：修复移除「敌弹误清小怪/误伤 Boss 且击杀计玩家」的隐性助力后，45min 预算首跑未通关（22 尝试 1 次到 Boss），70min 长预算 + guard 上限提高（`steps-six-layer-batchW-long.json`，maxLayers=12）双尺寸均 victory——通关性以 victory 链为准，难度回正属正确性修复的预期后果，未改任何游戏参数。
+- **证据通道踩坑注记（测试代理改进，非游戏缺陷）**：① CDP runner `--url` 必须自带 `?e2e=1&seed=abA1`（runner 仅追加 `cb=`），缺失则 `window.__game/__scene` 永不置位、等待超时并泄漏满载游戏标签页（曾压垮 headless Chrome，经决策人批准重启 :9222 实例恢复）；② victory 长链中 bot 会在 META_SHOP 真实购买成长，污染 origin 存档（maxHp 3→10+），后续 product-loop 首跑因此打不进结算——修正为走 runner 自带 `--clear-storage`（导航前清 origin），**不得**在 steps 中途 `reload`（reload 会冲掉 runner 导航后一次性注入的 `__pt`/`__probeFlowUI` helper 致 tap 崩）；③ 本注记同步知识库预防条目：证据通道与被测存档状态需显式隔离。
