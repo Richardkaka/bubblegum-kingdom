@@ -1,75 +1,156 @@
 /**
- * ExplosionEffect.ts — 炸弹爆炸占位特效 (火焰十字)
+ * ExplosionEffect.ts — 炸弹爆炸特效 (单格 4 帧真实火焰动画)
  *
- * 设计输入: dev-docs/design/技术方案设计文档.md §2.3 步骤 4 "十字形火焰动画,持续 0.3 秒"
- * 验收第 5 条: 爆炸范围火焰特效 (红色十字闪烁 0.3 秒占位)
- *
- * 设计原则:
- * - v0.3 占位实现: 纯 cc.Graphics 画红色矩形 + Node.opacity 闪烁渐隐
- * - 0.3 秒后自动销毁 (setTimeout 不可靠, 用 scheduleOnce 或自管生命周期)
- * - 跨场景通用: 静态工厂 spawn() 接收任意 parent node
- *
- * 跨格子位置: 每个火焰节点以 grid 局部坐标 (col*cellPixelSize, row*cellPixelSize) 锚点 0,0 摆放
- *   → 要求 parent 节点坐标系与 GridRoot 一致 (即 cellPixelSize 倍数偏移)
- *   → 推荐 caller 把 GridRoot 节点作为 parent 传入
+ * 设计说明:
+ * - 4 帧序列: 01 爆心白闪 → 02 火焰最旺 → 03 收缩 → 04 余烬消散
+ * - 动画节奏: 10fps (100ms/帧, 总时长 0.4s, 一次性播放、不循环)
+ * - 锚点居中: (0.5, 0.5), 以格子中心对齐 (与角色脚底锚点不同)
+ * - 尺寸: 节点 setContentSize 匹配格子 cellPixelSize, Sprite.sizeMode=CUSTOM
+ * - 移除旧版 sin 波红闪 (FLICKER_BASE/AMPLITUDE/FREQ), 纯靠动画帧本身明暗表现
+ * - 碰撞/伤害仍由 BombSystem 的 damagedCells 决定, 与特效显示解耦
  */
 
 import {
   _decorator,
   Component,
   Node,
-  Graphics,
+  Sprite,
+  SpriteFrame,
+  Texture2D,
   UITransform,
-  UIOpacity,
-  Color,
+  resources,
+  log,
+  error,
 } from 'cc';
 import { GridSystem } from './GridSystem';
 
 const { ccclass } = _decorator;
 
-// ==================== 视觉常量 ====================
-/** 特效总寿命 (秒) — §2.3 步骤 4 */
-const EFFECT_DURATION_S = 0.4; // 19号手感
-/** 闪烁基线不透明度 (0-255) */
-const FLICKER_BASE = 230;
-/** 闪烁振幅 (±) — 让火焰在 ~180-255 间跳变 */
-const FLICKER_AMPLITUDE = 50;
-/** 闪烁频率 (Hz) — 0.3 秒内跳 ~6 次 */
-const FLICKER_FREQ_HZ = 20;
-/** 红色火焰色 */
-const COLOR_FLAME = new Color(255, 60, 60, 255);
-/** 深红描边色 */
-const COLOR_FLAME_STROKE = new Color(120, 20, 20, 255);
+// ==================== 常量定义 ====================
+/** 特效总寿命 (秒) — 4 帧 @ 10fps */
+export const EXPLOSION_EFFECT_DURATION_S = 0.4;
+/** 爆炸动画帧率 (10fps = 100ms/帧) */
+export const EXPLOSION_FPS = 10;
+/** 动画总帧数 */
+export const EXPLOSION_FRAME_COUNT = 4;
 
-interface FlameCoord {
+/** 单格爆炸火焰贴图路径 (resources 下相对路径) */
+export const EXPLOSION_FRAME_PATHS: readonly string[] = [
+  'textures/explosion/explosion_cell_01',
+  'textures/explosion/explosion_cell_02',
+  'textures/explosion/explosion_cell_03',
+  'textures/explosion/explosion_cell_04',
+];
+
+export interface FlameCoord {
   col: number;
   row: number;
 }
 
 /**
- * 火焰特效组件 (cc.Component)
- *
- * 用法:
- * ```ts
- * // 监听 bomb:exploded 事件后,GameScene 调用
- * const ex = ev.damagedCells; // 范围格列表
- * ExplosionEffect.spawn(this._gridRoot!, this._grid, ex.map(c => ({col: c.col, row: c.row})));
- * ```
+ * 爆炸火焰特效组件 (cc.Component)
  */
 @ccclass('ExplosionEffect')
 export class ExplosionEffect extends Component {
-  private _lifetime = 0;
-  private _flameNodes: Node[] = [];
-  private _flameOpacities: UIOpacity[] = [];
-  private _destroyTimer: ReturnType<typeof setTimeout> | null = null;
+  // ==================== 静态预加载与缓存 ====================
+  private static _cachedFrames: SpriteFrame[] = [];
+  private static _isLoading = false;
+  private static _loadWaiters: Array<(frames: SpriteFrame[]) => void> = [];
 
   /**
-   * 工厂方法: 在爆炸范围每个格子上画一个火焰方块,附加到 parent 节点下
+   * 静态预加载 4 帧火焰素材到内存中，避免首次爆炸时异步加载白屏或延迟
+   */
+  static preload(onComplete?: (frames: SpriteFrame[]) => void): void {
+    if (this._cachedFrames.length === EXPLOSION_FRAME_COUNT) {
+      onComplete?.(this._cachedFrames);
+      return;
+    }
+
+    if (onComplete) {
+      this._loadWaiters.push(onComplete);
+    }
+
+    if (this._isLoading) return;
+    this._isLoading = true;
+
+    const loadedFrames: Array<SpriteFrame | null> = new Array(EXPLOSION_FRAME_PATHS.length).fill(null);
+    let loadedCount = 0;
+
+    const checkFinished = () => {
+      loadedCount++;
+      if (loadedCount >= EXPLOSION_FRAME_PATHS.length) {
+        this._isLoading = false;
+        const validFrames = loadedFrames.filter((f): f is SpriteFrame => f !== null);
+        if (validFrames.length === EXPLOSION_FRAME_PATHS.length) {
+          this._cachedFrames = validFrames;
+          log(`[ExplosionEffect] 4帧爆炸火焰素材预加载成功`);
+        } else {
+          error(`[ExplosionEffect] 部分爆炸火焰素材加载失败 (成功 ${validFrames.length}/${EXPLOSION_FRAME_PATHS.length})`);
+        }
+        const waiters = this._loadWaiters.slice();
+        this._loadWaiters = [];
+        for (const waiter of waiters) {
+          waiter(this._cachedFrames);
+        }
+      }
+    };
+
+    EXPLOSION_FRAME_PATHS.forEach((pathStr, index) => {
+      resources.load(`${pathStr}/spriteFrame`, SpriteFrame, (err, sf) => {
+        if (!err && sf) {
+          loadedFrames[index] = sf;
+          checkFinished();
+          return;
+        }
+
+        // 降级使用 Texture2D 包装 SpriteFrame
+        resources.load(pathStr, Texture2D, (texErr, tex) => {
+          if (!texErr && tex) {
+            const fallbackSf = new SpriteFrame();
+            fallbackSf.texture = tex;
+            loadedFrames[index] = fallbackSf;
+            checkFinished();
+            return;
+          }
+
+          error(`[ExplosionEffect] 加载火焰帧失败: ${pathStr}`, err || texErr);
+          checkFinished();
+        });
+      });
+    });
+  }
+
+  /** 获取当前已缓存的火焰帧 */
+  static getCachedFrames(): SpriteFrame[] {
+    return this._cachedFrames;
+  }
+
+  /** 用于测试环境直接注入 SpriteFrame 帧数据 */
+  static setFramesForTesting(frames: SpriteFrame[]): void {
+    this._cachedFrames = frames.slice();
+    this._isLoading = false;
+    this._loadWaiters = [];
+  }
+
+  /** 清空静态缓存 */
+  static clearCacheForTesting(): void {
+    this._cachedFrames = [];
+    this._isLoading = false;
+    this._loadWaiters = [];
+  }
+
+  // ==================== 实例属性与生命周期 ====================
+  private _lifetime = 0;
+  private _currentFrameIndex = -1;
+  private _flameSprites: Sprite[] = [];
+
+  /**
+   * 工厂方法: 在爆炸范围每个格子上创建火焰 Sprite 节点, 挂载到 parent 节点下
    *
-   * @param parent 父节点 (推荐 GridRoot,坐标系与格子一致)
-   * @param grid 网格系统 (取 cellPixelSize)
+   * @param parent 父节点 (推荐 GridRoot, 坐标系与格子一致)
+   * @param grid 网格系统 (取 cellPixelSize, width, height)
    * @param cells 爆炸范围内所有格子 (来自 BombTickResult.explosions[].damagedCells)
-   * @returns ExplosionEffect 组件实例 (caller 一般不用持有,组件自销)
+   * @returns ExplosionEffect 组件实例
    */
   static spawn(
     parent: Node,
@@ -80,77 +161,113 @@ export class ExplosionEffect extends Component {
     parent.addChild(fxNode);
     const fx = fxNode.addComponent(ExplosionEffect);
     fx._initFlames(grid, cells);
-    // 兜底销毁: 真实定时器, 即使引擎逐帧 dt 异常(空闲帧 dt<=0 / 模拟器不推进)也能按时销毁, 避免特效卡死在屏幕
-    fx._destroyTimer = setTimeout(() => {
-      if (fx.node && fx.node.isValid) fx.node.destroy();
-    }, EFFECT_DURATION_S * 1000);
     return fx;
   }
 
   private _initFlames(grid: GridSystem, cells: ReadonlyArray<FlameCoord>): void {
-    // BUG-010 修复 (2026-09-23 真机反馈"爆炸不在炸弹处")：
-    // 火焰必须与 tile 同一坐标约定（行0在顶、GridRoot 锚点居中）。
-    // 旧实现两轴都用 width 半宽且行0在底 → 垂直镜像+偏移。
     const cs = grid.cellPixelSize;
-    const halfX = grid.width * cs / 2;
-    const halfY = grid.height * cs / 2;
+    const halfX = (grid.width * cs) / 2;
+    const halfY = (grid.height * cs) / 2;
+
     for (const { col, row } of cells) {
       const flame = new Node(`Flame_${col}_${row}`);
       const t = flame.addComponent(UITransform);
       t.setContentSize(cs, cs);
-      t.setAnchorPoint(0, 0);
-      // 格子左上角 = (col*cs - halfX, halfY - (row+1)*cs)，与 _createOneTileNode 中心坐标差半格
-      flame.setPosition(col * cs - halfX, halfY - (row + 1) * cs, 0);
-      const g = flame.addComponent(Graphics);
-      g.fillColor = COLOR_FLAME;
-      g.rect(0, 0, cs, cs);
-      g.fill();
-      g.strokeColor = COLOR_FLAME_STROKE;
-      g.lineWidth = 1;
-      g.rect(0, 0, cs, cs);
-      g.stroke();
+      // 锚点居中: (0.5, 0.5), 以格子中心对齐
+      t.setAnchorPoint(0.5, 0.5);
+
+      // 格子中心坐标 = (col * cs + cs / 2 - halfX, halfY - (row * cs + cs / 2))
+      // z=10 确保火焰图层处于格子、敌人、炸弹、玩家之上
+      const px = col * cs + cs / 2 - halfX;
+      const py = halfY - (row * cs + cs / 2);
+      flame.setPosition(px, py, 10);
+
+      const sp = flame.addComponent(Sprite);
+      sp.sizeMode = Sprite.SizeMode.CUSTOM;
+
+      // 如果静态素材已预加载完毕，立即展示第 0 帧 (01 爆心白闪)
+      if (ExplosionEffect._cachedFrames.length > 0) {
+        sp.spriteFrame = ExplosionEffect._cachedFrames[0];
+      }
+
       this.node.addChild(flame);
-      this._flameNodes.push(flame);
-      // 闪烁渐隐通过 UIOpacity 组件 — Cocos 3.x 的 Node 没有 opacity 属性
-      // 必须先 addComponent(UIOpacity) 才能 getComponent 取到
-      const uiOpacity = flame.addComponent(UIOpacity);
-      this._flameOpacities.push(uiOpacity);
+      this._flameSprites.push(sp);
     }
+
+    // 若尚未就绪，注册到预加载等待者
+    if (ExplosionEffect._cachedFrames.length === 0) {
+      ExplosionEffect.preload((frames) => {
+        if (!this.node || !this.node.isValid) return;
+        if (frames.length > 0 && this._currentFrameIndex >= 0) {
+          const idx = Math.min(frames.length - 1, this._currentFrameIndex);
+          for (const sp of this._flameSprites) {
+            sp.spriteFrame = frames[idx];
+          }
+        } else if (frames.length > 0) {
+          for (const sp of this._flameSprites) {
+            sp.spriteFrame = frames[0];
+          }
+        }
+      });
+    }
+
+    this._currentFrameIndex = 0;
   }
 
   update(dt: number): void {
     if (!Number.isFinite(dt)) return;
-    // 与 GameScene 保持一致: wechatgame 下 dt 可能为毫秒,按秒归一化。
-    // 额外上限 0.05s: 若单帧 dt 异常大(如模拟器卡顿/只在交互时推进), 防止 0.3s 火焰被一帧跳过。
-    // 注意: 不拦截 dt<=0, 否则空闲帧 dt=0 会让 lifetime 永远不前进 → 特效卡死在屏幕(用户实测"始终显示")。负值/0 仅本帧不推进。
-    // BUG-012：与 GameScene 同步，毫秒判定阈值 10→1（120Hz 设备 dt≈8.3ms 不再被误当秒）
+
+    // 与 GameScene 保持一致: wechatgame 下 dt 可能为毫秒, 按秒归一化。
+    // 额外上限 0.05s: 若单帧 dt 异常大(如模拟器卡顿), 防止 0.4s 火焰被一帧跳过。
     const raw = dt > 1 ? dt * 0.001 : dt;
     const dtSec = Math.max(0, Math.min(raw, 0.05));
     this._lifetime += dtSec;
 
-    const t = this._lifetime / EFFECT_DURATION_S; // 0 → 1
-    if (t >= 1) {
+    // 0.4s 寿命到期，自动销毁节点
+    if (this._lifetime >= EXPLOSION_EFFECT_DURATION_S - 1e-4) {
       this.node.destroy();
       return;
     }
 
-    // 闪烁: sin 波 ±FLICKER_AMPLITUDE
-    const flicker = FLICKER_BASE + FLICKER_AMPLITUDE * Math.sin(t * Math.PI * 2 * FLICKER_FREQ_HZ);
-    // 渐隐: 最后 50% 时间线性衰减
-    const fade = t < 0.5 ? 1 : (1 - (t - 0.5) / 0.5);
-    const opacity = Math.max(0, Math.min(255, Math.round(flicker * fade)));
+    // 10fps 推进 (100ms/帧):
+    // 0.00 ~ 0.099s -> 帧 0 (01 爆心白闪)
+    // 0.10 ~ 0.199s -> 帧 1 (02 火焰最旺)
+    // 0.20 ~ 0.299s -> 帧 2 (03 收缩)
+    // 0.30 ~ 0.399s -> 帧 3 (04 余烬消散)
+    const frameIdx = Math.min(
+      EXPLOSION_FRAME_COUNT - 1,
+      Math.floor(this._lifetime * EXPLOSION_FPS),
+    );
 
-    for (let i = 0; i < this._flameOpacities.length; i++) {
-      this._flameOpacities[i].opacity = opacity;
+    if (frameIdx !== this._currentFrameIndex) {
+      this._currentFrameIndex = frameIdx;
+      this._applyFrame(frameIdx);
     }
+  }
+
+  private _applyFrame(frameIdx: number): void {
+    const frames = ExplosionEffect._cachedFrames;
+    if (frames.length === 0) return;
+    const targetSf = frames[Math.min(frames.length - 1, frameIdx)];
+    if (!targetSf) return;
+
+    for (let i = 0; i < this._flameSprites.length; i++) {
+      this._flameSprites[i].spriteFrame = targetSf;
+    }
+  }
+
+  /** 获取当前动画播放进度 (0~1) */
+  get progress(): number {
+    return Math.min(1, this._lifetime / EXPLOSION_EFFECT_DURATION_S);
+  }
+
+  /** 获取当前显示的帧索引 (0~3) */
+  get currentFrameIndex(): number {
+    return this._currentFrameIndex;
   }
 
   /** 立即销毁 (caller 主动取消时用) */
   destroyNow(): void {
-    if (this._destroyTimer !== null) {
-      clearTimeout(this._destroyTimer);
-      this._destroyTimer = null;
-    }
     this.node.destroy();
   }
 }
