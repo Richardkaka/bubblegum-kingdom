@@ -24,6 +24,7 @@
   - `male_death_6frames_128x128.png` + `.meta` (63KB)
   - `male_back_walk_4frames_128x128.png` + `.meta` (40KB)
   - `male_back_idle_2frames_128x128.png` + `.meta` (26KB)
+  - `male_side_idle_2frames_128x128.png` (16KB)
 - **说明**：
   设计稿提供的合图 Sprite Sheet。代码中 `PlayerVisual.ts` 与 `player-anim-config.json` 采用单帧序列（`male_*_01~04.png`）动态加载。由于 `assets/resources/` 目录下的所有文件无论代码是否引用均会被 Cocos 打包进主包，为避免多余占用 341KB 主包体积，合图归档至此。
 

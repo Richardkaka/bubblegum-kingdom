@@ -51,6 +51,14 @@
       "fps": 2,
       "breathInterval": 0.8
     },
+    "idleSideFramePaths": [
+      "textures/player/male_side_idle_01",
+      "textures/player/male_side_idle_02"
+    ],
+    "idleSide": {
+      "fps": 2,
+      "breathInterval": 0.8
+    },
     "bombFramePaths": [
       "textures/player/male_bomb_01",
       "textures/player/male_bomb_02",

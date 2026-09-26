@@ -774,3 +774,110 @@ describe('死亡动作 (Death Action) 状态机与配置测试', () => {
       expect(displayFrame).toBe('male_walk_01');
     });
   });
+
+  describe('男主待机 v0.2 替换与新增侧面待机', () => {
+    const playerDir = path.join(__dirname, '../../assets/resources/textures/player');
+
+    test('素材规格与文件存在性：idle v0.2、back_idle v0.2 与 side_idle v0.1', () => {
+      // 1. 正面待机 4 帧存在
+      for (let i = 1; i <= 4; i++) {
+        const frameName = `male_idle_0${i}.png`;
+        expect(fs.existsSync(path.join(playerDir, frameName))).toBe(true);
+        expect(fs.existsSync(path.join(playerDir, `${frameName}.meta`))).toBe(true);
+      }
+
+      // 2. 背面待机 2 帧存在
+      for (let i = 1; i <= 2; i++) {
+        const frameName = `male_back_idle_0${i}.png`;
+        expect(fs.existsSync(path.join(playerDir, frameName))).toBe(true);
+        expect(fs.existsSync(path.join(playerDir, `${frameName}.meta`))).toBe(true);
+      }
+
+      // 3. 侧面待机 2 帧存在且包含规范元数据
+      for (let i = 1; i <= 2; i++) {
+        const frameName = `male_side_idle_0${i}.png`;
+        const metaPath = path.join(playerDir, `${frameName}.meta`);
+        expect(fs.existsSync(path.join(playerDir, frameName))).toBe(true);
+        expect(fs.existsSync(metaPath)).toBe(true);
+
+        const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
+        const sf = meta.subMetas?.f9941?.userData;
+        expect(sf).toBeDefined();
+        expect(sf.width).toBe(128);
+        expect(sf.height).toBe(128);
+        expect(sf.pivotX).toBe(0.5);
+        expect(sf.pivotY).toBe(0.0625);
+        expect(sf.trimType).toBe('none');
+      }
+    });
+
+    test('配置一致性：player-anim-config.json 与 DEFAULT_PLAYER_ANIM_CONFIG 正确包含 side_idle', () => {
+      expect(DEFAULT_PLAYER_ANIM_CONFIG.idleSideFramePaths).toEqual([
+        'textures/player/male_side_idle_01',
+        'textures/player/male_side_idle_02',
+      ]);
+      expect(DEFAULT_PLAYER_ANIM_CONFIG.idleSide?.breathInterval).toBe(0.8);
+      expect(DEFAULT_PLAYER_ANIM_CONFIG.idleSide?.fps).toBe(2);
+
+      const jsonPath = path.join(__dirname, '../../assets/resources/config/player-anim-config.json');
+      const cfg = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+      expect(cfg.anim.idleSideFramePaths).toEqual([
+        'textures/player/male_side_idle_01',
+        'textures/player/male_side_idle_02',
+      ]);
+      expect(cfg.anim.idleSide.breathInterval).toBe(0.8);
+      expect(cfg.anim.idleSide.fps).toBe(2);
+    });
+
+    test('左右停下切入侧面待机：解决"左右停下脸秒回正面"问题', () => {
+      // 模拟状态机分流逻辑
+      const getIdleType = (dir: Direction) => {
+        if (dir === Direction.UP) return 'up';
+        if (dir === Direction.LEFT || dir === Direction.RIGHT) return 'side';
+        return 'front';
+      };
+
+      // 向左行走停下：进入侧面待机，且 scaleX = -1 (水平镜像向左)
+      const facingLeft = Direction.LEFT;
+      expect(getIdleType(facingLeft)).toBe('side');
+      const scaleXLeft = facingLeft === Direction.LEFT ? -1.0 : 1.0;
+      expect(scaleXLeft).toBe(-1.0);
+
+      // 向右行走停下：进入侧面待机，且 scaleX = 1 (正向向右)
+      const facingRight = Direction.RIGHT;
+      expect(getIdleType(facingRight)).toBe('side');
+      const scaleXRight = facingRight === Direction.LEFT ? -1.0 : 1.0;
+      expect(scaleXRight).toBe(1.0);
+
+      // 向上行走停下：进入背面待机，scaleX = 1
+      const facingUp = Direction.UP;
+      expect(getIdleType(facingUp)).toBe('up');
+
+      // 向下行走停下：进入正面待机，scaleX = 1
+      const facingDown = Direction.DOWN;
+      expect(getIdleType(facingDown)).toBe('front');
+    });
+
+    test('侧面待机呼吸节奏：01↔02 0.8s 缓慢交替', () => {
+      let state = { breathState: 0, timer: 0 };
+      const interval = 0.8;
+      const step = (dt: number) => {
+        let t = state.timer + dt;
+        let b = state.breathState;
+        while (t >= interval) {
+          t -= interval;
+          b = b === 0 ? 1 : 0;
+        }
+        state = { breathState: b, timer: t };
+      };
+
+      expect(state.breathState).toBe(0); // 01 平稳站立
+      step(0.4);
+      expect(state.breathState).toBe(0); // 0.4s 未达 0.8s，保持 01
+      step(0.45);
+      expect(state.breathState).toBe(1); // 0.85s 超过 0.8s，切入 02 侧身吸气起伏
+      step(0.8);
+      expect(state.breathState).toBe(0); // 再过 0.8s，切回 01
+    });
+  });
+

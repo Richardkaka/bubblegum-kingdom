@@ -47,6 +47,14 @@ export interface IdleUpAnimConfig {
   breathInterval?: number;
 }
 
+/** 侧面待机动画配置接口 */
+export interface IdleSideAnimConfig {
+  /** 播放帧率 (fps)，默认 2 */
+  fps?: number;
+  /** 呼吸交替间隔 (秒)，默认 0.8 */
+  breathInterval?: number;
+}
+
 /** 待机动画配置接口 */
 export interface IdleAnimConfig {
   /** 待机模式：'natural' (自然呼吸+定时眨眼) | 'loop' (固定帧率测试循环) */
@@ -117,6 +125,8 @@ export interface PlayerAnimConfig {
   walkUpFramePaths?: string[];
   /** 背面待机序列帧路径 */
   idleUpFramePaths?: string[];
+  /** 侧面待机序列帧路径 */
+  idleSideFramePaths?: string[];
   /** 放炸弹序列帧路径 */
   bombFramePaths?: string[];
   /** 受击序列帧路径 */
@@ -129,6 +139,8 @@ export interface PlayerAnimConfig {
   walkUp?: WalkUpAnimConfig;
   /** 背面待机特定配置 */
   idleUp?: IdleUpAnimConfig;
+  /** 侧面待机特定配置 */
+  idleSide?: IdleSideAnimConfig;
   /** 放炸弹特定配置 */
   bomb?: BombAnimConfig;
   /** 受击特定配置 */
@@ -173,6 +185,10 @@ export const DEFAULT_PLAYER_ANIM_CONFIG: PlayerAnimConfig = {
     'textures/player/male_back_idle_01',
     'textures/player/male_back_idle_02',
   ],
+  idleSideFramePaths: [
+    'textures/player/male_side_idle_01',
+    'textures/player/male_side_idle_02',
+  ],
   bombFramePaths: [
     'textures/player/male_bomb_01',
     'textures/player/male_bomb_02',
@@ -208,6 +224,10 @@ export const DEFAULT_PLAYER_ANIM_CONFIG: PlayerAnimConfig = {
     fps: 2,
     breathInterval: 0.8,
   },
+  idleSide: {
+    fps: 2,
+    breathInterval: 0.8,
+  },
   bomb: {
     fps: 8,
     spawnFrameIndex: 3,
@@ -233,6 +253,7 @@ export class PlayerVisual extends Component {
   private _idleFrames: SpriteFrame[] = [];
   private _walkUpFrames: SpriteFrame[] = [];
   private _idleUpFrames: SpriteFrame[] = [];
+  private _idleSideFrames: SpriteFrame[] = [];
   private _bombFrames: SpriteFrame[] = [];
   private _hurtFrames: SpriteFrame[] = [];
   private _deathFrames: SpriteFrame[] = [];
@@ -268,6 +289,10 @@ export class PlayerVisual extends Component {
   // 待机播放状态 (背面 idle_up 01↔02 呼吸交替)
   private _idleUpBreathState = 0; // 0: 站立 (idle_up_01), 1: 吸气 (idle_up_02)
   private _idleUpBreathTimer = 0;
+
+  // 待机播放状态 (侧面 idle_side 01↔02 呼吸交替)
+  private _idleSideBreathState = 0; // 0: 站立 (side_idle_01), 1: 吸气 (side_idle_02)
+  private _idleSideBreathTimer = 0;
 
   // 待机播放状态 (8fps loop 模式)
   private _idleLoopIndex = 0;
@@ -352,6 +377,10 @@ export class PlayerVisual extends Component {
         ...this._config.idleUp,
         ...(customCfg.idleUp ?? {}),
       },
+      idleSide: {
+        ...this._config.idleSide,
+        ...(customCfg.idleSide ?? {}),
+      },
       bomb: {
         ...this._config.bomb,
         ...(customCfg.bomb ?? {}),
@@ -419,6 +448,14 @@ export class PlayerVisual extends Component {
     return this._idleUpBreathState;
   }
 
+  public getIdleSideFrames(): SpriteFrame[] {
+    return this._idleSideFrames;
+  }
+
+  public getIdleSideBreathState(): number {
+    return this._idleSideBreathState;
+  }
+
   public setIdleMode(mode: 'natural' | 'loop'): void {
     this._idleMode = mode;
   }
@@ -440,17 +477,19 @@ export class PlayerVisual extends Component {
     const idlePaths = this._config.idleFramePaths ?? [];
     const walkUpPaths = this._config.walkUpFramePaths ?? [];
     const idleUpPaths = this._config.idleUpFramePaths ?? [];
+    const idleSidePaths = this._config.idleSideFramePaths ?? [];
     const bombPaths = this._config.bombFramePaths ?? [];
     const hurtPaths = this._config.hurtFramePaths ?? [];
     const deathPaths = this._config.deathFramePaths ?? [];
 
-    const totalToLoad = walkPaths.length + idlePaths.length + walkUpPaths.length + idleUpPaths.length + bombPaths.length + hurtPaths.length + deathPaths.length;
+    const totalToLoad = walkPaths.length + idlePaths.length + walkUpPaths.length + idleUpPaths.length + idleSidePaths.length + bombPaths.length + hurtPaths.length + deathPaths.length;
     let loadedCount = 0;
 
     const walkLoaded: SpriteFrame[] = new Array(walkPaths.length);
     const idleLoaded: SpriteFrame[] = new Array(idlePaths.length);
     const walkUpLoaded: SpriteFrame[] = new Array(walkUpPaths.length);
     const idleUpLoaded: SpriteFrame[] = new Array(idleUpPaths.length);
+    const idleSideLoaded: SpriteFrame[] = new Array(idleSidePaths.length);
     const bombLoaded: SpriteFrame[] = new Array(bombPaths.length);
     const hurtLoaded: SpriteFrame[] = new Array(hurtPaths.length);
     const deathLoaded: SpriteFrame[] = new Array(deathPaths.length);
@@ -464,6 +503,7 @@ export class PlayerVisual extends Component {
         this._idleFrames = idleLoaded.filter(Boolean);
         this._walkUpFrames = walkUpLoaded.filter(Boolean);
         this._idleUpFrames = idleUpLoaded.filter(Boolean);
+        this._idleSideFrames = idleSideLoaded.filter(Boolean);
         this._bombFrames = bombLoaded.filter(Boolean);
         this._hurtFrames = hurtLoaded.filter(Boolean);
         this._deathFrames = deathLoaded.filter(Boolean);
@@ -472,12 +512,15 @@ export class PlayerVisual extends Component {
 
         this._isLoaded = this._walkFrames.length === walkPaths.length;
         if (this._isLoaded) {
-          log(`[PlayerVisual] 动画素材全部加载成功: Walk=${this._walkFrames.length}帧, Idle=${this._idleFrames.length}帧, WalkUp=${this._walkUpFrames.length}帧, IdleUp=${this._idleUpFrames.length}帧, Bomb=${this._bombFrames.length}帧, Hurt=${this._hurtFrames.length}帧, Death=${this._deathFrames.length}帧`);
+          log(`[PlayerVisual] 动画素材全部加载成功: Walk=${this._walkFrames.length}帧, Idle=${this._idleFrames.length}帧, WalkUp=${this._walkUpFrames.length}帧, IdleUp=${this._idleUpFrames.length}帧, IdleSide=${this._idleSideFrames.length}帧, Bomb=${this._bombFrames.length}帧, Hurt=${this._hurtFrames.length}帧, Death=${this._deathFrames.length}帧`);
           // 初始处于待机状态
           this._currentClip = 'idle';
           if (this._facing === Direction.UP) {
             this._resetIdleUpState();
             this._applyCurrentIdleUpFrame();
+          } else if (this._facing === Direction.LEFT || this._facing === Direction.RIGHT) {
+            this._resetIdleSideState();
+            this._applyCurrentIdleSideFrame();
           } else {
             this._resetIdleState();
             this._applyCurrentIdleFrame();
@@ -538,6 +581,13 @@ export class PlayerVisual extends Component {
       });
     });
 
+    idleSidePaths.forEach((path, idx) => {
+      loadSingleFrame(path, (sf) => {
+        if (sf) idleSideLoaded[idx] = sf;
+        onSingleDone();
+      });
+    });
+
     bombPaths.forEach((path, idx) => {
       loadSingleFrame(path, (sf) => {
         if (sf) bombLoaded[idx] = sf;
@@ -590,6 +640,14 @@ export class PlayerVisual extends Component {
   }
 
   /**
+   * 重置侧面待机状态机
+   */
+  private _resetIdleSideState(): void {
+    this._idleSideBreathState = 0;
+    this._idleSideBreathTimer = 0;
+  }
+
+  /**
    * 刷新当前待机帧渲染 (正面)
    */
   private _applyCurrentIdleFrame(): void {
@@ -639,6 +697,20 @@ export class PlayerVisual extends Component {
   }
 
   /**
+   * 刷新当前侧面待机帧渲染 (01 侧身站立 <-> 02 侧身吸气起伏)
+   */
+  private _applyCurrentIdleSideFrame(): void {
+    if (this._idleSideFrames.length === 0) {
+      // 兜底：使用正面待机帧
+      this._applyCurrentIdleFrame();
+      return;
+    }
+
+    const idx = this._idleSideBreathState === 0 ? 0 : Math.min(1, this._idleSideFrames.length - 1);
+    this._setSpriteFrame(this._idleSideFrames[idx]);
+  }
+
+  /**
    * 切换至行走状态
    */
   private _switchToWalk(facing: Direction): void {
@@ -665,6 +737,10 @@ export class PlayerVisual extends Component {
       this._resetIdleUpState();
       // 背面 walk 停下时，初始帧用背面待机的 01（即 walk 的收步帧），零跳变
       this._applyCurrentIdleUpFrame();
+    } else if (facing === Direction.LEFT || facing === Direction.RIGHT) {
+      this._resetIdleSideState();
+      // 左右 walk 停下时，初始帧用侧面待机的 01 侧身站立帧，零跳变保持侧向
+      this._applyCurrentIdleSideFrame();
     } else {
       this._resetIdleState();
       this._applyCurrentIdleFrame();
@@ -896,13 +972,21 @@ export class PlayerVisual extends Component {
       }
     } else {
       const switchedToIdle = previousClip !== 'idle' || wasMoving;
-      const orientationChanged = (previousFacing === Direction.UP) !== (facing === Direction.UP);
+      const getIdleType = (dir: Direction) => {
+        if (dir === Direction.UP) return 'up';
+        if (dir === Direction.LEFT || dir === Direction.RIGHT) return 'side';
+        return 'front';
+      };
+      const orientationChanged = getIdleType(previousFacing) !== getIdleType(facing);
 
       if (switchedToIdle || orientationChanged) {
         this._switchToIdle(facing);
       } else if (this._facing === Direction.UP) {
         // 背面待机 2 帧缓慢呼吸推进 (01↔02)
         this._updateIdleUpState(dt);
+      } else if (this._facing === Direction.LEFT || this._facing === Direction.RIGHT) {
+        // 侧面待机 2 帧缓慢呼吸推进 (01↔02)
+        this._updateIdleSideState(dt);
       } else {
         // 正面待机推进 (自然呼吸+定时眨眼)
         this._updateIdleState(dt);
@@ -1107,6 +1191,24 @@ export class PlayerVisual extends Component {
       this._idleUpBreathTimer -= breathInterval;
       this._idleUpBreathState = this._idleUpBreathState === 0 ? 1 : 0;
       this._applyCurrentIdleUpFrame();
+    }
+  }
+
+  /**
+   * 侧面待机逻辑推进 (01 侧身平稳站立 <-> 02 侧身吸气起伏交替呼吸)
+   */
+  private _updateIdleSideState(dt: number): void {
+    if (this._idleSideFrames.length === 0) {
+      this._applyCurrentIdleSideFrame();
+      return;
+    }
+
+    const breathInterval = this._config.idleSide?.breathInterval ?? 0.8;
+    this._idleSideBreathTimer += dt;
+    if (this._idleSideBreathTimer >= breathInterval) {
+      this._idleSideBreathTimer -= breathInterval;
+      this._idleSideBreathState = this._idleSideBreathState === 0 ? 1 : 0;
+      this._applyCurrentIdleSideFrame();
     }
   }
 
