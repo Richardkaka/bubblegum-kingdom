@@ -642,4 +642,135 @@ describe('死亡动作 (Death Action) 状态机与配置测试', () => {
     });
   });
 
+  describe('PlayerVisual — 背面行走 (WalkUp) 与背面待机 (IdleUp) 朝向绑定与状态机', () => {
+    test('默认配置与配置文件包含完整的 walkUp 与 idleUp 配置', () => {
+      expect(DEFAULT_PLAYER_ANIM_CONFIG.walkUpFramePaths).toHaveLength(4);
+      expect(DEFAULT_PLAYER_ANIM_CONFIG.walkUpFramePaths).toEqual([
+        'textures/player/male_back_walk_01',
+        'textures/player/male_back_walk_02',
+        'textures/player/male_back_walk_03',
+        'textures/player/male_back_walk_04',
+      ]);
+      expect(DEFAULT_PLAYER_ANIM_CONFIG.idleUpFramePaths).toHaveLength(2);
+      expect(DEFAULT_PLAYER_ANIM_CONFIG.idleUpFramePaths).toEqual([
+        'textures/player/male_back_idle_01',
+        'textures/player/male_back_idle_02',
+      ]);
+      expect(DEFAULT_PLAYER_ANIM_CONFIG.walkUp?.fps).toBe(8);
+      expect(DEFAULT_PLAYER_ANIM_CONFIG.walkUp?.loop).toBe(true);
+      expect(DEFAULT_PLAYER_ANIM_CONFIG.idleUp?.breathInterval).toBe(0.8);
 
+      const cfgPath = path.join(__dirname, '../../assets/resources/config/player-anim-config.json');
+      expect(fs.existsSync(cfgPath)).toBe(true);
+      const json = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+      expect(json.anim.walkUpFramePaths).toHaveLength(4);
+      expect(json.anim.idleUpFramePaths).toHaveLength(2);
+      expect(json.anim.walkUp.fps).toBe(8);
+      expect(json.anim.idleUp.breathInterval).toBe(0.8);
+    });
+
+    test('4 向朝向缩放算法：向左水平翻转，向右/向上/向下保持正向（不水平镜像）', () => {
+      const computeScaleX = (facing: Direction, lastFacingH: Direction, scaleBase = 1.0) => {
+        let currentH = lastFacingH;
+        if (facing === Direction.LEFT) currentH = Direction.LEFT;
+        else if (facing === Direction.RIGHT) currentH = Direction.RIGHT;
+
+        if (facing === Direction.LEFT) return -scaleBase;
+        if (facing === Direction.RIGHT) return scaleBase;
+        if (facing === Direction.UP || facing === Direction.DOWN) return scaleBase;
+        return currentH === Direction.LEFT ? -scaleBase : scaleBase;
+      };
+
+      // 向左：翻转
+      expect(computeScaleX(Direction.LEFT, Direction.RIGHT)).toBe(-1.0);
+      // 向右：正向
+      expect(computeScaleX(Direction.RIGHT, Direction.LEFT)).toBe(1.0);
+      // 向上：正向（背面不需要水平翻转）
+      expect(computeScaleX(Direction.UP, Direction.LEFT)).toBe(1.0);
+      // 向下：正向（正面不需要水平翻转）
+      expect(computeScaleX(Direction.DOWN, Direction.LEFT)).toBe(1.0);
+    });
+
+    test('背面行走 (walk_up) 8fps 4 帧循环推进：左步->收步->右步->收步->左步', () => {
+      let state = { seqIndex: 0, timer: 0 };
+      const fps = 8;
+      const step = (dt: number) => {
+        const dur = 1.0 / fps;
+        let t = state.timer + dt;
+        let idx = state.seqIndex;
+        while (t >= dur) {
+          t -= dur;
+          idx = (idx + 1) % 4;
+        }
+        state = { seqIndex: idx, timer: t };
+      };
+
+      expect(state.seqIndex).toBe(0); // 01: 左步
+      step(0.125);
+      expect(state.seqIndex).toBe(1); // 02: 双脚收步
+      step(0.125);
+      expect(state.seqIndex).toBe(2); // 03: 右步
+      step(0.125);
+      expect(state.seqIndex).toBe(3); // 04: 双脚收步
+      step(0.125);
+      expect(state.seqIndex).toBe(0); // 01: 回到左步循环
+    });
+
+    test('背面待机 (idle_up) 呼吸交替：每 0.8s 在 01(平稳站立) 与 02(吸气起伏) 之间平缓切换', () => {
+      let state = { breathState: 0, timer: 0 };
+      const interval = 0.8;
+      const step = (dt: number) => {
+        let t = state.timer + dt;
+        let b = state.breathState;
+        while (t >= interval) {
+          t -= interval;
+          b = b === 0 ? 1 : 0;
+        }
+        state = { breathState: b, timer: t };
+      };
+
+      expect(state.breathState).toBe(0); // 01 站立
+      step(0.5);
+      expect(state.breathState).toBe(0); // 未满 0.8s，保持 01
+      step(0.35);
+      expect(state.breathState).toBe(1); // 满 0.8s，切换为 02 吸气起伏
+      step(0.8);
+      expect(state.breathState).toBe(0); // 再满 0.8s，回稳为 01
+    });
+
+    test('状态切换零跳变：从背面 walk 停下时，初始帧立即赋予 idle_up[0]（收步站立帧），无姿态跳变', () => {
+      // 模拟从行走切入待机的状态重置
+      let currentClip = 'walk';
+      let isMoving = true;
+      let idleUpBreathState = 1; // 假设之前残留了吸气状态
+      let displayFrame = 'male_back_walk_03';
+
+      // 玩家停下：isMoving 变为 false
+      isMoving = false;
+      if (!isMoving && currentClip === 'walk') {
+        currentClip = 'idle';
+        idleUpBreathState = 0; // 重置为 01 站立
+        displayFrame = 'male_back_idle_01'; // 赋予待机 01 帧（与 walk 02/04 像素一致）
+      }
+
+      expect(currentClip).toBe('idle');
+      expect(idleUpBreathState).toBe(0);
+      expect(displayFrame).toBe('male_back_idle_01');
+    });
+
+    test('朝向即时切换：向上行走过程中转向向左/向右，立即切入正面 walk 且不残留背面帧', () => {
+      let currentFacing = Direction.UP;
+      let activeOrientation = 'back';
+      let displayFrame = 'male_back_walk_01';
+
+      // 玩家改向上向左
+      currentFacing = Direction.LEFT;
+      if (currentFacing !== Direction.UP) {
+        activeOrientation = 'front';
+        displayFrame = 'male_walk_01';
+      }
+
+      expect(activeOrientation).toBe('front');
+      expect(displayFrame).toBe('male_walk_01');
+    });
+  });

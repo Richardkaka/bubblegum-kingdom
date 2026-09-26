@@ -33,6 +33,24 @@
       "blinkIntervalMax": 5.0,
       "blinkDuration": 0.12
     },
+    "walkUpFramePaths": [
+      "textures/player/male_back_walk_01",
+      "textures/player/male_back_walk_02",
+      "textures/player/male_back_walk_03",
+      "textures/player/male_back_walk_04"
+    ],
+    "walkUp": {
+      "fps": 8,
+      "loop": true
+    },
+    "idleUpFramePaths": [
+      "textures/player/male_back_idle_01",
+      "textures/player/male_back_idle_02"
+    ],
+    "idleUp": {
+      "fps": 2,
+      "breathInterval": 0.8
+    },
     "bombFramePaths": [
       "textures/player/male_bomb_01",
       "textures/player/male_bomb_02",
