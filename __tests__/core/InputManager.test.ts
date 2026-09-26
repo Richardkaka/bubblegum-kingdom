@@ -9,7 +9,7 @@
  * - 方向状态持久
  */
 
-import { discretizeSwipe, SWIPE_THRESHOLD_PX } from '../../assets/scripts/core/InputManager';
+import { discretizeSwipe, swipeDirectionFromSamples, SWIPE_THRESHOLD_PX } from '../../assets/scripts/core/InputManager';
 import { Direction } from '../../assets/scripts/utils/direction';
 
 describe('InputManager — 阈值常量', () => {
@@ -112,5 +112,45 @@ describe('InputManager — 自定义阈值', () => {
 
   it('threshold=0 时任意位移 → 方向 (灵敏模式)', () => {
     expect(discretizeSwipe(0, 0, 1, 0, 0)).toBe(Direction.RIGHT);
+  });
+});
+
+describe('InputManager — 360° 手感修订 (2026-09-26: 模阈值+换轴迟滞)', () => {
+  it('c1 45° 斜扫总位移 21px (dx=dy=15) → 出方向 RIGHT (旧每轴阈值下为 NONE 死区)', () => {
+    expect(discretizeSwipe(0, 0, 15, 15)).toBe(Direction.RIGHT);
+  });
+
+  it('c5 45° 微滑 10px (dx=dy=7) → 仍 NONE (误触保护不放宽)', () => {
+    expect(discretizeSwipe(0, 0, 7, 7)).toBe(Direction.NONE);
+  });
+
+  it('c3 迟滞: 保持 RIGHT 中收到轻微偏竖 (dx=18,dy=21) → 仍 RIGHT (旧主轴翻转为 DOWN)', () => {
+    expect(discretizeSwipe(0, 0, 18, 21, 20, Direction.RIGHT)).toBe(Direction.RIGHT);
+  });
+
+  it('明确换轴: 保持 RIGHT 中竖直显著占优 (dx=10,dy=30) → DOWN', () => {
+    expect(discretizeSwipe(0, 0, 10, 30, 20, Direction.RIGHT)).toBe(Direction.DOWN);
+  });
+
+  it('保持 UP 中水平显著占优 (dx=30,dy=10) → RIGHT', () => {
+    expect(discretizeSwipe(0, 0, 30, 10, 20, Direction.UP)).toBe(Direction.RIGHT);
+  });
+
+  it('180° 反向立即生效: 保持 RIGHT 中左拉 (dx=-30,dy=10) → LEFT', () => {
+    expect(discretizeSwipe(0, 0, -30, 10, 20, Direction.RIGHT)).toBe(Direction.LEFT);
+  });
+
+  it('prevDir=NONE 时无迟滞基线: 主轴直取 (dx=15,dy=24) → DOWN', () => {
+    expect(discretizeSwipe(0, 0, 15, 24, 20, Direction.NONE)).toBe(Direction.DOWN);
+  });
+
+  it('swipeDirectionFromSamples 透传 prevDir 做迟滞', () => {
+    const t = 1000;
+    const samples = [
+      { x: 0, y: 0, t },
+      { x: 18, y: 21, t: t + 50 },
+    ];
+    expect(swipeDirectionFromSamples(samples, t + 60, 90, 20, Direction.RIGHT)).toBe(Direction.RIGHT);
+    expect(swipeDirectionFromSamples(samples, t + 60, 90, 20, Direction.NONE)).toBe(Direction.DOWN);
   });
 });

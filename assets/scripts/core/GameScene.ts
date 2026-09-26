@@ -54,7 +54,7 @@ import {
   PlayerState,
   PlayerConfig,
 } from './PlayerController';
-import { swipeDirectionFromSamples, type SwipeSample } from './InputManager';
+import { swipeDirectionFromSamples, SWIPE_WINDOW_MS, SWIPE_THRESHOLD_PX, type SwipeSample } from './InputManager';
 import { Direction } from '../utils/direction';
 import {
   BombSystem,
@@ -416,8 +416,9 @@ export class GameScene extends Component {
 
     // 1. 玩家移动 tick
     // G14：按住期间每帧按「最近时间窗手指位移」重估方向——停指即停、中途可变向
+    // 360° 手感修订：传入当前方向做换轴迟滞，45° 附近抖动不再翻转
     if (this._touchActive) {
-      this._emitDirectionIfChanged(swipeDirectionFromSamples(this._swipeSamples, performance.now()));
+      this._emitDirectionIfChanged(swipeDirectionFromSamples(this._swipeSamples, performance.now(), SWIPE_WINDOW_MS, SWIPE_THRESHOLD_PX, this._lastEmittedDir));
     }
     const moveResult = tick(this._playerState, safeDt, this._currentDirection, this._grid);
     this._playerState = moveResult.state;

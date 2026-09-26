@@ -28,17 +28,25 @@ export interface SwipeSample {
 }
 
 /**
+ * 360° 手感修订 (2026-09-26): 换轴需新轴位移 ≥ 旧轴 × 此比例（迟滞），
+ * 45° 边界附近手指抖动不再在两个方向间来回翻转；斜向不再因每轴阈值被吞成 NONE。
+ */
+export const SWIPE_AXIS_DOMINANCE = 1.25;
+
+/**
  * 核心纯函数: 采样序列 → 方向
  *
  * 取最后一个采样点相对「windowMs 之前最近采样」的位移做离散化；
  * 手指静止超过窗口 (nowT - 末采样 ≥ windowMs) → NONE。
  * 方向自末采样起最多再存活 windowMs，即轻扫一步 ≈ 拖动时长 + 窗口。
+ * prevDir 用于 discretizeSwipe 的换轴迟滞（传入当前已发出方向）。
  */
 export function swipeDirectionFromSamples(
   samples: readonly SwipeSample[],
   nowT: number,
   windowMs: number = SWIPE_WINDOW_MS,
   threshold: number = SWIPE_THRESHOLD_PX,
+  prevDir: Direction = Direction.NONE,
 ): Direction {
   if (samples.length === 0) return Direction.NONE;
   const last = samples[samples.length - 1];
@@ -50,18 +58,23 @@ export function swipeDirectionFromSamples(
       break;
     }
   }
-  return discretizeSwipe(ref.x, ref.y, last.x, last.y, threshold);
+  return discretizeSwipe(ref.x, ref.y, last.x, last.y, threshold, prevDir);
 }
 
 /**
- * 核心纯函数: 滑动坐标 → 方向
+ * 核心纯函数: 滑动位移 → 方向
+ *
+ * 阈值比较位移向量模长（任意角度等代价，修 45° 斜扫死区）；
+ * 方向取更接近的轴；prevDir 为已保持方向时，换到垂直轴需
+ * 新轴分量 ≥ 旧轴 × SWIPE_AXIS_DOMINANCE（迟滞，修 45° 抖动翻转）。
  *
  * @param startX 参考点 x (G14 语义下为窗口起点采样)
  * @param startY 参考点 y
  * @param currentX 当前 x
  * @param currentY 当前 y
- * @param threshold 阈值 (像素)
- * @returns 离散后的方向,不足阈值返 NONE
+ * @param threshold 位移模阈值 (像素)
+ * @param prevDir 当前已保持的方向 (NONE=无迟滞基线)
+ * @returns 离散后的方向,位移模不足阈值返 NONE
  */
 export function discretizeSwipe(
   startX: number,
@@ -69,26 +82,38 @@ export function discretizeSwipe(
   currentX: number,
   currentY: number,
   threshold: number = SWIPE_THRESHOLD_PX,
+  prevDir: Direction = Direction.NONE,
 ): Direction {
   const dx = currentX - startX;
   const dy = currentY - startY;
   const absDx = Math.abs(dx);
   const absDy = Math.abs(dy);
 
-  // 两轴都没超阈值 → NONE
-  if (absDx < threshold && absDy < threshold) {
+  // 位移模不足阈值 → 误触 (旧版按每轴判,45° 需 √2 倍位移才出方向)
+  if (Math.hypot(dx, dy) < threshold) {
     return Direction.NONE;
   }
 
-  // 取更大轴
-  if (absDx > absDy) {
-    return dx > 0 ? Direction.RIGHT : Direction.LEFT;
-  } else if (absDy > absDx) {
-    return dy > 0 ? Direction.DOWN : Direction.UP;
-  } else {
-    // 绝对值相等: 水平优先 (约定,可调)
+  const horiz = absDx >= absDy;
+  const prevHoriz = prevDir === Direction.LEFT || prevDir === Direction.RIGHT;
+  const prevVert = prevDir === Direction.UP || prevDir === Direction.DOWN;
+
+  if (prevHoriz && !horiz) {
+    // 保持水平中: 只有竖直轴明确占优才换到竖直
+    if (absDy < absDx * SWIPE_AXIS_DOMINANCE) {
+      return dx >= 0 ? Direction.RIGHT : Direction.LEFT;
+    }
+  } else if (prevVert && horiz) {
+    // 保持竖直中: 只有水平轴明确占优才换到水平
+    if (absDx < absDy * SWIPE_AXIS_DOMINANCE) {
+      return dy >= 0 ? Direction.DOWN : Direction.UP;
+    }
+  }
+
+  if (horiz) {
     return dx > 0 ? Direction.RIGHT : Direction.LEFT;
   }
+  return dy > 0 ? Direction.DOWN : Direction.UP;
 }
 
 // ==================== 引擎组件层 (在 GameScene 中实例化) ====================

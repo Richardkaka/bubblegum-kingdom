@@ -1,0 +1,81 @@
+{
+  "cases": {
+    "t1_horizontal": {
+      "seq": [
+        "NONE",
+        "RIGHT",
+        "RIGHT",
+        "RIGHT",
+        "RIGHT",
+        "RIGHT"
+      ],
+      "final": "RIGHT",
+      "afterLift": "NONE"
+    },
+    "t2_diag45": {
+      "seq": [
+        "RIGHT",
+        "RIGHT",
+        "RIGHT",
+        "RIGHT",
+        "RIGHT",
+        "RIGHT"
+      ],
+      "final": "RIGHT",
+      "afterLift": "NONE"
+    },
+    "t3_arc": {
+      "seq": [
+        "RIGHT",
+        "RIGHT",
+        "RIGHT",
+        "RIGHT",
+        "RIGHT",
+        "DOWN",
+        "DOWN",
+        "DOWN"
+      ],
+      "final": "DOWN",
+      "afterLift": "NONE"
+    },
+    "t3_noMidNone": true,
+    "t4_jitter": {
+      "seq": [
+        "UP",
+        "UP",
+        "UP",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "final": "NONE",
+      "afterLift": "NONE"
+    },
+    "t4_flips": 0,
+    "t5_micro": {
+      "seq": [
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "final": "NONE",
+      "afterLift": "NONE"
+    },
+    "t6_reverse": {
+      "seq": [
+        "RIGHT",
+        "RIGHT",
+        "RIGHT",
+        "RIGHT",
+        "RIGHT",
+        "LEFT",
+        "LEFT",
+        "LEFT",
+        "LEFT"
+      ],
+      "final": "LEFT",
+      "afterLift": "NONE"
+    }
+  },
+  "exceptions": []
+}
