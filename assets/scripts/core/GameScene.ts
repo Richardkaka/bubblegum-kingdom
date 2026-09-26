@@ -315,6 +315,7 @@ export class GameScene extends Component {
       }
     } catch { /* ignore */ }
     this._loadAllConfigs();
+    ExplosionEffect.preload();
   }
 
   /**
