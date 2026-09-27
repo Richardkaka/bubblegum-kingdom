@@ -1,0 +1,101 @@
+{
+  "url": "http://localhost:8788/?e2e=1&seed=42",
+  "frames": [
+    "male_idle_01",
+    "male_idle_02",
+    "male_idle_03",
+    "male_idle_04",
+    "male_idle_05"
+  ],
+  "deterministic": {
+    "sampleTicks": 1807,
+    "compactHead": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      4,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1
+    ],
+    "transitions": 92,
+    "bad": [],
+    "blinkEvents": 7,
+    "frameCounts": {
+      "0": 786,
+      "1": 288,
+      "2": 380,
+      "3": 297,
+      "4": 56
+    }
+  },
+  "live": {
+    "sampleTicks": 451,
+    "compactHead": [
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      4,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2
+    ],
+    "transitions": 18,
+    "bad": [],
+    "blinkEvents": 1,
+    "frameCounts": {
+      "0": 193,
+      "1": 80,
+      "2": 102,
+      "3": 68,
+      "4": 8
+    }
+  },
+  "logs": [
+    "[console.timeEnd] Init Base: 6.2470703125 ms",
+    "[console.timeEnd] Init Infrastructure: 30.340087890625 ms",
+    "[console.timeEnd] Init SubSystem: 34.090087890625 ms",
+    "[console.log] Cocos Creator v3.8.8",
+    "[console.log] Using custom pipeline: Builtin",
+    "[console.timeEnd] Init Project: 117.423095703125 ms",
+    "[console.timeEnd] LoadScene db://assets/scenes/main.scene: 18.059814453125 ms",
+    "[console.timeEnd] InitScene: 0.1689453125 ms",
+    "[console.timeEnd] AttachPersist: 0 ms",
+    "[console.timeEnd] AutoRelease: 0.076904296875 ms",
+    "[console.timeEnd] Destroy: 0.10107421875 ms",
+    "[console.log] [GameScene] e2e hook enabled",
+    "[console.timeEnd] Activate: 8.93408203125 ms",
+    "[console.log] Success to load scene: db://assets/scenes/main.scene",
+    "[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功",
+    "[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3",
+    "[console.log] [GameScene] layer loaded seed=42:L0:3505607167 enemies=1 pos=e_0_0@3,7 cell=102",
+    "[console.log] [Director] run_start id=run_1790512449619_212053 seed=42 layer=0 safe={\"top\":0,\"bottom\":0,\"left\":0,\"right\":0}",
+    "[console.log] [Audio] settings={\"bgmMuted\":false,\"sfxMuted\":false} log_n=0",
+    "[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧"
+  ]
+}

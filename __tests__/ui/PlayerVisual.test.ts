@@ -148,17 +148,17 @@ describe('PlayerVisual — 4 帧循环推进算法', () => {
 });
 
 describe('PlayerVisual — 待机 (Idle) 呼吸与眨眼状态机算法', () => {
-  test('待机默认配置支持自然模式与呼吸/眨眼参数', () => {
-    expect(DEFAULT_PLAYER_ANIM_CONFIG.idleFramePaths).toHaveLength(4);
+  test('待机默认配置支持自然模式与 4 相位呼吸/眨眼参数', () => {
+    expect(DEFAULT_PLAYER_ANIM_CONFIG.idleFramePaths).toHaveLength(5);
     expect(DEFAULT_PLAYER_ANIM_CONFIG.idleFramePaths).toEqual([
       'textures/player/male_idle_01',
       'textures/player/male_idle_02',
       'textures/player/male_idle_03',
       'textures/player/male_idle_04',
+      'textures/player/male_idle_05',
     ]);
     expect(DEFAULT_PLAYER_ANIM_CONFIG.idle?.mode).toBe('natural');
-    expect(DEFAULT_PLAYER_ANIM_CONFIG.idle?.breathInterval).toBe(1.3);
-    expect(DEFAULT_PLAYER_ANIM_CONFIG.idle?.breathPeakHold).toBe(0.4);
+    expect(DEFAULT_PLAYER_ANIM_CONFIG.idle?.breathHolds).toEqual([0.65, 0.24, 0.33, 0.26]);
     expect(DEFAULT_PLAYER_ANIM_CONFIG.idle?.blinkIntervalMin).toBe(3.0);
     expect(DEFAULT_PLAYER_ANIM_CONFIG.idle?.blinkIntervalMax).toBe(5.0);
     expect(DEFAULT_PLAYER_ANIM_CONFIG.idle?.blinkDuration).toBe(0.12);
@@ -167,11 +167,10 @@ describe('PlayerVisual — 待机 (Idle) 呼吸与眨眼状态机算法', () => 
   test('player-anim-config.json 包含完整的 idle 配置', () => {
     const cfgPath = path.join(__dirname, '../../assets/resources/config/player-anim-config.json');
     const content = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
-    expect(content.anim.idleFramePaths).toHaveLength(4);
+    expect(content.anim.idleFramePaths).toHaveLength(5);
     expect(content.anim.idle).toBeDefined();
     expect(content.anim.idle.mode).toBe('natural');
-    expect(content.anim.idle.breathInterval).toBe(1.3);
-    expect(content.anim.idle.breathPeakHold).toBe(0.4);
+    expect(content.anim.idle.breathHolds).toEqual([0.65, 0.24, 0.33, 0.26]);
     expect(content.anim.idle.blinkDuration).toBe(0.12);
   });
 
@@ -198,15 +197,14 @@ describe('PlayerVisual — 待机 (Idle) 呼吸与眨眼状态机算法', () => 
       ...DEFAULT_PLAYER_ANIM_CONFIG,
       idle: {
         mode: 'natural',
-        breathInterval: 1.3,
-        breathPeakHold: 0.4,
+        breathHolds: [0.65, 0.24, 0.33, 0.26],
         blinkIntervalMin: 3,
         blinkIntervalMax: 3,
         blinkDuration: 0.12,
       },
     };
     subject._idleMode = 'natural';
-    subject._idleFrames = [{ name: '01' }, { name: '02' }, { name: '03' }, { name: '04' }];
+    subject._idleFrames = [{ name: '01' }, { name: '02' }, { name: '03' }, { name: '04' }, { name: '05' }];
     subject._idleBreathState = overrides?.breathState ?? 0;
     subject._idleBreathTimer = overrides?.breathTimer ?? 0;
     subject._isBlinking = false;
@@ -221,56 +219,50 @@ describe('PlayerVisual — 待机 (Idle) 呼吸与眨眼状态机算法', () => 
     return { subject, lastFrame };
   }
 
-  test('正面呼吸非对称节奏：平稳帧(01)停留 1.3s，吸气顶点帧(02)停留 0.4s', () => {
+  test('正面 4 相位呼吸循环：01→02→03→04→01 各相位按 breathHolds 停留', () => {
     const { subject, lastFrame } = makeFrontIdleSubject({ blinkCountdown: 10 });
 
-    // 平稳帧期间：0.5s + 0.7s = 1.2s 仍保持 01
-    subject._updateIdleState(0.5);
-    expect(lastFrame()).toBe('01');
-    subject._updateIdleState(0.7);
-    expect(lastFrame()).toBe('01');
-    // 累计 1.3s 切入吸气顶点帧 02
-    subject._updateIdleState(0.1);
-    expect(lastFrame()).toBe('02');
-    // 顶点帧只短停留 0.4s 即回 01（快速吸气→回落，无长时间定格）
-    subject._updateIdleState(0.3);
-    expect(lastFrame()).toBe('02');
-    subject._updateIdleState(0.15);
-    expect(lastFrame()).toBe('01');
+    // breathHolds=[0.65,0.24,0.33,0.26]，每 tick dt=0.2，逐帧采样序列
+    const seq: string[] = [];
+    for (let i = 0; i < 8; i++) {
+      subject._updateIdleState(0.2);
+      seq.push(lastFrame() as string);
+    }
+    // 01 平稳(0.65s 内前 3 帧)→02 吸气过渡→03 吸气顶点(0.33s 内 2 帧)→04 呼气过渡→回 01
+    expect(seq).toEqual(['01', '01', '01', '02', '03', '03', '04', '01']);
   });
 
-  test('正面眨眼不打断吸气顶点帧：02 期间抑制眨眼，回落先显示 01 后才在 01 上闭眼', () => {
-    const { subject, lastFrame } = makeFrontIdleSubject({ breathState: 1, breathTimer: 0, blinkCountdown: 0.05 });
+  test('正面眨眼只从平稳帧(01)切入：呼气帧(04)回落当帧不眨眼，杜绝 04→05 直连', () => {
+    const { subject, lastFrame } = makeFrontIdleSubject({ breathState: 3, breathTimer: 0, blinkCountdown: 0.05 });
 
-    // 处于吸气顶点帧(02)且眨眼倒计时已到：本帧不得切入眨眼帧(03)
+    // 处于呼气过渡帧(04)且倒计时已到：本帧不得切入眨眼帧(05)
     subject._updateIdleState(0.1);
     expect(subject._isBlinking).toBe(false);
-    expect(lastFrame()).toBe('02');
-    // 顶点帧停留满 0.4s 回到平稳帧(01)的同一刻：先显示 01，本帧仍不眨眼
-    // (杜绝 02->03 直连跳变造成的胸口回落抽动)
-    subject._updateIdleState(0.35);
+    expect(lastFrame()).toBe('04');
+    // 呼气帧停留满回到平稳帧(01)的同一刻：先显示 01，本帧仍不眨眼
+    subject._updateIdleState(0.2);
     expect(subject._isBlinking).toBe(false);
     expect(lastFrame()).toBe('01');
-    // 下一帧起于平稳帧，眨眼才在 01 上触发闭眼(03)
+    // 下一帧起于平稳帧，眨眼才在 01 上触发闭眼(05)
     subject._updateIdleState(0.05);
     expect(subject._isBlinking).toBe(true);
-    expect(lastFrame()).toBe('03');
+    expect(lastFrame()).toBe('05');
   });
 
-  test('正面眨眼维持 120ms 闭眼(03)后切回收尾站立帧(04)并重置倒计时', () => {
+  test('正面眨眼维持 120ms 闭眼(05)后切回平稳帧(01)并重置倒计时', () => {
     const { subject, lastFrame } = makeFrontIdleSubject({ blinkCountdown: 0.05 });
 
     subject._updateIdleState(0.06); // 平稳帧上倒计时归零 → 触发眨眼
     expect(subject._isBlinking).toBe(true);
-    expect(lastFrame()).toBe('03');
+    expect(lastFrame()).toBe('05');
 
     subject._updateIdleState(0.06); // 累计 0.06 < 0.12，仍闭眼
     expect(subject._isBlinking).toBe(true);
-    expect(lastFrame()).toBe('03');
+    expect(lastFrame()).toBe('05');
 
-    subject._updateIdleState(0.06); // 累计 0.12s → 眨眼结束，切 04
+    subject._updateIdleState(0.06); // 累计 0.12s → 眨眼结束，切回 01
     expect(subject._isBlinking).toBe(false);
-    expect(lastFrame()).toBe('04');
+    expect(lastFrame()).toBe('01');
     expect(subject._nextBlinkCountdown).toBeGreaterThan(0);
   });
 
@@ -792,8 +784,8 @@ describe('死亡动作 (Death Action) 状态机与配置测试', () => {
     const playerDir = path.join(__dirname, '../../assets/resources/textures/player');
 
     test('素材规格与文件存在性：idle v0.2、back_idle v0.2 与 side_idle v0.1', () => {
-      // 1. 正面待机 4 帧存在
-      for (let i = 1; i <= 4; i++) {
+      // 1. 正面待机 5 帧存在（4 相位呼吸 + 眨眼帧 05）
+      for (let i = 1; i <= 5; i++) {
         const frameName = `male_idle_0${i}.png`;
         expect(fs.existsSync(path.join(playerDir, frameName))).toBe(true);
         expect(fs.existsSync(path.join(playerDir, `${frameName}.meta`))).toBe(true);
