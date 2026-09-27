@@ -225,8 +225,8 @@ export const DEFAULT_PLAYER_ANIM_CONFIG: PlayerAnimConfig = {
     breathInterval: 0.8,
   },
   idleSide: {
-    fps: 2,
-    breathInterval: 0.8,
+    fps: 1,
+    breathInterval: 1.0,
   },
   bomb: {
     fps: 8,
@@ -1198,12 +1198,14 @@ export class PlayerVisual extends Component {
    * 侧面待机逻辑推进 (01 侧身平稳站立 <-> 02 侧身吸气起伏交替呼吸)
    */
   private _updateIdleSideState(dt: number): void {
-    if (this._idleSideFrames.length === 0) {
+    if (this._idleSideFrames.length <= 1 || (this._config.idleSide?.fps ?? 1) === 0) {
+      this._idleSideBreathState = 0;
+      this._idleSideBreathTimer = 0;
       this._applyCurrentIdleSideFrame();
       return;
     }
 
-    const breathInterval = this._config.idleSide?.breathInterval ?? 0.8;
+    const breathInterval = this._config.idleSide?.breathInterval ?? 1.0;
     this._idleSideBreathTimer += dt;
     if (this._idleSideBreathTimer >= breathInterval) {
       this._idleSideBreathTimer -= breathInterval;

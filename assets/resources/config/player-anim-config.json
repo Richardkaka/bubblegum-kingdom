@@ -56,8 +56,8 @@
       "textures/player/male_side_idle_02"
     ],
     "idleSide": {
-      "fps": 2,
-      "breathInterval": 0.8
+      "fps": 1,
+      "breathInterval": 1.0
     },
     "bombFramePaths": [
       "textures/player/male_bomb_01",

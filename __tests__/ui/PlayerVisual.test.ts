@@ -9,13 +9,21 @@
  * 4. 动画配表文件 player-anim-config.json 格式与字段完整性
  */
 
-jest.mock('cc', () => require('../helpers/cc-runtime-stub'), { virtual: true });
+jest.mock('cc', () => ({
+  ...require('../helpers/cc-runtime-stub'),
+  Component: class {},
+  _decorator: {
+    ccclass: () => (ctor: unknown) => ctor,
+    property: () => undefined,
+  },
+}), { virtual: true });
 
 import * as fs from 'fs';
 import * as path from 'path';
 import {
   DEFAULT_PLAYER_ANIM_CONFIG,
   PlayerAnimConfig,
+  PlayerVisual,
 } from '../../assets/scripts/ui/PlayerVisual';
 import { Direction } from '../../assets/scripts/utils/direction';
 
@@ -816,8 +824,8 @@ describe('死亡动作 (Death Action) 状态机与配置测试', () => {
         'textures/player/male_side_idle_01',
         'textures/player/male_side_idle_02',
       ]);
-      expect(DEFAULT_PLAYER_ANIM_CONFIG.idleSide?.breathInterval).toBe(0.8);
-      expect(DEFAULT_PLAYER_ANIM_CONFIG.idleSide?.fps).toBe(2);
+      expect(DEFAULT_PLAYER_ANIM_CONFIG.idleSide?.breathInterval).toBe(1.0);
+      expect(DEFAULT_PLAYER_ANIM_CONFIG.idleSide?.fps).toBe(1);
 
       const jsonPath = path.join(__dirname, '../../assets/resources/config/player-anim-config.json');
       const cfg = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
@@ -825,8 +833,8 @@ describe('死亡动作 (Death Action) 状态机与配置测试', () => {
         'textures/player/male_side_idle_01',
         'textures/player/male_side_idle_02',
       ]);
-      expect(cfg.anim.idleSide.breathInterval).toBe(0.8);
-      expect(cfg.anim.idleSide.fps).toBe(2);
+      expect(cfg.anim.idleSide.breathInterval).toBe(1.0);
+      expect(cfg.anim.idleSide.fps).toBe(1);
     });
 
     test('左右停下切入侧面待机：解决"左右停下脸秒回正面"问题', () => {
@@ -858,26 +866,56 @@ describe('死亡动作 (Death Action) 状态机与配置测试', () => {
       expect(getIdleType(facingDown)).toBe('front');
     });
 
-    test('侧面待机呼吸节奏：01↔02 0.8s 缓慢交替', () => {
-      let state = { breathState: 0, timer: 0 };
-      const interval = 0.8;
-      const step = (dt: number) => {
-        let t = state.timer + dt;
-        let b = state.breathState;
-        while (t >= interval) {
-          t -= interval;
-          b = b === 0 ? 1 : 0;
-        }
-        state = { breathState: b, timer: t };
+    test('侧面待机呼吸节奏：01↔02 1.0s 缓慢交替', () => {
+      const visual = Object.create(PlayerVisual.prototype) as PlayerVisual;
+      const subject = visual as unknown as {
+        _config: PlayerAnimConfig;
+        _idleSideFrames: Array<{ name: string }>;
+        _idleSideBreathState: number;
+        _idleSideBreathTimer: number;
+        _applyCurrentIdleSideFrame: jest.Mock;
+        _updateIdleSideState: (dt: number) => void;
       };
+      subject._config = { ...DEFAULT_PLAYER_ANIM_CONFIG, idleSide: { fps: 1, breathInterval: 1.0 } };
+      subject._idleSideFrames = [{ name: '01' }, { name: '02' }];
+      subject._idleSideBreathState = 0;
+      subject._idleSideBreathTimer = 0;
+      subject._applyCurrentIdleSideFrame = jest.fn();
 
-      expect(state.breathState).toBe(0); // 01 平稳站立
-      step(0.4);
-      expect(state.breathState).toBe(0); // 0.4s 未达 0.8s，保持 01
-      step(0.45);
-      expect(state.breathState).toBe(1); // 0.85s 超过 0.8s，切入 02 侧身吸气起伏
-      step(0.8);
-      expect(state.breathState).toBe(0); // 再过 0.8s，切回 01
+      subject._updateIdleSideState(0.5);
+      expect(subject._idleSideBreathState).toBe(0);
+      subject._updateIdleSideState(0.55);
+      expect(subject._idleSideBreathState).toBe(1);
+      expect(subject._applyCurrentIdleSideFrame).toHaveBeenCalledTimes(1);
+      subject._updateIdleSideState(1.0);
+      expect(subject._idleSideBreathState).toBe(0);
+      expect(subject._applyCurrentIdleSideFrame).toHaveBeenCalledTimes(2);
+    });
+
+    test('侧面待机被停用或只加载一帧时，实际状态机固定返回 01', () => {
+      const visual = Object.create(PlayerVisual.prototype) as PlayerVisual;
+      const subject = visual as unknown as {
+        _config: PlayerAnimConfig;
+        _idleSideFrames: Array<{ name: string }>;
+        _idleSideBreathState: number;
+        _idleSideBreathTimer: number;
+        _applyCurrentIdleSideFrame: jest.Mock;
+        _updateIdleSideState: (dt: number) => void;
+      };
+      subject._config = { ...DEFAULT_PLAYER_ANIM_CONFIG, idleSide: { fps: 0, breathInterval: 1.0 } };
+      subject._idleSideFrames = [{ name: '01' }, { name: '02' }];
+      subject._idleSideBreathState = 1;
+      subject._idleSideBreathTimer = 0.4;
+      subject._applyCurrentIdleSideFrame = jest.fn();
+
+      subject._updateIdleSideState(1.2);
+      expect(subject._idleSideBreathState).toBe(0);
+      expect(subject._idleSideBreathTimer).toBe(0);
+      subject._config.idleSide!.fps = 1;
+      subject._idleSideFrames = [{ name: '01' }];
+      subject._idleSideBreathState = 1;
+      subject._updateIdleSideState(1.2);
+      expect(subject._idleSideBreathState).toBe(0);
+      expect(subject._applyCurrentIdleSideFrame).toHaveBeenCalledTimes(2);
     });
   });
-
