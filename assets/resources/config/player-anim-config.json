@@ -53,11 +53,15 @@
     },
     "idleSideFramePaths": [
       "textures/player/male_side_idle_01",
-      "textures/player/male_side_idle_02"
+      "textures/player/male_side_idle_02",
+      "textures/player/male_side_idle_03"
     ],
     "idleSide": {
       "fps": 1,
-      "breathInterval": 1.0
+      "breathInterval": 1.0,
+      "blinkIntervalMin": 3.0,
+      "blinkIntervalMax": 5.0,
+      "blinkDuration": 0.12
     },
     "bombFramePaths": [
       "textures/player/male_bomb_01",

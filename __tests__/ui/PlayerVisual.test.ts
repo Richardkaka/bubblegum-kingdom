@@ -801,8 +801,8 @@ describe('死亡动作 (Death Action) 状态机与配置测试', () => {
         expect(fs.existsSync(path.join(playerDir, `${frameName}.meta`))).toBe(true);
       }
 
-      // 3. 侧面待机 2 帧存在且包含规范元数据
-      for (let i = 1; i <= 2; i++) {
+      // 3. 侧面待机 3 帧存在且包含规范元数据（03 为闭眼）
+      for (let i = 1; i <= 3; i++) {
         const frameName = `male_side_idle_0${i}.png`;
         const metaPath = path.join(playerDir, `${frameName}.meta`);
         expect(fs.existsSync(path.join(playerDir, frameName))).toBe(true);
@@ -823,18 +823,22 @@ describe('死亡动作 (Death Action) 状态机与配置测试', () => {
       expect(DEFAULT_PLAYER_ANIM_CONFIG.idleSideFramePaths).toEqual([
         'textures/player/male_side_idle_01',
         'textures/player/male_side_idle_02',
+        'textures/player/male_side_idle_03',
       ]);
       expect(DEFAULT_PLAYER_ANIM_CONFIG.idleSide?.breathInterval).toBe(1.0);
       expect(DEFAULT_PLAYER_ANIM_CONFIG.idleSide?.fps).toBe(1);
+      expect(DEFAULT_PLAYER_ANIM_CONFIG.idleSide?.blinkDuration).toBe(0.12);
 
       const jsonPath = path.join(__dirname, '../../assets/resources/config/player-anim-config.json');
       const cfg = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
       expect(cfg.anim.idleSideFramePaths).toEqual([
         'textures/player/male_side_idle_01',
         'textures/player/male_side_idle_02',
+        'textures/player/male_side_idle_03',
       ]);
       expect(cfg.anim.idleSide.breathInterval).toBe(1.0);
       expect(cfg.anim.idleSide.fps).toBe(1);
+      expect(cfg.anim.idleSide.blinkDuration).toBe(0.12);
     });
 
     test('左右停下切入侧面待机：解决"左右停下脸秒回正面"问题', () => {
@@ -890,6 +894,41 @@ describe('死亡动作 (Death Action) 状态机与配置测试', () => {
       subject._updateIdleSideState(1.0);
       expect(subject._idleSideBreathState).toBe(0);
       expect(subject._applyCurrentIdleSideFrame).toHaveBeenCalledTimes(2);
+    });
+
+    test('侧面眨眼从平稳帧进入闭眼 03，再回到平稳帧且呼吸计时不重置', () => {
+      const visual = Object.create(PlayerVisual.prototype) as PlayerVisual;
+      const subject = visual as unknown as {
+        _config: PlayerAnimConfig;
+        _idleSideFrames: Array<{ name: string }>;
+        _idleSideBreathState: number;
+        _idleSideBreathTimer: number;
+        _isSideBlinking: boolean;
+        _sideBlinkTimer: number;
+        _sideBlinkCountdown: number;
+        _setSpriteFrame: jest.Mock;
+        _updateIdleSideState: (dt: number) => void;
+      };
+      subject._config = {
+        ...DEFAULT_PLAYER_ANIM_CONFIG,
+        idleSide: { fps: 1, breathInterval: 1, blinkIntervalMin: 3, blinkIntervalMax: 3, blinkDuration: 0.12 },
+      };
+      subject._idleSideFrames = [{ name: '01' }, { name: '02' }, { name: '03' }];
+      subject._idleSideBreathState = 0;
+      subject._idleSideBreathTimer = 0;
+      subject._isSideBlinking = false;
+      subject._sideBlinkTimer = 0;
+      subject._sideBlinkCountdown = 0.05;
+      subject._setSpriteFrame = jest.fn();
+
+      subject._updateIdleSideState(0.06);
+      expect(subject._isSideBlinking).toBe(true);
+      expect(subject._setSpriteFrame).toHaveBeenLastCalledWith(subject._idleSideFrames[2]);
+      subject._updateIdleSideState(0.12);
+      expect(subject._isSideBlinking).toBe(false);
+      expect(subject._setSpriteFrame).toHaveBeenLastCalledWith(subject._idleSideFrames[0]);
+      expect(subject._sideBlinkCountdown).toBe(3);
+      expect(subject._idleSideBreathTimer).toBeCloseTo(0.06);
     });
 
     test('侧面待机被停用或只加载一帧时，实际状态机固定返回 01', () => {

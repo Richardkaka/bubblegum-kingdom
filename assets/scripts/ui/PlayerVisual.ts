@@ -49,10 +49,16 @@ export interface IdleUpAnimConfig {
 
 /** 侧面待机动画配置接口 */
 export interface IdleSideAnimConfig {
-  /** 播放帧率 (fps)，默认 2 */
+  /** 0 禁用侧面待机动画；正数启用，默认 1 */
   fps?: number;
-  /** 呼吸交替间隔 (秒)，默认 0.8 */
+  /** 呼吸交替间隔 (秒)，默认 1.0 */
   breathInterval?: number;
+  /** 两次眨眼的最短间隔 (秒)，默认 3.0 */
+  blinkIntervalMin?: number;
+  /** 两次眨眼的最长间隔 (秒)，默认 5.0 */
+  blinkIntervalMax?: number;
+  /** 闭眼帧保持时间 (秒)，默认 0.12 */
+  blinkDuration?: number;
 }
 
 /** 待机动画配置接口 */
@@ -188,6 +194,7 @@ export const DEFAULT_PLAYER_ANIM_CONFIG: PlayerAnimConfig = {
   idleSideFramePaths: [
     'textures/player/male_side_idle_01',
     'textures/player/male_side_idle_02',
+    'textures/player/male_side_idle_03',
   ],
   bombFramePaths: [
     'textures/player/male_bomb_01',
@@ -227,6 +234,9 @@ export const DEFAULT_PLAYER_ANIM_CONFIG: PlayerAnimConfig = {
   idleSide: {
     fps: 1,
     breathInterval: 1.0,
+    blinkIntervalMin: 3.0,
+    blinkIntervalMax: 5.0,
+    blinkDuration: 0.12,
   },
   bomb: {
     fps: 8,
@@ -293,6 +303,9 @@ export class PlayerVisual extends Component {
   // 待机播放状态 (侧面 idle_side 01↔02 呼吸交替)
   private _idleSideBreathState = 0; // 0: 站立 (side_idle_01), 1: 吸气 (side_idle_02)
   private _idleSideBreathTimer = 0;
+  private _isSideBlinking = false;
+  private _sideBlinkTimer = 0;
+  private _sideBlinkCountdown = 3.5;
 
   // 待机播放状态 (8fps loop 模式)
   private _idleLoopIndex = 0;
@@ -645,6 +658,9 @@ export class PlayerVisual extends Component {
   private _resetIdleSideState(): void {
     this._idleSideBreathState = 0;
     this._idleSideBreathTimer = 0;
+    this._isSideBlinking = false;
+    this._sideBlinkTimer = 0;
+    this._sideBlinkCountdown = this._getRandomSideBlinkInterval();
   }
 
   /**
@@ -706,7 +722,9 @@ export class PlayerVisual extends Component {
       return;
     }
 
-    const idx = this._idleSideBreathState === 0 ? 0 : Math.min(1, this._idleSideFrames.length - 1);
+    const idx = this._isSideBlinking && this._idleSideFrames.length >= 3
+      ? 2
+      : this._idleSideBreathState === 0 ? 0 : Math.min(1, this._idleSideFrames.length - 1);
     this._setSpriteFrame(this._idleSideFrames[idx]);
   }
 
@@ -1201,17 +1219,45 @@ export class PlayerVisual extends Component {
     if (this._idleSideFrames.length <= 1 || (this._config.idleSide?.fps ?? 1) === 0) {
       this._idleSideBreathState = 0;
       this._idleSideBreathTimer = 0;
+      this._isSideBlinking = false;
+      this._sideBlinkTimer = 0;
       this._applyCurrentIdleSideFrame();
       return;
     }
 
     const breathInterval = this._config.idleSide?.breathInterval ?? 1.0;
+    if (this._isSideBlinking) {
+      this._sideBlinkTimer += dt;
+      if (this._sideBlinkTimer >= (this._config.idleSide?.blinkDuration ?? 0.12)) {
+        this._isSideBlinking = false;
+        this._sideBlinkTimer = 0;
+        this._sideBlinkCountdown = this._getRandomSideBlinkInterval();
+        this._applyCurrentIdleSideFrame();
+      }
+      return;
+    }
+
     this._idleSideBreathTimer += dt;
     if (this._idleSideBreathTimer >= breathInterval) {
       this._idleSideBreathTimer -= breathInterval;
       this._idleSideBreathState = this._idleSideBreathState === 0 ? 1 : 0;
       this._applyCurrentIdleSideFrame();
     }
+
+    if (this._idleSideFrames.length >= 3) {
+      this._sideBlinkCountdown -= dt;
+      if (this._sideBlinkCountdown <= 0 && this._idleSideBreathState === 0) {
+        this._isSideBlinking = true;
+        this._sideBlinkTimer = 0;
+        this._applyCurrentIdleSideFrame();
+      }
+    }
+  }
+
+  private _getRandomSideBlinkInterval(): number {
+    const min = this._config.idleSide?.blinkIntervalMin ?? 3.0;
+    const max = Math.max(min, this._config.idleSide?.blinkIntervalMax ?? 5.0);
+    return min + Math.random() * (max - min);
   }
 
   /**
