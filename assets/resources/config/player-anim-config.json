@@ -28,7 +28,8 @@
     "idle": {
       "mode": "natural",
       "loopFps": 8,
-      "breathInterval": 0.8,
+      "breathInterval": 1.3,
+      "breathPeakHold": 0.4,
       "blinkIntervalMin": 3.0,
       "blinkIntervalMax": 5.0,
       "blinkDuration": 0.12

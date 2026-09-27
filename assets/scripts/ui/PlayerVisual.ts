@@ -67,8 +67,10 @@ export interface IdleAnimConfig {
   mode?: 'natural' | 'loop';
   /** 循环模式帧率 (fps)，默认 8 */
   loopFps?: number;
-  /** 自然模式下呼吸交替间隔 (秒)，默认 0.8 */
+  /** 自然模式下平稳站立帧保持时长 (秒)，默认 1.3 */
   breathInterval?: number;
+  /** 自然模式下吸气顶点帧保持时长 (秒)，默认 0.4；缺省回退 breathInterval（对称呼吸） */
+  breathPeakHold?: number;
   /** 自然模式下眨眼最小间隔 (秒)，默认 3.0 */
   blinkIntervalMin?: number;
   /** 自然模式下眨眼最大间隔 (秒)，默认 5.0 */
@@ -218,7 +220,8 @@ export const DEFAULT_PLAYER_ANIM_CONFIG: PlayerAnimConfig = {
   idle: {
     mode: 'natural',
     loopFps: 8,
-    breathInterval: 0.8,
+    breathInterval: 1.3,
+    breathPeakHold: 0.4,
     blinkIntervalMin: 3.0,
     blinkIntervalMax: 5.0,
     blinkDuration: 0.12,
@@ -1159,7 +1162,8 @@ export class PlayerVisual extends Component {
       return;
     }
 
-    const breathInterval = this._config.idle?.breathInterval ?? 0.8;
+    const calmHold = this._config.idle?.breathInterval ?? 1.3;
+    const peakHold = this._config.idle?.breathPeakHold ?? 0.4;
     const blinkDuration = this._config.idle?.blinkDuration ?? 0.12;
 
     if (this._isBlinking) {
@@ -1174,23 +1178,29 @@ export class PlayerVisual extends Component {
         const blinkIdx = Math.min(2, this._idleFrames.length - 1);
         this._setSpriteFrame(this._idleFrames[blinkIdx]);
       }
-    } else {
-      this._nextBlinkCountdown -= dt;
-      if (this._nextBlinkCountdown <= 0) {
-        this._isBlinking = true;
-        this._blinkTimer = 0;
-        const blinkIdx = Math.min(2, this._idleFrames.length - 1);
-        this._setSpriteFrame(this._idleFrames[blinkIdx]);
-        return;
-      }
+      return;
+    }
 
-      this._idleBreathTimer += dt;
-      if (this._idleBreathTimer >= breathInterval) {
-        this._idleBreathTimer -= breathInterval;
-        this._idleBreathState = this._idleBreathState === 0 ? 1 : 0;
-      }
-      const breathIdx = this._idleBreathState === 0 ? 0 : Math.min(1, this._idleFrames.length - 1);
-      this._setSpriteFrame(this._idleFrames[breathIdx]);
+    // 呼吸推进：平稳站立帧(01)长停留、吸气顶点帧(02)短停留，非对称节奏更接近自然呼吸
+    const calmAtTickStart = this._idleBreathState === 0;
+    this._nextBlinkCountdown -= dt;
+    this._idleBreathTimer += dt;
+    const hold = this._idleBreathState === 0 ? calmHold : peakHold;
+    if (this._idleBreathTimer >= hold) {
+      this._idleBreathTimer -= hold;
+      this._idleBreathState = this._idleBreathState === 0 ? 1 : 0;
+    }
+    const breathIdx = this._idleBreathState === 0 ? 0 : Math.min(1, this._idleFrames.length - 1);
+    this._setSpriteFrame(this._idleFrames[breathIdx]);
+
+    // 眨眼只能从平稳站立帧(01)切入：闭眼帧身体与 01 相同，若在吸气顶点帧(02)期间眨眼
+    // 会造成胸口/肩部瞬间回落再弹起，即"耸动/抽动"观感。要求"本帧开始前即为平稳帧"，
+    // 使从顶点帧回落时先显示一帧 01 再眨眼，杜绝 02->03 直连跳变。
+    if (calmAtTickStart && this._idleBreathState === 0 && this._nextBlinkCountdown <= 0) {
+      this._isBlinking = true;
+      this._blinkTimer = 0;
+      const blinkIdx = Math.min(2, this._idleFrames.length - 1);
+      this._setSpriteFrame(this._idleFrames[blinkIdx]);
     }
   }
 
@@ -1237,6 +1247,7 @@ export class PlayerVisual extends Component {
       return;
     }
 
+    const calmAtTickStart = this._idleSideBreathState === 0;
     this._idleSideBreathTimer += dt;
     if (this._idleSideBreathTimer >= breathInterval) {
       this._idleSideBreathTimer -= breathInterval;
@@ -1246,7 +1257,7 @@ export class PlayerVisual extends Component {
 
     if (this._idleSideFrames.length >= 3) {
       this._sideBlinkCountdown -= dt;
-      if (this._sideBlinkCountdown <= 0 && this._idleSideBreathState === 0) {
+      if (calmAtTickStart && this._sideBlinkCountdown <= 0 && this._idleSideBreathState === 0) {
         this._isSideBlinking = true;
         this._sideBlinkTimer = 0;
         this._applyCurrentIdleSideFrame();

@@ -157,7 +157,8 @@ describe('PlayerVisual — 待机 (Idle) 呼吸与眨眼状态机算法', () => 
       'textures/player/male_idle_04',
     ]);
     expect(DEFAULT_PLAYER_ANIM_CONFIG.idle?.mode).toBe('natural');
-    expect(DEFAULT_PLAYER_ANIM_CONFIG.idle?.breathInterval).toBe(0.8);
+    expect(DEFAULT_PLAYER_ANIM_CONFIG.idle?.breathInterval).toBe(1.3);
+    expect(DEFAULT_PLAYER_ANIM_CONFIG.idle?.breathPeakHold).toBe(0.4);
     expect(DEFAULT_PLAYER_ANIM_CONFIG.idle?.blinkIntervalMin).toBe(3.0);
     expect(DEFAULT_PLAYER_ANIM_CONFIG.idle?.blinkIntervalMax).toBe(5.0);
     expect(DEFAULT_PLAYER_ANIM_CONFIG.idle?.blinkDuration).toBe(0.12);
@@ -169,104 +170,108 @@ describe('PlayerVisual — 待机 (Idle) 呼吸与眨眼状态机算法', () => 
     expect(content.anim.idleFramePaths).toHaveLength(4);
     expect(content.anim.idle).toBeDefined();
     expect(content.anim.idle.mode).toBe('natural');
-    expect(content.anim.idle.breathInterval).toBe(0.8);
+    expect(content.anim.idle.breathInterval).toBe(1.3);
+    expect(content.anim.idle.breathPeakHold).toBe(0.4);
     expect(content.anim.idle.blinkDuration).toBe(0.12);
   });
 
-  // 待机自然呼吸状态机模拟
-  interface IdleSimState {
-    breathState: number; // 0: 站立 (01), 1: 吸气 (02)
-    breathTimer: number;
-    isBlinking: boolean;
-    blinkTimer: number;
-    blinkCountdown: number;
-    displayedFrameIndex: number;
-  }
-
-  function stepNaturalIdle(
-    state: IdleSimState,
-    dt: number,
-    breathInterval = 0.8,
-    blinkDuration = 0.12,
-  ): IdleSimState {
-    const next = { ...state };
-    if (next.isBlinking) {
-      next.blinkTimer += dt;
-      if (next.blinkTimer >= blinkDuration) {
-        next.isBlinking = false;
-        next.blinkTimer = 0;
-        next.blinkCountdown = 3.5;
-        next.displayedFrameIndex = 3; // 04 回到平稳站立 (与 01 像素相同)
-      } else {
-        next.displayedFrameIndex = 2; // 03 短暂眨眼
-      }
-    } else {
-      next.blinkCountdown -= dt;
-      if (next.blinkCountdown <= 0) {
-        next.isBlinking = true;
-        next.blinkTimer = 0;
-        next.displayedFrameIndex = 2; // 触发 03 眨眼
-        return next;
-      }
-
-      next.breathTimer += dt;
-      if (next.breathTimer >= breathInterval) {
-        next.breathTimer -= breathInterval;
-        next.breathState = next.breathState === 0 ? 1 : 0;
-      }
-      next.displayedFrameIndex = next.breathState === 0 ? 0 : 1;
-    }
-    return next;
-  }
-
-  test('平时未到眨眼时间：在 01(平稳站立) 与 02(轻微吸气) 之间按 0.8s 周期交替呼吸', () => {
-    let state: IdleSimState = {
-      breathState: 0,
-      breathTimer: 0,
-      isBlinking: false,
-      blinkTimer: 0,
-      blinkCountdown: 3.5,
-      displayedFrameIndex: 0,
+  // 直接驱动真实 _updateIdleState 的辅助构造
+  function makeFrontIdleSubject(overrides?: {
+    breathState?: number;
+    breathTimer?: number;
+    blinkCountdown?: number;
+  }) {
+    const visual = Object.create(PlayerVisual.prototype) as PlayerVisual;
+    const subject = visual as unknown as {
+      _config: PlayerAnimConfig;
+      _idleMode: 'natural' | 'loop';
+      _idleFrames: Array<{ name: string }>;
+      _idleBreathState: number;
+      _idleBreathTimer: number;
+      _isBlinking: boolean;
+      _blinkTimer: number;
+      _nextBlinkCountdown: number;
+      _setSpriteFrame: jest.Mock;
+      _updateIdleState: (dt: number) => void;
     };
+    subject._config = {
+      ...DEFAULT_PLAYER_ANIM_CONFIG,
+      idle: {
+        mode: 'natural',
+        breathInterval: 1.3,
+        breathPeakHold: 0.4,
+        blinkIntervalMin: 3,
+        blinkIntervalMax: 3,
+        blinkDuration: 0.12,
+      },
+    };
+    subject._idleMode = 'natural';
+    subject._idleFrames = [{ name: '01' }, { name: '02' }, { name: '03' }, { name: '04' }];
+    subject._idleBreathState = overrides?.breathState ?? 0;
+    subject._idleBreathTimer = overrides?.breathTimer ?? 0;
+    subject._isBlinking = false;
+    subject._blinkTimer = 0;
+    subject._nextBlinkCountdown = overrides?.blinkCountdown ?? 10;
+    subject._setSpriteFrame = jest.fn();
+    const lastFrame = () => {
+      const calls = subject._setSpriteFrame.mock.calls;
+      const sf = calls[calls.length - 1]?.[0];
+      return sf ? sf.name : null;
+    };
+    return { subject, lastFrame };
+  }
 
-    // 0.5s: 仍在站立帧 (01)
-    state = stepNaturalIdle(state, 0.5);
-    expect(state.displayedFrameIndex).toBe(0);
+  test('正面呼吸非对称节奏：平稳帧(01)停留 1.3s，吸气顶点帧(02)停留 0.4s', () => {
+    const { subject, lastFrame } = makeFrontIdleSubject({ blinkCountdown: 10 });
 
-    // 累计 0.8s: 切到吸气帧 (02)
-    state = stepNaturalIdle(state, 0.3);
-    expect(state.displayedFrameIndex).toBe(1);
-
-    // 再过 0.8s: 切回站立帧 (01)
-    state = stepNaturalIdle(state, 0.8);
-    expect(state.displayedFrameIndex).toBe(0);
+    // 平稳帧期间：0.5s + 0.7s = 1.2s 仍保持 01
+    subject._updateIdleState(0.5);
+    expect(lastFrame()).toBe('01');
+    subject._updateIdleState(0.7);
+    expect(lastFrame()).toBe('01');
+    // 累计 1.3s 切入吸气顶点帧 02
+    subject._updateIdleState(0.1);
+    expect(lastFrame()).toBe('02');
+    // 顶点帧只短停留 0.4s 即回 01（快速吸气→回落，无长时间定格）
+    subject._updateIdleState(0.3);
+    expect(lastFrame()).toBe('02');
+    subject._updateIdleState(0.15);
+    expect(lastFrame()).toBe('01');
   });
 
-  test('眨眼触发：倒计时归零触发 03(眨眼)，维持 120ms 后切回 04(站立) 并重置倒计时', () => {
-    let state: IdleSimState = {
-      breathState: 0,
-      breathTimer: 0,
-      isBlinking: false,
-      blinkTimer: 0,
-      blinkCountdown: 0.1, // 0.1s 后触发眨眼
-      displayedFrameIndex: 0,
-    };
+  test('正面眨眼不打断吸气顶点帧：02 期间抑制眨眼，回落先显示 01 后才在 01 上闭眼', () => {
+    const { subject, lastFrame } = makeFrontIdleSubject({ breathState: 1, breathTimer: 0, blinkCountdown: 0.05 });
 
-    // 0.1s 过去，触发眨眼 (03)
-    state = stepNaturalIdle(state, 0.1);
-    expect(state.isBlinking).toBe(true);
-    expect(state.displayedFrameIndex).toBe(2); // 帧 03
+    // 处于吸气顶点帧(02)且眨眼倒计时已到：本帧不得切入眨眼帧(03)
+    subject._updateIdleState(0.1);
+    expect(subject._isBlinking).toBe(false);
+    expect(lastFrame()).toBe('02');
+    // 顶点帧停留满 0.4s 回到平稳帧(01)的同一刻：先显示 01，本帧仍不眨眼
+    // (杜绝 02->03 直连跳变造成的胸口回落抽动)
+    subject._updateIdleState(0.35);
+    expect(subject._isBlinking).toBe(false);
+    expect(lastFrame()).toBe('01');
+    // 下一帧起于平稳帧，眨眼才在 01 上触发闭眼(03)
+    subject._updateIdleState(0.05);
+    expect(subject._isBlinking).toBe(true);
+    expect(lastFrame()).toBe('03');
+  });
 
-    // 眨眼维持 0.06s，仍处于眨眼
-    state = stepNaturalIdle(state, 0.06);
-    expect(state.isBlinking).toBe(true);
-    expect(state.displayedFrameIndex).toBe(2);
+  test('正面眨眼维持 120ms 闭眼(03)后切回收尾站立帧(04)并重置倒计时', () => {
+    const { subject, lastFrame } = makeFrontIdleSubject({ blinkCountdown: 0.05 });
 
-    // 累计到达 0.12s，眨眼结束，切回 04(站立)
-    state = stepNaturalIdle(state, 0.06);
-    expect(state.isBlinking).toBe(false);
-    expect(state.displayedFrameIndex).toBe(3); // 帧 04
-    expect(state.blinkCountdown).toBeGreaterThan(0);
+    subject._updateIdleState(0.06); // 平稳帧上倒计时归零 → 触发眨眼
+    expect(subject._isBlinking).toBe(true);
+    expect(lastFrame()).toBe('03');
+
+    subject._updateIdleState(0.06); // 累计 0.06 < 0.12，仍闭眼
+    expect(subject._isBlinking).toBe(true);
+    expect(lastFrame()).toBe('03');
+
+    subject._updateIdleState(0.06); // 累计 0.12s → 眨眼结束，切 04
+    expect(subject._isBlinking).toBe(false);
+    expect(lastFrame()).toBe('04');
+    expect(subject._nextBlinkCountdown).toBeGreaterThan(0);
   });
 
   test('动作切换：移动 (isMoving=true) 切入 walk，停止移动 (isMoving=false) 切入 idle', () => {
@@ -929,6 +934,42 @@ describe('死亡动作 (Death Action) 状态机与配置测试', () => {
       expect(subject._setSpriteFrame).toHaveBeenLastCalledWith(subject._idleSideFrames[0]);
       expect(subject._sideBlinkCountdown).toBe(3);
       expect(subject._idleSideBreathTimer).toBeCloseTo(0.06);
+    });
+
+    test('侧面眨眼不从吸气帧(02)直连闭眼(03)：回落先显示 01，下一帧才闭眼', () => {
+      const visual = Object.create(PlayerVisual.prototype) as PlayerVisual;
+      const subject = visual as unknown as {
+        _config: PlayerAnimConfig;
+        _idleSideFrames: Array<{ name: string }>;
+        _idleSideBreathState: number;
+        _idleSideBreathTimer: number;
+        _isSideBlinking: boolean;
+        _sideBlinkTimer: number;
+        _sideBlinkCountdown: number;
+        _setSpriteFrame: jest.Mock;
+        _updateIdleSideState: (dt: number) => void;
+      };
+      subject._config = {
+        ...DEFAULT_PLAYER_ANIM_CONFIG,
+        idleSide: { fps: 1, breathInterval: 1, blinkIntervalMin: 3, blinkIntervalMax: 3, blinkDuration: 0.12 },
+      };
+      subject._idleSideFrames = [{ name: '01' }, { name: '02' }, { name: '03' }];
+      subject._idleSideBreathState = 1; // 吸气顶点帧
+      subject._idleSideBreathTimer = 0.98; // 再过 0.02s 回落到 01
+      subject._isSideBlinking = false;
+      subject._sideBlinkTimer = 0;
+      subject._sideBlinkCountdown = 0.01; // 眨眼倒计时已到
+      subject._setSpriteFrame = jest.fn();
+
+      // 回落切到 01 的同一帧：calmAtTickStart=false，不得 02->03 直连
+      subject._updateIdleSideState(0.05);
+      expect(subject._isSideBlinking).toBe(false);
+      expect(subject._idleSideBreathState).toBe(0);
+      expect(subject._setSpriteFrame).toHaveBeenLastCalledWith(subject._idleSideFrames[0]);
+      // 下一帧起始即平稳帧(01)，眨眼才在 01 上触发闭眼 03
+      subject._updateIdleSideState(0.05);
+      expect(subject._isSideBlinking).toBe(true);
+      expect(subject._setSpriteFrame).toHaveBeenLastCalledWith(subject._idleSideFrames[2]);
     });
 
     test('侧面待机被停用或只加载一帧时，实际状态机固定返回 01', () => {
