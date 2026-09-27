@@ -1,0 +1,70 @@
+{
+  "cases": {
+    "c4b_layer_load_clears": {
+      "smBeforeClear": "BATTLE",
+      "placed": true,
+      "bombsBefore": 1,
+      "markersBefore": 1,
+      "bombsAfterLayerLoad": 0,
+      "markersAfterLayerLoad": 0,
+      "placeAfterClear": true,
+      "lvlBefore": "{\"layer\":0}"
+    },
+    "c5b_wall_idle_turn": {
+      "wallSetup": "ok",
+      "samples": [
+        {
+          "dir": "RIGHT",
+          "facing": 4,
+          "moving": false
+        },
+        {
+          "dir": "RIGHT",
+          "facing": 4,
+          "moving": false
+        },
+        {
+          "dir": "RIGHT",
+          "facing": 4,
+          "moving": false
+        },
+        {
+          "dir": "RIGHT",
+          "facing": 4,
+          "moving": false
+        }
+      ],
+      "after": {
+        "col": 3,
+        "row": 9,
+        "facing": 4,
+        "isMoving": false
+      },
+      "turned": true,
+      "didnMove": true
+    },
+    "c6b_slow_drag_hold": {
+      "seq": [
+        "NONE",
+        "RIGHT",
+        "RIGHT",
+        "RIGHT",
+        "RIGHT",
+        "RIGHT",
+        "RIGHT",
+        "RIGHT",
+        "RIGHT",
+        "RIGHT",
+        "RIGHT",
+        "RIGHT",
+        "RIGHT"
+      ],
+      "afterLift": "NONE",
+      "gotRight": true,
+      "heldRight": true,
+      "noneAfterLift": true
+    }
+  },
+  "exceptions": [],
+  "ready": true
+}

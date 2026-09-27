@@ -1,0 +1,100 @@
+{
+  "ready": true,
+  "a5b_walk_up": {
+    "all": [
+      {
+        "clip": "walk",
+        "frame": "male_back_walk_01",
+        "moving": true
+      },
+      {
+        "clip": "walk",
+        "frame": "male_back_walk_02",
+        "moving": true
+      },
+      {
+        "clip": "walk",
+        "frame": "male_back_walk_03",
+        "moving": true
+      },
+      {
+        "clip": "walk",
+        "frame": "male_back_walk_03",
+        "moving": true
+      },
+      {
+        "clip": "walk",
+        "frame": "male_back_walk_04",
+        "moving": true
+      },
+      {
+        "clip": "hurt",
+        "frame": "male_hurt_01",
+        "moving": true
+      },
+      {
+        "clip": "hurt",
+        "frame": "male_hurt_02",
+        "moving": true
+      },
+      {
+        "clip": "hurt",
+        "frame": "male_hurt_02",
+        "moving": true
+      },
+      {
+        "clip": "hurt",
+        "frame": "male_hurt_03",
+        "moving": true
+      },
+      {
+        "clip": "walk",
+        "frame": "male_back_walk_01",
+        "moving": true
+      },
+      {
+        "clip": "idle",
+        "frame": "male_back_idle_01",
+        "moving": false
+      },
+      {
+        "clip": "idle",
+        "frame": "male_back_idle_01",
+        "moving": false
+      }
+    ],
+    "walkFrames": [
+      "male_back_walk_01",
+      "male_back_walk_02",
+      "male_back_walk_03",
+      "male_back_walk_04"
+    ],
+    "cleanBackWalk": true,
+    "hurtSamples": 4,
+    "multiFrame": true
+  },
+  "a8b": {
+    "placed": true,
+    "spawnRounds": 4,
+    "framesSeen": [
+      "explosion_cell_01",
+      "explosion_cell_02",
+      "explosion_cell_03",
+      "explosion_cell_04"
+    ],
+    "progressed": true,
+    "lastSeen": {
+      "n": 1,
+      "frames": [
+        "explosion_cell_04",
+        "explosion_cell_04",
+        "explosion_cell_04",
+        "explosion_cell_04",
+        "explosion_cell_04",
+        "explosion_cell_04"
+      ]
+    },
+    "cleanedUp": true
+  },
+  "exceptions": []
+}

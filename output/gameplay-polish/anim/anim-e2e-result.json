@@ -1,0 +1,105 @@
+{
+  "cases": {
+    "a0_frame_counts": {
+      "walk": 4,
+      "idle": 4,
+      "walkUp": 4,
+      "idleUp": 2,
+      "idleSide": 2,
+      "bomb": 4,
+      "hurt": 3,
+      "death": 6,
+      "loaded": true,
+      "explosionCached": 0
+    },
+    "a0_explosion_cache": true,
+    "a1_idle_down": {
+      "frames": [
+        "male_idle_01",
+        "male_idle_02",
+        "male_idle_03"
+      ],
+      "allFrontIdle": true,
+      "breathAlt": true,
+      "blinkSeen": true
+    },
+    "a2_idle_right": {
+      "frames": [
+        "male_side_idle_01",
+        "male_side_idle_02"
+      ],
+      "sideAsset": true,
+      "scaleX": 1,
+      "breathAlt": true
+    },
+    "a3_idle_left": {
+      "frames": [
+        "male_side_idle_02",
+        "male_side_idle_01"
+      ],
+      "sideAsset": true,
+      "scaleX": -1
+    },
+    "a4_idle_up": {
+      "frames": [
+        "male_back_idle_01",
+        "male_back_idle_02"
+      ],
+      "backAsset": true,
+      "breathAlt": true,
+      "scaleX_positive": true
+    },
+    "a5_walk_up": {
+      "frames": [
+        "male_back_walk_02",
+        "male_back_walk_03",
+        "male_back_walk_04",
+        "male_hurt_01",
+        "male_hurt_02",
+        "male_hurt_03"
+      ],
+      "backWalkAsset": false,
+      "multiFrame": true
+    },
+    "a6_stop_side_hold": {
+      "frames": [
+        "male_side_idle_01",
+        "male_side_idle_02"
+      ],
+      "staysSide": true
+    },
+    "a7_bomb_action": {
+      "frames": [
+        "male_bomb_01",
+        "male_bomb_02",
+        "male_bomb_03",
+        "male_bomb_04",
+        "male_side_idle_01"
+      ],
+      "bombClip": true,
+      "bombFramesSeen": [
+        "male_bomb_01",
+        "male_bomb_02",
+        "male_bomb_03",
+        "male_bomb_04"
+      ],
+      "spawnAt": "[\"male_bomb_03\"]"
+    },
+    "a8_explosion_fx": {
+      "spawned": false,
+      "framesSeen": [],
+      "progressed": false,
+      "cleanedUp": true,
+      "sample0": {
+        "n": 0,
+        "frames": []
+      }
+    }
+  },
+  "consoleLines": [
+    "[ExplosionEffect] 4帧爆炸火焰素材预加载成功",
+    "[PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=4帧, WalkUp=4帧, IdleUp=2帧, IdleSide=2帧, Bomb=4帧, Hurt=3帧, Death=6帧"
+  ],
+  "exceptions": [],
+  "ready": true
+}

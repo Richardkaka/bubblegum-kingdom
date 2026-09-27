@@ -308,3 +308,37 @@ describe('PlayerController — 防御', () => {
     expect(r.state.gridCol).toBe(3);
   });
 });
+
+describe('PlayerController — P12 原地转向 (2026-09-26)', () => {
+  it('静止撞墙时收到新方向 → facing 更新但不位移', () => {
+    const { state: s0, grid } = freshStateAndGrid();
+    const at = tick(s0, 0.25, Direction.UP, grid); // 到 (3,2)
+    const r = tick(at.state, 0.016, Direction.UP, grid); // (3,1) 是墙
+    expect(r.state.isMoving).toBe(false);
+    expect(r.state.gridRow).toBe(2); // 没动
+    expect(r.state.facing).toBe(Direction.UP); // 但已转身
+  });
+
+  it('静止时方向 RIGHT → 先转身再起步（迈步帧 facing 同为 RIGHT）', () => {
+    const { state: s0, grid } = freshStateAndGrid();
+    const r = tick(s0, 0.016, Direction.RIGHT, grid);
+    expect(r.state.facing).toBe(Direction.RIGHT);
+  });
+
+  it('方向 NONE 时 facing 保持不跳变', () => {
+    const { state: s0, grid } = freshStateAndGrid();
+    const r1 = tick(s0, 0.016, Direction.LEFT, grid);
+    const r2 = tick(r1.state, 0.25, Direction.NONE, grid); // 走完这格后停
+    expect(r2.state.isMoving).toBe(false);
+    expect(r2.state.facing).toBe(Direction.LEFT);
+  });
+
+  it('移动插值途中不吞新方向：到格帧即按新方向续走', () => {
+    const { state: s0, grid } = freshStateAndGrid();
+    const moving = tick(s0, 0.1, Direction.UP, grid); // 插值中
+    expect(moving.state.isMoving).toBe(true);
+    const mid = tick(moving.state, 0.2, Direction.RIGHT, grid); // 到 (3,2) 同帧转 RIGHT 起步
+    expect(mid.state.gridRow).toBe(2);
+    expect(mid.state.facing).toBe(Direction.RIGHT);
+  });
+});

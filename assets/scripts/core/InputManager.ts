@@ -58,7 +58,11 @@ export function swipeDirectionFromSamples(
       break;
     }
   }
-  return discretizeSwipe(ref.x, ref.y, last.x, last.y, threshold, prevDir);
+  const dir = discretizeSwipe(ref.x, ref.y, last.x, last.y, threshold, prevDir);
+  // P13：慢速拖拽(窗口位移不足阈值)但手指仍在动 → 维持上一方向，消除走停脉冲；
+  // 停指已由上方"末采样过期→NONE"守住(停指即停语义不变)，抬手由 caller 清采样后判 NONE
+  if (dir === Direction.NONE && prevDir !== Direction.NONE) return prevDir;
+  return dir;
 }
 
 /**

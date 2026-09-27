@@ -203,6 +203,19 @@ export class BombSystem {
     this._skills = fx;
   }
 
+  /** P10：战斗中途重建系统时继承场上活弹，并把 id 计数器越过继承弹，防兜底/引爆按 id 找错弹 */
+  adoptBombs(inherited: readonly Bomb[]): void {
+    for (const b of inherited) {
+      this.bombs.push(b);
+      if (b.id >= this._nextBombId) this._nextBombId = b.id + 1;
+    }
+  }
+
+  /** P10：层切换时清场 —— 上一层的活弹不得带入新层（永不爆炸的残留弹根源之一） */
+  clearBombs(): void {
+    this.bombs.length = 0;
+  }
+
   get skillEffects(): SkillEffects | null {
     return this._skills;
   }

@@ -1,0 +1,159 @@
+{
+  "cases": {
+    "s1_midstep_release_precise": {
+      "dir": "UP",
+      "target": {
+        "col": 3,
+        "row": 6
+      },
+      "final": {
+        "col": 3,
+        "row": 6,
+        "moving": false
+      },
+      "precise": true,
+      "releaseTick": 11,
+      "traceLen": 11
+    },
+    "s2_earliest_release": {
+      "dir": "RIGHT",
+      "target": {
+        "col": 5,
+        "row": 9
+      },
+      "final": {
+        "col": 5,
+        "row": 9,
+        "moving": false
+      },
+      "precise": true,
+      "releaseTick": 8
+    },
+    "s3_before_step_release": {
+      "dir": "RIGHT",
+      "expectStopOneShort": true,
+      "target": {
+        "col": 5,
+        "row": 9
+      },
+      "final": {
+        "col": 5,
+        "row": 9,
+        "moving": false
+      },
+      "stoppedAtPre": false
+    },
+    "s4_hold_into_wall": {
+      "dir": "RIGHT",
+      "from": {
+        "col": 3,
+        "row": 9
+      },
+      "final": {
+        "col": 5,
+        "row": 9,
+        "moving": false
+      },
+      "cellsWalked": 2,
+      "stoppedByWall": true,
+      "note": "手指到边缘前撞墙即停"
+    },
+    "s5_L_shape": {
+      "seg1": {
+        "target": {
+          "col": 5,
+          "row": 9
+        },
+        "final": {
+          "col": 5,
+          "row": 9,
+          "moving": false
+        },
+        "precise": true
+      },
+      "seg2": {
+        "skipped": "换向点上方不足2格"
+      }
+    },
+    "s7_slow_hold_continuous": {
+      "dir": "UP",
+      "distCovered": 4,
+      "atLeast3Cells": true,
+      "pulseStop": false,
+      "samples": [
+        {
+          "m": true,
+          "col": 3,
+          "row": 9
+        },
+        {
+          "m": true,
+          "col": 3,
+          "row": 9
+        },
+        {
+          "m": true,
+          "col": 3,
+          "row": 9
+        },
+        {
+          "m": true,
+          "col": 3,
+          "row": 8
+        },
+        {
+          "m": true,
+          "col": 3,
+          "row": 8
+        },
+        {
+          "m": true,
+          "col": 3,
+          "row": 8
+        },
+        {
+          "m": true,
+          "col": 3,
+          "row": 8
+        },
+        {
+          "m": true,
+          "col": 3,
+          "row": 8
+        },
+        {
+          "m": true,
+          "col": 3,
+          "row": 7
+        },
+        {
+          "m": true,
+          "col": 3,
+          "row": 7
+        },
+        {
+          "m": true,
+          "col": 3,
+          "row": 7
+        },
+        {
+          "m": true,
+          "col": 3,
+          "row": 7
+        },
+        {
+          "m": true,
+          "col": 3,
+          "row": 7
+        },
+        {
+          "m": true,
+          "col": 3,
+          "row": 6
+        }
+      ]
+    }
+  },
+  "exceptions": [],
+  "ready": true
+}

@@ -244,6 +244,10 @@ export function tick(
   }
 
   // 3. 没移动 (原状态保持 / 撞墙 / 方向 NONE)
+  // P12：原地转向 — 静止且方向有效即更新朝向，即使目标格不可走（撞墙/被挡）
+  if (!next.isMoving && direction !== Direction.NONE && next.facing !== direction) {
+    next = { ...next, facing: direction };
+  }
   // 但如果本帧插值阶段刚到达新格 → 也算 arrived
   return { state: next, arrivedNewCell: justArrivedInInterpolation };
 }

@@ -701,6 +701,9 @@ export class GameScene extends Component {
     }
     this._tileNodes.clear();
     this._bombMarkers.clear();
+    // P10：炸弹节点映射须同批清（marker 随 gridRoot 销毁，残留 gfx/node 引用会打到已销毁组件）
+    this._bombNodeMap.clear();
+    this._bombGfxMap.clear();
     this._enemyProjectiles = [];
     this._projGfxMap.clear();
     this._projNodeMap.clear();
@@ -737,6 +740,10 @@ export class GameScene extends Component {
     this._spawnEnemyNodes();
     if (this._bombSystem === null) {
       this._bombSystem = new BombSystem(this._bombConfig, this._dropTable, () => this._worldRandom());
+    } else {
+      // P10：层切换复用同一实例时必须清掉上层活弹（grid 已重建，hasBomb 标记随旧格消失，
+      // 残留弹既不会被引爆也占 maxBombs 名额）
+      this._bombSystem.clearBombs();
     }
     // 与其他战斗控件一致每层重建：freeze 只隐藏不销毁，条件复用会让第 2 层起按钮永远不可见（BUG-007）
     this._createBombButton(DESIGN_W, DESIGN_H);
@@ -757,9 +764,38 @@ export class GameScene extends Component {
   private _onRunStarted(playerCfg: PlayerConfig, bombCfg: BombConfig): void {
     this._bombConfig = bombCfg;
     const prevSkills = this._bombSystem?.skillEffects ?? null;
-    this._playerState = createPlayerState(playerCfg);
+    const prev = this._playerState;
+    // P8：战斗中途的 build 重应用（拾取道具）不得重置玩家——保留位置/移动态/冷却；
+    // 心类道具的 maxHp 增量转为等量回血，而非整条状态回满重开
+    const midBattle = this._battleActive && prev.hp > 0;
+    const fresh = createPlayerState(playerCfg);
+    if (midBattle) {
+      const hpGain = Math.max(0, fresh.maxHp - prev.maxHp);
+      this._playerState = {
+        ...fresh,
+        gridCol: prev.gridCol,
+        gridRow: prev.gridRow,
+        pixelX: prev.pixelX,
+        pixelY: prev.pixelY,
+        targetCol: prev.targetCol,
+        targetRow: prev.targetRow,
+        targetPixelX: prev.targetPixelX,
+        targetPixelY: prev.targetPixelY,
+        isMoving: prev.isMoving,
+        facing: prev.facing,
+        invincibleRemaining: prev.invincibleRemaining,
+        bombCooldownRemaining: prev.bombCooldownRemaining,
+        maxHp: fresh.maxHp,
+        hp: Math.min(fresh.maxHp, prev.hp + hpGain),
+      };
+    } else {
+      this._playerState = fresh;
+    }
+    // P10：重建前收编场上活弹，否则拾取瞬间旧弹失去引信推进者 → 永不爆炸的幽灵弹
+    const liveBombs = midBattle && this._bombSystem ? this._bombSystem.bombs.slice() : [];
     this._bombSystem = new BombSystem(bombCfg, this._dropTable, () => this._worldRandom());
     if (prevSkills) this._bombSystem.setSkillEffects(prevSkills);
+    if (liveBombs.length > 0) this._bombSystem.adoptBombs(liveBombs);
   }
 
   private _applySkillEffects(fx: import('../system/SkillSystem').SkillEffects): void {
@@ -1527,13 +1563,16 @@ export class GameScene extends Component {
    * 极小 dt 对其他炸弹引信影响 <1ms；严禁用巨 dt 扫全场（会串炸他人炸弹）。
    */
   private _forceExplodeBomb(bombId: number): void {
-    if (!this._ready || !this._battleActive || this._bombSystem === null) return;
+    if (!this._ready || this._bombSystem === null) return;
     const target = this._bombSystem.bombs.find((b) => b.id === bombId);
-    if (target === undefined) return; // 已被正常帧引爆
+    if (target === undefined) return; // 已被正常帧引爆 / 切层清场
+    if (!this._battleActive) return; // 死亡/切层窗口：新层 clearBombs、新局重建系统，不再悬试
     // G9：3选1/结算面板期 update() 已早退（世界暂停），墙钟兜底不得越权引爆；
     // 只把引血压到到期，面板关闭后第一帧正常 tick 补爆（爆炸语义仍单一入口）
     if (this._director?.ui?.isBlockingBattleInput()) {
       target.fuseRemaining = 0;
+      // P10：面板期世界冻结，一次性兜底会空转失效 → 低频重试直到引爆或弹消失
+      setTimeout(() => this._forceExplodeBomb(bombId), 500);
       return;
     }
     target.fuseRemaining = Math.min(target.fuseRemaining, 1e-6);

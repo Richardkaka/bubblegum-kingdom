@@ -154,3 +154,27 @@ describe('InputManager — 360° 手感修订 (2026-09-26: 模阈值+换轴迟�
     expect(swipeDirectionFromSamples(samples, t + 60, 90, 20, Direction.NONE)).toBe(Direction.DOWN);
   });
 });
+
+describe('InputManager — P13 慢拖维持方向 (2026-09-26)', () => {
+  const mk = (x: number, y: number, t: number) => ({ x, y, t });
+
+  it('手指仍在移动但窗口位移 < 阈值 → 维持 prevDir（消走停脉冲）', () => {
+    const samples = [mk(0, 0, 0), mk(8, 0, 60), mk(14, 0, 90)];
+    expect(swipeDirectionFromSamples(samples, 100, 90, 20, Direction.RIGHT)).toBe(Direction.RIGHT);
+  });
+
+  it('停指（末采样过期 ≥ 窗口）→ 即使有 prevDir 也 NONE（停指即停不回归）', () => {
+    const samples = [mk(0, 0, 0), mk(30, 0, 50)];
+    expect(swipeDirectionFromSamples(samples, 200, 90, 20, Direction.RIGHT)).toBe(Direction.NONE);
+  });
+
+  it('无 prevDir 时慢拖不足阈值仍 NONE（新按下的误触保护不失效）', () => {
+    const samples = [mk(0, 0, 0), mk(6, 6, 60)];
+    expect(swipeDirectionFromSamples(samples, 70, 90, 20, Direction.NONE)).toBe(Direction.NONE);
+  });
+
+  it('慢拖中越轴仍走迟滞判定：prev RIGHT 且窗口位移垂直主导不足 1.25 倍 → 保持 RIGHT', () => {
+    const samples = [mk(0, 0, 0), mk(18, 21, 80)];
+    expect(swipeDirectionFromSamples(samples, 90, 90, 20, Direction.RIGHT)).toBe(Direction.RIGHT);
+  });
+});

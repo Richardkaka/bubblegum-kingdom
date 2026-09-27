@@ -1,0 +1,171 @@
+{
+  "cases": {
+    "c1_pickup_keeps_position": {
+      "moved": true,
+      "movesTried": [
+        {
+          "d": "RIGHT",
+          "col": 3,
+          "row": 9
+        },
+        {
+          "d": "UP",
+          "col": 3,
+          "row": 7
+        }
+      ],
+      "pickRes": "ok",
+      "posKept": true,
+      "hpKept": true,
+      "rangeBuffed": true,
+      "rangeBefore": 2,
+      "rangeAfter": 3,
+      "before": {
+        "col": 3,
+        "row": 7,
+        "px": 357,
+        "py": 765,
+        "hp": 2,
+        "maxHp": 3,
+        "facing": 1,
+        "isMoving": false,
+        "cd": 0,
+        "inv": 0.5003999999761582
+      },
+      "after": {
+        "col": 3,
+        "row": 7,
+        "px": 357,
+        "py": 765,
+        "hp": 2,
+        "maxHp": 3,
+        "facing": 1,
+        "isMoving": false,
+        "cd": 0,
+        "inv": 0.5003999999761582
+      }
+    },
+    "c1b_heart_partial_heal": {
+      "heartRes": "ok",
+      "maxHpGain": 1,
+      "hpGain": 1,
+      "notFullHeal": true,
+      "posKept": true,
+      "h0": {
+        "col": 3,
+        "row": 7,
+        "px": 357,
+        "py": 765,
+        "hp": 1,
+        "maxHp": 3,
+        "facing": 1,
+        "isMoving": false,
+        "cd": 0,
+        "inv": 0.5003999999761582
+      },
+      "h1": {
+        "col": 3,
+        "row": 7,
+        "px": 357,
+        "py": 765,
+        "hp": 2,
+        "maxHp": 4,
+        "facing": 1,
+        "isMoving": false,
+        "cd": 0,
+        "inv": 0.5003999999761582
+      }
+    },
+    "c2_new_run_resets": {
+      "resetToSpawn": true,
+      "spawn": {
+        "col": 3,
+        "row": 9,
+        "px": 357,
+        "py": 969,
+        "hp": 3,
+        "maxHp": 3,
+        "facing": 2,
+        "isMoving": false,
+        "cd": 0,
+        "inv": 0
+      },
+      "fresh": {
+        "col": 3,
+        "row": 9,
+        "px": 357,
+        "py": 969,
+        "hp": 3,
+        "maxHp": 3,
+        "facing": 2,
+        "isMoving": false,
+        "cd": 0,
+        "inv": 0
+      }
+    },
+    "c3_adopt_bomb_continues": {
+      "placed": true,
+      "pick2": "ok",
+      "exploded": true,
+      "beforePickup": [
+        {
+          "id": 1,
+          "fuse": 1.5843000000119214
+        }
+      ],
+      "afterPickup": [
+        {
+          "id": 1,
+          "fuse": 1.5843000000119214
+        }
+      ],
+      "later": [
+        {
+          "id": 1,
+          "fuse": 1.1845000000000003
+        }
+      ],
+      "fuseTickingBefore": true,
+      "idPreservedAfterPickup": true,
+      "fuseStillTickingAfterPickup": true,
+      "maxBombs": 1
+    },
+    "c4_layer_clear": {
+      "placed4": true,
+      "layerBefore": 0,
+      "layerChanged": false,
+      "layerAfter": 0,
+      "bombsAfterLayer": 1,
+      "placeInNewLayer": false
+    },
+    "c5_idle_turn_to_wall": {
+      "wallDir": null,
+      "note": "四邻全可走，跳过"
+    },
+    "c6_slow_drag_hold": {
+      "seq": [
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "afterLift": "NONE",
+      "noNoneAfterFirstRight": false,
+      "noneAfterLift": true
+    }
+  },
+  "exceptions": [],
+  "battleReady": true,
+  "battleReady2": true,
+  "battleReady3": true
+}

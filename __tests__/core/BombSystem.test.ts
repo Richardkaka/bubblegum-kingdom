@@ -581,3 +581,48 @@ describe('BombSystem — 爆炸结果携带归属与伤害快照 (E07/E08/E09)',
     expect(exP.bombDamage).toBeCloseTo(1.5, 5);
   });
 });
+
+describe('BombSystem — P10 层切换清场 / 战斗中途继承 (2026-09-26)', () => {
+  it('clearBombs 清空场上活弹并解除 maxBombs 占用', () => {
+    const grid = newEmptyGrid();
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE, makeRng(7));
+    const p0 = createPlayerState({ ...TEST_PLAYER_CONFIG });
+    expect(bs.place(3, 3, 'player', grid, p0).success).toBe(true);
+    expect(bs.bombs.length).toBe(1);
+    // 上限 1 → 不放第二颗，证明是被占住而非放不下
+    expect(bs.place(4, 4, 'player', grid, p0).success).toBe(false);
+
+    bs.clearBombs();
+    expect(bs.bombs.length).toBe(0);
+    expect(bs.place(4, 4, 'player', grid, p0).success).toBe(true);
+  });
+
+  it('adoptBombs 继承引信余量且把 id 计数器越过继承弹（防兜底按 id 找错弹）', () => {
+    const grid = newEmptyGrid();
+    const oldSys = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE, makeRng(11));
+    const p0 = createPlayerState({ ...TEST_PLAYER_CONFIG });
+    const placed = oldSys.place(3, 3, 'player', grid, p0);
+    expect(placed.success).toBe(true);
+    oldSys.tick(0.5, grid, p0); // 引信走掉 0.5s
+
+    const carried = oldSys.bombs.slice();
+    // maxBombs=2：继承弹占 1 个额度后仍允许再放，验证 id 不复用
+    const newSys = new BombSystem({ ...TEST_BOMB_CONFIG, baseRange: 3, maxBombs: 2 }, TEST_DROP_TABLE, makeRng(11));
+    newSys.adoptBombs(carried);
+    expect(newSys.bombs.length).toBe(1);
+    expect(newSys.bombs[0].fuseRemaining).toBeCloseTo(1.5, 5); // 引信继续，不重置
+    expect(newSys.bombs[0].range).toBe(2); // 弹面参数保持放置时快照
+
+    const pCool = createPlayerState({ ...TEST_PLAYER_CONFIG });
+    pCool.bombCooldownRemaining = 0;
+    const again = newSys.place(5, 5, 'player', grid, pCool);
+    expect(again.success).toBe(true);
+    expect(again.bomb!.id).toBeGreaterThan(newSys.bombs[0].id); // id 不复用
+  });
+
+  it('adoptBombs 空数组无副作用', () => {
+    const bs = new BombSystem(TEST_BOMB_CONFIG, TEST_DROP_TABLE, makeRng(3));
+    bs.adoptBombs([]);
+    expect(bs.bombs.length).toBe(0);
+  });
+});
