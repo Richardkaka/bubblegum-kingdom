@@ -19,6 +19,11 @@
  *   脉冲不回归）；停指抖动/回拉判停；垂直主轴判换向（修拐角多走 1 格吞向）
  * - 抬手即停语义不变（GameScene touchEnd 发 NONE），格子锁保留"起步的那步
  *   走完"的有界 +1（避免半格回弹，Jev 优先"抬手立即止步"0.89）
+ *
+ * 转弯修订 (2026-09-28, fix/turn-input-0928, 批戊遗留 L 形无抬手转弯缺陷):
+ * - 拐点重锚定：prevDir 存在时，取窗口内沿 prevDir 轴前向投影最大的采样为
+ *   "拐点"，以 拐点→末采样 位移判换向。旧版以时间窗起点为参考，转弯后窗口内
+ *   仍含大量旧轴位移 → 1.25 迟滞吃掉转弯 + 拐点多走 1 格。
  */
 
 import { Direction } from '../utils/direction';
@@ -94,11 +99,35 @@ export function swipeDirectionFromSamples(
   }
   // 2) 明确方向（含 discretizeSwipe 的换轴迟滞）
   const dir = discretizeSwipe(ref.x, ref.y, last.x, last.y, threshold, prevDir);
+  // 2') 拐点重锚定（转弯修订）：窗口位移被旧轴残留主导时 path 2 会延续旧方向
+  //     （拐点多走 1 格/吞向根因）。取沿 prevDir 轴前向投影最大的采样为拐点，
+  //     拐点→末采样 消除了旧轴残留，仅当其判出**垂直轴**方向时优先采用；
+  //     同轴（反向调头/回拉）不介入，保持批戊已验证的"回拢判停"语义。
+  if (prevDir !== Direction.NONE) {
+    let corner = ref;
+    let cornerProj = 0;
+    for (let i = 0; i < samples.length; i++) {
+      if (samples[i].t < ref.t) continue;
+      const p = forwardProjection(samples[i].x - ref.x, samples[i].y - ref.y, prevDir);
+      if (p > cornerProj) {
+        cornerProj = p;
+        corner = samples[i];
+      }
+    }
+    const turn = discretizeSwipe(corner.x, corner.y, last.x, last.y, threshold, prevDir);
+    if (turn !== Direction.NONE && isHorizontal(turn) !== isHorizontal(prevDir)) {
+      return turn;
+    }
+  }
   if (dir !== Direction.NONE) return dir;
-  // 3) P13 慢拖维持 → 前向投影地板判定
+  // 3) P13 慢拖维持 → 前向投影地板判定（批戊语义原样保留）
   if (prevDir === Direction.NONE) return Direction.NONE;
   const proj = forwardProjection(last.x - ref.x, last.y - ref.y, prevDir);
   return proj >= CONTINUE_FLOOR_PX ? prevDir : Direction.NONE;
+}
+
+function isHorizontal(dir: Direction): boolean {
+  return dir === Direction.LEFT || dir === Direction.RIGHT;
 }
 
 /** 位移向量在 prevDir 轴上的前向投影 (屏幕 y 向下口径) */
