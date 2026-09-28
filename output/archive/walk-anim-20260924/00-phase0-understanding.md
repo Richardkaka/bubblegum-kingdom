@@ -16,13 +16,13 @@
 你正在开发「泡泡糖王国」游戏（炸弹人玩法：行走 / 放炸弹 / 受击 / 死亡）。主角形象是你此前设计并产出模块化部件素材的 Q 版小男孩（蓝白配色、蓝色帽子 + 黄色护目镜）。现在补充了主角的「行走」动画测试素材，需要你接入游戏并验证动画流程是否跑通。
 
 ## 素材位置
-动画素材包：/Users/momo/Documents/projects_info/设计稿/泡泡糖王国/BGK_male_walk_animation_v0_1/
+动画素材包：<本机素材库>/设计稿/泡泡糖王国/BGK_male_walk_animation_v0_1/
 - male_walk_01.png ~ male_walk_04.png：4 张单帧（128×128，透明背景 PNG）
 - male_walk_4frames_128x128.png：4 帧横向 Sprite Sheet（512×128）
 - male_walk_preview_2x2.png：预览图，仅供人工查看，不导入
 - README.txt：素材说明
 
-角色形象基准（你之前设计的部件素材）：/Users/momo/Documents/projects_info/设计稿/泡泡糖王国/BGK_character_assets_v0_1/
+角色形象基准（你之前设计的部件素材）：<本机素材库>/设计稿/泡泡糖王国/BGK_character_assets_v0_1/
 动画帧形象必须与该基准一致，不要用其他形象替换。
 
 ## 素材规格（已像素级验证，直接按此配置）
@@ -71,8 +71,8 @@
 
 | # | 事实描述 | 来源 |
 |---|---|---|
-| 1 | 动画素材路径为 `/Users/momo/Documents/projects_info/设计稿/泡泡糖王国/BGK_male_walk_animation_v0_1/`，包含 4 张单帧（128×128）、1 张横向 Sprite Sheet（512×128）、预览图与 README | 用户原话 & README.txt |
-| 2 | 角色形象基准为 `/Users/momo/Documents/projects_info/设计稿/泡泡糖王国/BGK_character_assets_v0_1/`（蓝白配色、蓝帽、黄护目镜） | 用户原话 |
+| 1 | 动画素材路径为 `<本机素材库>/设计稿/泡泡糖王国/BGK_male_walk_animation_v0_1/`，包含 4 张单帧（128×128）、1 张横向 Sprite Sheet（512×128）、预览图与 README | 用户原话 & README.txt |
+| 2 | 角色形象基准为 `<本机素材库>/设计稿/泡泡糖王国/BGK_character_assets_v0_1/`（蓝白配色、蓝帽、黄护目镜） | 用户原话 |
 | 3 | 帧序列为：左步（01）→ 收步（02）→ 右步（03）→ 收步（04/02），4 帧已统一脚底基线 | 用户原话 & README.txt |
 | 4 | 角色脚底位于单帧 Y=119，距底边 8px，锚点必须设为脚底中心 | 用户原话 |
 | 5 | 默认播放速率 8fps（125ms/帧），帧率与移动速度需可配置；尺寸 128 不得在代码中硬编码 | 用户原话 |

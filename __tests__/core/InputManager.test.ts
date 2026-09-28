@@ -178,3 +178,39 @@ describe('InputManager — P13 慢拖维持方向 (2026-09-26)', () => {
     expect(swipeDirectionFromSamples(samples, 90, 90, 20, Direction.RIGHT)).toBe(Direction.RIGHT);
   });
 });
+
+describe('InputManager — 批戊 停指/回拉熄灭（走过修复 2026-09-28）', () => {
+  const mk = (x: number, y: number, t: number) => ({ x, y, t });
+
+  it('减速渗行：90ms 窗前向投影 < CONTINUE_FLOOR_PX → 熄灭（旧版盲维持会继续起步）', () => {
+    // 手指几乎停下：90ms 窗口内只前移 4px
+    const samples = [mk(0, 0, 0), mk(2, 0, 45), mk(4, 0, 90)];
+    expect(swipeDirectionFromSamples(samples, 100, 90, 20, Direction.RIGHT)).toBe(Direction.NONE);
+  });
+
+  it('回拉刹车：窗口位移沿 prevDir 为负投影 → 熄灭', () => {
+    const samples = [mk(20, 0, 0), mk(10, 0, 45), mk(4, 0, 90)];
+    expect(swipeDirectionFromSamples(samples, 100, 90, 20, Direction.RIGHT)).toBe(Direction.NONE);
+  });
+
+  it('横向微抖（垂直于 prevDir 的抖动，投影≈0）→ 熄灭而非维持', () => {
+    const samples = [mk(0, 0, 0), mk(1, -3, 45), mk(0, -4, 90)];
+    expect(swipeDirectionFromSamples(samples, 100, 90, 20, Direction.RIGHT)).toBe(Direction.NONE);
+  });
+
+  it('稳定慢拖（前向投影 ≥ 地板但 < 阈值）→ 仍维持方向，不回归走停脉冲', () => {
+    // ≈133px/s 的慢速连续拖动：90ms 前移 12px
+    const samples = [mk(0, 0, 0), mk(6, 0, 45), mk(12, 0, 90)];
+    expect(swipeDirectionFromSamples(samples, 100, 90, 20, Direction.RIGHT)).toBe(Direction.RIGHT);
+  });
+
+  it('慢拖纵滑口径不回归：prev UP、前向(屏幕向上)投影 12px → 维持 UP', () => {
+    const samples = [mk(0, 0, 0), mk(0, -12, 90)];
+    expect(swipeDirectionFromSamples(samples, 100, 90, 20, Direction.UP)).toBe(Direction.UP);
+  });
+
+  it('停指熄灭窗独立于积分窗：手指停 60ms(>SWIPE_STOP_MS) 即熄，无需等满 90ms', () => {
+    const samples = [mk(0, 0, 0), mk(40, 0, 40)];
+    expect(swipeDirectionFromSamples(samples, 100, 90, 20, Direction.RIGHT)).toBe(Direction.NONE);
+  });
+});

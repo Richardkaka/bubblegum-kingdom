@@ -13,6 +13,7 @@
 import {
   swipeDirectionFromSamples,
   SWIPE_WINDOW_MS,
+  SWIPE_STOP_MS,
   SWIPE_THRESHOLD_PX,
   type SwipeSample,
 } from '../../assets/scripts/core/InputManager';
@@ -31,12 +32,11 @@ function drag(from: [number, number], to: [number, number], t0: number, durMs: n
 }
 
 describe('swipeDirectionFromSamples (G14)', () => {
-  test('k4 轻扫 30px/80ms：拖动期末仍保持 RIGHT，静止超过窗口后熄灭为 NONE', () => {
+  test('k4 轻扫 30px/80ms：末采样起 停指熄灭窗内保持 RIGHT，超过 SWIPE_STOP_MS 熄灭为 NONE', () => {
     const samples = drag([0, 0], [30, 0], 0, 80);
-    expect(swipeDirectionFromSamples(samples, 120)).toBe(Direction.RIGHT);
-    // 末采样 t=80；nowT-80 ≥ 窗口 → 停指即停
-    expect(swipeDirectionFromSamples(samples, 80 + SWIPE_WINDOW_MS)).toBe(Direction.NONE);
-    expect(swipeDirectionFromSamples(samples, 80 + SWIPE_WINDOW_MS - 1)).toBe(Direction.RIGHT);
+    // 末采样 t=80；批戊解耦：停指熄灭用 SWIPE_STOP_MS(50) 而非积分窗(90)
+    expect(swipeDirectionFromSamples(samples, 80 + SWIPE_STOP_MS - 1)).toBe(Direction.RIGHT); // gap 49 < 50
+    expect(swipeDirectionFromSamples(samples, 80 + SWIPE_STOP_MS)).toBe(Direction.NONE); // gap 50 → 熄
   });
 
   test('k5 超轻划 10px（低于阈值）→ NONE 误触过滤', () => {

@@ -10,6 +10,15 @@
  * - 手指停住/回拢 → 窗口位移不足 → NONE（停指即停）
  * - 抬手 → 直接 NONE
  * discretizeSwipe 保留为"两点位移→方向"的离散化内核。
+ *
+ * 批戊 手感修订 (2026-09-28, 真实拖动实测 12 用例 + Jev 设计评审 conf=1.00):
+ * - 停指熄灭窗与位移积分窗解耦（SWIPE_STOP_MS=50，原共用 SWIPE_WINDOW_MS=90）：
+ *   实测"盯屏抬手"总在到达目标后 120~300ms 才抬起，90ms 存活窗让手指
+ *   减速悬停期间角色持续起步 → 每用例固定多走 1~2 格
+ * - P13 慢拖盲维持 → 意图判定（CONTINUE_FLOOR_PX）：同向慢拖仍维持（防走停
+ *   脉冲不回归）；停指抖动/回拉判停；垂直主轴判换向（修拐角多走 1 格吞向）
+ * - 抬手即停语义不变（GameScene touchEnd 发 NONE），格子锁保留"起步的那步
+ *   走完"的有界 +1（避免半格回弹，Jev 优先"抬手立即止步"0.89）
  */
 
 import { Direction } from '../utils/direction';
@@ -17,8 +26,23 @@ import { Direction } from '../utils/direction';
 /** 滑动阈值 (设计分辨率像素),低于此视为误触 */
 export const SWIPE_THRESHOLD_PX = 20;
 
-/** G14: 速度式方向判定的时间窗 (毫秒)。90ms ⇒ 维持方向需约 222 设计px/s 的拖动速度；停指后最多多起步 1 格（tick 在到格时才采样） */
+/** G14: 速度式方向判定的位移积分时间窗 (毫秒) — 用于"手指当前往哪个方向拖"的位移测量 */
 export const SWIPE_WINDOW_MS = 90;
+
+/**
+ * 批戊 (2026-09-28): 停指熄灭窗 (毫秒)，与位移积分窗解耦。
+ * 末采样距今 ≥ 此值 = 手指停止产生新事件 → 方向熄灭（停指即停）。
+ * 旧版与积分窗共用 90ms，实测"减速/停指→止步"偏迟钝，是"长按容易走过"主因之一。
+ */
+export const SWIPE_STOP_MS = 50;
+
+/**
+ * 批戊: P13 慢拖维持的「最小位移地板」(设计px)。
+ * 窗口位移不足阈值时按"主导轴意图"判定：位移模 < 此值视为停指/微抖 → 熄灭；
+ * 否则按主轴决定（同向维持 / 反向即停 / 垂直换向）。旧版无条件维持 →
+ * 玩家减速靠近目标时角色仍起步，是"走过"的另一主因。
+ */
+export const CONTINUE_FLOOR_PX = 6;
 
 /** G14: 手指位移采样点 (坐标为"屏幕 y 向下"约定的 UI 坐标) */
 export interface SwipeSample {
@@ -36,10 +60,18 @@ export const SWIPE_AXIS_DOMINANCE = 1.25;
 /**
  * 核心纯函数: 采样序列 → 方向
  *
- * 取最后一个采样点相对「windowMs 之前最近采样」的位移做离散化；
- * 手指静止超过窗口 (nowT - 末采样 ≥ windowMs) → NONE。
- * 方向自末采样起最多再存活 windowMs，即轻扫一步 ≈ 拖动时长 + 窗口。
- * prevDir 用于 discretizeSwipe 的换轴迟滞（传入当前已发出方向）。
+ * 三层语义 (批戊 2026-09-28):
+ * 1) 停指即停：末采样距今 ≥ stopMs (与位移积分窗解耦，默认 SWIPE_STOP_MS) → NONE。
+ *    抬手由 caller 清采样后另发 NONE；此处只管"手指按住但不再移动"。
+ * 2) 明确方向：取「末采样相对 windowMs 之前最近采样」位移做 discretizeSwipe（含换轴迟滞）→ 4 方向。
+ * 3) 慢拖维持（P13，防走停脉冲）：位移不足阈值时，仅当沿 prevDir 轴的**前向投影**
+ *    ≥ CONTINUE_FLOOR_PX 才维持 prevDir；停指/回拢/垂直微抖 → 熄灭。
+ *    旧版无条件维持 prevDir → 玩家减速靠近目标、手指仍在渗行时角色持续起步（"走过"主因）。
+ *
+ * @param windowMs 位移积分窗 (方向判定/迟滞基线)
+ * @param threshold 位移模阈值
+ * @param prevDir 当前已发出方向（换轴迟滞 + 慢拖维持基线）
+ * @param stopMs 停指熄灭窗（与 windowMs 解耦）
  */
 export function swipeDirectionFromSamples(
   samples: readonly SwipeSample[],
@@ -47,10 +79,12 @@ export function swipeDirectionFromSamples(
   windowMs: number = SWIPE_WINDOW_MS,
   threshold: number = SWIPE_THRESHOLD_PX,
   prevDir: Direction = Direction.NONE,
+  stopMs: number = SWIPE_STOP_MS,
 ): Direction {
   if (samples.length === 0) return Direction.NONE;
   const last = samples[samples.length - 1];
-  if (nowT - last.t >= windowMs) return Direction.NONE;
+  // 1) 停指即停（解耦后的短窗，比位移窗更快熄灭）
+  if (nowT - last.t >= stopMs) return Direction.NONE;
   let ref = samples[0];
   for (let i = samples.length - 1; i >= 0; i--) {
     if (samples[i].t <= last.t - windowMs) {
@@ -58,11 +92,25 @@ export function swipeDirectionFromSamples(
       break;
     }
   }
+  // 2) 明确方向（含 discretizeSwipe 的换轴迟滞）
   const dir = discretizeSwipe(ref.x, ref.y, last.x, last.y, threshold, prevDir);
-  // P13：慢速拖拽(窗口位移不足阈值)但手指仍在动 → 维持上一方向，消除走停脉冲；
-  // 停指已由上方"末采样过期→NONE"守住(停指即停语义不变)，抬手由 caller 清采样后判 NONE
-  if (dir === Direction.NONE && prevDir !== Direction.NONE) return prevDir;
-  return dir;
+  if (dir !== Direction.NONE) return dir;
+  // 3) P13 慢拖维持 → 前向投影地板判定
+  if (prevDir === Direction.NONE) return Direction.NONE;
+  const proj = forwardProjection(last.x - ref.x, last.y - ref.y, prevDir);
+  return proj >= CONTINUE_FLOOR_PX ? prevDir : Direction.NONE;
+}
+
+/** 位移向量在 prevDir 轴上的前向投影 (屏幕 y 向下口径) */
+function forwardProjection(dx: number, dy: number, dir: Direction): number {
+  switch (dir) {
+    case Direction.RIGHT: return dx;
+    case Direction.LEFT: return -dx;
+    case Direction.DOWN: return dy;
+    case Direction.UP: return -dy;
+    case Direction.NONE:
+    default: return 0;
+  }
 }
 
 /**
