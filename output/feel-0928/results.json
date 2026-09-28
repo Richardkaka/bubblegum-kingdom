@@ -1,0 +1,235 @@
+[
+  {
+    "tag": "one-react0",
+    "policy": "react",
+    "dir": "right",
+    "intent": 1,
+    "from": [
+      3,
+      9
+    ],
+    "to": [
+      5,
+      9
+    ],
+    "target": [
+      4,
+      9
+    ],
+    "hitIntent": false,
+    "travelled": 2,
+    "afterReleaseCells": 1,
+    "ms": 2225
+  },
+  {
+    "tag": "one-react1",
+    "policy": "react",
+    "dir": "left",
+    "intent": 1,
+    "from": [
+      5,
+      9
+    ],
+    "to": [
+      2,
+      9
+    ],
+    "target": [
+      4,
+      9
+    ],
+    "hitIntent": false,
+    "travelled": 3,
+    "afterReleaseCells": 1,
+    "ms": 2368
+  },
+  {
+    "tag": "one-react2",
+    "policy": "react",
+    "dir": "right",
+    "intent": 1,
+    "from": [
+      2,
+      9
+    ],
+    "to": [
+      5,
+      9
+    ],
+    "target": [
+      3,
+      9
+    ],
+    "hitIntent": false,
+    "travelled": 3,
+    "afterReleaseCells": 1,
+    "ms": 2464
+  },
+  {
+    "tag": "one-open0",
+    "policy": "openloop",
+    "dir": "left",
+    "intent": 1,
+    "from": [
+      5,
+      9
+    ],
+    "to": [
+      4,
+      9
+    ],
+    "target": [
+      4,
+      9
+    ],
+    "hitIntent": true,
+    "travelled": 1,
+    "afterReleaseCells": 1,
+    "ms": 1906
+  },
+  {
+    "tag": "one-open1",
+    "policy": "openloop",
+    "dir": "right",
+    "intent": 1,
+    "from": [
+      4,
+      9
+    ],
+    "to": [
+      5,
+      9
+    ],
+    "target": [
+      5,
+      9
+    ],
+    "hitIntent": true,
+    "travelled": 1,
+    "afterReleaseCells": 1,
+    "ms": 1899
+  },
+  {
+    "tag": "three-react0",
+    "policy": "react",
+    "dir": "left",
+    "intent": 3,
+    "from": [
+      5,
+      9
+    ],
+    "to": [
+      1,
+      9
+    ],
+    "target": [
+      2,
+      9
+    ],
+    "hitIntent": false,
+    "travelled": 4,
+    "afterReleaseCells": 1,
+    "ms": 2971
+  },
+  {
+    "tag": "three-react1",
+    "policy": "react",
+    "dir": "right",
+    "intent": 3,
+    "from": [
+      1,
+      9
+    ],
+    "to": [
+      5,
+      9
+    ],
+    "target": [
+      4,
+      9
+    ],
+    "hitIntent": false,
+    "travelled": 4,
+    "afterReleaseCells": 1,
+    "ms": 2828
+  },
+  {
+    "tag": "dwell3",
+    "policy": "dwell",
+    "dir": "left",
+    "intent": 3,
+    "from": [
+      5,
+      9
+    ],
+    "to": [
+      1,
+      9
+    ],
+    "target": [
+      2,
+      9
+    ],
+    "hitIntent": false,
+    "travelled": 4,
+    "afterReleaseCells": 1,
+    "dwellMovedAfterStop": 1,
+    "ms": 3442
+  },
+  {
+    "tag": "midstep",
+    "policy": "midstep",
+    "dir": "right",
+    "intent": 3,
+    "from": [
+      1,
+      9
+    ],
+    "to": [
+      2,
+      9
+    ],
+    "target": [
+      4,
+      9
+    ],
+    "hitIntent": false,
+    "travelled": 1,
+    "afterReleaseCells": 1,
+    "ms": 1903
+  },
+  {
+    "tag": "wall-hold-right",
+    "from": [
+      5,
+      9
+    ],
+    "to": [
+      5,
+      9
+    ],
+    "note": "撞墙方向按住900ms"
+  },
+  {
+    "tag": "curve-no-release",
+    "from": [
+      3,
+      9
+    ],
+    "turnedAtCell": {
+      "t": 1790566158144,
+      "c": 4,
+      "r": 9
+    },
+    "to": [
+      5,
+      9
+    ],
+    "expect": [
+      4,
+      8
+    ],
+    "offC": 1,
+    "offUp": -1
+  }
+]

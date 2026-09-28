@@ -1,0 +1,223 @@
+[
+  {
+    "tag": "one-react0",
+    "policy": "react",
+    "dir": "right",
+    "intent": 1,
+    "from": [
+      3,
+      9
+    ],
+    "to": [
+      5,
+      9
+    ],
+    "target": [
+      4,
+      9
+    ],
+    "hitIntent": false,
+    "travelled": 2,
+    "afterReleaseCells": 1,
+    "ms": 2316
+  },
+  {
+    "tag": "one-react1",
+    "policy": "react",
+    "dir": "left",
+    "intent": 1,
+    "from": [
+      5,
+      9
+    ],
+    "to": [
+      2,
+      9
+    ],
+    "target": [
+      4,
+      9
+    ],
+    "hitIntent": false,
+    "travelled": 3,
+    "afterReleaseCells": 1,
+    "ms": 2367
+  },
+  {
+    "tag": "one-react2",
+    "policy": "react",
+    "dir": "right",
+    "intent": 1,
+    "from": [
+      2,
+      9
+    ],
+    "to": [
+      5,
+      9
+    ],
+    "target": [
+      3,
+      9
+    ],
+    "hitIntent": false,
+    "travelled": 3,
+    "afterReleaseCells": 1,
+    "ms": 2443
+  },
+  {
+    "tag": "one-open0",
+    "policy": "openloop",
+    "dir": "left",
+    "intent": 1,
+    "from": [
+      5,
+      9
+    ],
+    "to": [
+      4,
+      9
+    ],
+    "target": [
+      4,
+      9
+    ],
+    "hitIntent": true,
+    "travelled": 1,
+    "afterReleaseCells": 1,
+    "ms": 1911
+  },
+  {
+    "tag": "one-open1",
+    "policy": "openloop",
+    "dir": "right",
+    "intent": 1,
+    "from": [
+      4,
+      9
+    ],
+    "to": [
+      5,
+      9
+    ],
+    "target": [
+      5,
+      9
+    ],
+    "hitIntent": true,
+    "travelled": 1,
+    "afterReleaseCells": 1,
+    "ms": 1983
+  },
+  {
+    "tag": "three-react0",
+    "policy": "react",
+    "dir": "left",
+    "intent": 3,
+    "from": [
+      5,
+      9
+    ],
+    "to": [
+      1,
+      9
+    ],
+    "target": [
+      2,
+      9
+    ],
+    "hitIntent": false,
+    "travelled": 4,
+    "afterReleaseCells": 1,
+    "ms": 2903
+  },
+  {
+    "tag": "three-react1",
+    "policy": "react",
+    "dir": "right",
+    "intent": 3,
+    "from": [
+      1,
+      9
+    ],
+    "to": [
+      5,
+      9
+    ],
+    "target": [
+      4,
+      9
+    ],
+    "hitIntent": false,
+    "travelled": 4,
+    "afterReleaseCells": 1,
+    "ms": 2899
+  },
+  {
+    "tag": "dwell3",
+    "policy": "dwell",
+    "dir": "left",
+    "intent": 3,
+    "from": [
+      5,
+      9
+    ],
+    "to": [
+      1,
+      9
+    ],
+    "target": [
+      2,
+      9
+    ],
+    "hitIntent": false,
+    "travelled": 4,
+    "afterReleaseCells": 0,
+    "dwellMovedAfterStop": 0,
+    "ms": 3437
+  },
+  {
+    "tag": "midstep",
+    "policy": "midstep",
+    "dir": "right",
+    "intent": 3,
+    "from": [
+      1,
+      9
+    ],
+    "to": [
+      2,
+      9
+    ],
+    "target": [
+      4,
+      9
+    ],
+    "hitIntent": false,
+    "travelled": 1,
+    "afterReleaseCells": 1,
+    "ms": 1903
+  },
+  {
+    "tag": "curve-no-release",
+    "from": [
+      3,
+      9
+    ],
+    "turnedAtCell": {
+      "t": 1790567926506,
+      "c": 4,
+      "r": 9
+    },
+    "to": [
+      5,
+      9
+    ],
+    "expect": [
+      4,
+      8
+    ],
+    "offC": 1,
+    "offUp": -1
+  }
+]
