@@ -29,7 +29,7 @@ python3 <脱敏脚本> <副本目录>                                      # App
 | # | 材料 | 位置 | 占位符 | 数量 |
 |---|------|------|--------|------|
 | 1 | 微信小游戏 AppID | `build-config.json`、`build/wechatgame/project.config.json` | `<AppID 已脱敏：见 本地配置恢复说明.md>` | 2 处 / 2 文件 |
-| 2 | 本机绝对路径（用户名暴露） | 文档、构建日志、验证证据 | `<项目根目录>`、`<本机工作树目录>/`、`<本机用户目录>`、`<本地文档库>`、`<本机项目目录>/` | 446 处 / 59 文件 |
+| 2 | 本机绝对路径（用户名暴露） | 文档、构建日志、验证证据 | `<项目根目录>`、`<本机工作树目录>/`、`<本机用户目录>`、`<本地文档库>`、`<本机项目目录>/` | 444 处 / 59 文件 |
 | 3 | GitHub 私有仓库地址与账号名 | `README.md`、`dev-docs/HISTORY/plan/工作交接文档.md`、`dev-docs/HISTORY/v0.x/build-agent-self-automation-research.md` | `<私有仓库地址…>`、`github.com/<GitHub 账号>` | 3 处 / 3 文件 |
 | 4 | Cocos 编辑器启动表单标识 | `settings/v2/packages/information.json` | `sid=<编辑器本机状态已脱敏>` | 2 处 / 1 文件 |
 
