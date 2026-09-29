@@ -33,7 +33,7 @@ const levelConfig = {
     { layerIndex: 2, wallDensity: 0.35, breakableCount: 20, enemies: [{ kind: 'patrol' as const, count: 3 }, { kind: 'chase' as const, count: 2 }], hpMult: 1.2, speedMult: 1, damage: 1, isBossLayer: false },
     { layerIndex: 3, wallDensity: 0.38, breakableCount: 22, enemies: [{ kind: 'patrol' as const, count: 3 }, { kind: 'chase' as const, count: 2 }, { kind: 'ranged' as const, count: 1 }], hpMult: 1.5, speedMult: 1.2, damage: 1, isBossLayer: false },
     { layerIndex: 4, wallDensity: 0.4, breakableCount: 24, enemies: [{ kind: 'patrol' as const, count: 3 }, { kind: 'chase' as const, count: 2 }, { kind: 'ranged' as const, count: 2 }], hpMult: 1.8, speedMult: 1.3, damage: 1, isBossLayer: false },
-    { layerIndex: 5, wallDensity: 0.3, breakableCount: 12, enemies: [{ kind: 'boss' as const, count: 1 }, { kind: 'patrol' as const, count: 2 }], hpMult: 1, speedMult: 1, damage: 2, isBossLayer: true },
+    { layerIndex: 5, wallDensity: 0.3, breakableCount: 12, enemies: [{ kind: 'boss' as const, count: 1 }], hpMult: 1, speedMult: 1, damage: 2, isBossLayer: true },
   ],
 };
 

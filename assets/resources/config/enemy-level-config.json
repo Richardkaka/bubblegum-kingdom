@@ -76,8 +76,7 @@
       "wallDensity": 0.30,
       "breakableCount": 12,
       "enemies": [
-        { "kind": "boss", "count": 1 },
-        { "kind": "patrol", "count": 2 }
+        { "kind": "boss", "count": 1 }
       ],
       "hpMult": 1.0,
       "speedMult": 1.0,
