@@ -1,0 +1,95 @@
+{
+  "sourceBaseline": "46325ecdc8920b7f71d7bff8f7379c0474cff139",
+  "sourceMatchesDeveloperValidatedWorkspace": true,
+  "sourceFilesChecked": 237,
+  "testEvidence": "output/v1.0-finalization/current/final-test-output-20260929/09-jest-after-d24.txt",
+  "tests": {
+    "suites": 21,
+    "tests": 351
+  },
+  "typecheckEvidence": "output/v1.0-finalization/current/final-test-output-20260929/08-tsc-after-d24.txt",
+  "enemyConfigSha256": "a3859c96f045dd72d674461926349ce6a0544cedee603aa5f5a094ffcd6c465e",
+  "builds": {
+    "web-mobile": {
+      "files": 162,
+      "directoryBytes": 5661675,
+      "uploadPackageSize": "not_measured",
+      "verdict": {
+        "platform": "web-mobile",
+        "config": "./build-config.web-mobile.json",
+        "cocosExitCode": 36,
+        "completionMarkerFound": 1,
+        "allEntriesFresh": 1,
+        "requiredSymbol": "GameScene",
+        "symbolFound": 1,
+        "postBuildFixOk": 1,
+        "verdict": "pass",
+        "startedAt": "2026-09-29T08:53:24Z",
+        "endedAt": "2026-09-29T08:53:47Z",
+        "logFile": "output/v1.0/builds/cocos-web-build.log",
+        "entries": [
+          {
+            "entry": "index.html",
+            "status": "ok",
+            "bytes": 2095
+          },
+          {
+            "entry": "assets/main/index.js",
+            "status": "ok",
+            "bytes": 399968
+          }
+        ]
+      },
+      "businessJsSha256": "73948c0fb319f1848e1dc4481ec11eb47701b6656bb1a610054254be1ce524e4",
+      "configImportSha256": "2234b87873917646040776ded9c9c2f8ec5350fc42418e9967f7d93bd6ed4b52"
+    },
+    "wechatgame": {
+      "files": 167,
+      "directoryBytes": 2895671,
+      "uploadPackageSize": "not_measured",
+      "verdict": {
+        "platform": "wechatgame",
+        "config": "./build-config.json",
+        "cocosExitCode": 36,
+        "completionMarkerFound": 1,
+        "allEntriesFresh": 1,
+        "requiredSymbol": "GameScene",
+        "symbolFound": 1,
+        "postBuildFixOk": 1,
+        "verdict": "pass",
+        "startedAt": "2026-09-29T08:54:10Z",
+        "endedAt": "2026-09-29T08:54:37Z",
+        "logFile": "output/v1.0/builds/cocos-wechat-build.log",
+        "entries": [
+          {
+            "entry": "game.json",
+            "status": "ok",
+            "bytes": 185
+          },
+          {
+            "entry": "game.js",
+            "status": "ok",
+            "bytes": 2522
+          },
+          {
+            "entry": "assets/main/index.js",
+            "status": "ok",
+            "bytes": 159074
+          }
+        ]
+      },
+      "businessJsSha256": "9a0faaee795f43f9a1ab41f75b82c33a970b40337af6123c96a0a1fda4a2a0f0",
+      "configImportSha256": "2234b87873917646040776ded9c9c2f8ec5350fc42418e9967f7d93bd6ed4b52"
+    }
+  },
+  "fullUnassistedVictory": "not_verified",
+  "realPlayerProgress": {
+    "clearedLayers": [
+      1,
+      2
+    ],
+    "blockedLayer": 3,
+    "imageBuildIdentity": "unbound"
+  },
+  "currentDeathFlow": "pending"
+}
