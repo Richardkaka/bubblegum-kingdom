@@ -86,10 +86,18 @@
   "realPlayerProgress": {
     "clearedLayers": [
       1,
-      2
+      2,
+      3
     ],
-    "blockedLayer": 3,
-    "imageBuildIdentity": "unbound"
+    "attemptedButNotClearedLayer": 4,
+    "sourceBinding": "owner-confirmed rebuild of D24 workspace; current config matches sourceBaseline",
+    "runtimePackageFingerprintCaptured": false,
+    "evidence": "output/v1.0-finalization/current/manual-realdevice-20260929/after-d24-1721/"
   },
-  "currentDeathFlow": "pending"
+  "currentDeathFlow": "pending",
+  "realDeviceDeathSettlement": {
+    "displayedCoins": 58,
+    "verified": "visible screenshot plus owner report",
+    "purchaseAndReload": "not covered"
+  }
 }
