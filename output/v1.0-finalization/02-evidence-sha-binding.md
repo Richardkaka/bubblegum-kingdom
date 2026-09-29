@@ -210,3 +210,12 @@
 - **证据通道环境注记（供 E 复跑，均为本轮实测）**：① headless Chrome 若带 `--disable-gpu` 会报 `This device does not support WebGL`，游戏永不启动；须用 `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --touch-events=enabled`，并在正式链前用「wait `!!(window.__scene && window.__game)` + 截图」做启动预检。② 起链前核对 served 产物 sha 与 `current/final-artifact.sha256` 一致（本机 8791/8792/8795 有历史残留 `http.server`，可能喂旧 bundle）。③ `--url` 必须自带 `?e2e=1&seed=…`；`:9222` 被微信开发者工具占用需另起端口；链中途禁止 `reload`（冲掉一次性注入的 `__pt`）。
 - **F 授权核对已产出的材料（移交复核）**：`current/license-snapshot-20260929/`（Mixkit 各许可弹窗原文抓取件 + 复核说明）。硬结论：① **Stock Music Free License 明列不允许 Video Games** → 两首 BGM（Mixkit 音乐 #813/#1072）用于小游戏属条款禁止用途，换 Mixkit 另一首不解决；② Sound Effects Free License 允许游戏用途，但不允许"原样/随源文件再分发"，本次交付含源工程故需裁定；③ `output/audio-candidates/台账.md` 首部与 15 号 §3 中"可用于游戏内"的合并表述为错误记载，待更正；④ AI 生成美术的出图平台名全仓未出现，授权依据只能由负责人补。
 - **H（最终脱敏提交包）**：待 E 出结论后执行；包内不得自记 zip 指纹/文件数，权威值记于包外校验文件。
+
+## 十五、音频采用与收尾分支集成（2026-09-29）
+
+- 项目负责人确认原话为“采用”。音频替换提交 `a986a54`，采用登记提交 `9b62992`；已快进合入 `mimo/final-closure-20260929`，未推送、未合 main。
+- 两首 BGM 与九个音效改为项目脚本合成临时素材，death、音频 `.meta`、业务播放代码不变。AI 美术来源既有补充已保留。
+- 已验证的独立工作树 Web/微信构建逐文件复制到收尾目录，旧构建保存于仓库外备份。`current/final-artifact.sha256` 已更新，源音频和两个平台中的 12 个音频均核对一致；集成记录见 `output/audio-source-cleanup/integration.json`。
+- 音频资源更换未改变业务 JS，故 JS 指纹仍为 `73948c0f…` / `9a0faaee…`；这不意味着旧运行记录已覆盖新声音，必须同时核对音频哈希。
+- 本轮类型检查 exit=0、21 suites / 351 tests、双平台 verdict=pass、双尺寸音频专项见 `output/audio-source-cleanup/README.md`。主目录旧的 `final-test-output-20260929` 原始记录保留为音频变更前的历史，不把其旧音频哈希当作当前资源身份。
+- 本轮专项中的辅助 AudioManager 调用仅证明声音加载和策略。最终双尺寸真实完整流程、微信真机新声音验证与最终提交包一致性仍须分别核验。历史 Mixkit 候选/原曲按音频交接的 `delivery-excludes.txt` 排除，禁止把旧 ZIP 当作新版本发放。

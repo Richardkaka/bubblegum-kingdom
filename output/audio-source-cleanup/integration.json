@@ -1,0 +1,14 @@
+{
+  "date": "2026-09-29",
+  "adoptionCommit": "9b62992",
+  "audioChangeCommit": "a986a54",
+  "targetBranch": "mimo/final-closure-20260929",
+  "method": "fast-forward; copy verified build trees; preserve old builds in external backup",
+  "sourceAndBothBuildsVerified": true,
+  "artProvenancePreserved": true,
+  "trackedChangesAfterIntegration": false,
+  "noPush": true,
+  "noMainMerge": true,
+  "fullGameFlow": "pending; audio smoke is not full-game acceptance",
+  "backup": "<local-delivery>/build-backups/bubblegum-kingdom-pre-audio-20260929-165146"
+}
