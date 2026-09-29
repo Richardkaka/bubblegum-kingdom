@@ -1,0 +1,72 @@
+[http 404] http://127.0.0.1:8795/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.timeEnd] Init Base: 10.81591796875 ms
+[console.timeEnd] Init Infrastructure: 31.878173828125 ms
+[console.timeEnd] Init SubSystem: 35.3330078125 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 39.572021484375 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 17.9951171875 ms
+[console.timeEnd] InitScene: 0.133056640625 ms
+[console.timeEnd] AttachPersist: 0.00390625 ms
+[console.timeEnd] AutoRelease: 0.064208984375 ms
+[console.timeEnd] Destroy: 0.0830078125 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 5.718994140625 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[eval] ready="{\"ready\":true}"
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=level-repro-demo:L0:3390279418 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"level-repro-demo","layerIndex":0,"layerSeed":3390279418,"start":[3,9],"tiles":"2222222|2001112|2420002|2110102|2010012|2021002|2111112|2000002|2000002|2000002|2000002|2222222","chests":[[1,2]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790601018768_821695 seed=level-repro-demo layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[eval] startRun1="true"
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[eval] captureRun1="{\"seed\":\"level-repro-demo\",\"layerIndex\":0,\"layerSeed\":3390279418,\"start\":[3,9],\"tiles\":\"2222222|2001112|2420002|2110102|2010012|2021002|2111112|2000002|2000002|2000002|2000002|2222222\",\"chests\":[[1,2]],\"enemies\":[{\"id\":\"e_0_0\",\"kind\":\"patrol\",\"col\":3,\"row\":7}],\"isBossLayer\":false,\"repaired\":false,\"repairNotes\":[]}"
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=level-repro-demo:L0:3390279418 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"level-repro-demo","layerIndex":0,"layerSeed":3390279418,"start":[3,9],"tiles":"2222222|2001112|2420002|2110102|2010012|2021002|2111112|2000002|2000002|2000002|2000002|2222222","chests":[[1,2]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790601019819_334391 seed=level-repro-demo layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=1
+[eval] startRun2="true"
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[eval] captureRun2="{\"seed\":\"level-repro-demo\",\"layerIndex\":0,\"layerSeed\":3390279418,\"start\":[3,9],\"tiles\":\"2222222|2001112|2420002|2110102|2010012|2021002|2111112|2000002|2000002|2000002|2000002|2222222\",\"chests\":[[1,2]],\"enemies\":[{\"id\":\"e_0_0\",\"kind\":\"patrol\",\"col\":3,\"row\":7}],\"isBossLayer\":false,\"repaired\":false,\"repairNotes\":[]}"
+[eval] compareL0SameSeed="{\"layer\":0,\"equal\":true,\"run1\":{\"seed\":\"level-repro-demo\",\"layerIndex\":0,\"layerSeed\":3390279418,\"start\":[3,9],\"tiles\":\"2222222|2001112|2420002|2110102|2010012|2021002|2111112|2000002|2000002|2000002|2000002|2222222\",\"chests\":[[1,2]],\"enemies\":[{\"id\":\"e_0_0\",\"kind\":\"patrol\",\"col\":3,\"row\":7}],\"isBossLayer\":false,\"repaired\":false,\"repairNotes\":[]},\"run2\":{\"seed\":\"level-repro-demo\",\"layerIndex\":0,\"layerSeed\":3390279418,\"start\":[3,9],\"tiles\":\"2222222|2001112|2420002|2110102|2010012|2021002|2111112|2000002|2000002|2000002|2000002|2222222\",\"chests\":[[1,2]],\"enemies\":[{\"id\":\"e_0_0\",\"kind\":\"patrol\",\"col\":3,\"row\":7}],\"isBossLayer\":false,\"repaired\":false,\"repairNotes\":[]}}"
+[console.log] [Director] layer_cleared hp=3 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[console.log] [Director] skill_pick=strawberry
+[console.log] [Director] build_stats range=3 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=level-repro-demo:L1:3407057037 enemies=3 pos=e_1_0@2,2 | e_1_1@3,6 | e_1_2@5,7 cell=102
+[console.log] [LevelRepro] {"seed":"level-repro-demo","layerIndex":1,"layerSeed":3407057037,"start":[3,9],"tiles":"2222222|2010112|2101102|2114012|2000102|2120112|2010112|2100002|2100002|2000002|2000002|2222222","chests":[[3,3]],"enemies":[{"id":"e_1_0","kind":"patrol","col":2,"row":2},{"id":"e_1_1","kind":"patrol","col":3,"row":6},{"id":"e_1_2","kind":"patrol","col":5,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[eval] advanceToLayer1a="true"
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[eval] captureLayer1a="{\"seed\":\"level-repro-demo\",\"layerIndex\":1,\"layerSeed\":3407057037,\"start\":[3,9],\"tiles\":\"2222222|2010112|2101102|2114012|2000102|2120112|2010112|2100002|2100002|2000002|2000002|2222222\",\"chests\":[[3,3]],\"enemies\":[{\"id\":\"e_1_0\",\"kind\":\"patrol\",\"col\":2,\"row\":2},{\"id\":\"e_1_1\",\"kind\":\"patrol\",\"col\":3,\"row\":6},{\"id\":\"e_1_2\",\"kind\":\"patrol\",\"col\":5,\"row\":7}],\"isBossLayer\":false,\"repaired\":false,\"repairNotes\":[]}"
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=level-repro-demo:L0:3390279418 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"level-repro-demo","layerIndex":0,"layerSeed":3390279418,"start":[3,9],"tiles":"2222222|2001112|2420002|2110102|2010012|2021002|2111112|2000002|2000002|2000002|2000002|2222222","chests":[[1,2]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790601021855_616540 seed=level-repro-demo layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=5
+[eval] restartSameSeed="true"
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[console.log] [Director] layer_cleared hp=3 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[console.log] [Director] skill_pick=strawberry
+[console.log] [Director] build_stats range=3 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=level-repro-demo:L1:3407057037 enemies=3 pos=e_1_0@2,2 | e_1_1@3,6 | e_1_2@5,7 cell=102
+[console.log] [LevelRepro] {"seed":"level-repro-demo","layerIndex":1,"layerSeed":3407057037,"start":[3,9],"tiles":"2222222|2010112|2101102|2114012|2000102|2120112|2010112|2100002|2100002|2000002|2000002|2222222","chests":[[3,3]],"enemies":[{"id":"e_1_0","kind":"patrol","col":2,"row":2},{"id":"e_1_1","kind":"patrol","col":3,"row":6},{"id":"e_1_2","kind":"patrol","col":5,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[eval] advanceToLayer1b="true"
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[eval] captureLayer1b="{\"seed\":\"level-repro-demo\",\"layerIndex\":1,\"layerSeed\":3407057037,\"start\":[3,9],\"tiles\":\"2222222|2010112|2101102|2114012|2000102|2120112|2010112|2100002|2100002|2000002|2000002|2222222\",\"chests\":[[3,3]],\"enemies\":[{\"id\":\"e_1_0\",\"kind\":\"patrol\",\"col\":2,\"row\":2},{\"id\":\"e_1_1\",\"kind\":\"patrol\",\"col\":3,\"row\":6},{\"id\":\"e_1_2\",\"kind\":\"patrol\",\"col\":5,\"row\":7}],\"isBossLayer\":false,\"repaired\":false,\"repairNotes\":[]}"
+[eval] compareL1SameSeed="{\"layer\":1,\"equal\":true,\"run1\":{\"seed\":\"level-repro-demo\",\"layerIndex\":1,\"layerSeed\":3407057037,\"start\":[3,9],\"tiles\":\"2222222|2010112|2101102|2114012|2000102|2120112|2010112|2100002|2100002|2000002|2000002|2222222\",\"chests\":[[3,3]],\"enemies\":[{\"id\":\"e_1_0\",\"kind\":\"patrol\",\"col\":2,\"row\":2},{\"id\":\"e_1_1\",\"kind\":\"patrol\",\"col\":3,\"row\":6},{\"id\":\"e_1_2\",\"kind\":\"patrol\",\"col\":5,\"row\":7}],\"isBossLayer\":false,\"repaired\":false,\"repairNotes\":[]},\"run2\":{\"seed\":\"level-repro-demo\",\"layerIndex\":1,\"layerSeed\":3407057037,\"start\":[3,9],\"tiles\":\"2222222|2010112|2101102|2114012|2000102|2120112|2010112|2100002|2100002|2000002|2000002|2222222\",\"chests\":[[3,3]],\"enemies\":[{\"id\":\"e_1_0\",\"kind\":\"patrol\",\"col\":2,\"row\":2},{\"id\":\"e_1_1\",\"kind\":\"patrol\",\"col\":3,\"row\":6},{\"id\":\"e_1_2\",\"kind\":\"patrol\",\"col\":5,\"row\":7}],\"isBossLayer\":false,\"repaired\":false,\"repairNotes\":[]}}"
+[shot] output/v1.0-finalization/current/keep/level-repro/runtime-level-repro-runtime-done.png

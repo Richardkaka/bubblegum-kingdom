@@ -1,0 +1,68 @@
+{
+  "model": "jev-1.13.0",
+  "state": {
+    "project": "泡泡糖王国 关卡复现专项（Cocos 3.8.8 微信小游戏）",
+    "goal": "用真实 Cocos Web 运行包证明同 seed 可复现地图/敌人/宝箱/起点；区分静态检查与运行验证；配置真源是游戏加载的 enemy-level-config.json",
+    "facts": {
+      "game_loads": "assets/resources/config/enemy-level-config.json（GameScene._loadAllConfigs → director.configure）",
+      "unused_sibling": "assets/resources/config/level-config.json（游戏代码未加载）",
+      "tests_use": "__tests__/system/v1-core-systems.test.ts 内联 levelConfig（非游戏 JSON）",
+      "static_check": "源码字符串闸 [LevelRepro]/buildLevelReproFingerprint",
+      "runtime_channel": "console [LevelRepro] + globalThis.__lastLevelRepro",
+      "unit_compare": "同 seed 两次 generateLevel 指纹 equal",
+      "e2e_hooks": [
+        "startRunWithSeed",
+        "e2e_clearLayerAndPick"
+      ],
+      "requirement_conflict": "有的写法要求不同 seed 地图永远不同；哈希碰撞下布局可能偶然相同，layerSeed 必不同"
+    }
+  },
+  "questions": {
+    "runtime_required": {
+      "type": "choice",
+      "instructions": "下列哪一项足以作为“同 seed 可复现关卡”的运行时证据？只选最强的一项。",
+      "criteria": {
+        "cdp_console_levelrepro": "Cocos Web 运行包里两次同 seed 开局，导出真实 console [LevelRepro] 原文并逐字段对比",
+        "unit_generateLevel_twice": "仅 jest 同 seed 两次 generateLevel 指纹一致",
+        "source_string_gate": "仅源码出现 [LevelRepro] 字符串",
+        "doc_claim": "文档写“支持 seed 复现”"
+      }
+    },
+    "config_truth": {
+      "type": "choice",
+      "instructions": "复现文档应以哪份配置为“游戏实际生成配置”？",
+      "criteria": {
+        "enemy_level_config": "enemy-level-config.json（游戏 _loadAllConfigs 实际加载）",
+        "level_config_json": "level-config.json（同名但游戏未加载）",
+        "test_inline": "测试内联 levelConfig",
+        "director_default": "GameDirector DEFAULT_LEVEL_CONFIG 代码默认"
+      }
+    },
+    "diff_seed_must_differ": {
+      "type": "noul",
+      "instructions": "是否应把“不同 seed 的地图布局必须永远不同”写成硬性通过标准？",
+      "criteria": {
+        "true": "应硬性要求不同 seed 布局必不同",
+        "false": "不应硬性要求；只需 layerSeed 不同且不要求布局必不同"
+      }
+    },
+    "non_first_layer_evidence": {
+      "type": "choice",
+      "instructions": "非第一层复现验证，当前最合适的证据等级是？",
+      "criteria": {
+        "runtime_advance": "Web 运行包用 e2e_clearLayerAndPick 进 L1+ 后抓 [LevelRepro] 并双次对比",
+        "unit_only": "仅单测 generateLevel(seed, layer>0) 指纹一致即可宣称已验证",
+        "pending": "未做运行包非首层双次对比前，步骤应标待验证"
+      }
+    },
+    "static_vs_runtime_label": {
+      "type": "choice",
+      "instructions": "源码字符串检查在文档里应标成什么？",
+      "criteria": {
+        "static_gate": "静态检查/源码闸，不可替代运行验证",
+        "runtime": "可算运行验证",
+        "optional": "可选补充，与运行等价"
+      }
+    }
+  }
+}

@@ -50,6 +50,50 @@ export interface GeneratedLevel {
   repairNotes: string[];
 }
 
+/**
+ * 关卡复现指纹：同 seed + 同 layerIndex + 同配置 → 全字段一致。
+ * 运行时/证据落盘只记这一份，不依赖“文档写了支持 seed”。
+ */
+export interface LevelReproFingerprint {
+  seed: string;
+  layerIndex: number;
+  layerSeed: number;
+  start: [number, number];
+  tiles: string;
+  chests: Array<[number, number]>;
+  enemies: Array<{ id: string; kind: EnemyKind; col: number; row: number }>;
+  isBossLayer: boolean;
+  repaired: boolean;
+  repairNotes: string[];
+}
+
+export function buildLevelReproFingerprint(level: GeneratedLevel): LevelReproFingerprint {
+  const chests: Array<[number, number]> = [];
+  for (let r = 0; r < level.gridSnapshot.length; r++) {
+    const row = level.gridSnapshot[r];
+    for (let c = 0; c < row.length; c++) {
+      if (row[c] === CellType.TREASURE) chests.push([c, r]);
+    }
+  }
+  return {
+    seed: String(level.seed),
+    layerIndex: level.layerIndex,
+    layerSeed: level.layerSeed,
+    start: [level.startCol, level.startRow],
+    tiles: level.gridSnapshot.map((row) => row.join('')).join('|'),
+    chests,
+    enemies: level.enemies.map((e) => ({
+      id: e.id,
+      kind: e.kind,
+      col: e.col,
+      row: e.row,
+    })),
+    isBossLayer: level.isBossLayer,
+    repaired: level.repaired,
+    repairNotes: [...level.repairNotes],
+  };
+}
+
 export function reachableCells(grid: GridSystem, startCol: number, startRow: number): Set<string> {
   const seen = new Set<string>();
   if (!grid.isInBounds(startCol, startRow)) return seen;

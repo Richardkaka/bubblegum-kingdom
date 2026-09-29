@@ -1,7 +1,10 @@
+import * as fs from 'fs';
+import * as path from 'path';
+import * as crypto from 'crypto';
 import { MemoryStorage, SaveSystem, createDefaultSave, migrateToCurrent, SAVE_SCHEMA_VERSION } from '../../assets/scripts/system/SaveSystem';
 import { GameStateMachine, computeSettlement, resetRunState, createRunState } from '../../assets/scripts/system/GameStateMachine';
 import { Rng } from '../../assets/scripts/system/Rng';
-import { generateLevel, applyLevelToGrid, spawnExit, reachableCells } from '../../assets/scripts/system/LevelGenerator';
+import { generateLevel, applyLevelToGrid, spawnExit, reachableCells, buildLevelReproFingerprint } from '../../assets/scripts/system/LevelGenerator';
 import { rollSkillChoices, applySkillChoice, computeSkillEffects, SKILL_POOL } from '../../assets/scripts/system/SkillSystem';
 import { tickEnemies, createEnemyState, applyDamageToEnemy } from '../../assets/scripts/system/EnemySystem';
 import { GridSystem } from '../../assets/scripts/core/GridSystem';
@@ -208,6 +211,75 @@ describe('LevelGenerator seed', () => {
     expect(JSON.stringify(a.gridSnapshot)).toBe(JSON.stringify(b.gridSnapshot));
     expect(a.enemies.length).toBe(b.enemies.length);
     expect(a.layerSeed).toBe(b.layerSeed);
+  });
+
+  test('same seed+layer rebuilds identical map/enemies/chests fingerprint', () => {
+    // 复现红线：地图布局、初始敌人、宝箱必须逐字段一致（战斗过程不要求一致）
+    const outDir = process.env.LEVEL_REPRO_OUT;
+    const evidence: Array<Record<string, unknown>> = [];
+    for (const layer of [0, 2, 5]) {
+      const a = generateLevel('repro-fp-seed', layer, levelConfig);
+      const b = generateLevel('repro-fp-seed', layer, levelConfig);
+      const fa = buildLevelReproFingerprint(a);
+      const fb = buildLevelReproFingerprint(b);
+      expect(fb).toEqual(fa);
+      expect(fa.layerSeed).toBe(a.layerSeed);
+      expect(fa.tiles.split('|')).toHaveLength(12);
+      expect(fa.tiles.split('|')[0]).toHaveLength(7);
+      // 宝箱坐标来自 gridSnapshot 的 TREASURE，不是“文档说有”
+      const chestCells = a.gridSnapshot.flat().filter((t) => t === 4).length;
+      expect(fa.chests).toHaveLength(chestCells);
+      expect(fa.enemies.map((e) => `${e.id}@${e.col},${e.row}`)).toEqual(
+        a.enemies.map((e) => `${e.id}@${e.col},${e.row}`),
+      );
+      evidence.push({
+        layerIndex: layer,
+        runSeed: 'repro-fp-seed',
+        equal: true,
+        layerSeed: fa.layerSeed,
+        tilesHash: crypto.createHash('sha256').update(fa.tiles).digest('hex').slice(0, 16),
+        chests: fa.chests,
+        enemies: fa.enemies,
+        start: fa.start,
+        isBossLayer: fa.isBossLayer,
+        fingerprintA: fa,
+        fingerprintB: fb,
+      });
+    }
+    if (outDir) {
+      fs.mkdirSync(outDir, { recursive: true });
+      const payload = {
+        title: 'level-repro same-seed fingerprint compare',
+        runSeed: 'repro-fp-seed',
+        layers: [0, 2, 5],
+        configLayers: levelConfig.layers.length,
+        note: 'two generateLevel calls, same seed+layer+config; battle outcome not compared',
+        cases: evidence,
+      };
+      fs.writeFileSync(path.join(outDir, 'same-seed-fingerprint-compare.json'), `${JSON.stringify(payload, null, 2)}\n`);
+    }
+  });
+
+  test('same runSeed different layer gets distinct layerSeed', () => {
+    const a = generateLevel('repro-fp-seed', 0, levelConfig);
+    const b = generateLevel('repro-fp-seed', 1, levelConfig);
+    expect(a.layerSeed).not.toBe(b.layerSeed);
+  });
+
+  test('different seed gets different layerSeed (layout need not always differ)', () => {
+    // 不同 seed 不要求布局永远不同：哈希后 layerSeed 必不同即可；布局可能偶然相同
+    const a = buildLevelReproFingerprint(generateLevel('fp-seed-a', 1, levelConfig));
+    const b = buildLevelReproFingerprint(generateLevel('fp-seed-b', 1, levelConfig));
+    expect(a.layerSeed).not.toBe(b.layerSeed);
+    expect(a.seed).not.toBe(b.seed);
+  });
+
+  test('static gate: source wires LevelRepro logging (not a runtime substitute)', () => {
+    // 静态检查/源码闸：不能替代 Cocos Web 运行包 console 取证（见 level-repro 运行验证）
+    const src = fs.readFileSync(path.join(__dirname, '../../assets/scripts/core/GameScene.ts'), 'utf8');
+    expect(src).toMatch(/\[LevelRepro\]/);
+    expect(src).toMatch(/buildLevelReproFingerprint/);
+    expect(src).toMatch(/__lastLevelRepro/);
   });
 
   test('different seed differs or still valid', () => {

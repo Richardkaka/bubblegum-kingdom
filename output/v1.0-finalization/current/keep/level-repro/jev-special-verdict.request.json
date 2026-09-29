@@ -1,0 +1,41 @@
+{
+  "model": "jev-1.13.0",
+  "state": {
+    "runtime_evidence": {
+      "L0_same_seed_equal": true,
+      "L1_same_seed_equal": true,
+      "raw_levelrepro_count": 5,
+      "channel": "CDP console export of [LevelRepro]",
+      "game_config": "enemy-level-config.json",
+      "unit_tests": 300,
+      "static_gate": "source string only, labeled static",
+      "diff_seed_rule": "layerSeed must differ; layout need not always differ"
+    },
+    "remaining_gaps": [
+      "wechat simulator / real device runtime not in this round",
+      "full six-layer product loop deferred until all dev changes done",
+      "level-config.json is unused sibling and must not be called game config"
+    ]
+  },
+  "questions": {
+    "special_verdict": {
+      "type": "choice",
+      "instructions": "在“完整游戏流程验证留到全部开发修改后”的前提下，本专项关卡复现验证应判什么？",
+      "criteria": {
+        "special_pass": "专项通过：Web 运行包同 seed L0/L1 双次 [LevelRepro] 一致 + 配置真源已更正",
+        "partial": "部分通过：仍有非首层/配置/日志任一未闭合",
+        "fail": "未通过",
+        "full_pass_needed": "必须等完整六层产品流程也通过才能收口"
+      }
+    },
+    "evidence_grade": {
+      "type": "score",
+      "instructions": "证据完备度 1-5：1=仅文档 3=单测+静态 5=真实 Web 运行包双次日志对比且配置真源正确",
+      "criteria": [
+        "1仅文档",
+        "3单测+静态",
+        "5运行包双次日志+配置正确"
+      ]
+    }
+  }
+}

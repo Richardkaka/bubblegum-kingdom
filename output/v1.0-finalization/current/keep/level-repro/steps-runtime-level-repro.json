@@ -1,0 +1,32 @@
+[
+  { "action": "sleep", "ms": 3000 },
+  { "wait": "!!(window.__scene && window.__game)", "timeout": 45000 },
+  { "action": "eval", "label": "ready", "expr": "JSON.stringify({ready:!!window.__game})" },
+
+  { "action": "eval", "label": "startRun1", "expr": "window.__game.startRunWithSeed('level-repro-demo') + ''" },
+  { "wait": "window.__game.smState()===\"BATTLE\"", "timeout": 30000 },
+  { "action": "sleep", "ms": 1000 },
+  { "action": "eval", "label": "captureRun1", "expr": "window.__lr1 = JSON.parse(JSON.stringify(window.__lastLevelRepro||null)); JSON.stringify(window.__lr1)" },
+
+  { "action": "eval", "label": "startRun2", "expr": "window.__game.startRunWithSeed('level-repro-demo') + ''" },
+  { "wait": "window.__game.smState()===\"BATTLE\"", "timeout": 30000 },
+  { "action": "sleep", "ms": 1000 },
+  { "action": "eval", "label": "captureRun2", "expr": "window.__lr2 = JSON.parse(JSON.stringify(window.__lastLevelRepro||null)); JSON.stringify(window.__lr2)" },
+  { "action": "eval", "label": "compareL0SameSeed", "expr": "JSON.stringify({layer:0, equal: JSON.stringify(window.__lr1)===JSON.stringify(window.__lr2), run1: window.__lr1, run2: window.__lr2})" },
+
+  { "action": "eval", "label": "advanceToLayer1a", "expr": "window.__game.e2e_clearLayerAndPick('strawberry') + ''" },
+  { "wait": "(window.__game.runController&&window.__game.runController.run&&window.__game.runController.run.layerIndex>=1)||!!(window.__lastLevelRepro&&window.__lastLevelRepro.layerIndex>=1)", "timeout": 25000 },
+  { "action": "sleep", "ms": 1000 },
+  { "action": "eval", "label": "captureLayer1a", "expr": "window.__lrL1a = JSON.parse(JSON.stringify(window.__lastLevelRepro||null)); JSON.stringify(window.__lrL1a)" },
+
+  { "action": "eval", "label": "restartSameSeed", "expr": "window.__game.startRunWithSeed('level-repro-demo') + ''" },
+  { "wait": "window.__game.smState()===\"BATTLE\"", "timeout": 30000 },
+  { "action": "sleep", "ms": 800 },
+  { "action": "eval", "label": "advanceToLayer1b", "expr": "window.__game.e2e_clearLayerAndPick('strawberry') + ''" },
+  { "wait": "(window.__game.runController&&window.__game.runController.run&&window.__game.runController.run.layerIndex>=1)||!!(window.__lastLevelRepro&&window.__lastLevelRepro.layerIndex>=1)", "timeout": 25000 },
+  { "action": "sleep", "ms": 1000 },
+  { "action": "eval", "label": "captureLayer1b", "expr": "window.__lrL1b = JSON.parse(JSON.stringify(window.__lastLevelRepro||null)); JSON.stringify(window.__lrL1b)" },
+  { "action": "eval", "label": "compareL1SameSeed", "expr": "JSON.stringify({layer:1, equal: JSON.stringify(window.__lrL1a)===JSON.stringify(window.__lrL1b), run1: window.__lrL1a, run2: window.__lrL1b})" },
+
+  { "action": "shot", "name": "level-repro-runtime-done" }
+]

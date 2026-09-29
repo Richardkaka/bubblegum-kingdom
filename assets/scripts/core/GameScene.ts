@@ -82,7 +82,7 @@ import {
 import { GameDirector } from '../system/GameDirector';
 import type { RuntimeEconomyConfig, DropBaseConfig } from '../system/GameDirector';
 import { getSafeInsets } from '../system/wx-bridge';
-import { GeneratedLevel, applyLevelToGrid, spawnExit } from '../system/LevelGenerator';
+import { GeneratedLevel, applyLevelToGrid, spawnExit, buildLevelReproFingerprint } from '../system/LevelGenerator';
 import {
   EnemyState,
   createEnemyState,
@@ -763,6 +763,11 @@ export class GameScene extends Component {
     this._director?.ui?.hide();
     const epos = this._enemies.map((e) => `${e.id}@${e.col},${e.row}`).join(' | ');
     console.log(`[GameScene] layer loaded seed=${this._levelSeedShown} enemies=${this._enemies.length} pos=${epos} cell=${VIS_CELL}`);
+    // 关卡复现落盘：完整生成指纹（地图/宝箱/敌人/起点），不能只靠文档声称“支持 seed”
+    const repro = buildLevelReproFingerprint(level);
+    (this as unknown as { _lastLevelRepro?: unknown })._lastLevelRepro = repro;
+    (globalThis as unknown as { __lastLevelRepro?: unknown }).__lastLevelRepro = repro;
+    console.log(`[LevelRepro] ${JSON.stringify(repro)}`);
     this._refreshHud();
     this._refreshTutorial();
   }

@@ -1,0 +1,325 @@
+{
+  "title": "level-repro same-seed fingerprint compare",
+  "runSeed": "repro-fp-seed",
+  "layers": [
+    0,
+    2,
+    5
+  ],
+  "configLayers": 6,
+  "note": "two generateLevel calls, same seed+layer+config; battle outcome not compared",
+  "cases": [
+    {
+      "layerIndex": 0,
+      "runSeed": "repro-fp-seed",
+      "equal": true,
+      "layerSeed": 2028301864,
+      "tilesHash": "33e804057cd80e2c",
+      "chests": [
+        [
+          5,
+          3
+        ]
+      ],
+      "enemies": [
+        {
+          "id": "e_0_0",
+          "kind": "patrol",
+          "col": 3,
+          "row": 7
+        }
+      ],
+      "start": [
+        3,
+        9
+      ],
+      "isBossLayer": false,
+      "fingerprintA": {
+        "seed": "repro-fp-seed",
+        "layerIndex": 0,
+        "layerSeed": 2028301864,
+        "start": [
+          3,
+          9
+        ],
+        "tiles": "2222222|2011002|2000102|2101042|2000002|2101002|2111002|2010102|2100012|2000002|2000002|2222222",
+        "chests": [
+          [
+            5,
+            3
+          ]
+        ],
+        "enemies": [
+          {
+            "id": "e_0_0",
+            "kind": "patrol",
+            "col": 3,
+            "row": 7
+          }
+        ],
+        "isBossLayer": false,
+        "repaired": false,
+        "repairNotes": []
+      },
+      "fingerprintB": {
+        "seed": "repro-fp-seed",
+        "layerIndex": 0,
+        "layerSeed": 2028301864,
+        "start": [
+          3,
+          9
+        ],
+        "tiles": "2222222|2011002|2000102|2101042|2000002|2101002|2111002|2010102|2100012|2000002|2000002|2222222",
+        "chests": [
+          [
+            5,
+            3
+          ]
+        ],
+        "enemies": [
+          {
+            "id": "e_0_0",
+            "kind": "patrol",
+            "col": 3,
+            "row": 7
+          }
+        ],
+        "isBossLayer": false,
+        "repaired": false,
+        "repairNotes": []
+      }
+    },
+    {
+      "layerIndex": 2,
+      "runSeed": "repro-fp-seed",
+      "equal": true,
+      "layerSeed": 2061857102,
+      "tilesHash": "e6825f642935afbd",
+      "chests": [
+        [
+          4,
+          3
+        ]
+      ],
+      "enemies": [
+        {
+          "id": "e_2_0",
+          "kind": "patrol",
+          "col": 5,
+          "row": 6
+        },
+        {
+          "id": "e_2_1",
+          "kind": "patrol",
+          "col": 2,
+          "row": 4
+        },
+        {
+          "id": "e_2_2",
+          "kind": "patrol",
+          "col": 1,
+          "row": 2
+        },
+        {
+          "id": "e_2_3",
+          "kind": "chase",
+          "col": 4,
+          "row": 4
+        },
+        {
+          "id": "e_2_4",
+          "kind": "chase",
+          "col": 5,
+          "row": 1
+        }
+      ],
+      "start": [
+        3,
+        9
+      ],
+      "isBossLayer": false,
+      "fingerprintA": {
+        "seed": "repro-fp-seed",
+        "layerIndex": 2,
+        "layerSeed": 2061857102,
+        "start": [
+          3,
+          9
+        ],
+        "tiles": "2222222|2101102|2001012|2011412|2101012|2121102|2111002|2110002|2000012|2000002|2000002|2222222",
+        "chests": [
+          [
+            4,
+            3
+          ]
+        ],
+        "enemies": [
+          {
+            "id": "e_2_0",
+            "kind": "patrol",
+            "col": 5,
+            "row": 6
+          },
+          {
+            "id": "e_2_1",
+            "kind": "patrol",
+            "col": 2,
+            "row": 4
+          },
+          {
+            "id": "e_2_2",
+            "kind": "patrol",
+            "col": 1,
+            "row": 2
+          },
+          {
+            "id": "e_2_3",
+            "kind": "chase",
+            "col": 4,
+            "row": 4
+          },
+          {
+            "id": "e_2_4",
+            "kind": "chase",
+            "col": 5,
+            "row": 1
+          }
+        ],
+        "isBossLayer": false,
+        "repaired": false,
+        "repairNotes": []
+      },
+      "fingerprintB": {
+        "seed": "repro-fp-seed",
+        "layerIndex": 2,
+        "layerSeed": 2061857102,
+        "start": [
+          3,
+          9
+        ],
+        "tiles": "2222222|2101102|2001012|2011412|2101012|2121102|2111002|2110002|2000012|2000002|2000002|2222222",
+        "chests": [
+          [
+            4,
+            3
+          ]
+        ],
+        "enemies": [
+          {
+            "id": "e_2_0",
+            "kind": "patrol",
+            "col": 5,
+            "row": 6
+          },
+          {
+            "id": "e_2_1",
+            "kind": "patrol",
+            "col": 2,
+            "row": 4
+          },
+          {
+            "id": "e_2_2",
+            "kind": "patrol",
+            "col": 1,
+            "row": 2
+          },
+          {
+            "id": "e_2_3",
+            "kind": "chase",
+            "col": 4,
+            "row": 4
+          },
+          {
+            "id": "e_2_4",
+            "kind": "chase",
+            "col": 5,
+            "row": 1
+          }
+        ],
+        "isBossLayer": false,
+        "repaired": false,
+        "repairNotes": []
+      }
+    },
+    {
+      "layerIndex": 5,
+      "runSeed": "repro-fp-seed",
+      "equal": true,
+      "layerSeed": 2112189959,
+      "tilesHash": "2cee64e25fa21df7",
+      "chests": [
+        [
+          1,
+          4
+        ]
+      ],
+      "enemies": [
+        {
+          "id": "boss_5",
+          "kind": "boss",
+          "col": 5,
+          "row": 1
+        }
+      ],
+      "start": [
+        3,
+        9
+      ],
+      "isBossLayer": true,
+      "fingerprintA": {
+        "seed": "repro-fp-seed",
+        "layerIndex": 5,
+        "layerSeed": 2112189959,
+        "start": [
+          3,
+          9
+        ],
+        "tiles": "2222222|2001002|2000002|2111012|2410102|2010002|2001002|2000012|2100012|2000002|2000002|2222222",
+        "chests": [
+          [
+            1,
+            4
+          ]
+        ],
+        "enemies": [
+          {
+            "id": "boss_5",
+            "kind": "boss",
+            "col": 5,
+            "row": 1
+          }
+        ],
+        "isBossLayer": true,
+        "repaired": false,
+        "repairNotes": []
+      },
+      "fingerprintB": {
+        "seed": "repro-fp-seed",
+        "layerIndex": 5,
+        "layerSeed": 2112189959,
+        "start": [
+          3,
+          9
+        ],
+        "tiles": "2222222|2001002|2000002|2111012|2410102|2010002|2001002|2000012|2100012|2000002|2000002|2222222",
+        "chests": [
+          [
+            1,
+            4
+          ]
+        ],
+        "enemies": [
+          {
+            "id": "boss_5",
+            "kind": "boss",
+            "col": 5,
+            "row": 1
+          }
+        ],
+        "isBossLayer": true,
+        "repaired": false,
+        "repairNotes": []
+      }
+    }
+  ]
+}

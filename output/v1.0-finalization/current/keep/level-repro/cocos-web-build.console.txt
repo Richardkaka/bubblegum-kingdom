@@ -1,0 +1,7 @@
+▶ 构建 web-mobile（配置 ./build-config.web-mobile.json），日志：output/v1.0-finalization/current/keep/level-repro/cocos-web-build.log
+  Cocos 原始退出码：36
+  完成标记「build Task (web-mobile) Finished」：命中
+  关键产物（本次生成且非空）：全部通过
+  判定记录：output/v1.0-finalization/current/keep/level-repro/cocos-web-build.verdict.json
+⚠️  产物校验通过但 Cocos 退出码非零（36）；已按记录保留该异常事实
+✅ web-mobile 构建产物有效
