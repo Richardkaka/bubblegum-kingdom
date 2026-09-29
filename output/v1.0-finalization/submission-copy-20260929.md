@@ -7,9 +7,9 @@
 | 项 | 值 |
 |----|----|
 | 副本目录 | `~/Documents/delivery/bubblegum-kingdom-v1.0-submission-20260929/` |
-| 压缩包 | `~/Documents/delivery/bubblegum-kingdom-v1.0-submission-20260929.zip`（94 MB） |
-| zip sha256 | `2a6800bcae84d349a125f3dce896fd43a81b1ad0bfd7b1c9769f67e8adc43820` |
-| 校验文件 | `~/Documents/delivery/SHA256SUMS-submission-20260929.txt` |
+| 压缩包 | `~/Documents/delivery/bubblegum-kingdom-v1.0-submission-20260929.zip` |
+| zip sha256 | **不在包内自记**（自记会随重打包失真）。唯一权威值见交付目录 `SHA256SUMS-submission-20260929.txt` |
+| 校验文件 | `~/Documents/delivery/SHA256SUMS-submission-20260929.txt`（重打包后以该文件为准） |
 | 规模 | 1,931 个文件 / 约 129 MB（解压后） |
 | 随包说明 | 副本根目录 `本地配置恢复说明.md`（脱敏清单 + 回填步骤 + 导入注意） |
 | 取代 | 9/24 的 `bubblegum-kingdom-v1.0.zip`（sha256 `eba4083e…`，AppID 原文仍在包内，**不要再对外发放**） |
@@ -17,7 +17,7 @@
 ## 2. 取包方式（不是压缩工作目录）
 
 ```bash
-git -c core.quotepath=false archive HEAD | tar -x -C <副本目录>   # 仅已跟踪内容，commit 40dd761
+git -c core.quotepath=false archive HEAD | tar -x -C <副本目录>   # 仅已跟踪内容；打包底 commit 记在副本内 本地配置恢复说明.md
 cp -R build/web-mobile build/wechatgame <副本目录>/build/          # 追加 2026-09-29 双构建产物
 python3 <脱敏脚本> <副本目录>                                      # AppID / 本机路径 / GitHub 账号
 ```
