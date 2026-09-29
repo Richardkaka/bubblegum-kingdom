@@ -19,7 +19,9 @@
 ```bash
 git -c core.quotepath=false archive HEAD | tar -x -C <副本目录>   # 仅已跟踪内容；打包底 commit 记在副本内 本地配置恢复说明.md
 cp -R build/web-mobile build/wechatgame <副本目录>/build/          # 追加 2026-09-29 双构建产物
-python3 <脱敏脚本> <副本目录>                                      # AppID / 本机路径 / GitHub 账号
+python3 ~/Documents/delivery/tools/desensitize-copy.py <副本目录>  # AppID / 本机路径 / GitHub 账号
+# 另需把 settings/v2/packages/information.json 的 sid=<32 位十六进制> 替换为占位（编辑器本机状态）
+# 脱敏脚本本身含真实 AppID 与本机用户名形态，**只留在交付目录 tools/ 下，不入仓库**
 ```
 
 **未入包**：`node_modules/`、`.env` 与任何密钥文件、`.code-review-graph/graph.db`、工作树未提交的在途改动（关卡复现链 `GameScene`/`LevelGenerator` +50 行）、编辑器本机状态、未跟踪的过程截图与临时目录。
