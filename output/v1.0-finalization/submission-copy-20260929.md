@@ -10,7 +10,7 @@
 | 压缩包 | `~/Documents/delivery/bubblegum-kingdom-v1.0-submission-20260929.zip` |
 | zip sha256 | **不在包内自记**（自记会随重打包失真）。唯一权威值见交付目录 `SHA256SUMS-submission-20260929.txt` |
 | 校验文件 | `~/Documents/delivery/SHA256SUMS-submission-20260929.txt`（重打包后以该文件为准） |
-| 规模 | 1,931 个文件 / 约 129 MB（解压后） |
+| 规模 | 1,602 个已跟踪源/文档文件 + 330 个构建产物与本说明 = 1,932 个文件，约 129 MB（解压后） |
 | 随包说明 | 副本根目录 `本地配置恢复说明.md`（脱敏清单 + 回填步骤 + 导入注意） |
 | 取代 | 9/24 的 `bubblegum-kingdom-v1.0.zip`（sha256 `eba4083e…`，AppID 原文仍在包内，**不要再对外发放**） |
 
