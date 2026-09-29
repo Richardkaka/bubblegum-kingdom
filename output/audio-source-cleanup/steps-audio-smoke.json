@@ -1,0 +1,101 @@
+[
+  {
+    "action": "sleep",
+    "ms": 2500
+  },
+  {
+    "wait": "!!(window.__scene && window.__game)",
+    "timeout": 45000
+  },
+  {
+    "action": "shot",
+    "name": "menu"
+  },
+  {
+    "action": "tap",
+    "node": "Btn_sound"
+  },
+  {
+    "action": "eval",
+    "label": "mute-menu",
+    "expr": "(()=>{const g=window.__game;if(!g.save.settings.bgmMuted||!g.save.settings.sfxMuted)throw Error('mute not saved');return {settings:g.save.settings,bgm:g.audio.bgmState()}})()"
+  },
+  {
+    "action": "tap",
+    "node": "Btn_sound"
+  },
+  {
+    "wait": "window.__game.audio.bgmState().playing && window.__game.audio.bgmState().clip==='bgm_menu'",
+    "timeout": 20000
+  },
+  {
+    "action": "eval",
+    "label": "menu-playing",
+    "expr": "(()=>{const s=window.__game.audio.bgmState();if(s.volume!==.35)throw Error('initial menu normal volume');return s})()"
+  },
+  {
+    "action": "sleep",
+    "ms": 200
+  },
+  {
+    "action": "eval",
+    "label": "ASSIST-audio-slot-and-cooldown-check",
+    "expr": "(async()=>{const a=window.__game.audio;const keys=['sfx_bomb_place','sfx_explosion','sfx_player_hurt','sfx_enemy_die','sfx_coin','sfx_skill_pick','sfx_ui_click','sfx_level_clear','sfx_death','sfx_victory'];const cases=[];for(const k of keys){const ok=await a.play(k,performance.now()/1000);if(!ok)throw Error('audio not played:'+k);cases.push({key:k,played:ok});await new Promise(r=>setTimeout(r,100));}await new Promise(r=>setTimeout(r,80));const t=performance.now()/1000;const first=await a.play('sfx_ui_click',t);const second=await a.play('sfx_ui_click',t+.001);if(!first||second)throw Error('cooldown not effective');return {cases,cooldown:{first,second},diagnostics:a.diagnostics,triggerLog:a.triggerLog.slice(-12)}})()"
+  },
+  {
+    "action": "tap",
+    "node": "Btn_start"
+  },
+  {
+    "wait": "window.__game.audio.bgmState().playing && window.__game.audio.bgmState().clip==='bgm_battle'",
+    "timeout": 20000
+  },
+  {
+    "action": "shot",
+    "name": "battle"
+  },
+  {
+    "action": "eval",
+    "label": "battle-playing",
+    "expr": "(()=>{const s=window.__game.audio.bgmState();if(s.volume!==.35)throw Error('battle volume');return s})()"
+  },
+  {
+    "action": "eval",
+    "label": "ASSIST-duck-pause-resume",
+    "expr": "(async()=>{const a=window.__game.audio;a.duckBgm();const duck=a.bgmState();if(duck.volume!==.12)throw Error('duck');a.unduckBgm();const normal=a.bgmState();a.pauseBgm();const paused=a.bgmState();if(paused.playing)throw Error('pause');a.resumeBgm();await new Promise(r=>setTimeout(r,150));const resumed=a.bgmState();if(!resumed.playing||resumed.volume!==.35)throw Error('resume');return {duck,normal,paused,resumed}})()"
+  },
+  {
+    "action": "eval",
+    "label": "ASSIST-shop-audio-only",
+    "expr": "(async()=>{const a=window.__game.audio;a.setBgmMode('shop');await a.play('bgm_menu',performance.now()/1000);const deadline=Date.now()+3000;while(!a.bgmState().playing&&Date.now()<deadline)await new Promise(r=>setTimeout(r,50));const shop=a.bgmState();if(!shop.playing||shop.clip!=='bgm_menu'||shop.volume!==.25)throw Error('shop audio:'+JSON.stringify(shop));a.setBgmMode('normal');await a.play('bgm_battle',performance.now()/1000);const deadline2=Date.now()+3000;while(!a.bgmState().playing&&Date.now()<deadline2)await new Promise(r=>setTimeout(r,50));const back=a.bgmState();if(!back.playing||back.clip!=='bgm_battle'||back.volume!==.35)throw Error('battle resume:'+JSON.stringify(back));return {shop,backToBattle:back,diagnostics:a.diagnostics}})()"
+  },
+  {
+    "action": "tap",
+    "node": "MuteBtn"
+  },
+  {
+    "action": "sleep",
+    "ms": 200
+  },
+  {
+    "action": "eval",
+    "label": "battle-muted-and-sfx-skipped",
+    "expr": "(async()=>{const g=window.__game,a=g.audio;const skipped=await a.play('sfx_coin',performance.now()/1000);if(!g.save.settings.bgmMuted||!g.save.settings.sfxMuted||a.bgmState().playing||skipped)throw Error('mute failed');return {settings:g.save.settings,bgm:a.bgmState(),sfxPlayed:skipped}})()"
+  },
+  {
+    "action": "reload"
+  },
+  {
+    "wait": "!!(window.__scene && window.__game)",
+    "timeout": 40000
+  },
+  {
+    "action": "eval",
+    "label": "mute-persisted-after-reload",
+    "expr": "(()=>{const g=window.__game;if(!g.save.settings.bgmMuted||!g.save.settings.sfxMuted)throw Error('mute not retained');return {settings:g.save.settings,bgm:g.audio.bgmState()}})()"
+  },
+  {
+    "action": "shot",
+    "name": "muted-after-reload"
+  }
+]

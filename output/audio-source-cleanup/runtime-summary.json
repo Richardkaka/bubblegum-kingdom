@@ -1,0 +1,520 @@
+{
+  "375": {
+    "passed": true,
+    "dimensions": "375x667",
+    "checks": {
+      "mute-menu": {
+        "settings": {
+          "bgmMuted": true,
+          "sfxMuted": true
+        },
+        "bgm": {
+          "clip": null,
+          "playing": false,
+          "volume": 1,
+          "mode": "normal",
+          "muted": true
+        }
+      },
+      "menu-playing": {
+        "clip": "bgm_menu",
+        "playing": true,
+        "volume": 0.35,
+        "mode": "normal",
+        "muted": false
+      },
+      "ASSIST-audio-slot-and-cooldown-check": {
+        "cases": [
+          {
+            "key": "sfx_bomb_place",
+            "played": true
+          },
+          {
+            "key": "sfx_explosion",
+            "played": true
+          },
+          {
+            "key": "sfx_player_hurt",
+            "played": true
+          },
+          {
+            "key": "sfx_enemy_die",
+            "played": true
+          },
+          {
+            "key": "sfx_coin",
+            "played": true
+          },
+          {
+            "key": "sfx_skill_pick",
+            "played": true
+          },
+          {
+            "key": "sfx_ui_click",
+            "played": true
+          },
+          {
+            "key": "sfx_level_clear",
+            "played": true
+          },
+          {
+            "key": "sfx_death",
+            "played": true
+          },
+          {
+            "key": "sfx_victory",
+            "played": true
+          }
+        ],
+        "cooldown": {
+          "first": true,
+          "second": false
+        },
+        "diagnostics": {
+          "adapter": "cocos-audio-source",
+          "currentBgm": "bgm_menu",
+          "bgmPlaying": true,
+          "bgmVolume": 0.35,
+          "loadedCount": 11,
+          "loadedIds": [
+            "bgm_menu",
+            "sfx_bomb_place",
+            "sfx_coin",
+            "sfx_death",
+            "sfx_enemy_die",
+            "sfx_explosion",
+            "sfx_level_clear",
+            "sfx_player_hurt",
+            "sfx_skill_pick",
+            "sfx_ui_click",
+            "sfx_victory"
+          ]
+        },
+        "triggerLog": [
+          {
+            "id": "sfx_bomb_place",
+            "at": 1790671243906,
+            "skipped": false
+          },
+          {
+            "id": "sfx_explosion",
+            "at": 1790671244057,
+            "skipped": false
+          },
+          {
+            "id": "sfx_player_hurt",
+            "at": 1790671244183,
+            "skipped": false
+          },
+          {
+            "id": "sfx_enemy_die",
+            "at": 1790671244326,
+            "skipped": false
+          },
+          {
+            "id": "sfx_coin",
+            "at": 1790671244464,
+            "skipped": false
+          },
+          {
+            "id": "sfx_skill_pick",
+            "at": 1790671244588,
+            "skipped": false
+          },
+          {
+            "id": "sfx_ui_click",
+            "at": 1790671244721,
+            "skipped": false
+          },
+          {
+            "id": "sfx_level_clear",
+            "at": 1790671244855,
+            "skipped": false
+          },
+          {
+            "id": "sfx_death",
+            "at": 1790671244982,
+            "skipped": false
+          },
+          {
+            "id": "sfx_victory",
+            "at": 1790671245114,
+            "skipped": false
+          },
+          {
+            "id": "sfx_ui_click",
+            "at": 1790671245298,
+            "skipped": false
+          },
+          {
+            "id": "sfx_ui_click",
+            "at": 1790671245298,
+            "skipped": true,
+            "reason": "cooldown"
+          }
+        ]
+      },
+      "battle-playing": {
+        "clip": "bgm_battle",
+        "playing": true,
+        "volume": 0.35,
+        "mode": "normal",
+        "muted": false
+      },
+      "ASSIST-duck-pause-resume": {
+        "duck": {
+          "clip": "bgm_battle",
+          "playing": true,
+          "volume": 0.12,
+          "mode": "duck",
+          "muted": false
+        },
+        "normal": {
+          "clip": "bgm_battle",
+          "playing": true,
+          "volume": 0.35,
+          "mode": "normal",
+          "muted": false
+        },
+        "paused": {
+          "clip": "bgm_battle",
+          "playing": false,
+          "volume": 0.35,
+          "mode": "normal",
+          "muted": false
+        },
+        "resumed": {
+          "clip": "bgm_battle",
+          "playing": true,
+          "volume": 0.35,
+          "mode": "normal",
+          "muted": false
+        }
+      },
+      "ASSIST-shop-audio-only": {
+        "shop": {
+          "clip": "bgm_menu",
+          "playing": true,
+          "volume": 0.25,
+          "mode": "shop",
+          "muted": false
+        },
+        "backToBattle": {
+          "clip": "bgm_battle",
+          "playing": true,
+          "volume": 0.35,
+          "mode": "normal",
+          "muted": false
+        },
+        "diagnostics": {
+          "adapter": "cocos-audio-source",
+          "currentBgm": "bgm_battle",
+          "bgmPlaying": true,
+          "bgmVolume": 0.35,
+          "loadedCount": 12,
+          "loadedIds": [
+            "bgm_battle",
+            "bgm_menu",
+            "sfx_bomb_place",
+            "sfx_coin",
+            "sfx_death",
+            "sfx_enemy_die",
+            "sfx_explosion",
+            "sfx_level_clear",
+            "sfx_player_hurt",
+            "sfx_skill_pick",
+            "sfx_ui_click",
+            "sfx_victory"
+          ]
+        }
+      },
+      "battle-muted-and-sfx-skipped": {
+        "settings": {
+          "bgmMuted": true,
+          "sfxMuted": true
+        },
+        "bgm": {
+          "clip": null,
+          "playing": false,
+          "volume": 0.35,
+          "mode": "normal",
+          "muted": true
+        },
+        "sfxPlayed": false
+      },
+      "mute-persisted-after-reload": {
+        "settings": {
+          "bgmMuted": true,
+          "sfxMuted": true
+        },
+        "bgm": {
+          "clip": null,
+          "playing": false,
+          "volume": 1,
+          "mode": "normal",
+          "muted": true
+        }
+      }
+    },
+    "method": "real touch for UI; assisted AudioManager APIs for slot and phase checks; not a full game-flow test"
+  },
+  "430": {
+    "passed": true,
+    "dimensions": "430x932",
+    "checks": {
+      "mute-menu": {
+        "settings": {
+          "bgmMuted": true,
+          "sfxMuted": true
+        },
+        "bgm": {
+          "clip": null,
+          "playing": false,
+          "volume": 1,
+          "mode": "normal",
+          "muted": true
+        }
+      },
+      "menu-playing": {
+        "clip": "bgm_menu",
+        "playing": true,
+        "volume": 0.35,
+        "mode": "normal",
+        "muted": false
+      },
+      "ASSIST-audio-slot-and-cooldown-check": {
+        "cases": [
+          {
+            "key": "sfx_bomb_place",
+            "played": true
+          },
+          {
+            "key": "sfx_explosion",
+            "played": true
+          },
+          {
+            "key": "sfx_player_hurt",
+            "played": true
+          },
+          {
+            "key": "sfx_enemy_die",
+            "played": true
+          },
+          {
+            "key": "sfx_coin",
+            "played": true
+          },
+          {
+            "key": "sfx_skill_pick",
+            "played": true
+          },
+          {
+            "key": "sfx_ui_click",
+            "played": true
+          },
+          {
+            "key": "sfx_level_clear",
+            "played": true
+          },
+          {
+            "key": "sfx_death",
+            "played": true
+          },
+          {
+            "key": "sfx_victory",
+            "played": true
+          }
+        ],
+        "cooldown": {
+          "first": true,
+          "second": false
+        },
+        "diagnostics": {
+          "adapter": "cocos-audio-source",
+          "currentBgm": "bgm_menu",
+          "bgmPlaying": true,
+          "bgmVolume": 0.35,
+          "loadedCount": 11,
+          "loadedIds": [
+            "bgm_menu",
+            "sfx_bomb_place",
+            "sfx_coin",
+            "sfx_death",
+            "sfx_enemy_die",
+            "sfx_explosion",
+            "sfx_level_clear",
+            "sfx_player_hurt",
+            "sfx_skill_pick",
+            "sfx_ui_click",
+            "sfx_victory"
+          ]
+        },
+        "triggerLog": [
+          {
+            "id": "sfx_bomb_place",
+            "at": 1790671318548,
+            "skipped": false
+          },
+          {
+            "id": "sfx_explosion",
+            "at": 1790671318675,
+            "skipped": false
+          },
+          {
+            "id": "sfx_player_hurt",
+            "at": 1790671318792,
+            "skipped": false
+          },
+          {
+            "id": "sfx_enemy_die",
+            "at": 1790671318927,
+            "skipped": false
+          },
+          {
+            "id": "sfx_coin",
+            "at": 1790671319075,
+            "skipped": false
+          },
+          {
+            "id": "sfx_skill_pick",
+            "at": 1790671319212,
+            "skipped": false
+          },
+          {
+            "id": "sfx_ui_click",
+            "at": 1790671319354,
+            "skipped": false
+          },
+          {
+            "id": "sfx_level_clear",
+            "at": 1790671319470,
+            "skipped": false
+          },
+          {
+            "id": "sfx_death",
+            "at": 1790671319616,
+            "skipped": false
+          },
+          {
+            "id": "sfx_victory",
+            "at": 1790671319754,
+            "skipped": false
+          },
+          {
+            "id": "sfx_ui_click",
+            "at": 1790671319935,
+            "skipped": false
+          },
+          {
+            "id": "sfx_ui_click",
+            "at": 1790671319935,
+            "skipped": true,
+            "reason": "cooldown"
+          }
+        ]
+      },
+      "battle-playing": {
+        "clip": "bgm_battle",
+        "playing": true,
+        "volume": 0.35,
+        "mode": "normal",
+        "muted": false
+      },
+      "ASSIST-duck-pause-resume": {
+        "duck": {
+          "clip": "bgm_battle",
+          "playing": true,
+          "volume": 0.12,
+          "mode": "duck",
+          "muted": false
+        },
+        "normal": {
+          "clip": "bgm_battle",
+          "playing": true,
+          "volume": 0.35,
+          "mode": "normal",
+          "muted": false
+        },
+        "paused": {
+          "clip": "bgm_battle",
+          "playing": false,
+          "volume": 0.35,
+          "mode": "normal",
+          "muted": false
+        },
+        "resumed": {
+          "clip": "bgm_battle",
+          "playing": true,
+          "volume": 0.35,
+          "mode": "normal",
+          "muted": false
+        }
+      },
+      "ASSIST-shop-audio-only": {
+        "shop": {
+          "clip": "bgm_menu",
+          "playing": true,
+          "volume": 0.25,
+          "mode": "shop",
+          "muted": false
+        },
+        "backToBattle": {
+          "clip": "bgm_battle",
+          "playing": true,
+          "volume": 0.35,
+          "mode": "normal",
+          "muted": false
+        },
+        "diagnostics": {
+          "adapter": "cocos-audio-source",
+          "currentBgm": "bgm_battle",
+          "bgmPlaying": true,
+          "bgmVolume": 0.35,
+          "loadedCount": 12,
+          "loadedIds": [
+            "bgm_battle",
+            "bgm_menu",
+            "sfx_bomb_place",
+            "sfx_coin",
+            "sfx_death",
+            "sfx_enemy_die",
+            "sfx_explosion",
+            "sfx_level_clear",
+            "sfx_player_hurt",
+            "sfx_skill_pick",
+            "sfx_ui_click",
+            "sfx_victory"
+          ]
+        }
+      },
+      "battle-muted-and-sfx-skipped": {
+        "settings": {
+          "bgmMuted": true,
+          "sfxMuted": true
+        },
+        "bgm": {
+          "clip": null,
+          "playing": false,
+          "volume": 0.35,
+          "mode": "normal",
+          "muted": true
+        },
+        "sfxPlayed": false
+      },
+      "mute-persisted-after-reload": {
+        "settings": {
+          "bgmMuted": true,
+          "sfxMuted": true
+        },
+        "bgm": {
+          "clip": null,
+          "playing": false,
+          "volume": 1,
+          "mode": "normal",
+          "muted": true
+        }
+      }
+    },
+    "method": "real touch for UI; assisted AudioManager APIs for slot and phase checks; not a full game-flow test"
+  }
+}

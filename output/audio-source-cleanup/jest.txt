@@ -1,0 +1,422 @@
+  console.warn
+    [Director] save abnormal restored_from_backup corrupt_json [ 'corrupt_json', 'restored_from_backup' ]
+
+      161 |     this._save = loaded.data;
+      162 |     if (!loaded.ok) {
+    > 163 |       console.warn('[Director] save abnormal', loaded.status, loaded.reason, loaded.warnings);
+          |               ^
+      164 |       // 缺口#3：留了原文备份 ≠ 进度已恢复，两种结果对玩家说法必须不同
+      165 |       this._saveNotice =
+      166 |         loaded.status === 'restored_from_backup'
+
+      at new GameDirector (assets/scripts/system/GameDirector.ts:163:15)
+      at makeDirector (__tests__/system/save-corrupt-recovery.test.ts:142:15)
+      at Object.<anonymous> (__tests__/system/save-corrupt-recovery.test.ts:155:15)
+
+  console.warn
+    [Director] save abnormal lost_backup_kept corrupt_json [ 'backup_written_corrupt_blob' ]
+
+      161 |     this._save = loaded.data;
+      162 |     if (!loaded.ok) {
+    > 163 |       console.warn('[Director] save abnormal', loaded.status, loaded.reason, loaded.warnings);
+          |               ^
+      164 |       // 缺口#3：留了原文备份 ≠ 进度已恢复，两种结果对玩家说法必须不同
+      165 |       this._saveNotice =
+      166 |         loaded.status === 'restored_from_backup'
+
+      at new GameDirector (assets/scripts/system/GameDirector.ts:163:15)
+      at makeDirector (__tests__/system/save-corrupt-recovery.test.ts:142:15)
+      at Object.<anonymous> (__tests__/system/save-corrupt-recovery.test.ts:166:15)
+
+  console.warn
+    [Director] save abnormal lost_backup_kept corrupt_json [ 'backup_written_corrupt_blob' ]
+
+      161 |     this._save = loaded.data;
+      162 |     if (!loaded.ok) {
+    > 163 |       console.warn('[Director] save abnormal', loaded.status, loaded.reason, loaded.warnings);
+          |               ^
+      164 |       // 缺口#3：留了原文备份 ≠ 进度已恢复，两种结果对玩家说法必须不同
+      165 |       this._saveNotice =
+      166 |         loaded.status === 'restored_from_backup'
+
+      at new GameDirector (assets/scripts/system/GameDirector.ts:163:15)
+      at makeDirector (__tests__/system/save-corrupt-recovery.test.ts:142:15)
+      at Object.<anonymous> (__tests__/system/save-corrupt-recovery.test.ts:177:15)
+
+  console.warn
+    [Director] save abnormal restored_from_backup invalid_structure [ 'invalid_structure', 'restored_from_backup' ]
+
+      161 |     this._save = loaded.data;
+      162 |     if (!loaded.ok) {
+    > 163 |       console.warn('[Director] save abnormal', loaded.status, loaded.reason, loaded.warnings);
+          |               ^
+      164 |       // 缺口#3：留了原文备份 ≠ 进度已恢复，两种结果对玩家说法必须不同
+      165 |       this._saveNotice =
+      166 |         loaded.status === 'restored_from_backup'
+
+      at new GameDirector (assets/scripts/system/GameDirector.ts:163:15)
+      at makeDirector (__tests__/system/save-corrupt-recovery.test.ts:300:15)
+      at Object.<anonymous> (__tests__/system/save-corrupt-recovery.test.ts:313:15)
+
+  console.warn
+    [Director] save abnormal lost_backup_kept invalid_structure [ 'backup_invalid_structure', 'backup_written_corrupt_blob' ]
+
+      161 |     this._save = loaded.data;
+      162 |     if (!loaded.ok) {
+    > 163 |       console.warn('[Director] save abnormal', loaded.status, loaded.reason, loaded.warnings);
+          |               ^
+      164 |       // 缺口#3：留了原文备份 ≠ 进度已恢复，两种结果对玩家说法必须不同
+      165 |       this._saveNotice =
+      166 |         loaded.status === 'restored_from_backup'
+
+      at new GameDirector (assets/scripts/system/GameDirector.ts:163:15)
+      at makeDirector (__tests__/system/save-corrupt-recovery.test.ts:300:15)
+      at Object.<anonymous> (__tests__/system/save-corrupt-recovery.test.ts:323:5)
+
+  console.log
+    [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:330:13)
+
+  console.log
+    [Director] run_start id=run_1790670860299_898669 seed=20260929 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:335:13)
+
+  console.log
+    [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:336:13)
+
+  console.log
+    [Director] pickup_coin count=7 credited=7 total=7
+
+      at GameDirector.applyPickup (assets/scripts/system/GameDirector.ts:524:15)
+
+  console.log
+    [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:330:13)
+
+  console.log
+    [Director] run_start id=run_1790670860311_996139 seed=20260929 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:335:13)
+
+  console.log
+    [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:336:13)
+
+  console.log
+    [Director] pickup_coin count=7 credited=10.5 total=10.5
+
+      at GameDirector.applyPickup (assets/scripts/system/GameDirector.ts:524:15)
+
+  console.log
+    [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:330:13)
+
+  console.log
+    [Director] run_start id=run_1790670860314_839704 seed=20260929 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:335:13)
+
+  console.log
+    [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:336:13)
+
+  console.log
+    [Director] pickup_coin count=1 credited=1 total=1
+
+      at GameDirector.applyPickup (assets/scripts/system/GameDirector.ts:524:15)
+
+  console.log
+    [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:330:13)
+
+  console.log
+    [Director] run_start id=run_1790670860320_374948 seed=20260929 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:335:13)
+
+  console.log
+    [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:336:13)
+
+  console.log
+    [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:330:13)
+
+  console.log
+    [Director] run_start id=run_1790670860324_881613 seed=20260929 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:335:13)
+
+  console.log
+    [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:336:13)
+
+  console.log
+    [Director] layer_cleared hp=3 to=skill_pick settle=
+
+      at GameDirector.onBattleCleared (assets/scripts/system/GameDirector.ts:350:13)
+
+  console.log
+    [FlowUI] showSkillPick n=3
+
+      at FlowUI.showSkillPick (assets/scripts/ui/FlowUI.ts:115:13)
+
+  console.log
+    [Director] skill_pick=strawberry
+
+      at GameDirector.pickSkill (assets/scripts/system/GameDirector.ts:442:13)
+
+  console.log
+    [Director] build_stats range=3 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector.applyRunBuildToHost (assets/scripts/system/GameDirector.ts:559:13)
+
+  console.log
+    [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:330:13)
+
+  console.log
+    [Director] run_start id=run_1790670860958_575201 seed=20260929 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:335:13)
+
+  console.log
+    [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:336:13)
+
+  console.log
+    [Director] player_died settle={"coins":23,"breakdown":{"layerCoins":10,"pickupCoins":7,"killCoins":6,"bossCoins":0,"hpCoins":0}}
+
+      at GameDirector.onPlayerDied (assets/scripts/system/GameDirector.ts:405:13)
+
+  console.log
+    [Director] audio_dump []
+
+      at GameDirector.onPlayerDied (assets/scripts/system/GameDirector.ts:406:13)
+
+  console.log
+    [Director] settle_persisted coins 0 -> 23
+
+      at GameDirector._persistSettlementOnce (assets/scripts/system/GameDirector.ts:419:13)
+
+  console.log
+    [FlowUI] showSettlement coins=23 mode=settle
+
+      at FlowUI.showSettlement (assets/scripts/ui/FlowUI.ts:122:13)
+
+  console.log
+    [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:330:13)
+
+  console.log
+    [Director] run_start id=run_1790670860964_51312 seed=20260929 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:335:13)
+
+  console.log
+    [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:336:13)
+
+  console.log
+    [Director] player_died settle={"coins":5,"breakdown":{"layerCoins":0,"pickupCoins":5,"killCoins":0,"bossCoins":0,"hpCoins":0}}
+
+      at GameDirector.onPlayerDied (assets/scripts/system/GameDirector.ts:405:13)
+
+  console.log
+    [Director] audio_dump []
+
+      at GameDirector.onPlayerDied (assets/scripts/system/GameDirector.ts:406:13)
+
+  console.log
+    [Director] settle_persisted coins 0 -> 5
+
+      at GameDirector._persistSettlementOnce (assets/scripts/system/GameDirector.ts:419:13)
+
+  console.log
+    [FlowUI] showSettlement coins=5 mode=settle
+
+      at FlowUI.showSettlement (assets/scripts/ui/FlowUI.ts:122:13)
+
+  console.log
+    [Director] confirmSettle -> openMeta sm=META_SHOP
+
+      at GameDirector.confirmSettle (assets/scripts/system/GameDirector.ts:596:13)
+
+  console.log
+    [FlowUI] showMeta coins=5 n=4
+
+      at FlowUI.showMeta (assets/scripts/ui/FlowUI.ts:130:13)
+
+  console.log
+    [Director] confirmSettle -> openMeta sm=META_SHOP
+
+      at GameDirector.confirmSettle (assets/scripts/system/GameDirector.ts:596:13)
+
+  console.log
+    [FlowUI] showMeta coins=5 n=4
+
+      at FlowUI.showMeta (assets/scripts/ui/FlowUI.ts:130:13)
+
+  console.log
+    [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:330:13)
+
+  console.log
+    [Director] run_start id=run_1790670860970_33138 seed=20260929 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:335:13)
+
+  console.log
+    [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:336:13)
+
+  console.log
+    [Director] player_died settle={"coins":4,"breakdown":{"layerCoins":0,"pickupCoins":4,"killCoins":0,"bossCoins":0,"hpCoins":0}}
+
+      at GameDirector.onPlayerDied (assets/scripts/system/GameDirector.ts:405:13)
+
+  console.log
+    [Director] audio_dump []
+
+      at GameDirector.onPlayerDied (assets/scripts/system/GameDirector.ts:406:13)
+
+  console.log
+    [Director] settle_persisted coins 0 -> 4
+
+      at GameDirector._persistSettlementOnce (assets/scripts/system/GameDirector.ts:419:13)
+
+  console.log
+    [FlowUI] showSettlement coins=4 mode=settle
+
+      at FlowUI.showSettlement (assets/scripts/ui/FlowUI.ts:122:13)
+
+  console.log
+    [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:330:13)
+
+  console.log
+    [Director] run_start id=run_1790670860973_68751 seed=20260929 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:335:13)
+
+  console.log
+    [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:336:13)
+
+  console.log
+    [Director] pickup_coin count=6 credited=6 total=6
+
+      at GameDirector.applyPickup (assets/scripts/system/GameDirector.ts:524:15)
+
+  console.log
+    [FlowUI] showMeta coins=4970 n=4
+
+      at FlowUI.showMeta (assets/scripts/ui/FlowUI.ts:130:13)
+
+  console.log
+    [Director] upgrade_maxed id=hpLevel
+
+      at GameDirector.buyUpgrade (assets/scripts/system/GameDirector.ts:605:15)
+
+  console.log
+    [FlowUI] showMeta coins=4960 n=4
+
+      at FlowUI.showMeta (assets/scripts/ui/FlowUI.ts:130:13)
+
+  console.log
+    [FlowUI] showMeta coins=4895 n=4
+
+      at FlowUI.showMeta (assets/scripts/ui/FlowUI.ts:130:13)
+
+  console.log
+    [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:330:13)
+
+  console.log
+    [Director] run_start id=run_1790670861023_915947 seed=20260923 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:335:13)
+
+  console.log
+    [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:336:13)
+
+  console.log
+    [Director] build_stats range=3 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector.applyRunBuildToHost (assets/scripts/system/GameDirector.ts:559:13)
+
+  console.log
+    [Director] build_stats range=4 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector.applyRunBuildToHost (assets/scripts/system/GameDirector.ts:559:13)
+
+  console.log
+    [Director] build_stats range=5 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector.applyRunBuildToHost (assets/scripts/system/GameDirector.ts:559:13)
+
+  console.log
+    [Director] pickup_maxed item=item_range_up skill=strawberry
+
+      at GameDirector.applyPickup (assets/scripts/system/GameDirector.ts:540:15)
+
+  console.log
+    [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:330:13)
+
+  console.log
+    [Director] run_start id=run_1790670861027_114657 seed=1 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:335:13)
+
+  console.log
+    [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:336:13)
+
+  console.log
+    [Director] pickup_coin count=1 credited=1 total=1
+
+      at GameDirector.applyPickup (assets/scripts/system/GameDirector.ts:524:15)
+
+  console.log
+    [Director] upgrade_maxed id=hpLevel
+
+      at GameDirector.buyUpgrade (assets/scripts/system/GameDirector.ts:605:15)
+
+  console.log
+    [FlowUI] showMeta coins=4960 n=4
+
+      at FlowUI.showMeta (assets/scripts/ui/FlowUI.ts:130:13)
+
+Test Suites: 21 passed, 21 total
+Tests:       351 passed, 351 total
+Snapshots:   0 total
+Time:        2.765 s
+Ran all test suites.
+
+exit=0

@@ -1,0 +1,3 @@
+output/audio-candidates/
+output/sfx-candidates/
+assets-raw-archive/audio/

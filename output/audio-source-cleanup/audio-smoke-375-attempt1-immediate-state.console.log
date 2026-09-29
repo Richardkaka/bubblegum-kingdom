@@ -1,0 +1,50 @@
+[storage] cleared http://127.0.0.1:8806
+[console.timeEnd] Init Base: 33.954833984375 ms
+[console.timeEnd] Init Infrastructure: 90.139892578125 ms
+[console.timeEnd] Init SubSystem: 176.1728515625 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 212.963134765625 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 8.865966796875 ms
+[console.timeEnd] InitScene: 0.22900390625 ms
+[console.timeEnd] AttachPersist: 0.003173828125 ms
+[console.timeEnd] AutoRelease: 1.10205078125 ms
+[console.timeEnd] Destroy: 1.510009765625 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 15.30419921875 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[shot] output/audio-source-cleanup/audio-smoke-375-menu.png
+[console.log] [FlowUI] click sound mode=menu
+[tap] Btn_sound css=(187.5,419.4) world=[360,475] size=[220,52]
+[eval] mute-menu={"settings":{"bgmMuted":true,"sfxMuted":true},"bgm":{"clip":null,"playing":false,"volume":1,"mode":"normal","muted":true}}
+[console.log] [FlowUI] click sound mode=menu
+[tap] Btn_sound css=(187.5,419.4) world=[360,475] size=[220,52]
+[http 404] http://127.0.0.1:8806/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[eval] menu-playing={"clip":"bgm_menu","playing":true,"volume":0.35,"mode":"normal","muted":false}
+[eval] ASSIST-audio-slot-and-cooldown-check={"cases":[{"key":"sfx_bomb_place","played":true},{"key":"sfx_explosion","played":true},{"key":"sfx_player_hurt","played":true},{"key":"sfx_enemy_die","played":true},{"key":"sfx_coin","played":true},{"key":"sfx_skill_pick","played":true},{"key":"sfx_ui_click","played":true},{"key":"sfx_level_clear","played":true},{"key":"sfx_death","played":true},{"key":"sfx_victory","played":true}],"cooldown":{"first":true,"second":false},"diagnostics":{"adapter":"cocos-audio-source","currentBgm":"bgm_menu","bgmPlaying":true,"bgmVolume":0.35,"loadedCount":11,"loadedIds":["bgm_menu","sfx_bomb_place","sfx_coin","sfx_death","sfx_enemy_die","sfx_explosion","sfx_level_clear","sfx_player_hurt","sfx_skill_pick","sfx_ui_click","sfx_victory"]},"triggerLog":[{"id":"sfx_bomb_place","at":1790671181336,"skipped":false},{"id":"sfx_explosion","at":1790671181484,"skipped":false},{"id":"sfx_player_hurt","at":1790671181642,"skipped":false},{"id":"sfx_enemy_die","at":1790671181786,"skipped":false},{"id":"sfx_coin","at":1790671181926,"skipped":false},{"id":"sfx_skill_pick","at":1790671182064,"skipped":false},{"id":"sfx_ui_click","at":1790671182230,"skipped":false},{"id":"sfx_level_clear","at":1790671182383,"skipped":false},{"id":"sfx_death","at":1790671182531,"skipped":false},{"id":"sfx_victory","at":1790671182674,"skipped":false},{"id":"sfx_ui_click","at":1790671182857,"skipped":false},{"id":"sfx_ui_click","at":1790671182857,"skipped":true,"reason":"cooldown"}]}
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[tap] Btn_start css=(187.5,328.3) world=[360,650] size=[360,88]
+[console.log] [GameScene] layer loaded seed=audio-source-cleanup:L0:1688257602 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"audio-source-cleanup","layerIndex":0,"layerSeed":1688257602,"start":[3,9],"tiles":"2222222|2001012|2000002|2010112|2040002|2000002|2011012|2100112|2100012|2000002|2000002|2222222","chests":[[2,4]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790671183402_521213 seed=audio-source-cleanup layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=13
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[shot] output/audio-source-cleanup/audio-smoke-375-battle.png
+[eval] battle-playing={"clip":"bgm_battle","playing":true,"volume":0.35,"mode":"normal","muted":false}
+[eval] ASSIST-duck-pause-resume={"duck":{"clip":"bgm_battle","playing":true,"volume":0.12,"mode":"duck","muted":false},"normal":{"clip":"bgm_battle","playing":true,"volume":0.35,"mode":"normal","muted":false},"paused":{"clip":"bgm_battle","playing":false,"volume":0.35,"mode":"normal","muted":false},"resumed":{"clip":"bgm_battle","playing":true,"volume":0.35,"mode":"normal","muted":false}}

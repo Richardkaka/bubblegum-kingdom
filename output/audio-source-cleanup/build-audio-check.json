@@ -1,0 +1,132 @@
+{
+  "branch": "codex/audio-source-cleanup",
+  "baseCommit": "865e00c",
+  "assets": {
+    "web-mobile": [
+      {
+        "source": "assets/resources/audio/bgm_battle.m4a",
+        "native": "build/web-mobile/assets/resources/native/72/72deb30d-7b37-463e-a4a2-b7fc7ce97900.m4a",
+        "matches": true
+      },
+      {
+        "source": "assets/resources/audio/bgm_menu.m4a",
+        "native": "build/web-mobile/assets/resources/native/27/278664c3-b30b-42dd-908e-a78a0479b674.m4a",
+        "matches": true
+      },
+      {
+        "source": "assets/resources/audio/sfx_bomb_place.m4a",
+        "native": "build/web-mobile/assets/resources/native/94/947c9611-d085-412e-a9de-406de1f0eeff.m4a",
+        "matches": true
+      },
+      {
+        "source": "assets/resources/audio/sfx_coin.m4a",
+        "native": "build/web-mobile/assets/resources/native/db/dbeac885-49dc-4b1f-85c4-133c4eef693d.m4a",
+        "matches": true
+      },
+      {
+        "source": "assets/resources/audio/sfx_death.m4a",
+        "native": "build/web-mobile/assets/resources/native/f7/f7e2f669-bd9a-40c4-a935-8b319de5972b.m4a",
+        "matches": true
+      },
+      {
+        "source": "assets/resources/audio/sfx_enemy_die.m4a",
+        "native": "build/web-mobile/assets/resources/native/a5/a5acf141-db4c-4c50-b9e3-a29572e00521.m4a",
+        "matches": true
+      },
+      {
+        "source": "assets/resources/audio/sfx_explosion.m4a",
+        "native": "build/web-mobile/assets/resources/native/64/64aadc75-f9d4-4ac2-8621-23bc3d03bc01.m4a",
+        "matches": true
+      },
+      {
+        "source": "assets/resources/audio/sfx_level_clear.m4a",
+        "native": "build/web-mobile/assets/resources/native/c7/c7159fa4-e47a-4517-8fdc-cc393a6efc78.m4a",
+        "matches": true
+      },
+      {
+        "source": "assets/resources/audio/sfx_player_hurt.m4a",
+        "native": "build/web-mobile/assets/resources/native/29/29e4086c-5137-40e4-9463-27d28a240882.m4a",
+        "matches": true
+      },
+      {
+        "source": "assets/resources/audio/sfx_skill_pick.m4a",
+        "native": "build/web-mobile/assets/resources/native/ab/ab71772f-e960-4ba0-b784-605b2668ebf2.m4a",
+        "matches": true
+      },
+      {
+        "source": "assets/resources/audio/sfx_ui_click.m4a",
+        "native": "build/web-mobile/assets/resources/native/5d/5d4ba1a5-e6b4-4d19-bea1-3e8cd06d299b.m4a",
+        "matches": true
+      },
+      {
+        "source": "assets/resources/audio/sfx_victory.m4a",
+        "native": "build/web-mobile/assets/resources/native/d5/d534eac5-1dfd-4d21-8f86-17c25666c65e.m4a",
+        "matches": true
+      }
+    ],
+    "wechatgame": [
+      {
+        "source": "assets/resources/audio/bgm_battle.m4a",
+        "native": "build/wechatgame/assets/resources/native/72/72deb30d-7b37-463e-a4a2-b7fc7ce97900.m4a",
+        "matches": true
+      },
+      {
+        "source": "assets/resources/audio/bgm_menu.m4a",
+        "native": "build/wechatgame/assets/resources/native/27/278664c3-b30b-42dd-908e-a78a0479b674.m4a",
+        "matches": true
+      },
+      {
+        "source": "assets/resources/audio/sfx_bomb_place.m4a",
+        "native": "build/wechatgame/assets/resources/native/94/947c9611-d085-412e-a9de-406de1f0eeff.m4a",
+        "matches": true
+      },
+      {
+        "source": "assets/resources/audio/sfx_coin.m4a",
+        "native": "build/wechatgame/assets/resources/native/db/dbeac885-49dc-4b1f-85c4-133c4eef693d.m4a",
+        "matches": true
+      },
+      {
+        "source": "assets/resources/audio/sfx_death.m4a",
+        "native": "build/wechatgame/assets/resources/native/f7/f7e2f669-bd9a-40c4-a935-8b319de5972b.m4a",
+        "matches": true
+      },
+      {
+        "source": "assets/resources/audio/sfx_enemy_die.m4a",
+        "native": "build/wechatgame/assets/resources/native/a5/a5acf141-db4c-4c50-b9e3-a29572e00521.m4a",
+        "matches": true
+      },
+      {
+        "source": "assets/resources/audio/sfx_explosion.m4a",
+        "native": "build/wechatgame/assets/resources/native/64/64aadc75-f9d4-4ac2-8621-23bc3d03bc01.m4a",
+        "matches": true
+      },
+      {
+        "source": "assets/resources/audio/sfx_level_clear.m4a",
+        "native": "build/wechatgame/assets/resources/native/c7/c7159fa4-e47a-4517-8fdc-cc393a6efc78.m4a",
+        "matches": true
+      },
+      {
+        "source": "assets/resources/audio/sfx_player_hurt.m4a",
+        "native": "build/wechatgame/assets/resources/native/29/29e4086c-5137-40e4-9463-27d28a240882.m4a",
+        "matches": true
+      },
+      {
+        "source": "assets/resources/audio/sfx_skill_pick.m4a",
+        "native": "build/wechatgame/assets/resources/native/ab/ab71772f-e960-4ba0-b784-605b2668ebf2.m4a",
+        "matches": true
+      },
+      {
+        "source": "assets/resources/audio/sfx_ui_click.m4a",
+        "native": "build/wechatgame/assets/resources/native/5d/5d4ba1a5-e6b4-4d19-bea1-3e8cd06d299b.m4a",
+        "matches": true
+      },
+      {
+        "source": "assets/resources/audio/sfx_victory.m4a",
+        "native": "build/wechatgame/assets/resources/native/d5/d534eac5-1dfd-4d21-8f86-17c25666c65e.m4a",
+        "matches": true
+      }
+    ]
+  },
+  "businessJsUnchangedExpected": true,
+  "note": "Audio asset replacement does not change business JS; identity includes all 12 audio hashes, not JS alone."
+}
