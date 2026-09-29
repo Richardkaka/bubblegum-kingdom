@@ -46,7 +46,7 @@ import {
   game,
   Game,
 } from 'cc';
-import { GridSystem, CellType } from './GridSystem';
+import { GridSystem, CellType, type GridCell } from './GridSystem';
 import {
   createPlayerState,
   tick,
@@ -80,7 +80,7 @@ import {
   EVT_ENEMY_KILLED,
 } from '../utils/event-constants';
 import { GameDirector } from '../system/GameDirector';
-import type { RuntimeEconomyConfig } from '../system/GameDirector';
+import type { RuntimeEconomyConfig, DropBaseConfig } from '../system/GameDirector';
 import { getSafeInsets } from '../system/wx-bridge';
 import { GeneratedLevel, applyLevelToGrid, spawnExit } from '../system/LevelGenerator';
 import {
@@ -160,7 +160,7 @@ interface BombConfigFile {
   bomb: BombConfig;
 }
 interface DropTableFile {
-  drop: DropTable;
+  drop: DropTable & Partial<DropBaseConfig>;
 }
 interface EconomyConfigFile {
   economy: RuntimeEconomyConfig;
@@ -201,6 +201,8 @@ export class GameScene extends Component {
   private _bombSystem: BombSystem | null = null;
   private _bombConfig: BombConfig = DEFAULT_BOMB_CONFIG;
   private _dropTable: DropTable = DEFAULT_DROP_TABLE;
+  /** D20 ①：drop-table.json 真理源快照（按层 setDropTable 不会污染它） */
+  private _dropBase: DropBaseConfig = { ...DEFAULT_DROP_TABLE };
   // G4 单一真理源：resources/config JSON 加载到的基础配置
   private _playerBaseCfg: PlayerConfig | null = null;
   private _bombBaseCfg: BombConfig | null = null;
@@ -377,16 +379,24 @@ export class GameScene extends Component {
     const cell = this._grid.getCell(this._playerState.gridCol, this._playerState.gridRow);
     if (!cell || !cell.hasItem || !cell.itemId) return;
     const id = cell.itemId;
+    const count = cell.itemCount ?? 1;
     cell.hasItem = false;
     cell.itemId = null;
+    cell.itemCount = undefined;
     this._repaintTile(this._playerState.gridCol, this._playerState.gridRow);
-    const pickRes = this._director?.applyPickup?.(id);
+    const pickRes = this._director?.applyPickup?.(id, count);
     console.log(`[GameScene] pickup ${id}${pickRes === 'maxed' ? ' maxed' : ''}`);
     if (pickRes === 'maxed') this._showPickupMaxedHint();
   }
 
-  private _setDropTable(drop: { none: number; item: number; coin: number }): void {
+  private _setDropTable(drop: DropTable): void {
     this._dropTable = drop;
+    if (this._bombSystem) this._bombSystem.dropTable = drop;
+  }
+
+  /** 炸弹系统统一构造：掉落表由 Director 按层下发（含金币枚数/宝箱规则），此处只做快照 */
+  private _makeBombSystem(): BombSystem {
+    return new BombSystem(this._bombConfig, { ...this._dropTable }, () => this._worldRandom());
   }
 
   onDestroy(): void {
@@ -685,6 +695,8 @@ export class GameScene extends Component {
     this._grid = new GridSystem({ width: VIS_COLS, height: VIS_ROWS, cellPixelSize: VIS_CELL });
     applyLevelToGrid(this._grid, level);
     this._levelSeedShown = `${String(level.seed)}:L${level.layerIndex}:${level.layerSeed}`;
+    // D20：Director 的下发可能早于本回调，这里按当前下发值再同步一次快照给在场炸弹系统
+    if (this._bombSystem) this._bombSystem.dropTable = { ...this._dropTable };
     this._worldRng = new Rng(`${this._levelSeedShown}:world`);
     this._enemyAiRng = new Rng(`${this._levelSeedShown}:ai`);
     this._layerClearedNotified = false;
@@ -739,7 +751,7 @@ export class GameScene extends Component {
     this._syncPlayerNode();
     this._spawnEnemyNodes();
     if (this._bombSystem === null) {
-      this._bombSystem = new BombSystem(this._bombConfig, this._dropTable, () => this._worldRandom());
+      this._bombSystem = this._makeBombSystem();
     } else {
       // P10：层切换复用同一实例时必须清掉上层活弹（grid 已重建，hasBomb 标记随旧格消失，
       // 残留弹既不会被引爆也占 maxBombs 名额）
@@ -793,7 +805,7 @@ export class GameScene extends Component {
     }
     // P10：重建前收编场上活弹，否则拾取瞬间旧弹失去引信推进者 → 永不爆炸的幽灵弹
     const liveBombs = midBattle && this._bombSystem ? this._bombSystem.bombs.slice() : [];
-    this._bombSystem = new BombSystem(bombCfg, this._dropTable, () => this._worldRandom());
+    this._bombSystem = new BombSystem(bombCfg, { ...this._dropTable }, () => this._worldRandom());
     if (prevSkills) this._bombSystem.setSkillEffects(prevSkills);
     if (liveBombs.length > 0) this._bombSystem.adoptBombs(liveBombs);
   }
@@ -929,7 +941,9 @@ export class GameScene extends Component {
             this._loadConfig(
               'config/drop-table',
               (json) => {
-                this._dropTable = (json as DropTableFile).drop;
+                const drop = (json as DropTableFile).drop;
+                this._dropTable = drop;
+                this._dropBase = { none: drop.none, item: drop.item, coin: drop.coin };
               },
               () => {
                 this._loadConfig(
@@ -962,6 +976,7 @@ export class GameScene extends Component {
                                     loadedLevel,
                                     { ...loadedEconomy.economy, dropRateByLayer: loadedEconomy.dropRateByLayer },
                                     metaConfigFromJson(loadedMeta),
+                                    this._dropBase,
                                   );
                                 } else {
                                   console.warn('[GameScene] runtime config bundle incomplete; using director defaults');
@@ -1024,7 +1039,7 @@ export class GameScene extends Component {
     this._syncPlayerNode();
 
     // v0.3: 实例化 BombSystem + 放弹按钮
-    this._bombSystem = new BombSystem(this._bombConfig, this._dropTable);
+    this._bombSystem = new BombSystem(this._bombConfig, { ...this._dropTable });
     this._createBombButton(W, H);
   }
 
@@ -1711,6 +1726,15 @@ export class GameScene extends Component {
         col: w.col,
         row: w.row,
         droppedKind: this._pickDropKindForCell(w.col, w.row),
+      });
+    }
+    // D20 ③：宝箱被炸开 —— 不重绘的话画面上宝箱永远存在（玩家读作"炸不开"）
+    for (const t of ex.destroyedTreasures) {
+      this._repaintTile(t.col, t.row);
+      gameEventBus.emit(EVT_GRID_CELL_DESTROYED, {
+        col: t.col,
+        row: t.row,
+        droppedKind: this._pickDropKindForCell(t.col, t.row),
       });
     }
     for (const d of ex.droppedItems) {

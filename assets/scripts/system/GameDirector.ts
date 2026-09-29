@@ -14,7 +14,7 @@ import { rollSkillChoices, computeSkillEffects, findSkillDef, applySkillChoice }
 import { listUpgradeOffers, applyUpgrade, defaultMetaConfig, upgradeCost, MetaConfig } from '../system/MetaProgression';
 import { Rng } from '../system/Rng';
 import { PlayerConfig } from '../core/PlayerController';
-import { BombConfig } from '../core/BombSystem';
+import { BombConfig, DropTable } from '../core/BombSystem';
 import { resolveRunConfigs } from '../system/MetaProgression';
 import { FlowUI, SkillChoiceView, SettleView, MetaOfferView } from '../ui/FlowUI';
 
@@ -67,6 +67,17 @@ const DEFAULT_ECONOMY = {
   bossBonus: 50,
   coinPerHpLeft: 5,
   dropRateByLayer: [0.3, 0.25, 0.22, 0.2, 0.18, 0],
+  // D20 ②：金币面值=1，单次掉落枚数按层（index=layerIndex，末项=Boss 层）
+  perLayerCoinRange: [
+    { min: 1, max: 3 },
+    { min: 1, max: 3 },
+    { min: 2, max: 4 },
+    { min: 2, max: 5 },
+    { min: 3, max: 5 },
+    { min: 10, max: 20 },
+  ],
+  // D20 ③：宝箱 50% 稀有道具 / 50% 金币 5-10 枚
+  chest: { rareItemId: 'item_heart', coinMin: 5, coinMax: 10 },
 };
 
 export interface RuntimeEconomyConfig {
@@ -75,6 +86,17 @@ export interface RuntimeEconomyConfig {
   bossBonus: number;
   coinPerHpLeft: number;
   dropRateByLayer: number[];
+  /** D20 ②：按层金币掉落枚数区间 */
+  perLayerCoinRange: Array<{ min: number; max: number }>;
+  /** D20 ③：宝箱掉落规则 */
+  chest: { rareItemId: string; coinMin: number; coinMax: number };
+}
+
+/** D20 ①：掉落类别概率真理源（drop-table.json 的 drop 段），item 按层覆盖、coin 恒定 */
+export interface DropBaseConfig {
+  none: number;
+  item: number;
+  coin: number;
 }
 
 export interface DirectorHost {
@@ -87,8 +109,8 @@ export interface DirectorHost {
   setSave(s: SaveData): void;
   /** 可选：下发 14 号技能效果（爆炸管线用） */
   applySkillEffects?(fx: import('./SkillSystem').SkillEffects): void;
-  /** 可选：按层更新掉落概率（economy.dropRateByLayer） */
-  setDropTable?(drop: { none: number; item: number; coin: number }): void;
+  /** 可选：按层下发完整掉落方案（D20 ①②③：概率 + 金币枚数区间 + 宝箱规则） */
+  setDropTable?(drop: DropTable): void;
   /** G4 可选：host 从 resources/config/*.json 加载的基础配置（单一真理源） */
   getBaseConfigs?(): { player: PlayerConfig; bomb: BombConfig } | null;
 }
@@ -104,7 +126,14 @@ export class GameDirector {
   private _host: DirectorHost;
   private _levelConfig: LevelConfigFile;
   private _metaCfg = defaultMetaConfig();
-  private _economy = { coinPerLayer: 10, coinPerKill: 3, bossBonus: 50, coinPerHpLeft: 5, dropRateByLayer: [0.3, 0.25, 0.22, 0.2, 0.18, 0] };
+  private _economy: RuntimeEconomyConfig = {
+    ...DEFAULT_ECONOMY,
+    dropRateByLayer: [...DEFAULT_ECONOMY.dropRateByLayer],
+    perLayerCoinRange: DEFAULT_ECONOMY.perLayerCoinRange.map((r) => ({ ...r })),
+    chest: { ...DEFAULT_ECONOMY.chest },
+  };
+  /** D20 ①：coin 概率真理源 = drop-table.json（由场景注入；此处为兜底快照） */
+  private _dropBase: DropBaseConfig = { none: 0.65, item: 0.2, coin: 0.15 };
   private _lastSettleApplied = false;
 
   constructor(host: DirectorHost, viewW: number, viewH: number, parentNode: import('cc').Node) {
@@ -173,7 +202,12 @@ export class GameDirector {
     return this._save;
   }
 
-  configure(levelConfig: LevelConfigFile, economy: RuntimeEconomyConfig, metaConfig: MetaConfig): void {
+  configure(
+    levelConfig: LevelConfigFile,
+    economy: RuntimeEconomyConfig,
+    metaConfig: MetaConfig,
+    dropBase?: DropBaseConfig,
+  ): void {
     if (this.runController.run !== null) throw new Error('cannot_configure_active_run');
     this._levelConfig = loadLevelConfigFromJson(levelConfig);
     this._economy = {
@@ -182,7 +216,10 @@ export class GameDirector {
       bossBonus: economy.bossBonus,
       coinPerHpLeft: economy.coinPerHpLeft,
       dropRateByLayer: [...economy.dropRateByLayer],
+      perLayerCoinRange: economy.perLayerCoinRange.map((r) => ({ ...r })),
+      chest: { ...economy.chest },
     };
+    if (dropBase) this._dropBase = { ...dropBase };
     this._metaCfg = metaConfig;
     this.runController.configure({
       levelConfig: this._levelConfig,
@@ -381,9 +418,14 @@ export class GameDirector {
   private _syncDropForLayer(layerIndex: number): void {
     const rates = this._economy.dropRateByLayer;
     const item = rates[Math.min(layerIndex, rates.length - 1)] ?? 0.2;
-    const coin = 0.15;
+    // D20 ①：coin 概率来自 drop-table 真理源，none 补齐
+    const coin = this._dropBase.coin;
     const none = Math.max(0, 1 - item - coin);
-    this._host.setDropTable?.({ none, item, coin });
+    // D20 ②：本层金币枚数区间（越界取末项 = Boss 层）
+    const ranges = this._economy.perLayerCoinRange;
+    const coinRange = ranges[Math.min(layerIndex, ranges.length - 1)] ?? { min: 1, max: 1 };
+    const drop: DropTable = { none, item, coin, coinRange, chest: this._economy.chest };
+    this._host.setDropTable?.(drop);
   }
 
   /** e2e：清层→技能面板（不点）/直接选技 */
@@ -431,14 +473,16 @@ export class GameDirector {
     return this.audio.bgmState();
   }
 
-  /** Q-WD-02：踩格拾取 */
-  applyPickup(itemId: string): 'ok' | 'maxed' | 'none' {
+  /** Q-WD-02：踩格拾取；count=金币枚数（D20 ②，缺省 1） */
+  applyPickup(itemId: string, count = 1): 'ok' | 'maxed' | 'none' {
     const run = this.runController.run;
     if (!run) return 'none';
     void this.audio.play('sfx_coin', performance.now() / 1000);
     if (itemId === 'coin') {
-      // G5：coin_greed 消费点（金币掉落 +50%/级；结算处取整）
-      run.runCoins += 1 * computeSkillEffects(run.skills).coinDropMult;
+      // D20 ④：入账 = 枚数 ×(1+0.5×lv(金币贪婪))；取整留给结算（G5 coin_greed 消费点）
+      const coins = Math.max(0, Math.floor(count)) * computeSkillEffects(run.skills).coinDropMult;
+      run.runCoins += coins;
+      console.log(`[Director] pickup_coin count=${count} credited=${coins} total=${run.runCoins}`);
       return 'ok';
     }
     const map: Record<string, string> = {

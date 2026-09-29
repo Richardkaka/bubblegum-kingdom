@@ -78,7 +78,21 @@ export const DEFAULT_BOMB_CONFIG: BombConfig = {
   chainDelay: 0.1,
 };
 
-/** 掉落概率表 (来自 drop-table.json) */
+/** 金币一枚的面值固定为 1，掉落时按层决定枚数（D20 ②） */
+export interface CoinRange {
+  min: number;
+  max: number;
+}
+
+/** 宝箱掉落规则（D20 ③）：50% 稀有道具 / 50% 金币 5-10 枚 */
+export interface ChestDropRule {
+  /** 稀有道具 id（当前口径 = heart，映射到 lollipop 技能） */
+  rareItemId: string;
+  coinMin: number;
+  coinMax: number;
+}
+
+/** 掉落概率表 (来自 drop-table.json) + 按层金币枚数（来自 economy-config.json） */
 export interface DropTable {
   /** 不掉落概率 */
   none: number;
@@ -86,6 +100,10 @@ export interface DropTable {
   item: number;
   /** 掉落金币概率 (0-1) */
   coin: number;
+  /** 本次金币掉落的枚数区间；缺省按 1 枚 */
+  coinRange?: CoinRange;
+  /** 宝箱掉落规则；缺省 50% 随机道具 / 50% 金币 5-10 */
+  chest?: ChestDropRule;
 }
 
 /** 掉落物类型 (§2.3 步骤 2) */
@@ -107,8 +125,10 @@ export interface ExplosionResult {
   damagedCells: Array<{ col: number; row: number; effect: ExplosionCellEffect }>;
   /** 被销毁的可破坏墙坐标 (caller 发 grid:cell_destroyed 用) */
   destroyedWalls: Array<{ col: number; row: number }>;
-  /** 掉落的道具/金币 (caller 发 grid:item_dropped 用) */
-  droppedItems: Array<{ col: number; row: number; kind: DropKind; itemId?: string }>;
+  /** D20：被炸开的宝箱坐标 —— 不在 destroyedWalls 内，caller 必须一并重绘，否则画面上的宝箱永远不消失 */
+  destroyedTreasures: Array<{ col: number; row: number }>;
+  /** 掉落的道具/金币 (caller 发 grid:item_dropped 用)；count=金币枚数 (D20 ②) */
+  droppedItems: Array<{ col: number; row: number; kind: DropKind; itemId?: string; count?: number }>;
   /** 玩家是否在爆炸范围内 (用于 caller 决定是否调用 takeDamage 应用副作用) */
   hitPlayer: boolean;
   /** 实际扣血值 (无敌中为 0) */
@@ -222,7 +242,7 @@ export class BombSystem {
 
   constructor(
     public readonly config: BombConfig,
-    public readonly dropTable: DropTable,
+    public dropTable: DropTable,
     /** 可注入 RNG 用于单测 (默认 Math.random) */
     private readonly rng: () => number = Math.random,
   ) {
@@ -373,6 +393,7 @@ export class BombSystem {
     // 步骤 2: 处理格子
     const damagedCells: ExplosionResult['damagedCells'] = [];
     const destroyedWalls: ExplosionResult['destroyedWalls'] = [];
+    const destroyedTreasures: ExplosionResult['destroyedTreasures'] = [];
     const droppedItems: ExplosionResult['droppedItems'] = [];
     const chainTriggered: ExplosionResult['chainTriggered'] = [];
 
@@ -421,6 +442,8 @@ export class BombSystem {
         c.type = CellType.EMPTY;
         c.hasItem = false;
         c.itemId = null;
+        c.itemCount = undefined;
+        c.itemSource = undefined;
         destroyedWalls.push({ col, row });
         damagedCells.push({ col, row, effect: 'destroyed_wall' });
         const roll = this.rng();
@@ -430,30 +453,52 @@ export class BombSystem {
           const itemId = PLACEHOLDER_ITEM_IDS[Math.floor(this.rng() * PLACEHOLDER_ITEM_IDS.length)];
           c.hasItem = true;
           c.itemId = itemId;
+          c.itemCount = 1;
+          c.itemSource = 'wall';
           droppedItems.push({ col, row, kind: 'item', itemId });
         } else if (roll < itemCut + this.dropTable.coin) {
+          // D20 ②：一枚金币面值=1，本次掉落合并为单个拾取物，枚数按层区间
+          const range = this.dropTable.coinRange;
+          const count = this.rngInt(range?.min ?? 1, range?.max ?? 1);
           c.hasItem = true;
           c.itemId = 'coin';
-          droppedItems.push({ col, row, kind: 'coin', itemId: 'coin' });
+          c.itemCount = count;
+          c.itemSource = 'wall';
+          droppedItems.push({ col, row, kind: 'coin', itemId: 'coin', count });
         }
         continue;
       }
 
       if (c.type === CellType.TREASURE) {
-        if (!this._skills?.pierceBreakable) {
-          c.type = CellType.EMPTY;
-          if (this.rng() < 0.5) {
-            const itemId = PLACEHOLDER_ITEM_IDS[Math.floor(this.rng() * PLACEHOLDER_ITEM_IDS.length)];
-            c.hasItem = true;
-            c.itemId = itemId;
-            droppedItems.push({ col, row, kind: 'item', itemId });
-          } else {
-            c.hasItem = true;
-            c.itemId = 'coin';
-            droppedItems.push({ col, row, kind: 'coin', itemId: 'coin' });
-          }
+        if (this._skills?.pierceBreakable) {
+          // D20：穿墙爆炸不破宝箱（与可破坏墙同规则）
+          damagedCells.push({ col, row, effect: 'none' });
+          continue;
         }
-        damagedCells.push({ col, row, effect: 'none' });
+        c.type = CellType.EMPTY;
+        c.hasItem = false;
+        c.itemId = null;
+        c.itemCount = undefined;
+        destroyedTreasures.push({ col, row });
+        // D20 ③：50% 稀有道具（当前=heart）/ 50% 金币 5-10 枚
+        const chest = this.dropTable.chest;
+        const rare = this.rng() < 0.5;
+        if (rare) {
+          const itemId = chest?.rareItemId ?? 'item_heart';
+          c.hasItem = true;
+          c.itemId = itemId;
+          c.itemCount = 1;
+          c.itemSource = 'chest';
+          droppedItems.push({ col, row, kind: 'item', itemId });
+        } else {
+          const count = this.rngInt(chest?.coinMin ?? 5, chest?.coinMax ?? 10);
+          c.hasItem = true;
+          c.itemId = 'coin';
+          c.itemCount = count;
+          c.itemSource = 'chest';
+          droppedItems.push({ col, row, kind: 'coin', itemId: 'coin', count });
+        }
+        damagedCells.push({ col, row, effect: 'destroyed_wall' });
         continue;
       }
 
@@ -491,6 +536,7 @@ export class BombSystem {
       range: bomb.range,
       damagedCells,
       destroyedWalls,
+      destroyedTreasures,
       droppedItems,
       hitPlayer,
       playerDamage,
@@ -526,6 +572,7 @@ export class BombSystem {
         range: 1,
         damagedCells: sDamaged,
         destroyedWalls: [],
+        destroyedTreasures: [],
         droppedItems: [],
         hitPlayer: sHit,
         playerDamage: sHit ? bomb.damage : 0,
@@ -550,6 +597,14 @@ export class BombSystem {
    *
    * @returns 爆炸范围内所有格子坐标 (含中心)
    */
+  /** D20 ②：金币枚数按层 roll（闭区间；越界输入 clamp 到边界，防配置写反或上游给到 1.0） */
+  private rngInt(min: number, max: number): number {
+    const lo = Math.max(0, Math.floor(min));
+    const hi = Math.max(lo, Math.floor(max));
+    const r = Math.min(1, Math.max(0, this.rng()));
+    return Math.min(hi, lo + Math.floor(r * (hi - lo + 1)));
+  }
+
   private _computeExplosionRange(
     bomb: Bomb,
     grid: GridSystem,
