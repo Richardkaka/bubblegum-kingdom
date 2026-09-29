@@ -64,9 +64,21 @@ export function createDefaultSave(): SaveData {
   };
 }
 
+/**
+ * 存档健康度 —— 玩家可见提示与恢复处理的判据。
+ * 纪律：`backupRaw/.corrupt` 只是**原文留档**，不等于进度已找回；只有
+ * `restored_from_backup` 才能对玩家说"已恢复"。
+ */
+export type SaveHealth =
+  | 'ok'
+  | 'fresh'
+  | 'sanitized'
+  | 'restored_from_backup'
+  | 'lost_backup_kept';
+
 export type SaveLoadResult =
-  | { ok: true; data: SaveData; migratedFrom: number | null; warnings: string[] }
-  | { ok: false; data: SaveData; reason: string; recovered: boolean; warnings: string[] };
+  | { ok: true; status: SaveHealth; data: SaveData; migratedFrom: number | null; warnings: string[] }
+  | { ok: false; status: SaveHealth; data: SaveData; reason: string; recovered: boolean; warnings: string[] };
 
 function isNum(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v);
@@ -167,26 +179,50 @@ export class SaveSystem {
       }
     }
     if (raw === null) {
-      return { ok: true, data: createDefaultSave(), migratedFrom: null, warnings: ['fresh'] };
+      return { ok: true, status: 'fresh', data: createDefaultSave(), migratedFrom: null, warnings: ['fresh'] };
     }
     try {
       const parsed: unknown = JSON.parse(raw);
       const { data, migratedFrom, warnings } = migrateToCurrent(parsed);
       // 损坏字段已纠正 → 仍 ok，但写 warning
       this.save(data);
-      return { ok: true, data, migratedFrom, warnings };
+      return {
+        ok: true,
+        status: warnings.length > 0 ? 'sanitized' : 'ok',
+        data,
+        migratedFrom,
+        warnings,
+      };
     } catch {
-      // JSON 解析失败：尝试从 backupRaw 字段外的原始片段恢复；否则空档 + 备份损坏原文
-      const fresh = createDefaultSave();
-      fresh.backupRaw = raw.slice(0, 4096);
+      // 主档解析失败：先留原文（永不覆盖丢失），再尝试从"上一份可用档"找回
       try {
         this.storage.setItem(`${this.rawKey()}.corrupt`, raw);
       } catch {
         /* ignore */
       }
+      const bak = this.storage.getItem(this.backupKey());
+      if (bak !== null) {
+        try {
+          const restored = migrateToCurrent(JSON.parse(bak));
+          this.save(restored.data);
+          return {
+            ok: false,
+            status: 'restored_from_backup',
+            data: restored.data,
+            reason: 'corrupt_json',
+            recovered: true,
+            warnings: ['restored_from_backup', ...restored.warnings],
+          };
+        } catch {
+          /* 副本也读不出来 → 落到新档 */
+        }
+      }
+      const fresh = createDefaultSave();
+      fresh.backupRaw = raw.slice(0, 4096);
       this.save(fresh);
       return {
         ok: false,
+        status: 'lost_backup_kept',
         data: fresh,
         reason: 'corrupt_json',
         recovered: false,
@@ -195,9 +231,25 @@ export class SaveSystem {
     }
   }
 
+  private backupKey(): string {
+    return `${this.rawKey()}.bak`;
+  }
+
   save(data: SaveData): void {
     const payload: SaveData = { ...data, schemaVersion: SAVE_SCHEMA_VERSION };
-    this.storage.setItem(this.rawKey(), JSON.stringify(payload));
+    const next = JSON.stringify(payload);
+    // 滚动"上一份可用档"：只在现档本身是合法 JSON 时覆盖副本，
+    // 否则写坏的那一份会把唯一可找回的进度也毁掉。
+    const prev = this.storage.getItem(this.rawKey());
+    if (prev !== null && prev !== next) {
+      try {
+        JSON.parse(prev);
+        this.storage.setItem(this.backupKey(), prev);
+      } catch {
+        /* 现档已损坏：保留更早的副本 */
+      }
+    }
+    this.storage.setItem(this.rawKey(), next);
   }
 
   /** 局外金币变动（带 clamp，返回是否实际变更） */

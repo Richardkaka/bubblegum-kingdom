@@ -135,6 +135,8 @@ export class GameDirector {
   /** D20 ①：coin 概率真理源 = drop-table.json（由场景注入；此处为兜底快照） */
   private _dropBase: DropBaseConfig = { none: 0.65, item: 0.2, coin: 0.15 };
   private _lastSettleApplied = false;
+  /** 缺口#3：存档异常的一次性玩家提示（进菜单时消费） */
+  private _saveNotice: string | null = null;
   /** 本局各来源已记录的 coin_earned 条数（去重 key 的序号位） */
   private _coinEarnSeq: Record<string, number> = {};
 
@@ -158,7 +160,15 @@ export class GameDirector {
     const loaded = this.saveSystem.load();
     this._save = loaded.data;
     if (!loaded.ok) {
-      console.warn('[Director] save corrupt, recovered shell', loaded.reason, loaded.warnings);
+      console.warn('[Director] save abnormal', loaded.status, loaded.reason, loaded.warnings);
+      // 缺口#3：留了原文备份 ≠ 进度已恢复，两种结果对玩家说法必须不同
+      this._saveNotice =
+        loaded.status === 'restored_from_backup'
+          ? `存档读取异常\n已自动找回上一份存档\n当前金币：${String(this._save.coins)}`
+          : '存档损坏且无法自动找回\n本次从新进度开始\n原始数据已保留未被覆盖';
+    } else if (loaded.status === 'sanitized') {
+      console.warn('[Director] save sanitized', loaded.warnings);
+      this._saveNotice = '存档部分数值异常\n已自动纠正后读取';
     }
     this.audio = new AudioManager(new CocosAudioPlayer(parentNode));
     this.audio.loadSettings(this._save.settings);
@@ -237,6 +247,13 @@ export class GameDirector {
   }
 
   showMenu(): void {
+    if (this._saveNotice) {
+      // 先消费再展示：msg_ok 回调仍走 showMenu，否则会形成提示回环
+      const notice = this._saveNotice;
+      this._saveNotice = null;
+      this._ui?.showMessage(notice);
+      return;
+    }
     this._ui?.showMenu(this._save.coins);
   }
 
