@@ -1,0 +1,113 @@
+[
+ {
+  "action": "sleep",
+  "ms": 2500
+ },
+ {
+  "wait": "!!(window.__scene && window.__game)",
+  "timeout": 30000
+ },
+ {
+  "action": "eval",
+  "label": "preRunSave",
+  "expr": "JSON.stringify({coins: window.__game.save.coins, meta: window.__game.save.meta, sm: window.__game.smState()})"
+ },
+ {
+  "action": "tap",
+  "node": "Btn_start"
+ },
+ {
+  "action": "sleep",
+  "ms": 1500
+ },
+ {
+  "action": "eval",
+  "label": "run1Baseline",
+  "expr": "(() => { const s = window.__scene; const p = s._playerState; const rc = window.__game.runController; return JSON.stringify({sm: window.__game.smState(), layer: rc.run ? rc.run.layerIndex : null, hp: p && p.hp, maxHp: p && p.maxHp, seedUsed: rc.run ? rc.run.seed : null}); })()"
+ },
+ {
+  "action": "realRun",
+  "maxLayers": 12,
+  "timeoutMs": 7200000
+ },
+ {
+  "action": "shot",
+  "name": "01-victory-settlement"
+ },
+ {
+  "action": "eval",
+  "label": "victoryEvidence",
+  "expr": "(() => { const rc = window.__game.runController; const s = rc.settlement; return JSON.stringify({sm: window.__game.smState(), cleared: !!(rc.run && rc.run.cleared), deaths: rc.run ? rc.run.deaths : null, layer: s ? s.layer : null, coins: s ? s.coins : null, breakdown: s ? s.breakdown : null, saveCoinsBefore: window.__game.save.coins}); })()"
+ },
+ {
+  "action": "tap",
+  "node": "Btn_settle_ok"
+ },
+ {
+  "action": "sleep",
+  "ms": 800
+ },
+ {
+  "action": "eval",
+  "label": "shopOpen",
+  "expr": "JSON.stringify({sm: window.__game.smState(), coins: window.__game.save.coins, meta: window.__game.save.meta})"
+ },
+ {
+  "action": "metaBuy"
+ },
+ {
+  "action": "shot",
+  "name": "02-meta-after-buy"
+ },
+ {
+  "action": "eval",
+  "label": "shopAfterBuy",
+  "expr": "JSON.stringify({coins: window.__game.save.coins, meta: window.__game.save.meta})"
+ },
+ {
+  "action": "tap",
+  "node": "Btn_meta_back"
+ },
+ {
+  "action": "sleep",
+  "ms": 800
+ },
+ {
+  "action": "eval",
+  "label": "backMenu",
+  "expr": "JSON.stringify({sm: window.__game.smState(), ui: window.__game.ui ? window.__game.ui.mode : null})"
+ },
+ {
+  "action": "tap",
+  "node": "Btn_start"
+ },
+ {
+  "action": "sleep",
+  "ms": 1500
+ },
+ {
+  "action": "eval",
+  "label": "run2GrowthApplied",
+  "expr": "(() => { const s = window.__scene; const p = s._playerState; const rc = window.__game.runController; return JSON.stringify({sm: window.__game.smState(), layer: rc.run ? rc.run.layerIndex : null, hp: p && p.hp, maxHp: p && p.maxHp, skillsCleared: !(rc.run && rc.run.skills && Object.keys(rc.run.skills).length), meta: window.__game.save.meta}); })()"
+ },
+ {
+  "action": "reload"
+ },
+ {
+  "action": "sleep",
+  "ms": 4000
+ },
+ {
+  "wait": "!!(window.__scene && window.__game)",
+  "timeout": 40000
+ },
+ {
+  "action": "eval",
+  "label": "saveAfterReload",
+  "expr": "JSON.stringify({coins: window.__game.save.coins, meta: window.__game.save.meta, sm: window.__game.smState(), recentRuns: window.__game.save.recentRuns})"
+ },
+ {
+  "action": "shot",
+  "name": "03-menu-after-reload"
+ }
+]

@@ -1,0 +1,910 @@
+PASS __tests__/ui/ExplosionEffect.test.ts
+  ExplosionEffect — 规格参数与配置核验
+    ✓ 特效常量符合设计交付规格：10fps, 4 帧, 0.4s 总寿命 (17 ms)
+    ✓ 磁盘素材存在且 .meta 采用 (0.5, 0.5) 居中锚点 (11 ms)
+    ✓ 源码防回归：彻底移除旧版 sin 波红闪与 UIOpacity 闪烁逻辑 (5 ms)
+  ExplosionEffect — 居中锚点与格子中心坐标换算
+    ✓ 左上角格子 (0, 0) 居中对齐坐标 (3 ms)
+    ✓ 中心格 (3, 3) 居中对齐坐标 (10 ms)
+  ExplosionEffect — 帧动画推进状态机与生命周期
+    ✓ 10fps 顺次推帧：4 帧刚好完整覆盖 0.4s，到达 0.4s 立即销毁 (2 ms)
+    ✓ 跨帧异常大 dt 保护：不卡死，单次大步直接过渡至正确帧或安全销毁 (1 ms)
+  ExplosionEffect — 多格十字同步扩散
+    ✓ 常规十字 5 格 (中心+上下左右) 拥有独立坐标但同步帧序 (1 ms)
+
+PASS __tests__/core/ProjectileSystem.test.ts
+  G1 spawnEnemyProjectile 轴向
+    ✓ |dc|>=|dr| 取横向；否则纵向；方向为单位向量 (16 ms)
+    ✓ 弹体 id 全局唯一
+  G1 tickEnemyProjectiles 推进
+    ✓ 不足 1 格不越格：progress 累积、col/row 不变 (1 ms)
+    ✓ 逐格推进：每跨过 1 格 traveled+1 且只结算一次 (1 ms)
+    ✓ 飞满 4 格射程自行消亡 (2 ms)
+    ✓ SOLID_WALL 阻挡消亡且不碎墙 (1 ms)
+    ✓ BREAKABLE_WALL 阻挡并击碎（清掉落物字段） (1 ms)
+    ✓ 进入玩家所在格命中一次并消亡
+    ✓ 越界消亡 (1 ms)
+    ✓ 多弹共存独立结算：只有撞墙弹移除 (1 ms)
+
+PASS __tests__/core/BombSystem.test.ts
+  BombSystem — 放弹三检查 (§3.5)
+    ✓ 冷却中 (bombCooldownRemaining > 0) → 失败 reason=cooldown (9 ms)
+    ✓ 场上炸弹数达到 maxBombs → 失败 reason=max_reached (36 ms)
+    ✓ 当前格是 SOLID_WALL → 失败 reason=unplaceable (9 ms)
+    ✓ 当前格已 hasBomb (上限允许时) → 失败 reason=unplaceable (3 ms)
+    ✓ 三检查全通过 → 成功,bombs.length=1,grid.hasBomb=true (2 ms)
+  BombSystem — 引信 + 触发爆炸 (§2.1 + §2.3)
+    ✓ fuseRemaining > 0 → 不爆炸,返回空 explosions (1 ms)
+    ✓ fuseRemaining 归 0 → 触发爆炸,bombs 数组移除该炸弹,grid.hasBomb 清 (1 ms)
+  BombSystem — 单弹强制引爆不误伤其他炸弹 (BUG-011 回归)
+    ✓ 只把炸弹 A 引变压到 ≈0 + 极小 dt tick → 仅 A 爆炸,B 留在场上且引信几乎不减 (3 ms)
+    ✓ 反证旧法: 对整系统 tick(巨 dt) 会把场上所有炸弹同帧引爆 (交叉爆炸 = BUG-011 根因) (2 ms)
+  BombSystem — 十字范围 (§2.2)
+    ✓ 空地地图中心 (3,3), 范围=2 → 9 格 (中心 + 四方向各 2) (3 ms)
+    ✓ 遇 SOLID_WALL → 停方向, 墙不入范围 (1 ms)
+    ✓ 遇 BREAKABLE_WALL → 加入范围且停 (1 ms)
+    ✓ 越界 → 停方向 (§2.2 表: 越界不加入范围)
+    ✓ v0.2 棋盘墙遮挡 (1,3)(5,3)(3,1)(3,5) 都挡方向 → 中心 (3,3) 范围受限 (1 ms)
+  BombSystem — 玩家伤害 (§2.5)
+    ✓ 玩家在范围内 → 扣 1 血, didDmg=true (1 ms)
+    ✓ 玩家无敌中 (invincibleRemaining > 0) → didDmg=false, hp 不变 (1 ms)
+    ✓ 玩家不在范围内 → playerDamageApplied=null (1 ms)
+    ✓ 扣血归 0 → died=true (1 ms)
+  BombSystem — 连锁引爆 (§2.4)
+    ✓ 爆炸范围内有其他炸弹 → 触发连锁, 引信被设为 chainDelay (1 ms)
+    ✓ 防重复连锁: 已被连锁标记的炸弹不再触发 (1 ms)
+  BombSystem — 掉落判定 (§2.3) — 区间: item [0, 0.20), coin [0.20, 0.35), none [0.35, 1.0)
+    ✓ RNG 命中 item 区间 (roll < 0.20) → 掉落道具 (1 ms)
+    ✓ RNG 命中 coin 区间 (0.20 ≤ roll < 0.35) → 掉落金币 (1 ms)
+    ✓ RNG 命中 none 区间 (roll ≥ 0.35) → 不掉落 (1 ms)
+    ✓ 被炸格原本 hasItem=true → 销毁后 hasItem/itemId 被清空 (§2.3 防堆叠) (1 ms)
+  BombSystem — 边界情况
+    ✓ dt <= 0 或 NaN → 不推进, 返空
+    ✓ 同帧多颗炸弹归零 → 逐个爆炸; 后续命中受无敌保护 → didDmg=false (1 ms)
+    ✓ 爆炸后中心格 hasBomb 被清 (步骤 0 预清除) (1 ms)
+    ✓ 空炸弹系统 tick → 返空
+  BombSystem — owner 语义 (G2：冷却/上限按 owner 分离)
+    ✓ 玩家冷却中不放弹，但敌人仍可放弹 (G2：冷却只约束玩家)
+    ✓ 敌人活弹独立上限 3 颗，与玩家 maxBombs=1 互不挤占 (G2) (1 ms)
+    ✓ noSelfDamage 只豁免玩家自己的弹，敌人弹照常伤玩家 (G3) (7 ms)
+    ✓ 焦糖 item_damage_up 在道具掉落池中 (G6：技能掉落与物品 id 对齐) (6 ms)
+  BombSystem — 爆炸结果携带归属与伤害快照 (E07/E08/E09)
+    ✓ 爆炸结果暴露 owner 与 bombDamage（caller 据此分敌我、取爆点快照） (1 ms)
+    ✓ 敌人弹爆炸结果 owner=enemy 且 bombDamage/range 取敌人给定值（不被玩家配置顶替）
+    ✓ rageWhenFullHp 只对玩家满血弹增伤，敌人弹即便玩家满血也不被放大 (E08) (5 ms)
+  BombSystem — P10 层切换清场 / 战斗中途继承 (2026-09-26)
+    ✓ clearBombs 清空场上活弹并解除 maxBombs 占用 (1 ms)
+    ✓ adoptBombs 继承引信余量且把 id 计数器越过继承弹（防兜底按 id 找错弹） (2 ms)
+    ✓ adoptBombs 空数组无副作用
+
+PASS __tests__/system/batchC-combo-semantics.test.ts
+  G13 连锁×进阶组合 (c6)
+    ✓ chain 链上的炸弹引信=chainDelay：dt<delay 帧不爆、烧完后爆（B 初始引信被连锁改写） (11 ms)
+    ✓ chain×chainInstant：被链炸弹引信直接=0，下一帧立即爆 (2 ms)
+    ✓ chain×double：二次波不重复登记同一颗连锁（chainTriggered 防重） (1 ms)
+  G13 穿墙爆炸 (c7)
+    ✓ 无 pierce：爆炸在 BREAKABLE 处停并碎墙，隔墙目标格不受影响 (28 ms)
+    ✓ 有 pierce：伤害越过 BREAKABLE 连锁隔墙炸弹，但墙本体保留不碎 (10 ms)
+    ✓ pierce 对 SOLID 无效：SOLID 格不进范围、永不被摧毁，也连锁不到其后炸弹 (6 ms)
+  G13 互爆×owner (c8)
+    ✓ 玩家爆炸可连锁敌人弹（连锁不分 owner） (1 ms)
+    ✓ noSelfDamage 下敌人弹照常打玩家（与批次甲 BUG-014 语义互补：链式场景）
+  G13 place×格类型矩阵 (c9)
+    ✓ EXIT 可放弹；SOLID/BREAKABLE/TREASURE/占位格/越界拒绝 (5 ms)
+  G13 叠加钳制×满血狂暴×击退贴墙
+    ✓ applySkillChoice 满级后等级不再涨（道具叠上限钳制） (1 ms)
+    ✓ rageWhenFullHp：满血放弹伤害×1.5，残血放弹为基准 (1 ms)
+    ✓ knockbackEnemy：横向推挤目标格为 SOLID 时原地不动；空位则推 1 格且像素同步 (1 ms)
+  G9/G10 源码防回归闸（GameScene 触摸编排 jest 不可实例化，Jev 判 manual_playtest；此处仅锁结构）
+    ✓ G10：触摸三件套均带主指 identifier 守卫；滑动期按钮放弹被丢弃 (3 ms)
+    ✓ G9：墙钟兜底在面板 blocked 时只压引信不越权引爆
+
+PASS __tests__/core/GridSystem.test.ts
+  GridSystem — 基础结构
+    ✓ 默认 7×7 网格, 49 格 (49 ms)
+    ✓ 默认 cellPixelSize = 48 (GDD §1.1) (6 ms)
+    ✓ 新构造的格子都是空地,无炸弹无道具 (44 ms)
+    ✓ getCell / isInBounds 越界返 null / false (1 ms)
+  GridSystem — initV02Map (验收 1+2)
+    ✓ 四周边框 (4 边) 都是 SOLID_WALL (7 ms)
+    ✓ 8 个内部棋盘位是 SOLID_WALL (1 ms)
+    ✓ 中心 (3,3) 是空地 (不是墙) (3 ms)
+    ✓ 起点 3×3 区域 (中心 9 格) 都是空地 (2 ms)
+    ✓ 除边框/内部墙/起点 3×3 之外都是空地 (v0.2 阶段不放可破坏墙) (4 ms)
+  GridSystem — isPassable (验收 5)
+    ✓ 边界外永远不可通行
+    ✓ 墙格不可通行 (边框/内部棋盘位) (1 ms)
+    ✓ 起点 (3,3) 可通行
+    ✓ 空地可通行 (起点周围 4 个空地) (1 ms)
+    ✓ 有炸弹的格子不可通行 (v0.2 阶段未放置,但验证逻辑)
+  GridSystem — 坐标换算
+    ✓ gridToPixelCenter: (0,0) → (24, 24) (1 ms)
+    ✓ gridToPixelCenter: (3,3) → (168, 168) (起点中心)
+    ✓ gridToPixelCenter: (6,6) → (312, 312) (1 ms)
+    ✓ pixelToGrid: (168, 168) → {col:3, row:3} (2 ms)
+    ✓ pixelToGrid: (24, 24) → {col:0, row:0} (4 ms)
+    ✓ pixelToGrid 越界返 null
+    ✓ 往返换算: 格子中心点 pixelToGrid → gridToPixelCenter 闭环 (1 ms)
+    ✓ 格子内任意点都映射到该 cell (非中心→中心)
+  GridSystem — tryStep (方向→下一格)
+    ✓ 从 (3,3) 上移到 (3,2) 可通行 (1 ms)
+    ✓ 从 (3,3) 左移到 (2,3) 可通行
+    ✓ 从 (3,3) 撞上方墙 (3,1) 返 null (1 ms)
+    ✓ 从 (3,3) 左撞墙 (1,3) 返 null (1 ms)
+    ✓ 方向 NONE 返 null
+    ✓ 撞边界返 null (1 ms)
+
+  console.log
+    [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:330:13)
+
+  console.log
+    [Director] run_start id=run_1790669110983_517541 seed=20260929 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:335:13)
+
+  console.log
+    [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:336:13)
+
+PASS __tests__/ui/PlayerVisual.test.ts
+  PlayerVisual — 动画配置与参数化规格
+    ✓ 默认配置满足美术交付规格：8fps, 4 帧序列, 收步帧为静止帧 (10 ms)
+    ✓ 锚点计算逻辑：脚底中心 (0.5, footMargin / frameHeight)，支持任意尺寸参数化 (1 ms)
+    ✓ player-anim-config.json 存在且包含完整 anim 配置 (31 ms)
+  PlayerVisual — 4 帧循环推进算法
+    ✓ 8fps 速率下，每经过 125ms 推进一帧 (1 ms)
+    ✓ 静止待机时：立即切换回第 2 帧 (收步，索引 1) 且重置计时器 (1 ms)
+    ✓ 朝向翻转：向左移动 scaleX 为负，向右移动 scaleX 为正，垂直移动保持水平翻转状态 (1 ms)
+  PlayerVisual — 待机 (Idle) 呼吸与眨眼状态机算法
+    ✓ 待机默认配置支持自然模式与 4 相位呼吸/眨眼参数 (2 ms)
+    ✓ player-anim-config.json 包含完整的 idle 配置 (1 ms)
+    ✓ 正面 4 相位呼吸循环：01→02→03→04→01 各相位按 breathHolds 停留 (7 ms)
+    ✓ 正面眨眼只从平稳帧(01)切入：呼气帧(04)回落当帧不眨眼，杜绝 04→05 直连 (8 ms)
+    ✓ 正面眨眼维持 120ms 闭眼(05)后切回平稳帧(01)并重置倒计时 (1 ms)
+    ✓ 动作切换：移动 (isMoving=true) 切入 walk，停止移动 (isMoving=false) 切入 idle
+  PlayerVisual — 放炸弹 (Bomb) 一次性动作与生成时机算法
+    ✓ 放炸弹默认配置满足美术交付规格：4 帧序列, 8fps, 第 04 帧(索引 3)生成实体 (4 ms)
+    ✓ player-anim-config.json 包含完整 bomb 配置 (1 ms)
+    ✓ 8fps 速率下推进：0~375ms 依次经过 01(取弹)->02(持弹)->03(弯腰)，地面尚未生成炸弹 (1 ms)
+    ✓ 在 375ms 进入第 04 帧时，精准触发且仅触发一次炸弹实体生成回调
+    ✓ 播完第 04 帧后 (累计 500ms)，一次性动作完成并切回待机
+    ✓ 生成炸弹后允许移动打断：若玩家在 04 帧输入移动，可提前切入 walk 提升手感
+  PlayerVisual — 受击 (Hurt) 动作与无敌期红白闪烁算法
+    ✓ 受击默认配置满足美术交付规格：3 帧序列, 8fps, 80ms 闪烁周期 (2 ms)
+    ✓ player-anim-config.json 包含完整 hurt 配置 (1 ms)
+    ✓ 8fps 速率下 3 帧一次性推进：01惊讶 -> 02后仰踉跄 -> 03回稳恢复 -> 切回 idle (1 ms)
+    ✓ 无敌期红白闪烁算法：每 80ms 严格交替红白，无敌结束后恢复纯白
+  死亡动作 (Death Action) 状态机与配置测试
+    ✓ player-anim-config.json 正确配置 death 动画参数与 6 帧路径 (1 ms)
+    ✓ 常态直接死亡：从帧 01 起播，8fps 顺序推进 6 帧并在第 06 帧停止且不切回 idle
+    ✓ 从 hurt 衔接死亡：开启 skipDuplicateHurtPeak 时从第 02 帧起播，跳过重复的受击峰值
+    ✓ 死亡动作最高优先级：可立即打断 walk/idle/bomb/hurt (6 ms)
+  PlayerVisual — 背面行走 (WalkUp) 与背面待机 (IdleUp) 朝向绑定与状态机
+    ✓ 默认配置与配置文件包含完整的 walkUp 与 idleUp 配置 (8 ms)
+    ✓ 4 向朝向缩放算法：向左水平翻转，向右/向上/向下保持正向（不水平镜像） (4 ms)
+    ✓ 背面行走 (walk_up) 8fps 4 帧循环推进：左步->收步->右步->收步->左步 (1 ms)
+    ✓ 背面待机 (idle_up) 呼吸交替：每 0.8s 在 01(平稳站立) 与 02(吸气起伏) 之间平缓切换
+    ✓ 状态切换零跳变：从背面 walk 停下时，初始帧立即赋予 idle_up[0]（收步站立帧），无姿态跳变
+    ✓ 朝向即时切换：向上行走过程中转向向左/向右，立即切入正面 walk 且不残留背面帧
+  男主待机 v0.2 替换与新增侧面待机
+    ✓ 素材规格与文件存在性：idle v0.2、back_idle v0.2 与 side_idle v0.1 (40 ms)
+    ✓ 配置一致性：player-anim-config.json 与 DEFAULT_PLAYER_ANIM_CONFIG 正确包含 side_idle (8 ms)
+    ✓ 左右停下切入侧面待机：解决"左右停下脸秒回正面"问题
+    ✓ 侧面待机呼吸节奏：01↔02 1.0s 缓慢交替 (2 ms)
+    ✓ 侧面眨眼从平稳帧进入闭眼 03，再回到平稳帧且呼吸计时不重置 (2 ms)
+    ✓ 侧面眨眼不从吸气帧(02)直连闭眼(03)：回落先显示 01，下一帧才闭眼 (1 ms)
+    ✓ 侧面待机被停用或只加载一帧时，实际状态机固定返回 01 (1 ms)
+
+  console.log
+    [Director] player_died settle={"coins":23,"breakdown":{"layerCoins":10,"pickupCoins":7,"killCoins":6,"bossCoins":0,"hpCoins":0}}
+
+      at GameDirector.onPlayerDied (assets/scripts/system/GameDirector.ts:405:13)
+
+  console.log
+    [Director] audio_dump []
+
+      at GameDirector.onPlayerDied (assets/scripts/system/GameDirector.ts:406:13)
+
+  console.log
+    [Director] settle_persisted coins 0 -> 23
+
+      at GameDirector._persistSettlementOnce (assets/scripts/system/GameDirector.ts:419:13)
+
+  console.log
+    [FlowUI] showSettlement coins=23 mode=settle
+
+      at FlowUI.showSettlement (assets/scripts/ui/FlowUI.ts:122:13)
+
+  console.log
+    [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:330:13)
+
+  console.log
+    [Director] run_start id=run_1790669111142_222997 seed=20260929 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:335:13)
+
+  console.log
+    [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:330:13)
+
+  console.log
+    [Director] run_start id=run_1790669111014_850904 seed=20260929 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:335:13)
+
+  console.log
+    [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:336:13)
+
+  console.log
+    [Director] player_died settle={"coins":5,"breakdown":{"layerCoins":0,"pickupCoins":5,"killCoins":0,"bossCoins":0,"hpCoins":0}}
+
+      at GameDirector.onPlayerDied (assets/scripts/system/GameDirector.ts:405:13)
+
+  console.log
+    [Director] audio_dump []
+
+      at GameDirector.onPlayerDied (assets/scripts/system/GameDirector.ts:406:13)
+
+  console.log
+    [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:336:13)
+
+PASS __tests__/system/boss-layer-composition.test.ts
+  D23 — Boss 层敌人组成三处一致（配置/实现/默认配置）
+    ✓ 配置文件：Boss 层只列 boss×1，patrol 伴怪已按裁决移除 (1 ms)
+    ✓ 生成器：Boss 层多 seed 稳定产出 1 个敌人且 kind=boss (3 ms)
+    ✓ Director 内置默认配置与配置文件同口径（防两套真理）
+    ✓ 非 Boss 层敌人组成不受本次调整影响（逐层数量不变）
+
+  console.log
+    [Director] settle_persisted coins 0 -> 5
+
+      at GameDirector._persistSettlementOnce (assets/scripts/system/GameDirector.ts:419:13)
+
+  console.log
+    [FlowUI] showSettlement coins=5 mode=settle
+
+      at FlowUI.showSettlement (assets/scripts/ui/FlowUI.ts:122:13)
+
+  console.log
+    [Director] confirmSettle -> openMeta sm=META_SHOP
+
+      at GameDirector.confirmSettle (assets/scripts/system/GameDirector.ts:596:13)
+
+PASS __tests__/ui/PlayerVisual.merge-robustness.test.ts
+  合并穷举 A15 — 未加载/配置损坏守卫（源码事实 + 默认值自足）
+    ✓ updateVisualState 有 _isLoaded 早退守卫（配置/纹理加载失败时驱动不会走进行为逻辑） (2 ms)
+    ✓ 配置文件加载走 resources.load 回调且失败静默（err 分支不 setConfig、不抛） (1 ms)
+    ✓ 默认配置自足：无 JSON 文件时 idle/bomb/hurt/death 帧路径与 settleDelay 均有默认值 (7 ms)
+  合并穷举 A16 — 帧索引越界 clamp 防护
+    ✓ forceFrame 与 idle 回退均经 Math.max/min clamp（源码同式复算）
+    ✓ idle 缺帧回退 walk 收步帧：默认 idleFrameIndex=1 且 walk 为 4 帧序列 (2 ms)
+  合并穷举 A19 — 病态配置值不导致除零/负尺寸/卡死
+    ✓ 帧时长公式全部带 Math.max(1, fps) 守卫（源码穷举：walk/idle/bomb/hurt/death 五路） (1 ms)
+    ✓ 锚点公式 frameHeight>0 守卫（源码同式复算）
+    ✓ groundYOffset 消费端有 ?? -20 默认（GameScene 同式复算，负有限值穿透不产生 NaN） (1 ms)
+    ✓ 仓库内 player-anim-config.json 无病态值（fps>0、settleDelay 正有限、groundYOffset 有限） (1 ms)
+  合并穷举 D1 — 组件销毁后异步回调守卫（真实崩溃回归）
+    ✓ onLoad 配置回调与 loadFrames 完成回调均有 !isValid 早退守卫 (1 ms)
+    ✓ 同式复算：isValid=false 时回调早退，不触碰被引擎置 null 的 _config（防 reading idle 崩溃） (27 ms)
+
+  console.log
+    [Director] pickup_coin count=7 credited=7 total=7
+
+      at GameDirector.applyPickup (assets/scripts/system/GameDirector.ts:524:15)
+
+PASS __tests__/core/InputManager.test.ts
+  InputManager — 阈值常量
+    ✓ SWIPE_THRESHOLD_PX = 20 (1 ms)
+  InputManager — 滑动→方向 (验收 4)
+    ✓ 右滑 (dx=+50) → RIGHT
+    ✓ 左滑 (dx=-50) → LEFT (2 ms)
+    ✓ 下滑 (dy=+50) → DOWN (28 ms)
+    ✓ 上滑 (dy=-50) → UP (14 ms)
+    ✓ 斜滑 — 水平轴更大 → 水平方向 (17 ms)
+    ✓ 斜滑 — 垂直轴更大 → 垂直方向
+  InputManager — 20px 阈值 (验收 4)
+    ✓ dx=19, dy=0 → NONE (低于阈值) (1 ms)
+    ✓ dx=20, dy=0 → RIGHT (刚到阈值) (5 ms)
+    ✓ dx=21, dy=0 → RIGHT (刚过阈值) (2 ms)
+    ✓ dy=20, dx=0 → DOWN (刚到阈值) (1 ms)
+    ✓ dx=10, dy=10 (都低于阈值) → NONE
+    ✓ dx=20, dy=20 (相等,约定水平优先) → RIGHT
+    ✓ dx=-20, dy=-20 → LEFT (1 ms)
+  InputManager — 方向状态持久 (验收 6)
+    ✓ 持续移动 (不抬起) 一直保持方向 (8 ms)
+    ✓ 滑动后未抬起回到原位 → 还是 RIGHT (因为已经超阈值)
+  InputManager — 自定义阈值
+    ✓ threshold=50 时 dx=30 < 50 → NONE (1 ms)
+    ✓ threshold=50 时 dx=60 > 50 → RIGHT
+    ✓ threshold=0 时任意位移 → 方向 (灵敏模式)
+  InputManager — 360° 手感修订 (2026-09-26: 模阈值+换轴迟滞)
+    ✓ c1 45° 斜扫总位移 21px (dx=dy=15) → 出方向 RIGHT (旧每轴阈值下为 NONE 死区)
+    ✓ c5 45° 微滑 10px (dx=dy=7) → 仍 NONE (误触保护不放宽)
+    ✓ c3 迟滞: 保持 RIGHT 中收到轻微偏竖 (dx=18,dy=21) → 仍 RIGHT (旧主轴翻转为 DOWN) (1 ms)
+    ✓ 明确换轴: 保持 RIGHT 中竖直显著占优 (dx=10,dy=30) → DOWN
+    ✓ 保持 UP 中水平显著占优 (dx=30,dy=10) → RIGHT
+    ✓ 180° 反向立即生效: 保持 RIGHT 中左拉 (dx=-30,dy=10) → LEFT
+    ✓ prevDir=NONE 时无迟滞基线: 主轴直取 (dx=15,dy=24) → DOWN (1 ms)
+    ✓ swipeDirectionFromSamples 透传 prevDir 做迟滞
+  InputManager — P13 慢拖维持方向 (2026-09-26)
+    ✓ 手指仍在移动但窗口位移 < 阈值 → 维持 prevDir（消走停脉冲）
+    ✓ 停指（末采样过期 ≥ 窗口）→ 即使有 prevDir 也 NONE（停指即停不回归） (1 ms)
+    ✓ 无 prevDir 时慢拖不足阈值仍 NONE（新按下的误触保护不失效）
+    ✓ 慢拖中越轴仍走迟滞判定：prev RIGHT 且窗口位移垂直主导不足 1.25 倍 → 保持 RIGHT
+  InputManager — 批戊 停指/回拉熄灭（走过修复 2026-09-28）
+    ✓ 减速渗行：90ms 窗前向投影 < CONTINUE_FLOOR_PX → 熄灭（旧版盲维持会继续起步） (1 ms)
+    ✓ 回拉刹车：窗口位移沿 prevDir 为负投影 → 熄灭
+    ✓ 横向微抖（垂直于 prevDir 的抖动，投影≈0）→ 熄灭而非维持
+    ✓ 稳定慢拖（前向投影 ≥ 地板但 < 阈值）→ 仍维持方向，不回归走停脉冲
+    ✓ 慢拖纵滑口径不回归：prev UP、前向(屏幕向上)投影 12px → 维持 UP (1 ms)
+    ✓ 停指熄灭窗独立于积分窗：手指停 60ms(>SWIPE_STOP_MS) 即熄，无需等满 90ms
+
+  console.log
+    [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:330:13)
+
+  console.log
+    [FlowUI] showMeta coins=5 n=4
+
+      at FlowUI.showMeta (assets/scripts/ui/FlowUI.ts:130:13)
+
+  console.log
+    [Director] run_start id=run_1790669111255_337822 seed=20260929 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:335:13)
+
+  console.log
+    [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:330:13)
+
+  console.log
+    [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:336:13)
+
+  console.log
+    [Director] run_start id=run_1790669111203_861678 seed=20260923 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:335:13)
+
+  console.log
+    [Director] pickup_coin count=7 credited=10.5 total=10.5
+
+      at GameDirector.applyPickup (assets/scripts/system/GameDirector.ts:524:15)
+
+  console.log
+    [Director] confirmSettle -> openMeta sm=META_SHOP
+
+      at GameDirector.confirmSettle (assets/scripts/system/GameDirector.ts:596:13)
+
+  console.log
+    [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:336:13)
+
+  console.log
+    [FlowUI] showMeta coins=5 n=4
+
+      at FlowUI.showMeta (assets/scripts/ui/FlowUI.ts:130:13)
+
+PASS __tests__/system/batchW-wx-storage-channel.test.ts
+  E01 平台适配器 auto 探测
+    ✓ 有 wx 全局时 auto 返回 wechat 且读写删走 wx 存储 (3 ms)
+    ✓ 无 wx 时 auto 回落 browser (1 ms)
+    ✓ 显式 wechat/browser 偏好不受探测影响 (3 ms)
+  E01 GameDirector 存档通道
+    ✓ 微信环境下存档写入 wx 存储并可跨实例恢复 (2 ms)
+    ✓ 无 wx 时保持浏览器通道（不实例化 wechat 适配器） (20 ms)
+
+  console.log
+    [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:330:13)
+
+  console.log
+    [Director] build_stats range=3 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector.applyRunBuildToHost (assets/scripts/system/GameDirector.ts:559:13)
+
+  console.log
+    [Director] build_stats range=4 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector.applyRunBuildToHost (assets/scripts/system/GameDirector.ts:559:13)
+
+  console.log
+    [Director] build_stats range=5 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector.applyRunBuildToHost (assets/scripts/system/GameDirector.ts:559:13)
+
+  console.log
+    [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:330:13)
+
+  console.log
+    [Director] pickup_maxed item=item_range_up skill=strawberry
+
+      at GameDirector.applyPickup (assets/scripts/system/GameDirector.ts:540:15)
+
+  console.log
+    [Director] run_start id=run_1790669111288_914214 seed=20260929 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:335:13)
+
+  console.log
+    [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:336:13)
+
+  console.log
+    [Director] player_died settle={"coins":4,"breakdown":{"layerCoins":0,"pickupCoins":4,"killCoins":0,"bossCoins":0,"hpCoins":0}}
+
+      at GameDirector.onPlayerDied (assets/scripts/system/GameDirector.ts:405:13)
+
+  console.log
+    [Director] run_start id=run_1790669111287_150395 seed=20260929 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:335:13)
+
+  console.log
+    [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:336:13)
+
+  console.log
+    [Director] pickup_coin count=1 credited=1 total=1
+
+      at GameDirector.applyPickup (assets/scripts/system/GameDirector.ts:524:15)
+
+  console.log
+    [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:330:13)
+
+  console.log
+    [Director] audio_dump []
+
+      at GameDirector.onPlayerDied (assets/scripts/system/GameDirector.ts:406:13)
+
+  console.log
+    [Director] settle_persisted coins 0 -> 4
+
+      at GameDirector._persistSettlementOnce (assets/scripts/system/GameDirector.ts:419:13)
+
+  console.log
+    [FlowUI] showSettlement coins=4 mode=settle
+
+      at FlowUI.showSettlement (assets/scripts/ui/FlowUI.ts:122:13)
+
+  console.log
+    [Director] run_start id=run_1790669111295_409784 seed=1 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:335:13)
+
+  console.log
+    [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:336:13)
+
+  console.log
+    [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:330:13)
+
+  console.log
+    [Director] pickup_coin count=1 credited=1 total=1
+
+      at GameDirector.applyPickup (assets/scripts/system/GameDirector.ts:524:15)
+
+PASS __tests__/system/v1-input-spec.test.ts
+  纵滑方向（BUG-006 防回归）
+    ✓ 纯函数口径：y 向下坐标系，dy>0 是 DOWN、dy<0 是 UP (1 ms)
+    ✓ GameScene 滑动采样把 UI y 向上换算为 y 向下（G14 窗口式语义） (5 ms)
+
+  console.log
+    [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:330:13)
+
+  console.log
+    [Director] run_start id=run_1790669111308_728612 seed=20260929 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:335:13)
+
+  console.log
+    [Director] run_start id=run_1790669111307_150499 seed=20260929 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:335:13)
+
+  console.log
+    [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:336:13)
+
+  console.log
+    [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:336:13)
+
+  console.log
+    [Director] pickup_coin count=6 credited=6 total=6
+
+      at GameDirector.applyPickup (assets/scripts/system/GameDirector.ts:524:15)
+
+  console.log
+    [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:330:13)
+
+  console.log
+    [Director] upgrade_maxed id=hpLevel
+
+      at GameDirector.buyUpgrade (assets/scripts/system/GameDirector.ts:605:15)
+
+  console.log
+    [Director] run_start id=run_1790669111318_731845 seed=20260929 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:335:13)
+
+  console.log
+    [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+
+      at GameDirector._startRun (assets/scripts/system/GameDirector.ts:336:13)
+
+  console.log
+    [Director] layer_cleared hp=3 to=skill_pick settle=
+
+      at GameDirector.onBattleCleared (assets/scripts/system/GameDirector.ts:350:13)
+
+  console.log
+    [FlowUI] showMeta coins=4960 n=4
+
+      at FlowUI.showMeta (assets/scripts/ui/FlowUI.ts:130:13)
+
+PASS __tests__/system/batchC-director-cap.test.ts
+  G12 applyPickup 满级语义
+    ✓ strawberry(max3) 第 4 次拾取返回 maxed 且等级冻结 (95 ms)
+    ✓ 未知道具返回 none；coin 返回 ok 且吃 coinDropMult (20 ms)
+  G12 buyUpgrade 满级封顶
+    ✓ meta 已满级时购买不扣金币、等级不变；未满级可正常扣款 (23 ms)
+
+  console.log
+    [FlowUI] showMeta coins=4970 n=4
+
+      at FlowUI.showMeta (assets/scripts/ui/FlowUI.ts:130:13)
+
+  console.log
+    [Director] upgrade_maxed id=hpLevel
+
+      at GameDirector.buyUpgrade (assets/scripts/system/GameDirector.ts:605:15)
+
+PASS __tests__/core/PlayerController.test.ts
+  PlayerController — 初始状态
+    ✓ 起点 (3,3) 像素中心 (168, 168) (4 ms)
+    ✓ 初始 isMoving = false, facing = DOWN
+    ✓ 初始 hp = 3, maxHp = 3
+    ✓ 初始 moveSpeed = 4 (格/秒, GDD §1.3) (1 ms)
+  PlayerController — 启动移动 (验收 4)
+    ✓ 一帧 dt=0 + 方向 UP → 启动向 (3,2) 移动, isMoving=true (3 ms)
+    ✓ 一帧 dt=0 + 方向 DOWN → 启动向 (3,4) 移动 (2 ms)
+    ✓ 一帧 dt=0 + 方向 LEFT → 启动向 (2,3) 移动
+    ✓ 一帧 dt=0 + 方向 RIGHT → 启动向 (4,3) 移动 (1 ms)
+  PlayerController — 撞墙不动 (验收 5)
+    ✓ 从 (3,3) 上方撞墙 (3,1) → isMoving 保持 false (1 ms)
+    ✓ 从 (3,3) 左方撞墙 (1,3) → 不会进入墙格
+    ✓ 方向 NONE → 不动 (1 ms)
+  PlayerController — 移动速度 4 格/秒 (验收 7)
+    ✓ 0.25 秒走完一格 (4 格/秒 = 0.25 秒/格) (1 ms)
+    ✓ 0.1 秒还在插值中 (还没到一格)
+    ✓ 0.016 秒 (≈60fps) 插值 3.07 px (1 ms)
+  PlayerController — 距离平方到达判定 (验证 0.01 阈值)
+    ✓ 极小 dt + 多次 tick 能精准到达,无浮点漂移 (3 ms)
+    ✓ 大 dt 一步跨越时强制对齐 (避免 overshoot)
+  PlayerController — 长按持续移动 (验收 6)
+    ✓ 持续 RIGHT 撞 (5,3) 墙停下 (只有 1 格可走,因为 (5,3) 是内部墙) (2 ms)
+    ✓ 持续 UP 撞 (3,1) 墙停下 (2 ms)
+    ✓ 持续 DOWN 走 (3,3) → (3,4) → 撞 (3,5) 墙停下 (因为 (3,5) 是内部墙) (6 ms)
+    ✓ 持续 LEFT 撞 (1,3) 墙停下 (2 ms)
+    ✓ 中途松开 (NONE) → 停在当前格 (2 ms)
+  PlayerController — 副作用标记 arrivedNewCell
+    ✓ 启动移动帧 (还没到下一格) arrivedNewCell = false
+    ✓ 完成一格时 arrivedNewCell = true (2 ms)
+    ✓ 不移动时 arrivedNewCell = false
+  PlayerController — 防御
+    ✓ dt = 0 → 不动 (1 ms)
+    ✓ dt = NaN → 不动,不抛 (5 ms)
+    ✓ dt = 负数 → 不动 (2 ms)
+  PlayerController — P12 原地转向 (2026-09-26)
+    ✓ 静止撞墙时收到新方向 → facing 更新但不位移 (1 ms)
+    ✓ 静止时方向 RIGHT → 先转身再起步（迈步帧 facing 同为 RIGHT）
+    ✓ 方向 NONE 时 facing 保持不跳变 (1 ms)
+    ✓ 移动插值途中不吞新方向：到格帧即按新方向续走
+
+  console.log
+    [FlowUI] showMeta coins=4960 n=4
+
+      at FlowUI.showMeta (assets/scripts/ui/FlowUI.ts:130:13)
+
+  console.log
+    [FlowUI] showMeta coins=4895 n=4
+
+      at FlowUI.showMeta (assets/scripts/ui/FlowUI.ts:130:13)
+
+  console.log
+    [FlowUI] showSkillPick n=3
+
+      at FlowUI.showSkillPick (assets/scripts/ui/FlowUI.ts:115:13)
+
+  console.log
+    [Director] skill_pick=strawberry
+
+      at GameDirector.pickSkill (assets/scripts/system/GameDirector.ts:442:13)
+
+  console.log
+    [Director] build_stats range=3 dmg=1 bombs=1 fuse=2 hp=3
+
+      at GameDirector.applyRunBuildToHost (assets/scripts/system/GameDirector.ts:559:13)
+
+PASS __tests__/system/coin-analytics.test.ts
+  coin_earned — 结算入账按来源分条
+    ✓ 拾取/击杀/层数三项各记一条，金额与结算 breakdown 一致 (166 ms)
+    ✓ 幂等：同一局内重复结算入口不再产生第二条 (145 ms)
+    ✓ 去重 key 为「来源+序号」（16 号 §1，不用时间戳） (19 ms)
+    ✓ 拾取入账阶段不重复上报（避免与结算双计） (16 ms)
+  coin_spent — 成长扣费成功
+    ✓ 扣费成功记一条，金额=实付、含升级项，且与 meta_upgraded 成对 (25 ms)
+    ✓ 金币不足与满级两种失败都不记录 (3 ms)
+    ✓ 同一升级项连续两级各记一条（去重 key 随等级变化） (12 ms)
+
+  console.warn
+    [Director] save abnormal restored_from_backup corrupt_json [ 'corrupt_json', 'restored_from_backup' ]
+
+      161 |     this._save = loaded.data;
+      162 |     if (!loaded.ok) {
+    > 163 |       console.warn('[Director] save abnormal', loaded.status, loaded.reason, loaded.warnings);
+          |               ^
+      164 |       // 缺口#3：留了原文备份 ≠ 进度已恢复，两种结果对玩家说法必须不同
+      165 |       this._saveNotice =
+      166 |         loaded.status === 'restored_from_backup'
+
+      at new GameDirector (assets/scripts/system/GameDirector.ts:163:15)
+      at makeDirector (__tests__/system/save-corrupt-recovery.test.ts:142:15)
+      at Object.<anonymous> (__tests__/system/save-corrupt-recovery.test.ts:155:15)
+
+PASS __tests__/system/d20-economy-drop.test.ts
+  D20② — 金币掉落枚数按层，合并为单拾取物
+    ✓ coinRange 生效：rng 落在区间内产出对应枚数，写入 cell.itemCount 与 droppedItems.count (48 ms)
+    ✓ 同一次爆炸多格掉金币：各自合并为一个拾取物（单格单条），枚数独立 roll (1 ms)
+    ✓ 无 coinRange（旧 caller / 默认档）→ 兜底 1 枚，不产生 undefined (1 ms)
+  D20③ — 宝箱 50% 稀有道具 / 50% 金币 5-10，且炸开即从画面移除
+    ✓ 命中稀有分支 → 固定产 heart（不再随机五种道具） (4 ms)
+    ✓ 命中金币分支 → 枚数落在 5-10 区间并写入 itemCount (1 ms)
+    ✓ 穿墙技能（pierceBreakable）不破宝箱：不掉任何东西也不计入 destroyedTreasures (1 ms)
+  D20④ — applyPickup 按枚数入账，金币贪婪倍率只作用于拾取
+    ✓ 无倍率：枚数即入账 (236 ms)
+    ✓ 金币贪婪 lv1（+50%）：7 枚入账 10.5，倍率不吃枚数之外的结算项 (35 ms)
+    ✓ 缺省 count=1 保持旧行为（未传枚数的 caller 不回归） (12 ms)
+  D20① — _syncDropForLayer 读配置而非写死
+    ✓ economy-config.json 提供 perLayerCoinRange(6 层) 与 chest，旧字段已废弃 (7 ms)
+    ✓ 金币枚数区间逐层对齐 D20 裁决：L1-2 1-3 / L3 2-4 / L4 2-5 / L5 3-5 / Boss 10-20
+    ✓ configure 注入 drop-table 真理源后：coin 用注入值、item 按层覆盖、none 补齐，且带本层 coinRange/chest (8 ms)
+    ✓ Boss 层（超出 dropRateByLayer 长度）取末项且不抛错 (55 ms)
+
+  console.warn
+    [Director] save abnormal lost_backup_kept corrupt_json [ 'backup_written_corrupt_blob' ]
+
+      161 |     this._save = loaded.data;
+      162 |     if (!loaded.ok) {
+    > 163 |       console.warn('[Director] save abnormal', loaded.status, loaded.reason, loaded.warnings);
+          |               ^
+      164 |       // 缺口#3：留了原文备份 ≠ 进度已恢复，两种结果对玩家说法必须不同
+      165 |       this._saveNotice =
+      166 |         loaded.status === 'restored_from_backup'
+
+      at new GameDirector (assets/scripts/system/GameDirector.ts:163:15)
+      at makeDirector (__tests__/system/save-corrupt-recovery.test.ts:142:15)
+      at Object.<anonymous> (__tests__/system/save-corrupt-recovery.test.ts:166:15)
+
+  console.warn
+    [Director] save abnormal lost_backup_kept corrupt_json [ 'backup_written_corrupt_blob' ]
+
+      161 |     this._save = loaded.data;
+      162 |     if (!loaded.ok) {
+    > 163 |       console.warn('[Director] save abnormal', loaded.status, loaded.reason, loaded.warnings);
+          |               ^
+      164 |       // 缺口#3：留了原文备份 ≠ 进度已恢复，两种结果对玩家说法必须不同
+      165 |       this._saveNotice =
+      166 |         loaded.status === 'restored_from_backup'
+
+      at new GameDirector (assets/scripts/system/GameDirector.ts:163:15)
+      at makeDirector (__tests__/system/save-corrupt-recovery.test.ts:142:15)
+      at Object.<anonymous> (__tests__/system/save-corrupt-recovery.test.ts:177:15)
+
+  console.warn
+    [Director] save abnormal restored_from_backup invalid_structure [ 'invalid_structure', 'restored_from_backup' ]
+
+      161 |     this._save = loaded.data;
+      162 |     if (!loaded.ok) {
+    > 163 |       console.warn('[Director] save abnormal', loaded.status, loaded.reason, loaded.warnings);
+          |               ^
+      164 |       // 缺口#3：留了原文备份 ≠ 进度已恢复，两种结果对玩家说法必须不同
+      165 |       this._saveNotice =
+      166 |         loaded.status === 'restored_from_backup'
+
+      at new GameDirector (assets/scripts/system/GameDirector.ts:163:15)
+      at makeDirector (__tests__/system/save-corrupt-recovery.test.ts:300:15)
+      at Object.<anonymous> (__tests__/system/save-corrupt-recovery.test.ts:313:15)
+
+  console.warn
+    [Director] save abnormal lost_backup_kept invalid_structure [ 'backup_invalid_structure', 'backup_written_corrupt_blob' ]
+
+      161 |     this._save = loaded.data;
+      162 |     if (!loaded.ok) {
+    > 163 |       console.warn('[Director] save abnormal', loaded.status, loaded.reason, loaded.warnings);
+          |               ^
+      164 |       // 缺口#3：留了原文备份 ≠ 进度已恢复，两种结果对玩家说法必须不同
+      165 |       this._saveNotice =
+      166 |         loaded.status === 'restored_from_backup'
+
+      at new GameDirector (assets/scripts/system/GameDirector.ts:163:15)
+      at makeDirector (__tests__/system/save-corrupt-recovery.test.ts:300:15)
+      at Object.<anonymous> (__tests__/system/save-corrupt-recovery.test.ts:323:5)
+
+PASS __tests__/system/save-corrupt-recovery.test.ts
+  SaveSystem — 上一份可用档的滚动保留
+    ✓ 连续保存：副本里是前一份，不是本次写坏的内容 (2 ms)
+    ✓ 现档已是坏数据时保存，不会用坏数据覆盖副本 (1 ms)
+  SaveSystem.load — 损坏分「找得回」和「找不回」两种
+    ✓ 有可用副本：真找回进度，且损坏原文单独留档 (1 ms)
+    ✓ 副本也读不出来：新档开局，副本原文不清空 (1 ms)
+    ✓ 无副本（首次即损坏）：按新档处理并留原文 (2 ms)
+    ✓ 正常存档：status=ok，不打扰玩家 (3 ms)
+    ✓ 可读但字段非法被纠正：status=sanitized (87 ms)
+  GameDirector — 异常必须让玩家看见
+    ✓ 找得回：提示写明「已自动找回」并带回收金币 (171 ms)
+    ✓ 找不回：提示不得声称已恢复，只说明保留原文 (6 ms)
+    ✓ 提示只弹一次：确认后回到正常菜单，不回环 (8 ms)
+    ✓ 存档健康时不弹提示 (3 ms)
+  SaveSystem — 结构无效（可解析但不是存档）不得当作可用存档
+    ✓ structuralIssues：根/meta/settings/recentRuns 错位判为无效，叶子数值不判 (1 ms)
+    ✓ 主档为 JSON null + 备份有效：真找回进度，且备份不被毁 (9 ms)
+    ✓ 主档与备份同为 JSON null：不得宣称恢复，两份原文都保留
+    ✓ 标量/数组主档同样走备份找回链，而不是写默认档 (5 ms)
+    ✓ 主档为 null 时保存：不得把 null 滚动成"上一份可用档" (1 ms)
+    ✓ 字段级非法仍是 sanitized（真找回判据不能被放宽成"整档报废"）
+  GameDirector — 「null 主档」提示必须与实际结果一致
+    ✓ null 主档 + 有效备份：提示"已自动找回"且金币来自备份 (3 ms)
+    ✓ null 主档 + null 备份：提示不得出现"已恢复" (9 ms)
+
+PASS __tests__/system/v1-layout-spec.test.ts
+  D16 竖屏矩形网格规格（7列×12行，非 7×7 正方形）
+    ✓ 网格常量 = 7 列 × 12 行 (1 ms)
+    ✓ 单元格为正方形且宽 = 设计宽 ÷ 列数，棋盘横向铺满（取整余量小于一格） (1 ms)
+    ✓ grid-layout.ts 源码不得出现正方形棋盘常量（GRID_ROWS = 7） (2 ms)
+    ✓ 关卡生成器网格尺寸跟随 grid-layout 常量，无本地 7×7 覆写 (1 ms)
+    ✓ 现行 v1.0 规格文档正文不得出现 7×7 旧棋盘口径 (6 ms)
+
+PASS __tests__/core/batchD-swipe-window.test.ts
+  swipeDirectionFromSamples (G14)
+    ✓ k4 轻扫 30px/80ms：末采样起 停指熄灭窗内保持 RIGHT，超过 SWIPE_STOP_MS 熄灭为 NONE (2 ms)
+    ✓ k5 超轻划 10px（低于阈值）→ NONE 误触过滤 (1 ms)
+    ✓ k1 右拖200后同手势上拖60：换向只看最近窗口，dir=UP（旧累计口径会是 RIGHT）
+    ✓ k6 连续四段 右→上→左→下：每段末方向都跟随最新段 (1 ms)
+    ✓ k2 按住持续同向拖动：方向保持不停（想走就走），停指超过窗口则停
+    ✓ k8 对角位移：更大轴胜出，平局水平优先（与 discretizeSwipe 同口径） (13 ms)
+    ✓ k10 纵滑口径 y 向下：dy>0 是 DOWN、dy<0 是 UP（BUG-006 防回归） (1 ms)
+    ✓ 空序列 / 单点按下（未动）→ NONE
+    ✓ 慢速拖动（窗口内位移不足阈值）判 NONE；提到约 167px/s 以上即出方向
+
+PASS __tests__/core/turn-corner-anchor.test.ts
+  拐点重锚定 (转弯修订)
+    ✓ t1 快速右拖后上拖 25px：旧轴残留本会延续 RIGHT，拐点锚定判出 UP (6 ms)
+    ✓ t2 拐弯瞬间（上拖仅 10px 低于阈值）：不判垂直方向，避免斜向抖动误转 (1 ms)
+    ✓ t3 完整 L 形（右 0-500ms → 上 500-900ms，不抬手）：方向序列单调 RIGHT→UP 无回摆 (2 ms)
+    ✓ t4 竖直拖后转右（prevDir=UP）：拐点对称生效，判出 RIGHT (1 ms)
+    ✓ t5 同轴回拉 30px（右拖后左收，prevDir=RIGHT）：不介入，保持批戊判停语义（非垂直方向）
+    ✓ t6 慢直拖维持不回归：窗口位移 12px（阈值下）同向 → 仍 RIGHT（批戊地板）
+    ✓ t7 直拖 + 竖直微抖 ±8px（prevDir=RIGHT）：抖幅低于阈值，不误转 UP/DOWN
+    ✓ t8 停指熄灭不回归：L 形拖完手指按住不动 60ms → NONE (1 ms)
+
+PASS __tests__/system/v1-config-single-source.test.ts
+  G4 一致性闸：配表 JSON == 代码回退默认值
+    ✓ player-config.json player 与 DEFAULT_PLAYER_BASE 逐字段相等 (4 ms)
+    ✓ bomb-config.json bomb 与 DEFAULT_BOMB_BASE 逐字段相等 (3 ms)
+  G5 一致性闸：skill-config.json 与 SKILL_POOL
+    ✓ 表内 15 个技能 id 全部有实现，rarityWeights 与代码默认一致 (4 ms)
+  G5 configureSkillsFromJson 行为
+    ✓ 按 id 合并覆盖 name/maxLevel；未知 id 告警并被过滤 (2 ms)
+    ✓ skills 全为未知 id 时保留默认池（坏表不砖游戏） (1 ms)
+    ✓ rarityWeights 覆盖后抽取分布改变；resetSkillConfig 还原 (2 ms)
+  G5 技能消费点
+    ✓ coin_greed：coinDropMult 每级 +50%；结算 pickupCoins 取整 (2 ms)
+    ✓ item_greed：roll=0.25 原落 coin 区间，+0.1 道具加成后移入 item 区间 (2 ms)
+  Cocos 转译地雷防回归（jest target=ES2019 测不出的构建期陷阱）
+    ✓ LevelGenerator 禁止对 Set 使用数组展开（会被编成 [].concat(Set) 不迭代） (1 ms)
+
+PASS __tests__/system/v1-core-systems.test.ts
+  SaveSystem
+    ✓ fresh storage yields default save (6 ms)
+    ✓ roundtrip persist (3 ms)
+    ✓ corrupt json does not crash; backup written; recoverable shell (1 ms)
+    ✓ migrate fixes bad meta fields (1 ms)
+    ✓ trySpend insufficient rejected (1 ms)
+  GameStateMachine idempotency
+    ✓ menu → new run → battle (1 ms)
+    ✓ cannot start run from battle
+    ✓ death settlement only once rewards
+    ✓ double death event rejected after settlement (5 ms)
+    ✓ layer clear → skill pick → transition
+    ✓ re-run reset clears settlement flag (1 ms)
+  settlement coins
+    ✓ breakdown matches GDD formula
+    ✓ boss bonus included
+    ✓ death before clearing layer one does not grant layer reward (1 ms)
+    ✓ picked coins and kills are both included exactly once
+  LevelGenerator seed
+    ✓ same seed rebuilds identical layout (3 ms)
+    ✓ same seed+layer rebuilds identical map/enemies/chests fingerprint (8 ms)
+    ✓ same runSeed different layer gets distinct layerSeed (1 ms)
+    ✓ different seed gets different layerSeed (layout need not always differ) (1 ms)
+    ✓ static gate: source wires LevelRepro logging (not a runtime substitute) (1 ms)
+    ✓ different seed differs or still valid (1 ms)
+    ✓ repaired flag can appear; reachability non-zero after generate (3 ms)
+    ✓ boss layer spawns boss (1 ms)
+    ✓ spawnExit sets EXIT cell (1 ms)
+    ✓ v1 candidate uses 7x12 and never silently drops configured enemies (44 ms)
+    ✓ G7 宝箱每层 0-1：L1 必 1，其余层不超过 1 且多数层有箱 (36 ms)
+  SkillSystem
+    ✓ roll 3 choices excludes maxed; at least one common when possible
+    ✓ apply increments level and caps
+    ✓ effects compose from levels (1 ms)
+    ✓ full pool can empty choices
+  EnemySystem
+    ✓ patrol can move on empty grid (1 ms)
+    ✓ contact damage when same cell
+    ✓ damage kills enemy (1 ms)
+    ✓ chase seeks player within 3 (1 ms)
+  RunController flow
+    ✓ full skeleton: start → clear → skill → … → death settle once (1 ms)
+    ✓ boss clear settles with boss bonus path (1 ms)
+  Idempotency & Analytics & Platform & Audio
+    ✓ OnceFlag
+    ✓ analytics dedupe
+    ✓ ads unavailable does not reward
+    ✓ audio cooldown prevents stampede; mute blocks (1 ms)
+  MetaProgression
+    ✓ upgrade offers and apply
+    ✓ resolveRunConfigs merges meta + skills into player/bomb
+  14号下限
+    ✓ 引信>=0.8s 冷却>=0.1s (1 ms)
+  BossP2无敌与掉落/出口
+    ✓ P2 无敌帧内不再扣血
+    ✓ spawnExit 只落在可达格 (1 ms)
+  运行配表解析
+    ✓ 局外成长 JSON 价格公式进入运行配置
+  结算入档
+    ✓ settle 入档幂等只加一次
+  AudioManager 相位×BGM 策略（音乐T2）
+    ✓ duck/unduck 只改音量不重播；shop 模式播放即低音量 (1 ms)
+    ✓ stopBgm 彻底停（结算/死亡核心修复点）
+    ✓ pause/resume 保留曲目进度语义；静音时 resume 不恢复 (1 ms)
+    ✓ bgmState 暴露 mode/muted 供 e2e 断言
+
+Test Suites: 21 passed, 21 total
+Tests:       351 passed, 351 total
+Snapshots:   0 total
+Time:        2.382 s
+Ran all test suites.
+exit=0

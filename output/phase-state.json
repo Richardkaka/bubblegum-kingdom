@@ -1,10 +1,10 @@
 {
-  "current_phase": "business-acceptance",
+  "current_phase": "qa",
   "workflow": "lightweight",
-  "task_title": "音乐音效体系重设计（BGM暂停/结束续播修复+难听问题）",
-  "branch": "feature/music-sfx",
+  "task_title": "关卡复现能力补齐（运行包取证+配置真源+交付整合）",
+  "branch": "mimo/level-repro-delivery",
   "started_at": "2026-09-24T08:52:53+08:00",
-  "updated_at": "2026-09-24T12:22:52+08:00",
+  "updated_at": "2026-09-28T21:16:47+08:00",
   "gates_passed": [
     "selftest",
     "verification-exit"
@@ -21,10 +21,17 @@
     "output/music-verify-e2e.json",
     "output/acceptance-criteria.json",
     "output/music-design.md",
-    "output/music-repro-h1.json"
+    "output/music-repro-h1.json",
+    "output/v1.0-finalization/current/keep/level-repro/runtime-levelrepro-raw.log",
+    "output/v1.0-finalization/current/keep/level-repro/runtime-same-seed-compare.json",
+    "output/v1.0-finalization/current/keep/level-repro/jest-full-run.txt",
+    "output/v1.0-finalization/current/keep/level-repro/verification-summary.md",
+    "dev-docs/v1.0/05-设计方案与技术路线.md",
+    "dev-docs/v1.0/09-测试与验证记录.md",
+    "dev-docs/v1.0/17-第三方复验步骤书.md"
   ],
   "blocked_by": null,
-  "next_action": "执行阶段 0：理解对齐",
+  "next_action": "专项关卡复现已收口；完整游戏流程验证待全部开发修改后统一做",
   "task_type": "",
   "roles_active": [
     "R0"

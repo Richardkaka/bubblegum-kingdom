@@ -193,3 +193,20 @@
   | 刷新保留 | MENU，coins=465/meta/recentRuns=8 保留，`bubblegum_save_v1` + `.bak` 双 key | coins=427/recentRuns=7 同口径 | 真实 |
 - **D20 逐条运行时取证（375×667）**：`current/final-flow-375-d20.console.log` + `-10…13.png`，步骤 `current/steps-d20-detail.json` — ①首层 item=0.30→Boss 层 item=0（读配置）；②两处掉落 `count=3`、Boss 层 `coinRange{10,20}`；③定向爆破宝箱→`item_heart`（`treasureLeft 0`）；④lv0 入账 3/3、置 lv2 后 3 枚入账 6（期望 3×1.5=6）；⑤结算 127 = pickup9/kill3/layer60/boss50/hp5 且五条独立 dedupe。
 - **本批次未收口项（不得当作已完成）**：#2 Boss 伴随小怪规则（待决策人裁决）、#7 资源授权留痕（项目负责人补）、#8 提交副本脱敏（AppID + 本机账号材料）、微信侧本批次复验（模拟器/真机/上传页包体）、DrawCall 与帧率实测、关卡复现 L2–L5。
+
+## 十四、最终收尾轮（2026-09-29 · 本会话承担 A/B/C/D，E 与 F/G 检查移交另一位助手）
+
+- **本轮提交 SHA**（分支 `mimo/final-closure-20260929`，均未推送、未合 main）：
+  | SHA | 内容 | 对应缺口 |
+  |---|---|---|
+  | `e98e517` | 关卡复现在途代码与取证入库（`LevelGenerator.buildLevelReproFingerprint` + `GameScene` 复现日志导出 + 取证件 + 05/09/17 号回链） | C（源码统一） |
+  | `07af2e6` | HISTORY 归档文档内链改指实际路径（9 份 67 处，纯链接改动） | C |
+  | `17c55ec` | 存档边界：`structuralIssues()` 结构有效性闸门 + `SaveFailReason`（`corrupt_json`/`invalid_structure`）；可解析但非存档（`null`/标量/数组/容器类型错位）视同损坏，只有**备份自身解码通过**才判找回；滚动副本仅在现档合法时覆盖；玩家提示按三态区分 | A |
+  | `0102ac2` | D23 落地：候选版 Boss 层只出 1 个 Boss（配置/18/19/08/夹具同步 + 新增一致性单测） | B |
+- **D 门禁原始输出归档**：`current/final-test-output-20260929/`（版本与命令清单、扫描 exit 0、`tsc` exit 0、`jest` 全量原文 **21 suites / 351 tests**、双构建 verdict、产物与源码指纹、README 说明构成变化 339→351）。此前"339 项通过"仅有文档描述，本轮起有可复核原文。
+- **产物指纹刷新（R-09）**：web `build/web-mobile/assets/main/index.js` = `73948c0fb319f184…`（399,968 B）、wechat `build/wechatgame/assets/main/index.js` = `9a0faaee795f43f9…`（159,074 B）。**取代 §十三的 `02916590…`/`1cc7bed1…`**——旧指纹源码不含 `17c55ec` 存档闸门与 `0102ac2` D23 配置同步。
+- **配置指纹变更披露**：`assets/resources/config/enemy-level-config.json` 由 `72fba703…` 变为 `e613bff6…`（Boss 层移除 patrol×2）。`current/keep/level-repro/` 的运行包取证系旧配置采集：生成器 Boss 层分支从不读 `layerCfg.enemies`（伴怪条目本就未被使用），其余层配置未动，故同 seed 结论不受影响；该行为已由 `__tests__/system/boss-layer-composition.test.ts` 在新配置下锁死。
+- **E（双尺寸真实完整流程）状态**：无辅助链步骤文件 `steps-final-real-flow.json` 已备（真实 `tap Btn_start` → `realRun` 逐层真实滑动/放弹/技能点击 → 胜利结算 → `Btn_settle_ok` → 真实 `Btn_buy_*` 点击 → 返回 → 重开 → reload → 存档断言；**已剔除**旧 `steps-product-loop.json` 的 `seedCoinsForBuy` 补币辅助）。本会话 16:15–16:21 在最终构建上试跑 375×667 后按分工中止，留下的 `current/real-flow-375x667.console.log`（190 轮，多次止步 layer 1，`victory:false`）与两张分层截图属**中断件，不作验收证据**。E 由另一位助手接手，实际操作待决策人授权。
+- **证据通道环境注记（供 E 复跑，均为本轮实测）**：① headless Chrome 若带 `--disable-gpu` 会报 `This device does not support WebGL`，游戏永不启动；须用 `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --touch-events=enabled`，并在正式链前用「wait `!!(window.__scene && window.__game)` + 截图」做启动预检。② 起链前核对 served 产物 sha 与 `current/final-artifact.sha256` 一致（本机 8791/8792/8795 有历史残留 `http.server`，可能喂旧 bundle）。③ `--url` 必须自带 `?e2e=1&seed=…`；`:9222` 被微信开发者工具占用需另起端口；链中途禁止 `reload`（冲掉一次性注入的 `__pt`）。
+- **F 授权核对已产出的材料（移交复核）**：`current/license-snapshot-20260929/`（Mixkit 各许可弹窗原文抓取件 + 复核说明）。硬结论：① **Stock Music Free License 明列不允许 Video Games** → 两首 BGM（Mixkit 音乐 #813/#1072）用于小游戏属条款禁止用途，换 Mixkit 另一首不解决；② Sound Effects Free License 允许游戏用途，但不允许"原样/随源文件再分发"，本次交付含源工程故需裁定；③ `output/audio-candidates/台账.md` 首部与 15 号 §3 中"可用于游戏内"的合并表述为错误记载，待更正；④ AI 生成美术的出图平台名全仓未出现，授权依据只能由负责人补。
+- **H（最终脱敏提交包）**：待 E 出结论后执行；包内不得自记 zip 指纹/文件数，权威值记于包外校验文件。
