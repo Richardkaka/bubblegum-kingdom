@@ -40,7 +40,17 @@
       "at": "2026-09-24T23:41:00.567943+08:00",
       "note": "[历史条目：属上一任务（关卡复现取证 2026-09-24），对 clearability-d25 无效，不得据此开工] 选型确认（原话「暂时按你专业建议吧。……这个菜单曲很不错。不过这个战斗曲我有点纠结是这个（很紧张但难听），还是Magical Moment更欢乐」，2026-09-24）。落定：menu=Owies Ukulele（决策人点名）；battle=Magical Moment（AI 专业判断：人耳『难听』为致命项、欢乐契合糖果风优于紧张感，决策人授权『暂时按你专业建议』）",
       "original_gate_key": "bgm-asset-selection"
+    },
+    "phase1": {
+      "by": "决策人",
+      "at": "2026-09-29T20:28:27.323404+08:00",
+      "note": "决策人原话「写个提示词，用于我发到你的新会话，开始之前的降低难度相关的任务」+续接指令「现在从 S1 开始」，视为阶段1『可以开始』；phase1 之后各门仍需逐一确认"
+    },
+    "phase1-onward-delegation": {
+      "by": "决策人",
+      "at": "2026-09-29T21:05:00+08:00",
+      "note": "决策人原话「基于专业分析决定吧，我也不专业。游戏策划师，你们分析下，然后按分析结果推进就行，无需我确认了」，并指定遵循 game-kit / typesafe-ai 技能。据此免除 S2-S6 逐门确认；三条硬口径（跨局养成可通＋真实屏幕鼠标＋assets 禁改）、不 push、不写主仓等约束不受此授权影响，仍然有效"
     }
   },
-  "note": "clearability-d25 的有效人类门：phase0、analysis-route（2026-09-29）。phase1/hypothesis-close/phase3 尚未签名。"
+  "note": "clearability-d25 的有效人类门：phase0、analysis-route、phase1（2026-09-29）+ phase1 之后逐门免除授权。通关性结论门（clearability-verdict）未签：本轮结论为『未确认』，需真人屏幕级验收后才可回填。"
 }
