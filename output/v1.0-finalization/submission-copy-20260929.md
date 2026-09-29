@@ -10,7 +10,7 @@
 | 压缩包 | `~/Documents/delivery/bubblegum-kingdom-v1.0-submission-20260929.zip` |
 | zip sha256 | **不在包内自记**（自记会随重打包失真）。唯一权威值见交付目录 `SHA256SUMS-submission-20260929.txt` |
 | 校验文件 | `~/Documents/delivery/SHA256SUMS-submission-20260929.txt`（重打包后以该文件为准） |
-| 规模 | 1,602 个已跟踪源/文档文件 + 330 个构建产物与本说明 = 1,932 个文件，约 129 MB（解压后） |
+| 规模 | 1,602 个已跟踪源/文档文件 + 330 个构建产物与本说明 = 1,932 个文件，约 129 MB（解压后）；zip 约 94 MB |
 | 随包说明 | 副本根目录 `本地配置恢复说明.md`（脱敏清单 + 回填步骤 + 导入注意） |
 | 取代 | 9/24 的 `bubblegum-kingdom-v1.0.zip`（sha256 `eba4083e…`，AppID 原文仍在包内，**不要再对外发放**） |
 
@@ -39,7 +39,7 @@ python3 <脱敏脚本> <副本目录>                                      # App
 
 | 检查 | 结果 |
 |------|------|
-| AppID 形态 `wx[0-9a-f]{16}` | 本游戏 AppID **0 处**；官方 provider id `wx0446ba2621dda60a` 3 处（白名单，加说明文件自身引用共 4 处） |
+| AppID 形态 `wx[0-9a-f]{16}` | 本游戏 AppID **0 处**；解压后包内该形态仅剩官方 provider id `wx0446ba2621dda60a`（引擎侧公开常量 + 文档与本说明的引用，共 6 处，白名单，非本项目 AppID） |
 | 本机用户名路径 / GitHub 账号 | **0 文件** |
 | 交付用语（本机策略清单，逐条正则，覆盖中文命名文件） | **0 命中** |
 | appsecret / access_token / 明文 password 赋值 | **0 命中** |
@@ -47,7 +47,7 @@ python3 <脱敏脚本> <副本目录>                                      # App
 
 ## 5. 构建指纹与源码对应关系（随包如实披露）
 
-副本内产物指纹与 `current/final-artifact.sha256` 一致（web `assets/main/index.js` `02916590df72…`、wechat `1cc7bed1fffa…`），对应的是「`49cec58` + 关卡复现在途工作树」；副本源码快照是 `40dd761` 已提交内容，**不含**该在途改动，故二者非逐字节同源。按副本源码复现需重跑 `npm run build:web && npm run build:wechat`（指纹变化属预期）。该口径同 `02-evidence-sha-binding.md` §十三。
+副本内产物指纹与 `current/final-artifact.sha256` 一致（web `assets/main/index.js` `02916590df72…`、wechat `1cc7bed1fffa…`），对应的是「`49cec58` + 关卡复现在途工作树」；副本源码快照是打包底 commit 的已提交内容（该 commit 记在副本内 `本地配置恢复说明.md`），**不含**该在途改动，故二者非逐字节同源。按副本源码复现需重跑 `npm run build:web && npm run build:wechat`（指纹变化属预期）。该口径同 `02-evidence-sha-binding.md` §十三。
 
 ## 6. 顺带修掉的闸口缺陷（`40dd761`）
 
