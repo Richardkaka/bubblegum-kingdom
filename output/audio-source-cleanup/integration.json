@@ -4,11 +4,16 @@
   "audioChangeCommit": "a986a54",
   "targetBranch": "mimo/final-closure-20260929",
   "method": "fast-forward; copy verified build trees; preserve old builds in external backup",
-  "sourceAndBothBuildsVerified": true,
   "artProvenancePreserved": true,
   "trackedChangesAfterIntegration": false,
   "noPush": true,
   "noMainMerge": true,
   "fullGameFlow": "pending; audio smoke is not full-game acceptance",
-  "backup": "<local-delivery>/build-backups/bubblegum-kingdom-pre-audio-20260929-165146"
+  "backup": "<local-delivery>/build-backups/bubblegum-kingdom-pre-audio-20260929-165146",
+  "audioSourceAndBothBuildsVerified": true,
+  "concurrentWorkAtFinalSync": {
+    "file": "assets/resources/config/enemy-level-config.json",
+    "status": "uncommitted developer change; preserve; not covered by prior verified builds",
+    "sha256Observed": "a3859c96f045dd72d674461926349ce6a0544cedee603aa5f5a094ffcd6c465e"
+  }
 }

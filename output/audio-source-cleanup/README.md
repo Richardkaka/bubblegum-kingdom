@@ -54,3 +54,7 @@ CDP_HOST=http://127.0.0.1:9236 node scripts/ui-check-cdp.mjs --size 430x932 --ur
 3. 制作最终副本时按 `delivery-excludes.txt` 排除 `output/audio-candidates/`、`output/sfx-candidates/`、`assets-raw-archive/audio/`，这些目录仍是历史外部素材。不能直接把本工作树或完整 Git 历史打包发出。
 4. 最终副本需包含新 12 个运行音频和必要生成脚本、资源台账、验证记录。检查包内音频哈希与 `resource-check.json` 一致。
 5. 历史原曲与候选不删除，原收尾工作区及其未提交文件未被本音频任务覆盖。AI 美术来源段落是负责人另行授权的既有文案，本分支携带该段补充，合入时保留。
+
+### 同步时的并行开发状态
+
+音频及采用记录合入后，主工作区出现开发者对 `assets/resources/config/enemy-level-config.json` 的未提交修改。该修改予以保留，不纳入音频提交。复制的构建对应本次已验证音频及原配置，不覆盖随后出现的新配置；最终版本必须在开发配置定稿后重新构建、验证完整流程。音频文件哈希一致不能证明所有在途代码/配置已被验证。
