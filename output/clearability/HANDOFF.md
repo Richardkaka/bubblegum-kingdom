@@ -59,12 +59,14 @@
 
 | 内容 | 落在哪里 | 状态 |
 |---|---|---|
-| 通关性取证协议四元组、难度量化方法、CDP≠人类可通、配置指纹识别、并行 Chrome/单线程服务器/禁重构建等环境坑、测试夹具脱钩 | `docs-mcp/docs/api-wiki/cocos/Cocos小游戏实战踩坑与诊断手册.md` §二十一（README 导航行已更新） | ✅ 已写（docs-mcp 未提交） |
-| Jev schema 硬约束（`noul` 禁带 criteria→422、`score` criteria 是字符串等级、`choice` 用对象）、分布未收敛不得当结论、Jev 不替代操作级验收 | `docs-mcp/docs/skills/design/game-experience-analyst/references/jev-judgments.md` §五 第 6–8 条 | ✅ 已写（未提交） |
-| 决策人三条硬口径 + 协议四元组 + 已复核事实 E1–E8（含 43 次伤害上界、历史胜利日志的存档累计 3775/7748 币等实测补充）+ Jev 分诊采信边界 | 本分支 `dev-docs/v1.0/09-测试与验证记录.md`「2026-09-29 · 通关性取证口径与难度量化基线」 | ✅ 已写（未提交） |
-| 新增纪律 + 交付线 D24 待核对 + 通关前置测试待补 | 本分支 `dev-docs/v1.0/12-遗留事项与交接.md`「交接 2026-09-29（通关性取证口径）」 | ✅ 已写（未提交） |
+| 通关性取证协议四元组、难度量化方法、CDP≠人类可通、配置指纹识别、并行 Chrome/单线程服务器/禁重构建等环境坑、测试夹具脱钩 | `docs-mcp/docs/api-wiki/cocos/Cocos小游戏实战踩坑与诊断手册.md` §二十一（README 导航行已更新） | ✅ 已写，本地提交 `e55d11e`（docs-mcp 分支 `codex/game-art-animation-skill`，未推送） |
+| Jev schema 硬约束（`noul` 禁带 criteria→422、`score` criteria 是字符串等级、`choice` 用对象）、分布未收敛不得当结论、Jev 不替代操作级验收 | `docs-mcp/docs/skills/design/game-experience-analyst/references/jev-judgments.md` §五 第 6–8 条（该技能目录首次收编入库，提交 `598601c`） | ✅ 已写 |
+| 决策人三条硬口径 + 协议四元组 + 已复核事实 E1–E8（含 43 次伤害上界、历史胜利日志的存档累计 3775/7748 币等实测补充）+ Jev 分诊采信边界 | 本分支 `dev-docs/v1.0/09-测试与验证记录.md`「2026-09-29 · 通关性取证口径与难度量化基线」（提交 `76ac354`） | ✅ 已写 |
+| 新增纪律 + 交付线 D24 待核对 + 通关前置测试待补 | 本分支 `dev-docs/v1.0/12-遗留事项与交接.md`「交接 2026-09-29（通关性取证口径）」（提交 `76ac354`） | ✅ 已写 |
 
 > S5 阶段要做的**不是重写这些**，而是在通关复现结果出来后：把结论回填 09 号同一节、按 19 号规则书 §3 同步难度口径、并新增读真实配置的通关前置测试。
+
+**提交状态（2026-09-29 决策人批准后本地提交，均未 push）**：本分支 `454142e`（阶段0/0.5 产物 + 本交接 + Jev 落盘）、`76ac354`（09/12 号口径同步）；docs-mcp 分支 `codex/game-art-animation-skill`（未推送）上 `e55d11e`（cocos 手册 §二十一 + README）、`598601c`（game-experience-analyst 技能收编 + Jev 边界三条）。
 
 ## 7. 环境注意（省得重新踩）
 
