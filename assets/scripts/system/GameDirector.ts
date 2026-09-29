@@ -135,6 +135,8 @@ export class GameDirector {
   /** D20 ①：coin 概率真理源 = drop-table.json（由场景注入；此处为兜底快照） */
   private _dropBase: DropBaseConfig = { none: 0.65, item: 0.2, coin: 0.15 };
   private _lastSettleApplied = false;
+  /** 本局各来源已记录的 coin_earned 条数（去重 key 的序号位） */
+  private _coinEarnSeq: Record<string, number> = {};
 
   constructor(host: DirectorHost, viewW: number, viewH: number, parentNode: import('cc').Node) {
     this._host = host;
@@ -298,6 +300,7 @@ export class GameDirector {
     const ok = this.runController.startNewRun(seed);
     if (!ok) return false;
     this._lastSettleApplied = false;
+    this._coinEarnSeq = {};
     const run = this.runController.run!;
     const skillFx = computeSkillEffects(run.skills);
     const { player: basePlayer, bomb: baseBomb } = this._baseRunConfigs();
@@ -397,6 +400,25 @@ export class GameDirector {
     this.saveSystem.save(this._save);
     this._lastSettleApplied = true;
     console.log(`[Director] settle_persisted coins ${before} -> ${this._save.coins}`);
+    this._trackSettlementCoins();
+  }
+
+  /** 16 号 §2：coin_earned 只按结算五项各记一条（金额+来源），去重 key=来源+序号 */
+  private _trackSettlementCoins(): void {
+    const settle = this.runController.settlement;
+    if (!settle) return;
+    const parts: Array<['pickup' | 'kill' | 'layer' | 'boss' | 'hp', number]> = [
+      ['pickup', settle.breakdown.pickupCoins],
+      ['kill', settle.breakdown.killCoins],
+      ['layer', settle.breakdown.layerCoins],
+      ['boss', settle.breakdown.bossCoins],
+      ['hp', settle.breakdown.hpCoins],
+    ];
+    for (const [source, amount] of parts) {
+      if (amount <= 0) continue;
+      const seq = (this._coinEarnSeq[source] = (this._coinEarnSeq[source] ?? 0) + 1);
+      this.analytics.track('coin_earned', this.runController.runId || 'run', { amount, source }, `${source}_${String(seq)}`);
+    }
   }
 
   pickSkill(skillId: string): void {
@@ -573,6 +595,8 @@ export class GameDirector {
     this._save = { ...spent.data, meta: nextMeta };
     this.saveSystem.save(this._save);
     const levelAfter = nextMeta[def.id as keyof typeof nextMeta];
+    // 16 号 §2：coin_spent 只在扣费成功处记录，金额+升级项，去重 key=升级项+等级
+    this.analytics.track('coin_spent', this.runController.runId || 'menu', { amount: cost, upgrade: id }, `${id}:${String(levelAfter)}`);
     this.analytics.track('meta_upgraded', this.runController.runId || 'menu', { upgrade: id, level: levelAfter as number }, `${id}:${String(levelAfter)}`);
     this.audio.play('sfx_ui_click', performance.now() / 1000);
     this.openMeta();

@@ -443,7 +443,6 @@ export class BombSystem {
         c.hasItem = false;
         c.itemId = null;
         c.itemCount = undefined;
-        c.itemSource = undefined;
         destroyedWalls.push({ col, row });
         damagedCells.push({ col, row, effect: 'destroyed_wall' });
         const roll = this.rng();
@@ -454,7 +453,6 @@ export class BombSystem {
           c.hasItem = true;
           c.itemId = itemId;
           c.itemCount = 1;
-          c.itemSource = 'wall';
           droppedItems.push({ col, row, kind: 'item', itemId });
         } else if (roll < itemCut + this.dropTable.coin) {
           // D20 ②：一枚金币面值=1，本次掉落合并为单个拾取物，枚数按层区间
@@ -463,7 +461,6 @@ export class BombSystem {
           c.hasItem = true;
           c.itemId = 'coin';
           c.itemCount = count;
-          c.itemSource = 'wall';
           droppedItems.push({ col, row, kind: 'coin', itemId: 'coin', count });
         }
         continue;
@@ -488,14 +485,12 @@ export class BombSystem {
           c.hasItem = true;
           c.itemId = itemId;
           c.itemCount = 1;
-          c.itemSource = 'chest';
           droppedItems.push({ col, row, kind: 'item', itemId });
         } else {
           const count = this.rngInt(chest?.coinMin ?? 5, chest?.coinMax ?? 10);
           c.hasItem = true;
           c.itemId = 'coin';
           c.itemCount = count;
-          c.itemSource = 'chest';
           droppedItems.push({ col, row, kind: 'coin', itemId: 'coin', count });
         }
         damagedCells.push({ col, row, effect: 'destroyed_wall' });

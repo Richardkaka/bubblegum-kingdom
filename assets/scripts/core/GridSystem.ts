@@ -21,9 +21,6 @@ export enum CellType {
   TREASURE = 4,
 }
 
-/** 拾取物来源：破墙掉落 / 宝箱开出（埋点与 D20 口径区分用） */
-export type ItemDropSource = 'wall' | 'chest';
-
 export interface GridCell {
   col: number;
   row: number;
@@ -33,8 +30,6 @@ export interface GridCell {
   itemId: string | null;
   /** D20：金币拾取物的枚数（面值=1）；缺省视为 1，道具忽略此字段 */
   itemCount?: number;
-  /** 拾取物来源；缺省视为 'wall' */
-  itemSource?: ItemDropSource;
 }
 
 export interface GridConfig {
