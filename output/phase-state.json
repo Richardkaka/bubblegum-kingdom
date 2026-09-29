@@ -4,7 +4,7 @@
   "task_title": "确保六层彻底通关（难度曲线难点收口）",
   "branch": "codex/clearability-d25",
   "started_at": "2026-09-29T09:52:19+08:00",
-  "updated_at": "2026-09-29T10:14:23+08:00",
+  "updated_at": "2026-09-29T12:09:52+08:00",
   "gates_passed": [],
   "gates_pending": [
     "phase0",
@@ -18,7 +18,9 @@
     "output/clearability/jev-clearability-triage.request.json",
     "output/clearability/jev-clearability-triage.result.json",
     "output/analysis-route.md",
-    "output/clearability/HANDOFF.md"
+    "output/clearability/HANDOFF.md",
+    "dev-docs/v1.0/09-测试与验证记录.md",
+    "dev-docs/v1.0/12-遗留事项与交接.md"
   ],
   "blocked_by": "awaiting:phase1 signoff (决策人『可以开始』)",
   "next_action": "执行阶段 0：理解对齐",
