@@ -132,5 +132,19 @@
     "reviewNotSubmittedReason": "difficulty requires further optimization",
     "devicePackageFingerprintCaptured": false,
     "normalSixLayerVictoryProven": false
+  },
+  "performanceMeasurement": {
+    "evidence": "output/v1.0-finalization/current/performance-20260929/",
+    "platform": "desktop Chrome / Apple M5 hardware GPU",
+    "dimensions": [
+      "375x667",
+      "430x932"
+    ],
+    "samples": 12,
+    "secondsPerSample": 30,
+    "fps": "approximately60",
+    "drawCallMax": 107,
+    "drawCallTargetMetAcrossAllScenes": false,
+    "phoneMeasured": false
   }
 }
