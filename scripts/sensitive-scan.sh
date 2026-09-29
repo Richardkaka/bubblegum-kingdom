@@ -44,7 +44,9 @@ while IFS= read -r f; do
     fi
   fi
 done < <(
-  { git ls-files; git ls-files -co --exclude-standard; } | sort -u
+  # core.quotepath=false：默认会把非 ASCII 文件名转义成 "...\346\226\271..."，
+  # 那样的路径 `[ -f ]` 判定为假、整批中文名文档被静默跳过。
+  { git -c core.quotepath=false ls-files; git -c core.quotepath=false ls-files -co --exclude-standard; } | sort -u
 )
 
 # 宽形态凭据（openid/密钥等）误报率高，不做机器匹配，由人工评审把关。

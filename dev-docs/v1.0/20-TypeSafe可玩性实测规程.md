@@ -108,7 +108,7 @@
 # 归一：noul 直接用概率；score 归一化 = (score-1)/4
 handfeel = 0.4*q1 + 0.3*q2 + 0.2*q3 + 0.1*q4        # 手感
 skill    = 0.4*q5 + 0.2*q6 + 0.2*q7 + 0.2*q8        # 技能
-difficulty = 0.6*q9 + 0.4*q10_norm                  # 难度（q10 为 choice，按命中档位打分）
+difficulty = 0.6*q9 + 0.4*q10_norm                  # 难度（q10 为 choice，按命中档位取难度值）
 retention  = 0.5*q11 + 0.3*q12 + 0.2*q13            # 留存
 readability = q14                                    # 可读，单列
 layout      = q15                                    # 布局，单列
