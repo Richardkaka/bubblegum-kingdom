@@ -1,38 +1,28 @@
 {
-  "current_phase": "qa",
+  "current_phase": "phase1",
   "workflow": "lightweight",
-  "task_title": "关卡复现能力补齐（运行包取证+配置真源+交付整合）",
-  "branch": "mimo/level-repro-delivery",
-  "started_at": "2026-09-24T08:52:53+08:00",
-  "updated_at": "2026-09-28T21:16:47+08:00",
-  "gates_passed": [
-    "selftest",
-    "verification-exit"
-  ],
+  "task_title": "确保六层彻底通关（难度曲线难点收口）",
+  "branch": "codex/clearability-d25",
+  "started_at": "2026-09-29T09:52:19+08:00",
+  "updated_at": "2026-09-29T10:14:23+08:00",
+  "gates_passed": [],
   "gates_pending": [
     "phase0",
     "phase1",
+    "selftest",
     "qa",
     "phase3"
   ],
   "artifacts": [
-    "output/jev-music-style-judgment.json",
+    "output/00-phase0-understanding.md",
+    "output/clearability/jev-clearability-triage.request.json",
+    "output/clearability/jev-clearability-triage.result.json",
     "output/analysis-route.md",
-    "output/music-verify-e2e.json",
-    "output/acceptance-criteria.json",
-    "output/music-design.md",
-    "output/music-repro-h1.json",
-    "output/v1.0-finalization/current/keep/level-repro/runtime-levelrepro-raw.log",
-    "output/v1.0-finalization/current/keep/level-repro/runtime-same-seed-compare.json",
-    "output/v1.0-finalization/current/keep/level-repro/jest-full-run.txt",
-    "output/v1.0-finalization/current/keep/level-repro/verification-summary.md",
-    "dev-docs/v1.0/05-设计方案与技术路线.md",
-    "dev-docs/v1.0/09-测试与验证记录.md",
-    "dev-docs/v1.0/17-第三方复验步骤书.md"
+    "output/clearability/HANDOFF.md"
   ],
-  "blocked_by": null,
-  "next_action": "专项关卡复现已收口；完整游戏流程验证待全部开发修改后统一做",
-  "task_type": "",
+  "blocked_by": "awaiting:phase1 signoff (决策人『可以开始』)",
+  "next_action": "执行阶段 0：理解对齐",
+  "task_type": "improvement",
   "roles_active": [
     "R0"
   ]
