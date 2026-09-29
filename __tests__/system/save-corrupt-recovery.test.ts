@@ -13,6 +13,7 @@ import {
   SaveSystem,
   MemoryStorage,
   createDefaultSave,
+  structuralIssues,
   SAVE_SCHEMA_VERSION,
 } from '../../assets/scripts/system/SaveSystem';
 import { FlowUI } from '../../assets/scripts/ui/FlowUI';
@@ -186,5 +187,142 @@ describe('GameDirector — 异常必须让玩家看见', () => {
     const d = makeDirector();
     expect(msgSpy).not.toHaveBeenCalled();
     expect(d.save.coins).toBe(60);
+  });
+});
+
+/**
+ * 缺口#3 边界轮（2026-09-29）：`能 JSON.parse` 不等于「这是一份存档」。
+ * `null` / 标量 / 容器类型错位的主档若被当成"可纠正的存档"，会同时踩中两条红线：
+ * 1. 把有效进度清掉并用这份垃圾覆盖唯一备份；
+ * 2. 备份本身也是 `null` 时仍然对玩家宣称"已恢复"。
+ */
+describe('SaveSystem — 结构无效（可解析但不是存档）不得当作可用存档', () => {
+  test('structuralIssues：根/meta/settings/recentRuns 错位判为无效，叶子数值不判', () => {
+    expect(structuralIssues(JSON.parse('null'))).toEqual(['root_not_object']);
+    expect(structuralIssues(JSON.parse('5'))).toEqual(['root_not_object']);
+    expect(structuralIssues(JSON.parse('"abc"'))).toEqual(['root_not_object']);
+    expect(structuralIssues(JSON.parse('[]'))).toEqual(['root_not_object']);
+    expect(structuralIssues({ schemaVersion: 1, meta: 5 })).toEqual(['meta']);
+    expect(structuralIssues({ schemaVersion: 1, settings: 'x' })).toEqual(['settings']);
+    expect(structuralIssues({ schemaVersion: 1, recentRuns: {} })).toEqual(['recentRuns']);
+    expect(structuralIssues({ schemaVersion: '1' })).toEqual(['schemaVersion']);
+    // 字段级非法属"可纠正"，不得升级为整档报废
+    expect(structuralIssues({ schemaVersion: 1, coins: 'x', meta: { hpLevel: -5 } })).toEqual([]);
+  });
+
+  test('主档为 JSON null + 备份有效：真找回进度，且备份不被毁', () => {
+    const st = new MemoryStorage();
+    st.setItem(LIVE_KEY, 'null');
+    st.setItem(BAK_KEY, saveRaw(720, 4));
+    const r = new SaveSystem(st).load();
+    expect(r.ok).toBe(false);
+    expect(r.status).toBe('restored_from_backup');
+    expect(r.reason).toBe('invalid_structure');
+    expect(r.recovered).toBe(true);
+    expect(r.data.coins).toBe(720);
+    expect(r.data.meta.hpLevel).toBe(4);
+    expect(st.getItem(BAK_KEY)).toBe(saveRaw(720, 4));
+    expect(st.getItem(CORRUPT_KEY)).toBe('null');
+    expect(JSON.parse(st.getItem(LIVE_KEY) as string).coins).toBe(720);
+  });
+
+  test('主档与备份同为 JSON null：不得宣称恢复，两份原文都保留', () => {
+    const st = new MemoryStorage();
+    st.setItem(LIVE_KEY, 'null');
+    st.setItem(BAK_KEY, 'null');
+    const r = new SaveSystem(st).load();
+    expect(r.ok).toBe(false);
+    expect(r.status).toBe('lost_backup_kept');
+    expect(r.recovered).toBe(false);
+    expect(r.data.coins).toBe(0);
+    expect(st.getItem(BAK_KEY)).toBe('null');
+    expect(st.getItem(CORRUPT_KEY)).toBe('null');
+    // 新主档自身必须可被下一次读取判为正常
+    expect(new SaveSystem(st).load().status).toBe('ok');
+  });
+
+  test('标量/数组主档同样走备份找回链，而不是写默认档', () => {
+    for (const bad of ['5', '"abc"', '[]', '{"meta":5}', '{"recentRuns":3}']) {
+      const st = new MemoryStorage();
+      st.setItem(LIVE_KEY, bad);
+      st.setItem(BAK_KEY, saveRaw(640, 3));
+      const r = new SaveSystem(st).load();
+      expect(r.status).toBe('restored_from_backup');
+      expect(r.recovered).toBe(true);
+      expect(r.data.coins).toBe(640);
+    }
+  });
+
+  test('主档为 null 时保存：不得把 null 滚动成"上一份可用档"', () => {
+    const st = new MemoryStorage();
+    st.setItem(LIVE_KEY, 'null');
+    st.setItem(BAK_KEY, saveRaw(600));
+    new SaveSystem(st).save(createDefaultSave());
+    expect(st.getItem(BAK_KEY)).toBe(saveRaw(600));
+  });
+
+  test('字段级非法仍是 sanitized（真找回判据不能被放宽成"整档报废"）', () => {
+    const st = new MemoryStorage();
+    st.setItem(LIVE_KEY, JSON.stringify({ schemaVersion: 1, coins: 'x', meta: { hpLevel: -5 } }));
+    const r = new SaveSystem(st).load();
+    expect(r.ok).toBe(true);
+    expect(r.status).toBe('sanitized');
+    expect(r.data.coins).toBe(0);
+  });
+});
+
+describe('GameDirector — 「null 主档」提示必须与实际结果一致', () => {
+  type HostStub = ConstructorParameters<typeof GameDirector>[0];
+
+  function installWxStore(seed: Record<string, string>): void {
+    const map = new Map<string, string>(Object.entries(seed));
+    const g = globalThis as Record<string, unknown>;
+    g['wx'] = {
+      setStorageSync: (k: string, v: string) => {
+        map.set(k, v);
+      },
+      getStorageSync: (k: string) => (map.has(k) ? map.get(k) : ''),
+      removeStorageSync: (k: string) => {
+        map.delete(k);
+      },
+    };
+  }
+
+  function makeDirector(): GameDirector {
+    const host = {
+      onRunStarted: () => undefined,
+      onLevelLoaded: () => undefined,
+      onRunEnded: () => undefined,
+      getPlayerHp: () => 3,
+      applySkillEffects: () => undefined,
+      setDropTable: () => undefined,
+    } as unknown as HostStub;
+    const d = new GameDirector(host, 720, 1280, new Node('root') as never);
+    d.boot();
+    return d;
+  }
+
+  afterEach(() => {
+    delete (globalThis as Record<string, unknown>)['wx'];
+    jest.restoreAllMocks();
+  });
+
+  test('null 主档 + 有效备份：提示"已自动找回"且金币来自备份', () => {
+    installWxStore({ [LIVE_KEY]: 'null', [BAK_KEY]: saveRaw(512) });
+    const spy = jest.spyOn(FlowUI.prototype, 'showMessage');
+    const d = makeDirector();
+    const text = String(spy.mock.calls[0][0]);
+    expect(text).toContain('已自动找回');
+    expect(text).toContain('512');
+    expect(d.save.coins).toBe(512);
+  });
+
+  test('null 主档 + null 备份：提示不得出现"已恢复"', () => {
+    installWxStore({ [LIVE_KEY]: 'null', [BAK_KEY]: 'null' });
+    const spy = jest.spyOn(FlowUI.prototype, 'showMessage');
+    makeDirector();
+    const text = String(spy.mock.calls[0][0]);
+    expect(text).toContain('无法自动找回');
+    expect(text).not.toContain('已恢复');
   });
 });

@@ -67,7 +67,8 @@ export function createDefaultSave(): SaveData {
 /**
  * 存档健康度 —— 玩家可见提示与恢复处理的判据。
  * 纪律：`backupRaw/.corrupt` 只是**原文留档**，不等于进度已找回；只有
- * `restored_from_backup` 才能对玩家说"已恢复"。
+ * `restored_from_backup` 才能对玩家说"已恢复"，而该状态的前提是备份自身
+ * 结构有效（`null`、数字、字符串这类"能解析但不是存档"的内容不算找回）。
  */
 export type SaveHealth =
   | 'ok'
@@ -76,12 +77,35 @@ export type SaveHealth =
   | 'restored_from_backup'
   | 'lost_backup_kept';
 
+/** 主档/备份不可用的原因：JSON 解析失败，或解析成功但结构上不是一份存档 */
+export type SaveFailReason = 'corrupt_json' | 'invalid_structure';
+
 export type SaveLoadResult =
   | { ok: true; status: SaveHealth; data: SaveData; migratedFrom: number | null; warnings: string[] }
-  | { ok: false; status: SaveHealth; data: SaveData; reason: string; recovered: boolean; warnings: string[] };
+  | { ok: false; status: SaveHealth; data: SaveData; reason: SaveFailReason; recovered: boolean; warnings: string[] };
 
 function isNum(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v);
+}
+
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+  return v !== null && typeof v === 'object' && !Array.isArray(v);
+}
+
+/**
+ * 结构有效性：判定"解析出来的东西是不是一份存档"。
+ * 只做容器级校验（根/meta/settings/recentRuns/schemaVersion）；叶子数值非法
+ * 仍由 `migrateToCurrent` 纠正为 `sanitized`，两者不可混淆，否则正常的
+ * 字段修复会被误判为整份存档报废。
+ */
+export function structuralIssues(raw: unknown): string[] {
+  if (!isPlainObject(raw)) return ['root_not_object'];
+  const issues: string[] = [];
+  if (raw.meta !== undefined && !isPlainObject(raw.meta)) issues.push('meta');
+  if (raw.settings !== undefined && !isPlainObject(raw.settings)) issues.push('settings');
+  if (raw.recentRuns !== undefined && !Array.isArray(raw.recentRuns)) issues.push('recentRuns');
+  if (raw.schemaVersion !== undefined && !isNum(raw.schemaVersion)) issues.push('schemaVersion');
+  return issues;
 }
 
 function sanitizeMeta(raw: unknown): { meta: PermanentMeta; fixed: string[] } {
@@ -181,9 +205,9 @@ export class SaveSystem {
     if (raw === null) {
       return { ok: true, status: 'fresh', data: createDefaultSave(), migratedFrom: null, warnings: ['fresh'] };
     }
-    try {
-      const parsed: unknown = JSON.parse(raw);
-      const { data, migratedFrom, warnings } = migrateToCurrent(parsed);
+    const decoded = this.decode(raw);
+    if (decoded.ok) {
+      const { data, migratedFrom, warnings } = migrateToCurrent(decoded.value);
       // 损坏字段已纠正 → 仍 ok，但写 warning
       this.save(data);
       return {
@@ -193,42 +217,63 @@ export class SaveSystem {
         migratedFrom,
         warnings,
       };
-    } catch {
-      // 主档解析失败：先留原文（永不覆盖丢失），再尝试从"上一份可用档"找回
-      try {
-        this.storage.setItem(`${this.rawKey()}.corrupt`, raw);
-      } catch {
-        /* ignore */
-      }
-      const bak = this.storage.getItem(this.backupKey());
-      if (bak !== null) {
-        try {
-          const restored = migrateToCurrent(JSON.parse(bak));
-          this.save(restored.data);
-          return {
-            ok: false,
-            status: 'restored_from_backup',
-            data: restored.data,
-            reason: 'corrupt_json',
-            recovered: true,
-            warnings: ['restored_from_backup', ...restored.warnings],
-          };
-        } catch {
-          /* 副本也读不出来 → 落到新档 */
-        }
-      }
-      const fresh = createDefaultSave();
-      fresh.backupRaw = raw.slice(0, 4096);
-      this.save(fresh);
-      return {
-        ok: false,
-        status: 'lost_backup_kept',
-        data: fresh,
-        reason: 'corrupt_json',
-        recovered: false,
-        warnings: ['backup_written_corrupt_blob'],
-      };
     }
+    // 主档不可用（JSON 坏，或能解析但不是一份存档）：先留原文（永不覆盖丢失），再尝试找回
+    try {
+      this.storage.setItem(`${this.rawKey()}.corrupt`, raw);
+    } catch {
+      /* ignore */
+    }
+    const bakRaw = this.storage.getItem(this.backupKey());
+    if (bakRaw !== null) {
+      const bak = this.decode(bakRaw);
+      if (bak.ok) {
+        const restored = migrateToCurrent(bak.value);
+        this.save(restored.data);
+        return {
+          ok: false,
+          status: 'restored_from_backup',
+          data: restored.data,
+          reason: decoded.reason,
+          recovered: true,
+          warnings: [decoded.reason, 'restored_from_backup', ...restored.warnings],
+        };
+      }
+      // 备份同样不可用（含备份内容为 null/标量）：不得对玩家宣称已恢复
+      return this.startFreshKeepingOriginal(raw, decoded.reason, [`backup_${bak.reason}`]);
+    }
+    return this.startFreshKeepingOriginal(raw, decoded.reason, []);
+  }
+
+  /** 找不回进度：从新档开局，但主档原文保留在 `backupRaw` 与 `.corrupt` */
+  private startFreshKeepingOriginal(
+    raw: string,
+    reason: SaveFailReason,
+    extraWarnings: string[],
+  ): SaveLoadResult {
+    const fresh = createDefaultSave();
+    fresh.backupRaw = raw.slice(0, 4096);
+    this.save(fresh);
+    return {
+      ok: false,
+      status: 'lost_backup_kept',
+      data: fresh,
+      reason,
+      recovered: false,
+      warnings: [...extraWarnings, 'backup_written_corrupt_blob'],
+    };
+  }
+
+  /** 解析 + 结构有效性：`能 JSON.parse` 不等于「这是一份存档」 */
+  private decode(raw: string): { ok: true; value: unknown } | { ok: false; reason: SaveFailReason } {
+    let value: unknown;
+    try {
+      value = JSON.parse(raw);
+    } catch {
+      return { ok: false, reason: 'corrupt_json' };
+    }
+    if (structuralIssues(value).length > 0) return { ok: false, reason: 'invalid_structure' };
+    return { ok: true, value };
   }
 
   private backupKey(): string {
@@ -238,15 +283,14 @@ export class SaveSystem {
   save(data: SaveData): void {
     const payload: SaveData = { ...data, schemaVersion: SAVE_SCHEMA_VERSION };
     const next = JSON.stringify(payload);
-    // 滚动"上一份可用档"：只在现档本身是合法 JSON 时覆盖副本，
-    // 否则写坏的那一份会把唯一可找回的进度也毁掉。
+    // 滚动"上一份可用档"：现档必须是**结构有效**的存档才允许进副本，
+    // 否则 `null`/标量这类"能解析但不是存档"的内容会把唯一可找回的进度毁掉。
     const prev = this.storage.getItem(this.rawKey());
-    if (prev !== null && prev !== next) {
+    if (prev !== null && prev !== next && this.decode(prev).ok) {
       try {
-        JSON.parse(prev);
         this.storage.setItem(this.backupKey(), prev);
       } catch {
-        /* 现档已损坏：保留更早的副本 */
+        /* 存储写入异常：保留更早的副本 */
       }
     }
     this.storage.setItem(this.rawKey(), next);
