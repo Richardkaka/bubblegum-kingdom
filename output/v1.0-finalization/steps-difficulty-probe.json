@@ -1,0 +1,93 @@
+[
+ {
+  "action": "sleep",
+  "ms": 2500
+ },
+ {
+  "wait": "!!(window.__scene && window.__game)",
+  "timeout": 30000
+ },
+ {
+  "action": "tap",
+  "node": "Btn_start"
+ },
+ {
+  "action": "sleep",
+  "ms": 1200
+ },
+ {
+  "action": "eval",
+  "label": "L1敌人生成数值",
+  "expr": "JSON.stringify({layer: (window.__game.runController.run||{}).layerIndex, enemies: (window.__scene._enemies||[]).map(function(e){return {k:e.kind,hp:e.hp,spd:e.moveSpeed,patrol:e.patrolSpeed,dmg:e.damage};})})"
+ },
+ {
+  "action": "eval",
+  "label": "跳层到L2",
+  "expr": "window.__game.e2e_clearLayerAndPick('strawberry')"
+ },
+ {
+  "action": "sleep",
+  "ms": 1200
+ },
+ {
+  "action": "eval",
+  "label": "L2敌人生成数值",
+  "expr": "JSON.stringify({layer: (window.__game.runController.run||{}).layerIndex, enemies: (window.__scene._enemies||[]).map(function(e){return {k:e.kind,hp:e.hp,spd:e.moveSpeed,patrol:e.patrolSpeed,dmg:e.damage};})})"
+ },
+ {
+  "action": "eval",
+  "label": "跳层到L3",
+  "expr": "window.__game.e2e_clearLayerAndPick('strawberry')"
+ },
+ {
+  "action": "sleep",
+  "ms": 1200
+ },
+ {
+  "action": "eval",
+  "label": "L3敌人生成数值",
+  "expr": "JSON.stringify({layer: (window.__game.runController.run||{}).layerIndex, enemies: (window.__scene._enemies||[]).map(function(e){return {k:e.kind,hp:e.hp,spd:e.moveSpeed,patrol:e.patrolSpeed,dmg:e.damage};})})"
+ },
+ {
+  "action": "eval",
+  "label": "跳层到L4",
+  "expr": "window.__game.e2e_clearLayerAndPick('strawberry')"
+ },
+ {
+  "action": "sleep",
+  "ms": 1200
+ },
+ {
+  "action": "eval",
+  "label": "L4敌人生成数值",
+  "expr": "JSON.stringify({layer: (window.__game.runController.run||{}).layerIndex, enemies: (window.__scene._enemies||[]).map(function(e){return {k:e.kind,hp:e.hp,spd:e.moveSpeed,patrol:e.patrolSpeed,dmg:e.damage};})})"
+ },
+ {
+  "action": "eval",
+  "label": "跳层到L5",
+  "expr": "window.__game.e2e_clearLayerAndPick('strawberry')"
+ },
+ {
+  "action": "sleep",
+  "ms": 1200
+ },
+ {
+  "action": "eval",
+  "label": "L5敌人生成数值",
+  "expr": "JSON.stringify({layer: (window.__game.runController.run||{}).layerIndex, enemies: (window.__scene._enemies||[]).map(function(e){return {k:e.kind,hp:e.hp,spd:e.moveSpeed,patrol:e.patrolSpeed,dmg:e.damage};})})"
+ },
+ {
+  "action": "eval",
+  "label": "跳层到L6",
+  "expr": "window.__game.e2e_clearLayerAndPick('strawberry')"
+ },
+ {
+  "action": "sleep",
+  "ms": 1200
+ },
+ {
+  "action": "eval",
+  "label": "L6敌人生成数值",
+  "expr": "JSON.stringify({layer: (window.__game.runController.run||{}).layerIndex, enemies: (window.__scene._enemies||[]).map(function(e){return {k:e.kind,hp:e.hp,spd:e.moveSpeed,patrol:e.patrolSpeed,dmg:e.damage};})})"
+ }
+]

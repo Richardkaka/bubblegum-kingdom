@@ -1,0 +1,81 @@
+[console.timeEnd] Init Base: 6.614990234375 ms
+[console.timeEnd] Init Infrastructure: 17.64208984375 ms
+[console.timeEnd] Init SubSystem: 93.468017578125 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 33.280029296875 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 17.06689453125 ms
+[console.timeEnd] InitScene: 0.159912109375 ms
+[console.timeEnd] AttachPersist: 0.001953125 ms
+[console.timeEnd] AutoRelease: 0.1591796875 ms
+[console.timeEnd] Destroy: 0.2080078125 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 7.632080078125 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[tap] Btn_start css=(187.5,328.3) world=[360,650] size=[360,88]
+[console.log] [GameScene] layer loaded seed=11:L0:238249187 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"11","layerIndex":0,"layerSeed":238249187,"start":[3,9],"tiles":"2222222|2040002|2000102|2011012|2000112|2010102|2001012|2110012|2000012|2000002|2000002|2222222","chests":[[2,1]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790672333645_151685 seed=11 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[http 404] http://127.0.0.1:8798/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[eval] L1敌人生成数值="{\"layer\":0,\"enemies\":[{\"k\":\"patrol\",\"hp\":1,\"spd\":0,\"patrol\":0,\"dmg\":1}]}"
+[console.log] [Director] layer_cleared hp=3 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[console.log] [Director] skill_pick=strawberry
+[console.log] [Director] build_stats range=3 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=11:L1:221471568 enemies=3 pos=e_1_0@5,1 | e_1_1@2,4 | e_1_2@3,2 cell=102
+[console.log] [LevelRepro] {"seed":"11","layerIndex":1,"layerSeed":221471568,"start":[3,9],"tiles":"2222222|2110102|2120102|2001002|2104102|2001102|2101112|2011112|2000002|2000002|2000002|2222222","chests":[[3,4]],"enemies":[{"id":"e_1_0","kind":"patrol","col":5,"row":1},{"id":"e_1_1","kind":"patrol","col":2,"row":4},{"id":"e_1_2","kind":"patrol","col":3,"row":2}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[eval] 跳层到L2=true
+[error] Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED
+[error] Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED
+[error] Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED
+[eval] L2敌人生成数值="{\"layer\":1,\"enemies\":[{\"k\":\"patrol\",\"hp\":1,\"spd\":2,\"patrol\":2,\"dmg\":1},{\"k\":\"patrol\",\"hp\":1,\"spd\":2,\"patrol\":2,\"dmg\":1},{\"k\":\"patrol\",\"hp\":1,\"spd\":2,\"patrol\":2,\"dmg\":1}]}"
+[console.log] [Director] layer_cleared hp=3 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[console.log] [Director] skill_pick=strawberry
+[console.log] [Director] build_stats range=4 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=11:L2:271804425 enemies=5 pos=e_2_0@1,4 | e_2_1@2,1 | e_2_2@3,5 | e_2_3@4,7 | e_2_4@4,2 cell=102
+[console.log] [LevelRepro] {"seed":"11","layerIndex":2,"layerSeed":271804425,"start":[3,9],"tiles":"2222222|2100012|2021012|2010142|2010012|2110112|2111012|2101012|2000012|2000002|2000002|2222222","chests":[[5,3]],"enemies":[{"id":"e_2_0","kind":"patrol","col":1,"row":4},{"id":"e_2_1","kind":"patrol","col":2,"row":1},{"id":"e_2_2","kind":"patrol","col":3,"row":5},{"id":"e_2_3","kind":"chase","col":4,"row":7},{"id":"e_2_4","kind":"chase","col":4,"row":2}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[eval] 跳层到L3=true
+[eval] L3敌人生成数值="{\"layer\":2,\"enemies\":[{\"k\":\"patrol\",\"hp\":1,\"spd\":2,\"patrol\":2,\"dmg\":1},{\"k\":\"patrol\",\"hp\":1,\"spd\":2,\"patrol\":2,\"dmg\":1},{\"k\":\"patrol\",\"hp\":1,\"spd\":2,\"patrol\":2,\"dmg\":1},{\"k\":\"chase\",\"hp\":2,\"spd\":2.5,\"patrol\":1.5,\"dmg\":1},{\"k\":\"chase\",\"hp\":2,\"spd\":2.5,\"patrol\":1.5,\"dmg\":1}]}"
+[console.log] [Director] layer_cleared hp=3 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[console.log] [Director] skill_pick=strawberry
+[console.log] [Director] build_stats range=5 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=11:L3:255026806 enemies=6 pos=e_3_0@3,7 | e_3_1@4,2 | e_3_2@1,2 | e_3_3@2,4 | e_3_4@5,4 | e_3_5@1,1 cell=102
+[console.log] [LevelRepro] {"seed":"11","layerIndex":3,"layerSeed":255026806,"start":[3,9],"tiles":"2222222|2014112|2020012|2101112|2101102|2121112|2011012|2110112|2000002|2000002|2000002|2222222","chests":[[3,1]],"enemies":[{"id":"e_3_0","kind":"patrol","col":3,"row":7},{"id":"e_3_1","kind":"patrol","col":4,"row":2},{"id":"e_3_2","kind":"patrol","col":1,"row":2},{"id":"e_3_3","kind":"chase","col":2,"row":4},{"id":"e_3_4","kind":"chase","col":5,"row":4},{"id":"e_3_5","kind":"ranged","col":1,"row":1}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[eval] 跳层到L4=true
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[eval] L4敌人生成数值="{\"layer\":3,\"enemies\":[{\"k\":\"patrol\",\"hp\":1,\"spd\":2.2,\"patrol\":2.2,\"dmg\":1},{\"k\":\"patrol\",\"hp\":1,\"spd\":2.2,\"patrol\":2.2,\"dmg\":1},{\"k\":\"patrol\",\"hp\":1,\"spd\":2.2,\"patrol\":2.2,\"dmg\":1},{\"k\":\"chase\",\"hp\":2,\"spd\":2.75,\"patrol\":1.6500000000000001,\"dmg\":1},{\"k\":\"chase\",\"hp\":2,\"spd\":2.75,\"patrol\":1.6500000000000001,\"dmg\":1},{\"k\":\"ranged\",\"hp\":1,\"spd\":1.6500000000000001,\"patrol\":1.6500000000000001,\"dmg\":1}]}"
+[console.log] [Director] layer_cleared hp=3 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[console.log] [Director] skill_pick=strawberry
+[console.log] [Director] build_stats range=5 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=11:L4:305359663 enemies=7 pos=e_4_0@1,4 | e_4_1@3,1 | e_4_2@2,3 | e_4_3@5,7 | e_4_4@4,7 | e_4_5@3,5 | e_4_6@2,4 cell=102
+[console.log] [LevelRepro] {"seed":"11","layerIndex":4,"layerSeed":305359663,"start":[3,9],"tiles":"2222222|2110112|2121112|2101112|2004112|2110112|2100102|2111002|2000012|2000002|2000002|2222222","chests":[[3,4]],"enemies":[{"id":"e_4_0","kind":"patrol","col":1,"row":4},{"id":"e_4_1","kind":"patrol","col":3,"row":1},{"id":"e_4_2","kind":"patrol","col":2,"row":3},{"id":"e_4_3","kind":"chase","col":5,"row":7},{"id":"e_4_4","kind":"chase","col":4,"row":7},{"id":"e_4_5","kind":"ranged","col":3,"row":5},{"id":"e_4_6","kind":"ranged","col":2,"row":4}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[eval] 跳层到L5=true
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[eval] L5敌人生成数值="{\"layer\":4,\"enemies\":[{\"k\":\"patrol\",\"hp\":2,\"spd\":2.2,\"patrol\":2.2,\"dmg\":1},{\"k\":\"patrol\",\"hp\":2,\"spd\":2.2,\"patrol\":2.2,\"dmg\":1},{\"k\":\"patrol\",\"hp\":2,\"spd\":2.2,\"patrol\":2.2,\"dmg\":1},{\"k\":\"chase\",\"hp\":3,\"spd\":2.75,\"patrol\":1.6500000000000001,\"dmg\":1},{\"k\":\"chase\",\"hp\":3,\"spd\":2.75,\"patrol\":1.6500000000000001,\"dmg\":1},{\"k\":\"ranged\",\"hp\":2,\"spd\":1.6500000000000001,\"patrol\":1.6500000000000001,\"dmg\":1},{\"k\":\"ranged\",\"hp\":2,\"spd\":1.6500000000000001,\"patrol\":1.6500000000000001,\"dmg\":1}]}"
+[console.log] [Director] layer_cleared hp=2 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[console.log] [Director] skill_pick=strawberry
+[console.log] [Director] build_stats range=5 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=11:L5:288582044 enemies=1 pos=boss_5@5,10 cell=102
+[console.log] [LevelRepro] {"seed":"11","layerIndex":5,"layerSeed":288582044,"start":[3,9],"tiles":"2222222|2100002|2001002|2010402|2110102|2001112|2001012|2000002|2000012|2000002|2000002|2222222","chests":[[4,3]],"enemies":[{"id":"boss_5","kind":"boss","col":5,"row":10}],"isBossLayer":true,"repaired":false,"repairNotes":[]}
+[eval] 跳层到L6=true
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[eval] L6敌人生成数值="{\"layer\":5,\"enemies\":[{\"k\":\"boss\",\"hp\":8,\"spd\":2,\"patrol\":2,\"dmg\":2}]}"

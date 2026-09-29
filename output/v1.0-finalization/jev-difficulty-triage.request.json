@@ -1,0 +1,140 @@
+{
+  "model": "jev-1.13.0",
+  "state": {
+    "project": "泡泡糖王国 v1.0（Cocos Creator 3.8.8 微信小游戏 / Web，7 列×12 行网格炸弹 Roguelike，6 层一局，第 6 层 Boss）",
+    "decision_constraint": "决策人要求：只降低怪物侧强度，最小成本改动。允许改 assets/resources/config/enemy-level-config.json 里的逐层怪物参数（enemies count / hpMult / speedMult / wallDensity / breakableCount / enemyBase 速度血量）。不允许改玩家侧数值（baseHp/moveSpeed/invincibleDuration/炸弹参数）、不允许改代码逻辑与 AI、不允许改美术素材。",
+    "hard_rules_that_shape_difficulty": [
+      "清层唯一条件：本层敌人全部死亡后才生成出口，玩家走到出口才进下一层（出口不提前出现，不能绕行）。因此『每层必须杀光的敌人数 × 每个敌人需要的爆炸次数』直接等于该层的强制暴露时长。",
+      "玩家攻击：同时只能存在 1 颗弹，爆炸伤害 1，爆炸范围十字 2 格，引信 2.0 秒，放弹冷却 0.3 秒。",
+      "玩家生存：初始血量 3，受击后无敌 1.0 秒，移动速度 4.0 格/秒；每层死亡即本局结束（金币保留，局外养成 hpLevel 每级 +1 血，最高 7 级，首级 30 币）。",
+      "追击型敌人（chase，画面为红色）：基础 2.5 格/秒、血量 2；与玩家曼哈顿距离 ≤3 时启用 BFS 最短路径追击，距离 >3 时按 1.5×speedMult 的速度随机游走。",
+      "巡逻型（patrol）基础 2.0 格/秒血量 1；远程型（ranged）基础 1.5 格/秒血量 1，会放远程弹；Boss 基础 8 血 2.0 格/秒伤害 2，血量 ≤50% 进入二阶段速度 ×1.25。",
+      "敌人伤害均为接触扣 1（Boss 扣 2），不存在随机秒杀。"
+    ],
+    "current_per_layer_config": [
+      {
+        "layer": 1,
+        "enemies": "patrol×1",
+        "hpMult": 1.0,
+        "speedMult": 0,
+        "wallDensity": 0.25,
+        "breakableCount": 14,
+        "note": "教学层，巡逻怪静止"
+      },
+      {
+        "layer": 2,
+        "enemies": "patrol×3",
+        "hpMult": 1.0,
+        "speedMult": 1.0,
+        "wallDensity": 0.3,
+        "breakableCount": 18
+      },
+      {
+        "layer": 3,
+        "enemies": "patrol×3 + chase×2",
+        "hpMult": 1.2,
+        "speedMult": 1.0,
+        "wallDensity": 0.35,
+        "breakableCount": 20
+      },
+      {
+        "layer": 4,
+        "enemies": "patrol×3 + chase×2 + ranged×1",
+        "hpMult": 1.5,
+        "speedMult": 1.2,
+        "wallDensity": 0.38,
+        "breakableCount": 22
+      },
+      {
+        "layer": 5,
+        "enemies": "patrol×3 + chase×2 + ranged×2",
+        "hpMult": 1.8,
+        "speedMult": 1.3,
+        "wallDensity": 0.4,
+        "breakableCount": 24
+      },
+      {
+        "layer": 6,
+        "enemies": "boss×1",
+        "hpMult": 1.0,
+        "speedMult": 1.0,
+        "wallDensity": 0.3,
+        "breakableCount": 12,
+        "note": "决策人裁决 Boss 层不加伴生小怪"
+      }
+    ],
+    "design_document_rule": "19 号《核心玩法定义与设计规则书》§3 原文：『难度递增靠机制种类 + 数量，不靠血量乘区』『数值倍率（血/速）只做微调，机制解锁顺序才是难度曲线』；§5 参数表把『敌人追击速度 2.5 格/秒』作为压迫感的标定值（即倍率 1.0 时）。",
+    "measured_evidence": {
+      "automated_bot": "同一构建、真实触摸事件输入（非页面注入）的 bot 在 375×667 连跑 7 局：7 次全部阵亡在第 2 层（该层只有 3 只巡逻怪、hpMult/speedMult 均为 1.0），血量轨迹是每次扣 1 的 3→2→1→0，每局从开局到死只有 18–39 个采样轮；期间只放出 19 颗弹（路径被判 unsafe 拦截 83 次、exit_unreachable 21 次）。局外养成买到 hpLevel 后血量为 4/5，仍然死在同一层。历史 4 次长周期 bot 跑批 0 次通关。",
+      "owner_manual_report": "决策人自己手动试玩反馈：『不能通关是不是设计问题？那个红色的怪物一直追着人赶，手动通关很难。』红色=追击型敌人。"
+    },
+    "change_cost_notes": [
+      "逐层怪数被 __tests__/system/boss-layer-composition.test.ts 断言锁死为 [1,3,5,6,7]，同时 19 号规则书把『数量』写成难度曲线的正当表达手段；改怪数需要同步改测试断言与设计文档。",
+      "hpMult / speedMult / wallDensity 没有任何测试断言锁死，只改 enemy-level-config.json 即可生效；构建产物指纹与关卡复现证据需要按仓库规则 R-09 重跑并登记。",
+      "Boss 层敌人组成受『只 1 个 Boss、无伴怪』的产品裁决锁定，不能通过加/减 Boss 层怪物调节。"
+    ]
+  },
+  "questions": {
+    "primary_lever": {
+      "type": "choice",
+      "instructions": "在上述约束（只能改怪物侧参数、清层必须杀光本层全部敌人、玩家只有 1 颗弹且伤害 1）下，对『人类手动玩难以通关』这一症状，哪一个怪物侧参数下调带来的难度下降最直接、副作用最小？只选一个。",
+      "criteria": {
+        "hpMult": "逐层血量倍率：直接决定每个敌人需要几颗弹才能杀死，从而决定强制作战时长与被迫贴身次数",
+        "speedMult": "逐层速度倍率：决定追击型能否追上玩家、被围困的速度，但不改变需要打的弹数",
+        "enemy_count": "每层敌人只数：同时减少强制弹数与场上压力，但它是设计文档写明的难度表达手段且被测试锁死",
+        "wall_density": "墙体密度与可破坏墙数量：改变机动空间与挖路成本，但对『被追击』影响间接",
+        "enemy_base_speed": "enemyBase 里的基础速度常量：全局影响所有层包括教学层，粒度粗"
+      }
+    },
+    "secondary_lever": {
+      "type": "choice",
+      "instructions": "在已经下调血量倍率的前提下，第二顺位应该再动哪个怪物侧参数来缓解『被红色追击怪贴身』的压迫感？",
+      "criteria": {
+        "speedMult": "把第 4/5 层的速度倍率收回 1.0~1.1，使追击速度回到文档标定的 2.5 格/秒（仍慢于玩家 4.0）",
+        "enemy_count": "减少第 5 层的远程/巡逻只数",
+        "wall_density": "降低第 4/5 层墙密度以留出躲避空间",
+        "none": "血量倍率已经足够，不需要第二项"
+      }
+    },
+    "curve_sharpness": {
+      "type": "score",
+      "instructions": "以设计文档自述的标准（血量倍率只做微调、难度应主要靠机制种类与数量递增）来衡量，当前第 1→5 层的血量倍率曲线（1.0/1.0/1.2/1.5/1.8）叠加速度倍率（0/1.0/1.0/1.2/1.3）的陡峭程度：",
+      "criteria": [
+        "符合文档：倍率属于小幅微调，难度主要由机制解锁顺序承担",
+        "略高于微调：倍率开始明显参与难度，但仍不主导",
+        "偏陡：倍率已成为主要难度来源，与文档自述不一致",
+        "明显过陡：倍率叠加导致后段层强制作战时长指数级增长，普通玩家难以承受",
+        "极端：后段层在数值上几乎不可清"
+      ]
+    },
+    "count_change_is_costlier": {
+      "type": "noul",
+      "instructions": "考虑到改逐层怪数需要同时修改测试断言与设计文档、并且怪数是文档写明的难度表达手段，判断『改怪数相比改血量/速度倍率属于更高成本、更高风险的改动』这一说法是否成立。"
+    },
+    "layer1_death_attribution": {
+      "type": "choice",
+      "instructions": "自动化 bot 连跑 7 局全部死在第 2 层，而该层只有 3 只巡逻怪、血量与速度倍率都是 1.0（巡逻怪速度 2.0，远低于玩家 4.0，且不会主动追人）。结合『期间只放出 19 颗弹、路径被判不安全而拦截 83 次、出口不可达 21 次、拿到更高血量后仍死在同一层』这些现象，判断这一层死亡最可能的首要原因。",
+      "criteria": {
+        "monster_strength": "该层怪物强度确实过高，玩家数值上无法自保",
+        "input_feel": "触屏滑动走位的手感缺陷（变向被吞、停止判定窗口）导致角色走不进安全格、被迫与怪物同格反复接触",
+        "bot_tactics": "自动化脚本自身的决策与避险策略不足，不能代表人类玩家体验",
+        "map_layout": "墙体密度或出生点/出口布局导致可躲避空间不足",
+        "insufficient_evidence": "现有信息不足以判定首要原因"
+      }
+    },
+    "target_top_hp_mult": {
+      "type": "choice",
+      "instructions": "把第 5 层（最高难度非 Boss 层）的血量倍率从 1.8 下调，哪个目标值既能明显缩短强制作战时长、又保留『越到后层越硬』的递增感（提示：伤害恒为 1，倍率 1.0 时巡逻/远程怪 1 血、追击怪 2 血；倍率越高需要的弹数成比例增加）？",
+      "criteria": {
+        "keep_1_8": "保持 1.8（追击怪 4 血，需 4 颗弹/只）",
+        "to_1_5": "降到 1.5（追击怪 3 血）",
+        "to_1_3": "降到 1.3（追击怪约 3 血，巡逻/远程约 2 血）",
+        "to_1_0": "降到 1.0（完全取消血量乘区，难度全部交给机制种类与数量）"
+      }
+    },
+    "is_config_only_low_risk": {
+      "type": "noul",
+      "instructions": "判断『只修改 enemy-level-config.json 的逐层血量倍率与速度倍率、不动玩家侧数值、不动代码逻辑与 AI、不动素材，是否构成一次低风险可回退的改动（其代价主要是需要重跑构建与既有证据登记）』。"
+    }
+  }
+}
