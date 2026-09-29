@@ -124,5 +124,13 @@
       "set boss dead"
     ],
     "normalVictoryProven": false
+  },
+  "wechatValidation": {
+    "status": "owner_confirmed_wechat_runtime_and_real_device_play_verified",
+    "verificationSource": "project owner confirmation",
+    "reviewSubmitted": false,
+    "reviewNotSubmittedReason": "difficulty requires further optimization",
+    "devicePackageFingerprintCaptured": false,
+    "normalSixLayerVictoryProven": false
   }
 }
