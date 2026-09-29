@@ -47,7 +47,7 @@
 
 - 单线程 `http.server` 下，开局并发拉取音频出现 11 条 `ERR_CONNECTION_RESET`（`death-flow-375x667.console.log:26-36`，紧随 `[Audio] settings=` / `run_start`），另有 `favicon.ico` 404；无 JS 异常，游戏照常运行。
 - 换用 `ThreadingHTTPServer`（8808）后同类错误降到 3 条，并实测 `audioState()`：MENU `clip=null playing=false`；进入战斗 `clip=bgm_battle playing=true volume=0.35 mode=normal muted=false`。
-- 结论：reset 属取证服务器实现导致的通道噪声，非产品缺陷；但**Web 侧音频证据不足以替代微信侧验证**，且 MENU 阶段 BGM 未播放需由音频负责人在微信侧确认是否为设计预期。
+- 结论：reset 在本轮与取证服务器/并发加载环境相关；现有探针不足以排除所有产品问题；既有音频专项在真实点击声音按钮后已取得双尺寸 `bgm_menu playing=true`；初始MENU与点击后条件不同，未据此确认唯一原因。**Web 侧音频证据不足以替代微信侧验证**，且 MENU 阶段 BGM 未播放需由音频负责人在微信侧确认是否为设计预期。
 
 ## 8. 未覆盖项
 

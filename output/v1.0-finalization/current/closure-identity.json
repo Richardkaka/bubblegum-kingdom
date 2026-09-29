@@ -94,10 +94,35 @@
     "runtimePackageFingerprintCaptured": false,
     "evidence": "output/v1.0-finalization/current/manual-realdevice-20260929/after-d24-1721/"
   },
-  "currentDeathFlow": "pending",
+  "currentDeathFlow": {
+    "status": "passed",
+    "dimensions": [
+      "375x667",
+      "430x932"
+    ],
+    "evidenceCommit": "50e07c3",
+    "evidence": "output/v1.0-finalization/current/final-death-flow/",
+    "earnedCoins": 42,
+    "coinsAfterPurchase": 12,
+    "hpLevel": 1,
+    "restartMaxHp": 4,
+    "reloadPersistence": true,
+    "channel": "CDP synthetic touch events in browser"
+  },
   "realDeviceDeathSettlement": {
     "displayedCoins": 58,
     "verified": "visible screenshot plus owner report",
     "purchaseAndReload": "not covered"
+  },
+  "currentBossFlow": {
+    "status": "assisted_specialty_passed",
+    "evidence": "output/v1.0-finalization/current/final-boss-flow/",
+    "phase2SpeedRatio": 1.25,
+    "assistance": [
+      "jump layers",
+      "set half hp",
+      "set boss dead"
+    ],
+    "normalVictoryProven": false
   }
 }
