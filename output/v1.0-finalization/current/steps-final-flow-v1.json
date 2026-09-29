@@ -1,0 +1,241 @@
+[
+ {
+  "action": "sleep",
+  "ms": 2500
+ },
+ {
+  "wait": "!!(window.__game && window.__scene && window.__game.ui)",
+  "timeout": 25000
+ },
+ {
+  "action": "eval",
+  "label": "REAL:菜单态",
+  "expr": "JSON.stringify({sm:window.__game.smState(),ui:window.__game.ui.mode,coins:window.__game.save.coins,meta:window.__game.save.meta})"
+ },
+ {
+  "action": "shot",
+  "name": "01-menu"
+ },
+ {
+  "action": "tap",
+  "node": "Btn_start"
+ },
+ {
+  "action": "sleep",
+  "ms": 1600
+ },
+ {
+  "action": "eval",
+  "label": "REAL:进入战斗",
+  "expr": "JSON.stringify({sm:window.__game.smState(),layer:window.__game.runController.run.layerIndex,enemies:window.__scene._enemies.filter(e=>e.alive).length,dropTable:window.__scene._dropTable&&{none:+window.__scene._dropTable.none.toFixed(3),item:+window.__scene._dropTable.item.toFixed(3),coin:+window.__scene._dropTable.coin.toFixed(3),coinRange:window.__scene._dropTable.coinRange}})"
+ },
+ {
+  "action": "shot",
+  "name": "02-battle-layer1"
+ },
+ {
+  "action": "drag",
+  "segments": [
+   {
+    "uiDx": 0,
+    "uiDy": -150,
+    "ms": 450
+   },
+   {
+    "uiDx": 150,
+    "uiDy": 0,
+    "ms": 450
+   }
+  ],
+  "endHoldMs": 200
+ },
+ {
+  "action": "sleep",
+  "ms": 700
+ },
+ {
+  "action": "eval",
+  "label": "REAL:真实拖动后格位",
+  "expr": "JSON.stringify({col:window.__scene._playerState.gridCol,row:window.__scene._playerState.gridRow})"
+ },
+ {
+  "action": "tap",
+  "node": "BombButton"
+ },
+ {
+  "action": "sleep",
+  "ms": 3500
+ },
+ {
+  "action": "shot",
+  "name": "03-after-real-bomb"
+ },
+ {
+  "action": "eval",
+  "label": "D20:场上掉落物与枚数",
+  "expr": "JSON.stringify({runCoins:window.__game.runController.run.runCoins,items:(window.__scene._grid.cells||[]).flat().filter(c=>c.hasItem).map(c=>({col:c.col,row:c.row,id:c.itemId,count:c.itemCount}))})"
+ },
+ {
+  "action": "tap",
+  "node": "BombButton"
+ },
+ {
+  "action": "sleep",
+  "ms": 3500
+ },
+ {
+  "action": "eval",
+  "label": "D20:二次爆炸后入账",
+  "expr": "JSON.stringify({runCoins:window.__game.runController.run.runCoins,items:(window.__scene._grid.cells||[]).flat().filter(c=>c.hasItem).map(c=>({col:c.col,row:c.row,id:c.itemId,count:c.itemCount}))})"
+ },
+ {
+  "action": "eval",
+  "label": "ASSIST:辅助跳层至Boss层（非真实推进，仅用于取Boss结算）",
+  "expr": "(()=>{const g=window.__game;let guard=0;while(g.runController.run&&g.runController.run.layerIndex<5&&guard++<8){g.e2e_clearLayerAndPick('strawberry');}const lv=g.runController.level;return JSON.stringify({layer:g.runController.run?g.runController.run.layerIndex:null,boss:!!(lv&&lv.isBossLayer),enemies:window.__scene._enemies.map(e=>({id:e.id,kind:e.kind,hp:e.hp,alive:e.alive}))})})()"
+ },
+ {
+  "action": "sleep",
+  "ms": 1200
+ },
+ {
+  "action": "shot",
+  "name": "04-boss-layer"
+ },
+ {
+  "action": "eval",
+  "label": "REAL:对Boss放弹掉血 第1段（弹位=Boss邻格且爆区避开玩家，仅\"选点\"为辅助，放弹/爆炸/伤害全走生产链路）",
+  "expr": "(async()=>{const s=window.__scene,g=s._grid;const sleep=ms=>new Promise(r=>setTimeout(r,ms));const series=[];\nconst P=()=>({col:s._playerState.gridCol,row:s._playerState.gridRow});\nconst safe=(c,r)=>{const p=P();return !(r===p.row&&Math.abs(c-p.col)<=2)&&!(c===p.col&&Math.abs(r-p.row)<=2);};\nconst reposition=(b)=>{let best=null;for(let c=0;c<g.width;c++)for(let r=0;r<g.height;r++){const cell=g.getCell(c,r);if(!cell||(cell.type!==0&&cell.type!==3))continue;if(Math.abs(c-b.col)+Math.abs(r-b.row)<4)continue;if(!safe(c,r))continue;if(!best||Math.abs(c-b.col)+Math.abs(r-b.row)>Math.abs(best.c-b.col)+Math.abs(best.r-b.row))best={c,r};}if(!best)return null;s._playerState.gridCol=best.c;s._playerState.gridRow=best.r;return best;};\nfor(let i=0;i<2;i++){\n  if(window.__game.smState()!=='BATTLE'){return JSON.stringify({series,aborted:'sm='+window.__game.smState(),playerHp:s._playerState.hp});}\n  const b=s._enemies.filter(e=>e.alive&&e.kind==='boss')[0]||s._enemies.filter(e=>e.alive)[0];\n  if(!b)break;\n  let moved=null;\n  if(Math.abs(b.col-P().col)+Math.abs(b.row-P().row)<3){moved=reposition(b);if(!moved)return JSON.stringify({series,blocked:'Boss贴身且无可拉开空格',bossAt:[b.col,b.row],playerAt:P()});}\n  let tries=0;while(s._bombSystem.bombs.length&&tries++<5)await sleep(450);\n  if(s._playerState.bombCooldownRemaining>0)await sleep(700);\n  const cand=[[b.col,b.row],[b.col+1,b.row],[b.col-1,b.row],[b.col,b.row+1],[b.col,b.row-1]]\n    .map(([c,r])=>{const cell=g.getCell(c,r);return cell&&((cell.type===0||cell.type===3)&&!cell.hasBomb&&safe(c,r))?{c,r}:null;}).filter(Boolean);\n  if(!cand.length){series.push({skip:'no-safe-spot',bossAt:[b.col,b.row],playerAt:P(),assistMove:moved});continue;}\n  const before=b.hp;const ok=s.e2eBombAt(cand[0].c,cand[0].r);\n  await sleep(2700);\n  const after=s._enemies.filter(e=>e.id===b.id)[0];\n  series.push({assistMove:moved,bombAt:cand[0],bossAt:[b.col,b.row],placed:ok,hpBefore:before,hpAfter:after?after.hp:0,alive:after?after.alive:false,playerHp:s._playerState.hp});\n}\nreturn JSON.stringify({series,alive:s._enemies.filter(e=>e.alive).map(e=>({id:e.id,hp:e.hp,at:[e.col,e.row]})),playerHp:s._playerState.hp})})()"
+ },
+ {
+  "action": "eval",
+  "label": "REAL:对Boss放弹掉血 第2段（弹位=Boss邻格且爆区避开玩家，仅\"选点\"为辅助，放弹/爆炸/伤害全走生产链路）",
+  "expr": "(async()=>{const s=window.__scene,g=s._grid;const sleep=ms=>new Promise(r=>setTimeout(r,ms));const series=[];\nconst P=()=>({col:s._playerState.gridCol,row:s._playerState.gridRow});\nconst safe=(c,r)=>{const p=P();return !(r===p.row&&Math.abs(c-p.col)<=2)&&!(c===p.col&&Math.abs(r-p.row)<=2);};\nconst reposition=(b)=>{let best=null;for(let c=0;c<g.width;c++)for(let r=0;r<g.height;r++){const cell=g.getCell(c,r);if(!cell||(cell.type!==0&&cell.type!==3))continue;if(Math.abs(c-b.col)+Math.abs(r-b.row)<4)continue;if(!safe(c,r))continue;if(!best||Math.abs(c-b.col)+Math.abs(r-b.row)>Math.abs(best.c-b.col)+Math.abs(best.r-b.row))best={c,r};}if(!best)return null;s._playerState.gridCol=best.c;s._playerState.gridRow=best.r;return best;};\nfor(let i=0;i<2;i++){\n  if(window.__game.smState()!=='BATTLE'){return JSON.stringify({series,aborted:'sm='+window.__game.smState(),playerHp:s._playerState.hp});}\n  const b=s._enemies.filter(e=>e.alive&&e.kind==='boss')[0]||s._enemies.filter(e=>e.alive)[0];\n  if(!b)break;\n  let moved=null;\n  if(Math.abs(b.col-P().col)+Math.abs(b.row-P().row)<3){moved=reposition(b);if(!moved)return JSON.stringify({series,blocked:'Boss贴身且无可拉开空格',bossAt:[b.col,b.row],playerAt:P()});}\n  let tries=0;while(s._bombSystem.bombs.length&&tries++<5)await sleep(450);\n  if(s._playerState.bombCooldownRemaining>0)await sleep(700);\n  const cand=[[b.col,b.row],[b.col+1,b.row],[b.col-1,b.row],[b.col,b.row+1],[b.col,b.row-1]]\n    .map(([c,r])=>{const cell=g.getCell(c,r);return cell&&((cell.type===0||cell.type===3)&&!cell.hasBomb&&safe(c,r))?{c,r}:null;}).filter(Boolean);\n  if(!cand.length){series.push({skip:'no-safe-spot',bossAt:[b.col,b.row],playerAt:P(),assistMove:moved});continue;}\n  const before=b.hp;const ok=s.e2eBombAt(cand[0].c,cand[0].r);\n  await sleep(2700);\n  const after=s._enemies.filter(e=>e.id===b.id)[0];\n  series.push({assistMove:moved,bombAt:cand[0],bossAt:[b.col,b.row],placed:ok,hpBefore:before,hpAfter:after?after.hp:0,alive:after?after.alive:false,playerHp:s._playerState.hp});\n}\nreturn JSON.stringify({series,alive:s._enemies.filter(e=>e.alive).map(e=>({id:e.id,hp:e.hp,at:[e.col,e.row]})),playerHp:s._playerState.hp})})()"
+ },
+ {
+  "action": "sleep",
+  "ms": 4500
+ },
+ {
+  "action": "eval",
+  "label": "REAL:Boss受击后状态",
+  "expr": "JSON.stringify(window.__scene._enemies.map(e=>({id:e.id,kind:e.kind,hp:e.hp,alive:e.alive})))"
+ },
+ {
+  "action": "shot",
+  "name": "05-boss-hit"
+ },
+ {
+  "action": "swipeToward",
+  "node": "ExitMark",
+  "maxSteps": 14
+ },
+ {
+  "action": "eval",
+  "label": "REAL:真实滑动踩出口后的结算状态",
+  "expr": "(()=>{const g=window.__game;return JSON.stringify({sm:g.smState(),settled:!!g.runController.settlement,playerAt:[window.__scene._playerState.gridCol,window.__scene._playerState.gridRow],exit:window.__scene._exitCell?[window.__scene._exitCell.c,window.__scene._exitCell.r]:null})})()"
+ },
+ {
+  "action": "eval",
+  "label": "ASSIST:真实走位未踩到出口时辅助触发清层（结算计算与入账仍走生产 onLayerCleared 链路）",
+  "expr": "(()=>{const g=window.__game;if(g.runController.settlement)return JSON.stringify({realPath:true,assist:false});g.onBattleCleared();return JSON.stringify({assist:true,reason:'真实滑动未踩到出口，补验结算构成'})})()"
+ },
+ {
+  "action": "sleep",
+  "ms": 1500
+ },
+ {
+  "action": "shot",
+  "name": "06-victory-settlement"
+ },
+ {
+  "action": "eval",
+  "label": "D20:结算构成",
+  "expr": "JSON.stringify({sm:window.__game.smState(),ui:window.__game.ui.mode,settle:window.__game.runController.settlement,saveCoins:window.__game.save.coins})"
+ },
+ {
+  "action": "eval",
+  "label": "埋点:coin_earned事件",
+  "expr": "JSON.stringify(window.__game.analytics.list().filter(e=>e.type==='coin_earned').map(e=>({amount:e.payload.amount,source:e.payload.source,dedupe:e.dedupeId})))"
+ },
+ {
+  "action": "tap",
+  "node": "Btn_settle_ok"
+ },
+ {
+  "action": "sleep",
+  "ms": 1200
+ },
+ {
+  "action": "shot",
+  "name": "07-meta-shop"
+ },
+ {
+  "action": "eval",
+  "label": "REAL:成长面板金币",
+  "expr": "JSON.stringify({ui:window.__game.ui.mode,coins:window.__game.save.coins,meta:window.__game.save.meta})"
+ },
+ {
+  "action": "tap",
+  "node": "Btn_buy_hpLevel",
+  "optional": true
+ },
+ {
+  "action": "sleep",
+  "ms": 800
+ },
+ {
+  "action": "eval",
+  "label": "埋点:coin_spent事件",
+  "expr": "JSON.stringify({spent:window.__game.analytics.list().filter(e=>e.type==='coin_spent').map(e=>({amount:e.payload.amount,upgrade:e.payload.upgrade,dedupe:e.dedupeId})),coins:window.__game.save.coins,meta:window.__game.save.meta})"
+ },
+ {
+  "action": "tap",
+  "node": "Btn_meta_back"
+ },
+ {
+  "action": "sleep",
+  "ms": 800
+ },
+ {
+  "action": "tap",
+  "node": "Btn_start"
+ },
+ {
+  "action": "sleep",
+  "ms": 1600
+ },
+ {
+  "action": "eval",
+  "label": "REAL:重开新局（带入手上限）",
+  "expr": "JSON.stringify({sm:window.__game.smState(),layer:window.__game.runController.run.layerIndex,runCoins:window.__game.runController.run.runCoins,hp:window.__scene._playerState.hp,saveCoins:window.__game.save.coins})"
+ },
+ {
+  "action": "shot",
+  "name": "08-restart-new-run"
+ },
+ {
+  "action": "reload"
+ },
+ {
+  "wait": "!!(window.__game && window.__game.save)",
+  "timeout": 25000
+ },
+ {
+  "action": "sleep",
+  "ms": 1500
+ },
+ {
+  "action": "eval",
+  "label": "REAL:刷新后存档保留",
+  "expr": "JSON.stringify({sm:window.__game.smState(),ui:window.__game.ui.mode,coins:window.__game.save.coins,meta:window.__game.save.meta,recentRuns:window.__game.save.recentRuns.length})"
+ },
+ {
+  "action": "shot",
+  "name": "09-after-reload"
+ },
+ {
+  "action": "eval",
+  "label": "存档通道原始内容",
+  "expr": "JSON.stringify({live:(localStorage.getItem('bubblegum_save_v1')||'').slice(0,160),hasBak:localStorage.getItem('bubblegum_save_v1.bak')!==null,keys:Object.keys(localStorage)})"
+ }
+]

@@ -1,0 +1,101 @@
+[console.timeEnd] Init Base: 5.573974609375 ms
+[console.timeEnd] Init Infrastructure: 23.623046875 ms
+[console.timeEnd] Init SubSystem: 34.306884765625 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 73.26904296875 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 18.2509765625 ms
+[console.timeEnd] InitScene: 0.510986328125 ms
+[console.timeEnd] AttachPersist: 0.005126953125 ms
+[console.timeEnd] AutoRelease: 0.2109375 ms
+[console.timeEnd] Destroy: 0.27587890625 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 9.93798828125 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=4
+[tap] Btn_start css=(187.5,328.3) world=[360,650] size=[360,88]
+[console.log] [GameScene] layer loaded seed=11:L0:238249187 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"11","layerIndex":0,"layerSeed":238249187,"start":[3,9],"tiles":"2222222|2040002|2000102|2011012|2000112|2010102|2001012|2110012|2000012|2000002|2000002|2222222","chests":[[2,1]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790658828877_226823 seed=11 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[http 404] http://127.0.0.1:8899/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[eval] 网格尺寸+首层掉落表="{\"rows\":12,\"cols\":7,\"pos\":[3,9],\"dropTable\":{\"none\":0.5499999999999999,\"item\":0.3,\"coin\":0.15,\"coinRange\":{\"min\":1,\"max\":3},\"chest\":{\"rareItemId\":\"item_heart\",\"coinMin\":5,\"coinMax\":10}}}"
+[console.log] [GameScene] e2eBombAt 3,5
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[eval] D20②:辅助放弹第1轮（放弹/爆炸/掉落判定全走生产 BombSystem；弹位取空格，爆区覆盖可破坏墙或宝箱）="{\"round\":1,\"log\":[{\"at\":[3,5],\"score\":7,\"placed\":true,\"chestBroken\":0,\"coins\":[{\"at\":[4,5],\"count\":3},{\"at\":[3,6],\"count\":3}]}]}"
+[console.log] [GameScene] e2eBombAt 1,1
+[eval] D20③:宝箱定向爆破（弹位爆区含宝箱，验证 50% heart / 50% 金币5-10）="{\"assistAim\":true,\"bombAt\":{\"c\":1,\"r\":1},\"chestAt\":[2,1],\"placed\":true,\"treasureLeft\":0,\"items\":[{\"at\":[2,1],\"id\":\"item_heart\",\"count\":1},{\"at\":[4,5],\"id\":\"coin\",\"count\":3},{\"at\":[3,6],\"id\":\"coin\",\"count\":3}]}"
+[shot] output/v1.0-finalization/current/final-flow-375-d20-10-d20-coin-on-field.png
+[eval] D20②/③:场上拾取物快照="{\"coinRange\":{\"min\":1,\"max\":3},\"chest\":{\"rareItemId\":\"item_heart\",\"coinMin\":5,\"coinMax\":10},\"coins\":[{\"col\":4,\"row\":5,\"count\":3},{\"col\":3,\"row\":6,\"count\":3}],\"otherItems\":[\"item_heart\"],\"treasureLeft\":0,\"runCoins\":0}"
+[drag] [{"uiDx":0,"uiDy":-80,"ms":380}] endHoldMs=150
+[drag] [{"uiDx":80,"uiDy":0,"ms":380}] endHoldMs=150
+[drag] [{"uiDx":0,"uiDy":80,"ms":380}] endHoldMs=150
+[drag] [{"uiDx":-80,"uiDy":0,"ms":380}] endHoldMs=150
+[eval] REAL:真实拖动后拾取结果="{\"pos\":[1,9],\"runCoins\":0,\"field\":[{\"col\":2,\"row\":1,\"id\":\"item_heart\",\"count\":1},{\"col\":4,\"row\":5,\"id\":\"coin\",\"count\":3},{\"col\":3,\"row\":6,\"id\":\"coin\",\"count\":3}]}"
+[console.log] [Director] pickup_coin count=3 credited=3 total=3
+[console.log] [Director] pickup_coin count=3 credited=6 total=9
+[eval] ASSIST:辅助入账（真实走位未踩到掉落的金币时，补验 D20④ 倍率公式；弹位与掉落判定仍为生产链路产物）="{\"assist\":true,\"greedLevelSetTo\":2,\"itemCount\":3,\"level0_credited\":3,\"level0_res\":\"ok\",\"expectedAtLevel2\":6,\"level2_credited\":6,\"runCoins\":9}"
+[console.log] [Director] layer_cleared hp=3 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[console.log] [Director] skill_pick=strawberry
+[console.log] [Director] build_stats range=3 dmg=1 bombs=1 fuse=2 hp=4
+[console.log] [GameScene] layer loaded seed=11:L1:221471568 enemies=3 pos=e_1_0@5,1 | e_1_1@2,4 | e_1_2@3,2 cell=102
+[console.log] [LevelRepro] {"seed":"11","layerIndex":1,"layerSeed":221471568,"start":[3,9],"tiles":"2222222|2110102|2120102|2001002|2104102|2001102|2101112|2011112|2000002|2000002|2000002|2222222","chests":[[3,4]],"enemies":[{"id":"e_1_0","kind":"patrol","col":5,"row":1},{"id":"e_1_1","kind":"patrol","col":2,"row":4},{"id":"e_1_2","kind":"patrol","col":3,"row":2}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] layer_cleared hp=3 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[console.log] [Director] skill_pick=strawberry
+[console.log] [Director] build_stats range=4 dmg=1 bombs=1 fuse=2 hp=4
+[console.log] [GameScene] layer loaded seed=11:L2:271804425 enemies=5 pos=e_2_0@1,4 | e_2_1@2,1 | e_2_2@3,5 | e_2_3@4,7 | e_2_4@4,2 cell=102
+[console.log] [LevelRepro] {"seed":"11","layerIndex":2,"layerSeed":271804425,"start":[3,9],"tiles":"2222222|2100012|2021012|2010142|2010012|2110112|2111012|2101012|2000012|2000002|2000002|2222222","chests":[[5,3]],"enemies":[{"id":"e_2_0","kind":"patrol","col":1,"row":4},{"id":"e_2_1","kind":"patrol","col":2,"row":1},{"id":"e_2_2","kind":"patrol","col":3,"row":5},{"id":"e_2_3","kind":"chase","col":4,"row":7},{"id":"e_2_4","kind":"chase","col":4,"row":2}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] layer_cleared hp=3 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[console.log] [Director] skill_pick=strawberry
+[console.log] [Director] build_stats range=5 dmg=1 bombs=1 fuse=2 hp=4
+[console.log] [GameScene] layer loaded seed=11:L3:255026806 enemies=6 pos=e_3_0@3,7 | e_3_1@4,2 | e_3_2@1,2 | e_3_3@2,4 | e_3_4@5,4 | e_3_5@1,1 cell=102
+[console.log] [LevelRepro] {"seed":"11","layerIndex":3,"layerSeed":255026806,"start":[3,9],"tiles":"2222222|2014112|2020012|2101112|2101102|2121112|2011012|2110112|2000002|2000002|2000002|2222222","chests":[[3,1]],"enemies":[{"id":"e_3_0","kind":"patrol","col":3,"row":7},{"id":"e_3_1","kind":"patrol","col":4,"row":2},{"id":"e_3_2","kind":"patrol","col":1,"row":2},{"id":"e_3_3","kind":"chase","col":2,"row":4},{"id":"e_3_4","kind":"chase","col":5,"row":4},{"id":"e_3_5","kind":"ranged","col":1,"row":1}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] layer_cleared hp=3 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[console.log] [Director] skill_pick=strawberry
+[console.log] [Director] build_stats range=5 dmg=1 bombs=1 fuse=2 hp=4
+[console.log] [GameScene] layer loaded seed=11:L4:305359663 enemies=7 pos=e_4_0@1,4 | e_4_1@3,1 | e_4_2@2,3 | e_4_3@5,7 | e_4_4@4,7 | e_4_5@3,5 | e_4_6@2,4 cell=102
+[console.log] [LevelRepro] {"seed":"11","layerIndex":4,"layerSeed":305359663,"start":[3,9],"tiles":"2222222|2110112|2121112|2101112|2004112|2110112|2100102|2111002|2000012|2000002|2000002|2222222","chests":[[3,4]],"enemies":[{"id":"e_4_0","kind":"patrol","col":1,"row":4},{"id":"e_4_1","kind":"patrol","col":3,"row":1},{"id":"e_4_2","kind":"patrol","col":2,"row":3},{"id":"e_4_3","kind":"chase","col":5,"row":7},{"id":"e_4_4","kind":"chase","col":4,"row":7},{"id":"e_4_5","kind":"ranged","col":3,"row":5},{"id":"e_4_6","kind":"ranged","col":2,"row":4}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] layer_cleared hp=3 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[console.log] [Director] skill_pick=strawberry
+[console.log] [Director] build_stats range=5 dmg=1 bombs=1 fuse=2 hp=4
+[console.log] [GameScene] layer loaded seed=11:L5:288582044 enemies=1 pos=boss_5@5,10 cell=102
+[console.log] [LevelRepro] {"seed":"11","layerIndex":5,"layerSeed":288582044,"start":[3,9],"tiles":"2222222|2100002|2001002|2010402|2110102|2001112|2001012|2000002|2000012|2000002|2000002|2222222","chests":[[4,3]],"enemies":[{"id":"boss_5","kind":"boss","col":5,"row":10}],"isBossLayer":true,"repaired":false,"repairNotes":[]}
+[eval] ASSIST:辅助跳层至Boss层="{\"layer\":5,\"boss\":true,\"enemies\":[{\"id\":\"boss_5\",\"kind\":\"boss\",\"hp\":8,\"alive\":true}],\"dropTable\":{\"item\":0,\"coin\":0.15,\"coinRange\":{\"min\":10,\"max\":20}}}"
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[shot] output/v1.0-finalization/current/final-flow-375-d20-11-boss-layer.png
+[console.log] [GameScene] e2eBombAt 3,9
+[console.log] [GameScene] e2eBombAt 3,9
+[eval] REAL:对Boss放弹掉血 第1段（弹位=Boss邻格且爆区避开玩家，仅"选点"为辅助，放弹/爆炸/伤害全走生产链路）="{\"series\":[{\"assistMove\":{\"c\":5,\"r\":1},\"bombAt\":{\"c\":3,\"r\":9},\"bossAt\":[3,9],\"placed\":true,\"hpBefore\":8,\"hpAfter\":7,\"alive\":true,\"playerHp\":1},{\"assistMove\":null,\"bombAt\":{\"c\":3,\"r\":9},\"bossAt\":[3,9],\"placed\":true,\"hpBefore\":7,\"hpAfter\":6,\"alive\":true,\"playerHp\":1}],\"alive\":[{\"id\":\"boss_5\",\"hp\":6,\"at\":[3,9]}],\"playerHp\":1}"
+[console.log] [GameScene] e2eBombAt 3,9
+[console.log] [GameScene] e2eBombAt 3,9
+[console.log] [GameScene] explosion feedback n=11 src=3,9 cells=3,9|3,8|3,7|3,6|3,5|3,4|3,10|2,9|1,9|4,9|5,9
+[eval] REAL:对Boss放弹掉血 第2段（弹位=Boss邻格且爆区避开玩家，仅"选点"为辅助，放弹/爆炸/伤害全走生产链路）="{\"series\":[{\"assistMove\":null,\"bombAt\":{\"c\":3,\"r\":9},\"bossAt\":[3,9],\"placed\":true,\"hpBefore\":6,\"hpAfter\":5,\"alive\":true,\"playerHp\":1},{\"assistMove\":null,\"bombAt\":{\"c\":3,\"r\":9},\"bossAt\":[3,9],\"placed\":true,\"hpBefore\":5,\"hpAfter\":4,\"alive\":true,\"playerHp\":1}],\"alive\":[{\"id\":\"boss_5\",\"hp\":4,\"at\":[3,9]}],\"playerHp\":1}"
+[console.log] [GameScene] e2eBombAt 3,9
+[console.log] [GameScene] e2eBombAt 3,9
+[console.log] [GameScene] explosion feedback n=11 src=3,9 cells=3,9|3,8|3,7|3,6|3,5|3,4|3,10|2,9|1,9|4,9|5,9
+[eval] REAL:对Boss放弹掉血 第3段（弹位=Boss邻格且爆区避开玩家，仅"选点"为辅助，放弹/爆炸/伤害全走生产链路）="{\"series\":[{\"assistMove\":null,\"bombAt\":{\"c\":3,\"r\":9},\"bossAt\":[3,9],\"placed\":true,\"hpBefore\":4,\"hpAfter\":3,\"alive\":true,\"playerHp\":1},{\"assistMove\":null,\"bombAt\":{\"c\":3,\"r\":9},\"bossAt\":[3,9],\"placed\":true,\"hpBefore\":3,\"hpAfter\":2,\"alive\":true,\"playerHp\":1}],\"alive\":[{\"id\":\"boss_5\",\"hp\":2,\"at\":[3,9]}],\"playerHp\":1}"
+[console.log] [GameScene] e2eBombAt 3,9
+[console.log] [GameScene] explosion feedback n=11 src=3,9 cells=3,9|3,8|3,7|3,6|3,5|3,4|3,10|2,9|1,9|4,9|5,9
+[console.log] [GameScene] e2eBombAt 3,9
+[console.log] [GameScene] explosion feedback n=11 src=3,9 cells=3,9|3,8|3,7|3,6|3,5|3,4|3,10|2,9|1,9|4,9|5,9
+[console.log] [GameScene] exit_ready col=5 row=8
+[eval] REAL:对Boss放弹掉血 第4段（弹位=Boss邻格且爆区避开玩家，仅"选点"为辅助，放弹/爆炸/伤害全走生产链路）="{\"series\":[{\"assistMove\":null,\"bombAt\":{\"c\":3,\"r\":9},\"bossAt\":[3,9],\"placed\":true,\"hpBefore\":2,\"hpAfter\":1,\"alive\":true,\"playerHp\":1},{\"assistMove\":null,\"bombAt\":{\"c\":3,\"r\":9},\"bossAt\":[3,9],\"placed\":true,\"hpBefore\":1,\"hpAfter\":0,\"alive\":false,\"playerHp\":1}],\"alive\":[],\"playerHp\":1}"
+[eval] REAL:对Boss放弹掉血 第5段（弹位=Boss邻格且爆区避开玩家，仅"选点"为辅助，放弹/爆炸/伤害全走生产链路）="{\"series\":[],\"alive\":[],\"playerHp\":1}"
+[shot] output/v1.0-finalization/current/final-flow-375-d20-12-boss-damage.png
+[swipeToward] ExitMark ok=false
+[eval] REAL:真实滑动踩出口后的结算状态="{\"sm\":\"BATTLE\",\"settled\":false,\"playerAt\":[5,1],\"exit\":[5,8]}"
+[console.log] [Director] layer_cleared hp=1 to=settlement settle={"coins":127,"breakdown":{"layerCoins":60,"pickupCoins":9,"killCoins":3,"bossCoins":50,"hpCoins":5}}
+[console.log] [Director] settle_persisted coins 244 -> 371
+[console.log] [FlowUI] showSettlement coins=127 mode=settle
+[eval] ASSIST:真实走位未踩到出口时辅助触发清层（结算计算与入账仍走生产 onLayerCleared 链路）="{\"assist\":true,\"reason\":\"真实滑动未踩到出口，补验结算构成\"}"
+[eval] D20⑤:Boss通关结算构成+埋点（五项来源独立）="{\"sm\":\"SETTLEMENT\",\"settle\":{\"coins\":127,\"breakdown\":{\"layerCoins\":60,\"pickupCoins\":9,\"killCoins\":3,\"bossCoins\":50,\"hpCoins\":5}},\"saveCoins\":371,\"recentRuns\":5,\"earned\":[{\"amt\":9,\"src\":\"pickup\",\"dedupe\":\"run_1790658828877_226823:coin_earned:pickup_1\"},{\"amt\":3,\"src\":\"kill\",\"dedupe\":\"run_1790658828877_226823:coin_earned:kill_1\"},{\"amt\":60,\"src\":\"layer\",\"dedupe\":\"run_1790658828877_226823:coin_earned:layer_1\"},{\"amt\":50,\"src\":\"boss\",\"dedupe\":\"run_1790658828877_226823:coin_earned:boss_1\"},{\"amt\":5,\"src\":\"hp\",\"dedupe\":\"run_1790658828877_226823:coin_earned:hp_1\"}]}"
+[shot] output/v1.0-finalization/current/final-flow-375-d20-13-boss-settlement.png

@@ -165,3 +165,29 @@
   全部轮次 Boss 层进入=0、`final_settle`=0、`victory:true`=0（判据 `run.cleared || bossCoins>0`，属「没打到」非「判赢失效」）。
 - **归因（详见 `keep/six-batchE-run3-diagnosis.md`，含吞吐实验原始数据）**：① E07 难度回正移除「敌弹误清小怪」隐性助力后，第 5 层（wall 密度 0.28→0.32 + 追兵/远程齐备）对 bot 是硬墙，通过率 ~4.5%；② 本 seed 技能三选一池全程无回血项（378 次选取 0 次 lollipop），血线单调下降；③ 档案坡道两种口径均已覆盖：满级（run1-3，坡道吃满）与清档冷跑（run4，复现批W 路径），均止步 L4，排除「档案状态」单一解释；④「中步挥指被 M5 整吞」经满级档案吞吐实验定量证实（连发 100% 吞、停稳节奏 0 吞），runner 已按真人口径做「停稳再发扫」适配（`scripts/ui-check-cdp.mjs` swipeDirection/swipeToward，仅证据通道，非游戏参数），吞没排除后通关性无改善 → **瓶颈为 bot 战术/吞吐上限，非批戊代码回归**（批戊仅收紧停止语义，格位移断言逐格通过）。
 - **状态判定（待决策人裁决通关口径）**：批戊修复本体（代码+单测+构建+人向手感实测）✅；六层自动通关链 ❌ 未复现。v1.0 正式版如需该 SHA 的通关性背书，候选口径：(a) 人工/微信真机通关录屏替代；(b) bot 生存战术增强后复跑（通道改进，需登记）；(c) 验收「批W 通关链 + 批戊仅输入语义修订且人向证据充分」的组合论证。未裁决前，本节按「通关性证据缺口」如实挂账。
+
+## 十三、缺口批次修复轮（2026-09-29 · D20 掉落货币 + 金币埋点 + 损坏存档恢复 → 三笔提交 + 双尺寸流程证据）
+
+- **修复 SHA**（分支 `mimo/level-repro-delivery`，均未推送）：
+  | SHA | 内容 | 绑定缺口 |
+  |---|---|---|
+  | `0d39174` | D20 落地：`economy-config.json` 新增 `perLayerCoinRange`/`chest` 并删旧 min/max；`GridCell.itemCount`；`BombSystem` 按层金币区间 + 宝箱 50% heart/50% 金币5-10；`GameDirector.applyPickup(itemId,count)` + `_syncDropForLayer`；`GameScene` 掉落表下发与宝箱重绘 | #1 |
+  | `4d12c57` | 金币行为埋点：结算入账点按 pickup/kill/layer/boss/hp 分条 `coin_earned`，`buyUpgrade` 扣费成功点 `coin_spent`；删除无消费者的 `itemSource` 预留字段 | #4 |
+  | `49cec58` | 损坏存档：`.bak` rolling 上次可读写档 + 自动找回 + `SaveHealth` 四态 + 玩家可见三态提示（菜单一次性消费） | #3 |
+- **门禁复跑（本批次收口时点）**：`npx tsc --noEmit` exit 0；`npx jest --silent` **20 suites / 339 tests** 全绿（工作树含关卡复实在途用例，数值随在途改动浮动；本批次新增 3 个测试文件计 31 测：D20 掉落 13 / 金币埋点 7 / 损坏存档 11）；`scripts/sensitive-scan.sh` exit 0。
+- **双构建（R-09，`assets/**` 变更后重跑）**：web `output/v1.0/builds/cocos-web-build.verdict.json` 2026-09-29T04:49:38Z（12:49 本地）pass；wechat 同日 05:20:34Z（13:20 本地）pass — 均为 exit36 + 完成标记 + 新鲜度 + `GameScene` 符号 + postBuildFix 五条件。产物指纹刷新入 `current/final-artifact.sha256`（web `assets/main/index.js` `02916590…` 397,589B；wechat `1cc7bed1…` 158,315B）。**旧指纹（批次戊 9/28）由 git 历史保留。**
+- **包体口径更正**：`build/wechatgame` 目录合计 **3,500,614 B / 167 文件**（=3,418.6 KB；`du -sk`=3,944KB），属**目录统计**，不等于平台上传包体实测；文档中 1924KB（`2540b84`）/2164KB（`f6d9d9c`）为历史版本数值，已在 04/08/09/11 号标注对应版本。
+- **性能未测项如实挂账**：DrawCall、帧率**零实测记录**（按 D22「先测量后判定」，不宣称达标也不宣称超标）；已测范围与未测清单见 09 号「性能测量范围」。
+- **关键流程运行时证据（同一份最终 Web 构建，双尺寸）**：`current/final-flow-{375,430}.console.log` + `final-flow-{375,430}-01…09.png`，步骤文件 `current/steps-final-flow-v1.json`（生成器 `current/gen-steps-d20.cjs`），汇总笔记 `current/final-flow-evidence-notes.md`。
+  | 环节 | 375×667 | 430×932 | 真实/辅助 |
+  |---|---|---|---|
+  | 菜单→开局 | MENU→BATTLE，dropTable 含 `coinRange{1,3}`+`chest` | 同 | 真实 |
+  | 真实拖动走位+破墙掉金币 | `coin count=3`（L1 区间 1-3） | `coin count=3` | 真实（CDP `Input.dispatchTouchEvent`） |
+  | 推进到 Boss 层 | layer=5 `isBossLayer` | 同 | **辅助** `e2e_clearLayerAndPick` |
+  | Boss 受生产爆炸掉血 | hp 8→4（单轮 4 弹）；细节轮 8→0 击杀 | hp 8→4 | 放弹/伤害真实，**弹位选取+拉开走位为辅助** |
+  | Boss 层结算 | 128 币（层60/杀3/Boss50/生命15） | 123 币（层60/杀3/Boss50/生命10） | 清层触发为**辅助**（真实滑动未踩出口，`swipeToward ok=false` 如实记录）；结算计算走生产 `onLayerCleared` |
+  | `coin_earned`/`coin_spent` | kill/layer/boss/hp 分条 + dedupe 完整；成长扣费 90 币→hpLevel 档 4 | 同口径；扣费 70 币→hpLevel 档 3（档位为跨局累计，本次会话各 1 条 spent） | 真实 |
+  | 重开新局 | hp=7（hpLevel=4，saveCoins 465） | hp=6（hpLevel=3，saveCoins 427） | 真实 |
+  | 刷新保留 | MENU，coins=465/meta/recentRuns=8 保留，`bubblegum_save_v1` + `.bak` 双 key | coins=427/recentRuns=7 同口径 | 真实 |
+- **D20 逐条运行时取证（375×667）**：`current/final-flow-375-d20.console.log` + `-10…13.png`，步骤 `current/steps-d20-detail.json` — ①首层 item=0.30→Boss 层 item=0（读配置）；②两处掉落 `count=3`、Boss 层 `coinRange{10,20}`；③定向爆破宝箱→`item_heart`（`treasureLeft 0`）；④lv0 入账 3/3、置 lv2 后 3 枚入账 6（期望 3×1.5=6）；⑤结算 127 = pickup9/kill3/layer60/boss50/hp5 且五条独立 dedupe。
+- **本批次未收口项（不得当作已完成）**：#2 Boss 伴随小怪规则（待决策人裁决）、#7 资源授权留痕（项目负责人补）、#8 提交副本脱敏（AppID + 本机账号材料）、微信侧本批次复验（模拟器/真机/上传页包体）、DrawCall 与帧率实测、关卡复现 L2–L5。
