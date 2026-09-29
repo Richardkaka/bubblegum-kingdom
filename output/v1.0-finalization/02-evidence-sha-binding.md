@@ -150,3 +150,18 @@
   | 微信模拟器 e2e（批次收口必跑，BUG-025 纪律） | `current/keep/wechat-sim-batchW/`：`menu-batchW.jpg` 菜单真实渲染（标题/金币/开始游戏/局外成长，592×1280）+ `console-batchW.log`（appid 脱敏 grep=0，3 行 0 error）；战斗级真实输入证据以 browser CDP 为准（batchC/D 同口径） | ✅ |
 - **E07 难度基线注记（非回归）**：修复移除「敌弹误清小怪/误伤 Boss 且击杀计玩家」的隐性助力后，45min 预算首跑未通关（22 尝试 1 次到 Boss），70min 长预算 + guard 上限提高（`steps-six-layer-batchW-long.json`，maxLayers=12）双尺寸均 victory——通关性以 victory 链为准，难度回正属正确性修复的预期后果，未改任何游戏参数。
 - **证据通道踩坑注记（测试代理改进，非游戏缺陷）**：① CDP runner `--url` 必须自带 `?e2e=1&seed=abA1`（runner 仅追加 `cb=`），缺失则 `window.__game/__scene` 永不置位、等待超时并泄漏满载游戏标签页（曾压垮 headless Chrome，经决策人批准重启 :9222 实例恢复）；② victory 长链中 bot 会在 META_SHOP 真实购买成长，污染 origin 存档（maxHp 3→10+），后续 product-loop 首跑因此打不进结算——修正为走 runner 自带 `--clear-storage`（导航前清 origin），**不得**在 steps 中途 `reload`（reload 会冲掉 runner 导航后一次性注入的 `__pt`/`__probeFlowUI` helper 致 tap 崩）；③ 本注记同步知识库预防条目：证据通道与被测存档状态需显式隔离。
+
+## 十二、批戊修复轮（2026-09-28~29 · 停指精度 → 手感修订 + 通关链复跑结果登记）
+
+- **修复 SHA**：`47ab416`（`fix(input): 批戊 停指即停——熄灭窗与位移窗解耦 + 慢拖前向投影地板`，仅 `assets/scripts/core/InputManager.ts`）：`SWIPE_STOP_MS=50` 与位移积分窗 `SWIPE_WINDOW_MS=90` 解耦（停指即停更快熄灭）；P13 慢拖无条件维持 → `CONTINUE_FLOOR_PX=6` 前向投影地板（回拢/微抖判停，同向慢拖仍维持）。修复时门禁：tsc exit 0、jest 16 suites/296 全绿、sensitive-scan exit 0。收口时点（本分支）：tsc 0、jest **17 suites/308**、sensitive-scan 0。
+- **人向手感证据（已入库 `5e4e798`）**：`current/keep/../../feel-0928{,-after}/` 真实拖动 12 用例 before/after + Jev 裁决（conf=1.00 方向），「走过/停不准」症状收敛，为批戊修复本体依据。构建 verdict：`output/v1.0/evidence/…/verdict.json` 2026-09-28T04:06Z(375)/04:07Z(430) pass（exit36 非失败，按 D22 口径）。微信模拟器：`keep/wechat-sim-batchE/`（菜单真实渲染 + console 0 error，appid 脱敏 grep=0）。
+- **六层自动通关复跑：未复现，通关证据在批戊 SHA 上不成立**（规则 1：`2540b84/f6d9d9c` 时代的批W victory 链不为本 SHA 背书）。四轮结果（seed=abA1，steps `steps-six-layer-batchE-long2.json`，证据 `keep/six-{375,430}-victory-batchE/`，全部保留不删）：
+  | 轮 | 口径 | 375×667 | 430×932 |
+  |---|---|---|---|
+  | run1 | 70min 满级热档 | 58 局 0 胜，最远 L3 | 44 局 0 胜，最远 L3 |
+  | run2 | 120min 满级热档 | 77 局 0 胜，进 L4 战斗 7 次清层 | 77 局 0 胜，最远 L3 |
+  | run3 | 120min + runner「停稳再发扫」适配 | 77 局 0 胜，L4 通过 4/89 进入 | 78 局 0 胜，L4 通过 5/— |
+  | run4-cold | 120min 清档冷跑（复现批W 成长坡道） | 90 局 0 胜，成长从零买满(hp10/dmg3/bombs6/range5)仍卡 L4（进入 122 次清层 4 次） | 按决策人收口指令提前终止（~20min/7 局，未跑完，不作结论） |
+  全部轮次 Boss 层进入=0、`final_settle`=0、`victory:true`=0（判据 `run.cleared || bossCoins>0`，属「没打到」非「判赢失效」）。
+- **归因（详见 `keep/six-batchE-run3-diagnosis.md`，含吞吐实验原始数据）**：① E07 难度回正移除「敌弹误清小怪」隐性助力后，第 5 层（wall 密度 0.28→0.32 + 追兵/远程齐备）对 bot 是硬墙，通过率 ~4.5%；② 本 seed 技能三选一池全程无回血项（378 次选取 0 次 lollipop），血线单调下降；③ 档案坡道两种口径均已覆盖：满级（run1-3，坡道吃满）与清档冷跑（run4，复现批W 路径），均止步 L4，排除「档案状态」单一解释；④「中步挥指被 M5 整吞」经满级档案吞吐实验定量证实（连发 100% 吞、停稳节奏 0 吞），runner 已按真人口径做「停稳再发扫」适配（`scripts/ui-check-cdp.mjs` swipeDirection/swipeToward，仅证据通道，非游戏参数），吞没排除后通关性无改善 → **瓶颈为 bot 战术/吞吐上限，非批戊代码回归**（批戊仅收紧停止语义，格位移断言逐格通过）。
+- **状态判定（待决策人裁决通关口径）**：批戊修复本体（代码+单测+构建+人向手感实测）✅；六层自动通关链 ❌ 未复现。v1.0 正式版如需该 SHA 的通关性背书，候选口径：(a) 人工/微信真机通关录屏替代；(b) bot 生存战术增强后复跑（通道改进，需登记）；(c) 验收「批W 通关链 + 批戊仅输入语义修订且人向证据充分」的组合论证。未裁决前，本节按「通关性证据缺口」如实挂账。

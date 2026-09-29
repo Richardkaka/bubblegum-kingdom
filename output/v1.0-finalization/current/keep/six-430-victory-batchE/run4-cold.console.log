@@ -1,0 +1,947 @@
+[storage] cleared http://localhost:8788
+[console.timeEnd] Init Base: 8.5830078125 ms
+[console.timeEnd] Init Infrastructure: 20.7158203125 ms
+[console.timeEnd] Init SubSystem: 23.6279296875 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 89.337158203125 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 16.966064453125 ms
+[console.timeEnd] InitScene: 0.1708984375 ms
+[console.timeEnd] AttachPersist: 0.003173828125 ms
+[console.timeEnd] AutoRelease: 0.080078125 ms
+[console.timeEnd] Destroy: 0.09912109375 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 7.294921875 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[eval] smType="string:\"MENU\""
+[real] layer=null sm=MENU player={"col":3,"row":9,"hp":3} enemies=0 exit=null
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=abA1:L0:3353163906 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"abA1","layerIndex":0,"layerSeed":3353163906,"start":[3,9],"tiles":"2222222|2011002|2100402|2110102|2110112|2020012|2100002|2000002|2100002|2000002|2000002|2222222","chests":[[4,2]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790653842192_935351 seed=abA1 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[error] Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[http 404] http://localhost:8788/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[real] advanced null->0 sm=BATTLE
+[real] layer=0 sm=BATTLE player={"col":3,"row":9,"hp":3} enemies=1 exit=null
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[real] evade 2->6 hp=3 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":2} enemies=1 exit=null
+[real] unsafe_path to 3,6 n=1
+[real] approach_prefix 4 -> 3,6
+[real] layer=0 sm=BATTLE player={"col":3,"row":5,"hp":2} enemies=1 exit=null
+[real] evade 2->6 hp=2 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":2} enemies=1 exit=null
+[real] bomb#1 at=3,6
+[console.log] [GameScene] bomb placed col=3 row=6
+[real] fled 2 steps to 4,5
+[real] layer=0 sm=BATTLE player={"col":4,"row":5,"hp":2} enemies=1 exit=null
+[real] unsafe_path to 2,7 n=1
+[real] approach_prefix 2 -> 2,7
+[real] layer=0 sm=BATTLE player={"col":4,"row":7,"hp":2} enemies=1 exit=null
+[console.log] [GameScene] exit_ready col=3 row=7
+[real] evade 1->6 hp=2 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":2} enemies=0 exit={"col":3,"row":7}
+[console.log] [GameScene] exit_entered
+[console.log] [Director] layer_cleared hp=2 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[real] walked_to_exit sm=SKILL_PICK
+[real] layer=0 sm=SKILL_PICK player={"col":3,"row":7,"hp":2} enemies=0 exit=null
+[console.log] [FlowUI] click skill_poprocks mode=skill
+[console.log] [Director] skill_pick=poprocks
+[console.log] [Director] build_stats range=2 dmg=1 bombs=2 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=abA1:L1:3369941525 enemies=3 pos=e_1_0@1,3 | e_1_1@3,4 | e_1_2@1,4 cell=102
+[console.log] [LevelRepro] {"seed":"abA1","layerIndex":1,"layerSeed":3369941525,"start":[3,9],"tiles":"2222222|2011012|2100042|2000012|2000112|2121002|2111012|2110112|2100002|2000002|2000002|2222222","chests":[[5,2]],"enemies":[{"id":"e_1_0","kind":"patrol","col":1,"row":3},{"id":"e_1_1","kind":"patrol","col":3,"row":4},{"id":"e_1_2","kind":"patrol","col":1,"row":4}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[real] skill=Btn_skill_poprocks options=Btn_skill_quickfuse,Btn_skill_item_greed,Btn_skill_poprocks
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[real] advanced 0->1 sm=BATTLE
+[real] layer=1 sm=BATTLE player={"col":3,"row":9,"hp":3} enemies=3 exit=null
+[real] bomb#2 at=3,7 breaching_wall=3,6
+[console.log] [GameScene] bomb placed col=3 row=7
+[real] fled 2 steps to 4,8
+[real] layer=1 sm=BATTLE player={"col":4,"row":8,"hp":3} enemies=3 exit=null
+[real] bomb#3 at=2,8 breaching_wall=1,8
+[console.log] [GameScene] bomb placed col=2 row=8
+[real] fled 2 steps to 1,9
+[real] layer=1 sm=BATTLE player={"col":1,"row":9,"hp":3} enemies=3 exit=null
+[real] bomb#4 at=3,6 breaching_wall=2,6
+[console.log] [GameScene] bomb placed col=3 row=6
+[real] fled 2 steps to 4,7
+[real] layer=1 sm=BATTLE player={"col":4,"row":7,"hp":3} enemies=3 exit=null
+[real] bomb#5 at=4,5
+[console.log] [GameScene] bomb placed col=4 row=5
+[real] fled 5 steps to 5,9
+[real] layer=1 sm=BATTLE player={"col":5,"row":9,"hp":2} enemies=3 exit=null
+[real] unsafe_path to 3,2 n=1
+[real] approach_prefix 4 -> 3,2
+[real] layer=1 sm=BATTLE player={"col":4,"row":6,"hp":2} enemies=3 exit=null
+[real] evade 2->6 hp=2 -> 4,10
+[real] layer=1 sm=BATTLE player={"col":4,"row":10,"hp":2} enemies=3 exit=null
+[real] unsafe_path to 3,3 n=1
+[real] approach_prefix 3 -> 3,3
+[real] layer=1 sm=BATTLE player={"col":4,"row":7,"hp":1} enemies=3 exit=null
+[real] evade 0->6 hp=1 -> 1,10
+[real] layer=1 sm=BATTLE player={"col":1,"row":10,"hp":1} enemies=3 exit=null
+[real] unsafe_path to 3,4 n=1
+[console.log] [GameScene] pickup coin
+[real] approach_prefix 2 -> 3,4
+[real] layer=1 sm=BATTLE player={"col":1,"row":8,"hp":1} enemies=3 exit=null
+[real] unsafe_path to 4,2 n=1
+[console.log] [Director] build_stats range=2 dmg=1 bombs=3 fuse=2 hp=3
+[console.log] [GameScene] pickup item_bomb_up
+[real] approach_prefix 2 -> 4,2
+[real] layer=1 sm=BATTLE player={"col":2,"row":7,"hp":1} enemies=3 exit=null
+[real] evade 2->6 hp=1 -> 4,9
+[real] layer=1 sm=BATTLE player={"col":4,"row":9,"hp":1} enemies=3 exit=null
+[real] unsafe_path to 2,2 n=1
+[real] approach_prefix 4 -> 2,2
+[real] layer=1 sm=BATTLE player={"col":4,"row":5,"hp":1} enemies=3 exit=null
+[console.log] [Director] player_died settle={"coins":14,"breakdown":{"layerCoins":10,"pickupCoins":1,"killCoins":3,"bossCoins":0,"hpCoins":0}}
+[console.log] [Director] audio_dump [{"id":"sfx_bomb_place","at":1790653858293,"skipped":false},{"id":"sfx_bomb_place","at":1790653860092,"skipped":false},{"id":"sfx_explosion","at":1790653860293,"skipped":false},{"id":"sfx_explosion","at":1790653862077,"skipped":false},{"id":"sfx_bomb_place","at":1790653862876,"skipped":false},{"id":"sfx_bomb_place","at":1790653864694,"skipped":false},{"id":"sfx_player_hurt","at":1790653864859,"skipped":false},{"id":"sfx_explosion","at":1790653864859,"skipped":false},{"id":"sfx_explosion","at":1790653866693,"skipped":false},{"id":"sfx_player_hurt","at":1790653869826,"skipped":false},{"id":"sfx_coin","at":1790653872475,"skipped":false},{"id":"sfx_coin","at":1790653873125,"skipped":false}]
+[console.log] [Director] settle_persisted coins 0 -> 14
+[console.log] [FlowUI] showSettlement coins=14 mode=settle
+[real] evade 1->5 hp=1 -> 5,10
+[real] layer=1 sm=SETTLEMENT player={"col":4,"row":5,"hp":0} enemies=3 exit=null
+[real] SETTLEMENT settle={"victory":false,"coins":14,"breakdown":{"layerCoins":10,"pickupCoins":1,"killCoins":3,"bossCoins":0,"hpCoins":0}}
+[console.log] [FlowUI] click settle_ok mode=settle
+[console.log] [Director] confirmSettle -> openMeta sm=META_SHOP
+[console.log] [FlowUI] showMeta coins=14 n=4
+[real] after_settle_ok sm=META_SHOP
+[real] layer=1 sm=META_SHOP player={"col":4,"row":5,"hp":0} enemies=3 exit=null
+[console.log] [FlowUI] click buy_hpLevel mode=meta
+[console.log] [FlowUI] click buy_speedLevel mode=meta
+[console.log] [FlowUI] click buy_maxBombLevel mode=meta
+[console.log] [FlowUI] click buy_rangeLevel mode=meta
+[real] meta_shop 无可负担升级 coins=14
+[console.log] [FlowUI] click meta_back mode=meta
+[real] layer=null sm=MENU player={"col":4,"row":5,"hp":0} enemies=0 exit=null
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=abA1:L0:3353163906 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"abA1","layerIndex":0,"layerSeed":3353163906,"start":[3,9],"tiles":"2222222|2011002|2100402|2110102|2110112|2020012|2100002|2000002|2100002|2000002|2000002|2222222","chests":[[4,2]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790653887541_847060 seed=abA1 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=23
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[real] advanced 1->0 sm=BATTLE
+[real] layer=0 sm=BATTLE player={"col":3,"row":9,"hp":3} enemies=1 exit=null
+[real] evade 2->6 hp=3 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":2} enemies=1 exit=null
+[real] unsafe_path to 3,6 n=2
+[real] approach_prefix 4 -> 3,6
+[real] layer=0 sm=BATTLE player={"col":3,"row":5,"hp":2} enemies=1 exit=null
+[real] evade 2->6 hp=2 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":2} enemies=1 exit=null
+[real] bomb#6 at=3,6
+[console.log] [GameScene] bomb placed col=3 row=6
+[real] fled 2 steps to 4,5
+[real] layer=0 sm=BATTLE player={"col":4,"row":5,"hp":2} enemies=1 exit=null
+[real] unsafe_path to 2,7 n=2
+[real] approach_prefix 2 -> 2,7
+[real] layer=0 sm=BATTLE player={"col":4,"row":7,"hp":2} enemies=1 exit=null
+[console.log] [GameScene] exit_ready col=3 row=7
+[real] evade 1->6 hp=2 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":2} enemies=0 exit={"col":3,"row":7}
+[console.log] [GameScene] exit_entered
+[console.log] [Director] layer_cleared hp=2 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[real] walked_to_exit sm=SKILL_PICK
+[real] layer=0 sm=SKILL_PICK player={"col":3,"row":7,"hp":2} enemies=0 exit=null
+[console.log] [FlowUI] click skill_poprocks mode=skill
+[console.log] [Director] skill_pick=poprocks
+[console.log] [Director] build_stats range=2 dmg=1 bombs=2 fuse=2 hp=3
+[real] skill=Btn_skill_poprocks options=Btn_skill_quickfuse,Btn_skill_item_greed,Btn_skill_poprocks
+[console.log] [GameScene] layer loaded seed=abA1:L1:3369941525 enemies=3 pos=e_1_0@1,3 | e_1_1@3,4 | e_1_2@1,4 cell=102
+[console.log] [LevelRepro] {"seed":"abA1","layerIndex":1,"layerSeed":3369941525,"start":[3,9],"tiles":"2222222|2011012|2100042|2000012|2000112|2121002|2111012|2110112|2100002|2000002|2000002|2222222","chests":[[5,2]],"enemies":[{"id":"e_1_0","kind":"patrol","col":1,"row":3},{"id":"e_1_1","kind":"patrol","col":3,"row":4},{"id":"e_1_2","kind":"patrol","col":1,"row":4}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[real] advanced 0->1 sm=BATTLE
+[real] layer=1 sm=BATTLE player={"col":3,"row":9,"hp":3} enemies=3 exit=null
+[real] bomb#7 at=3,7 breaching_wall=3,6
+[console.log] [GameScene] bomb placed col=3 row=7
+[real] fled 2 steps to 4,8
+[real] layer=1 sm=BATTLE player={"col":4,"row":8,"hp":3} enemies=3 exit=null
+[real] bomb#8 at=2,8 breaching_wall=1,8
+[console.log] [GameScene] bomb placed col=2 row=8
+[real] fled 2 steps to 1,9
+[real] layer=1 sm=BATTLE player={"col":1,"row":9,"hp":3} enemies=3 exit=null
+[real] bomb#9 at=3,6
+[console.log] [GameScene] bomb placed col=3 row=6
+[real] fled 2 steps to 4,7
+[real] layer=1 sm=BATTLE player={"col":4,"row":7,"hp":3} enemies=3 exit=null
+[real] bomb#10 at=4,5 breaching_wall=4,4
+[console.log] [GameScene] bomb placed col=4 row=5
+[real] fled 5 steps to 5,9
+[real] layer=1 sm=BATTLE player={"col":5,"row":9,"hp":3} enemies=3 exit=null
+[real] unsafe_path to 2,4 n=1
+[real] approach_prefix 5 -> 2,4
+[real] layer=1 sm=BATTLE player={"col":3,"row":6,"hp":3} enemies=2 exit=null
+[real] unsafe_path to 2,3 n=1
+[console.log] [Director] build_stats range=2 dmg=1 bombs=2 fuse=2 hp=3
+[console.log] [GameScene] pickup item_speed_up
+[real] approach_prefix 3 -> 2,3
+[real] layer=1 sm=BATTLE player={"col":3,"row":3,"hp":3} enemies=2 exit=null
+[real] evade 2->6 hp=3 -> 3,8
+[real] layer=1 sm=BATTLE player={"col":3,"row":8,"hp":3} enemies=2 exit=null
+[real] unsafe_path to 3,3 n=2
+[real] approach_prefix 4 -> 3,3
+[real] layer=1 sm=BATTLE player={"col":3,"row":4,"hp":3} enemies=2 exit=null
+[real] evade 2->6 hp=3 -> 3,8
+[real] layer=1 sm=BATTLE player={"col":3,"row":8,"hp":3} enemies=2 exit=null
+[real] unsafe_path to 2,2 n=2
+[real] approach_prefix 4 -> 2,2
+[real] layer=1 sm=BATTLE player={"col":3,"row":4,"hp":3} enemies=2 exit=null
+[real] evade 2->6 hp=3 -> 3,8
+[real] layer=1 sm=BATTLE player={"col":3,"row":8,"hp":3} enemies=2 exit=null
+[real] unsafe_path to 2,3 n=2
+[real] approach_prefix 3 -> 2,3
+[real] layer=1 sm=BATTLE player={"col":3,"row":5,"hp":3} enemies=2 exit=null
+[real] unsafe_path to 4,2 n=2
+[real] approach_prefix 2 -> 4,2
+[real] layer=1 sm=BATTLE player={"col":3,"row":3,"hp":3} enemies=2 exit=null
+[real] evade 1->6 hp=3 -> 3,8
+[real] layer=1 sm=BATTLE player={"col":3,"row":8,"hp":3} enemies=2 exit=null
+[real] unsafe_path to 3,2 n=2
+[real] approach_prefix 2 -> 3,2
+[real] layer=1 sm=BATTLE player={"col":3,"row":6,"hp":3} enemies=2 exit=null
+[real] evade 1->6 hp=3 -> 2,10
+[real] layer=1 sm=BATTLE player={"col":2,"row":10,"hp":2} enemies=2 exit=null
+[real] unsafe_path to 4,3 n=1
+[console.log] [Director] build_stats range=2 dmg=1 bombs=3 fuse=2 hp=3
+[console.log] [GameScene] pickup item_bomb_up
+[real] approach_prefix 4 -> 4,3
+[real] layer=1 sm=BATTLE player={"col":2,"row":6,"hp":2} enemies=2 exit=null
+[real] unsafe_path to 4,5 n=1
+[real] approach_prefix 2 -> 4,5
+[real] layer=1 sm=BATTLE player={"col":3,"row":5,"hp":2} enemies=2 exit=null
+[real] evade 1->6 hp=2 -> 2,9
+[real] layer=1 sm=BATTLE player={"col":2,"row":9,"hp":2} enemies=2 exit=null
+[real] unsafe_path to 4,4 n=1
+[real] approach_prefix 3 -> 4,4
+[real] layer=1 sm=BATTLE player={"col":2,"row":6,"hp":2} enemies=2 exit=null
+[real] evade 2->6 hp=2 -> 2,10
+[real] layer=1 sm=BATTLE player={"col":2,"row":10,"hp":2} enemies=2 exit=null
+[real] unsafe_path to 3,2 n=3
+[real] approach_prefix 4 -> 3,2
+[real] layer=1 sm=BATTLE player={"col":2,"row":6,"hp":2} enemies=2 exit=null
+[real] unsafe_path to 4,3 n=2
+[real] approach_prefix 4 -> 4,3
+[real] layer=1 sm=BATTLE player={"col":3,"row":3,"hp":2} enemies=2 exit=null
+[real] evade 2->6 hp=2 -> 2,9
+[real] layer=1 sm=BATTLE player={"col":2,"row":9,"hp":2} enemies=2 exit=null
+[real] unsafe_path to 4,5 n=2
+[real] approach_prefix 4 -> 4,5
+[real] layer=1 sm=BATTLE player={"col":3,"row":6,"hp":2} enemies=2 exit=null
+[real] unsafe_path to 4,3 n=3
+[real] approach_prefix 3 -> 4,3
+[real] layer=1 sm=BATTLE player={"col":3,"row":3,"hp":2} enemies=2 exit=null
+[real] evade 2->6 hp=2 -> 3,7
+[real] layer=1 sm=BATTLE player={"col":3,"row":7,"hp":2} enemies=2 exit=null
+[real] unsafe_path to 2,2 n=3
+[real] approach_prefix 4 -> 2,2
+[real] layer=1 sm=BATTLE player={"col":3,"row":3,"hp":2} enemies=2 exit=null
+[real] evade 2->6 hp=2 -> 3,7
+[real] layer=1 sm=BATTLE player={"col":3,"row":7,"hp":2} enemies=2 exit=null
+[real] unsafe_path to 4,1 n=1
+[real] approach_prefix 3 -> 4,1
+[real] layer=1 sm=BATTLE player={"col":3,"row":4,"hp":2} enemies=2 exit=null
+[real] evade 2->6 hp=2 -> 3,8
+[real] layer=1 sm=BATTLE player={"col":3,"row":8,"hp":2} enemies=2 exit=null
+[real] unsafe_path to 4,1 n=2
+[real] approach_prefix 3 -> 4,1
+[real] layer=1 sm=BATTLE player={"col":3,"row":5,"hp":2} enemies=2 exit=null
+[real] unsafe_path to 4,1 n=3
+[real] approach_prefix 3 -> 4,1
+[real] layer=1 sm=BATTLE player={"col":3,"row":2,"hp":2} enemies=2 exit=null
+[real] evade 1->6 hp=2 -> 3,8
+[real] layer=1 sm=BATTLE player={"col":3,"row":8,"hp":1} enemies=2 exit=null
+[real] unsafe_path to 1,3 n=1
+[real] approach_prefix 3 -> 1,3
+[real] layer=1 sm=BATTLE player={"col":3,"row":5,"hp":1} enemies=2 exit=null
+[real] evade 1->6 hp=1 -> 2,9
+[real] layer=1 sm=BATTLE player={"col":2,"row":9,"hp":1} enemies=2 exit=null
+[real] unsafe_path to 2,3 n=3
+[real] approach_prefix 4 -> 2,3
+[real] layer=1 sm=BATTLE player={"col":3,"row":6,"hp":1} enemies=2 exit=null
+[real] evade 2->6 hp=1 -> 2,9
+[real] layer=1 sm=BATTLE player={"col":2,"row":9,"hp":1} enemies=2 exit=null
+[real] unsafe_path to 3,3 n=3
+[real] approach_prefix 3 -> 3,3
+[real] layer=1 sm=BATTLE player={"col":2,"row":6,"hp":1} enemies=2 exit=null
+[real] evade 2->5 hp=1 -> 1,10
+[real] layer=1 sm=BATTLE player={"col":1,"row":10,"hp":1} enemies=2 exit=null
+[real] unsafe_path to 2,6 n=1
+[console.log] [GameScene] pickup coin
+[real] approach_prefix 2 -> 2,6
+[real] layer=1 sm=BATTLE player={"col":1,"row":8,"hp":1} enemies=2 exit=null
+[real] evade 1->5 hp=1 -> 5,10
+[real] layer=1 sm=BATTLE player={"col":5,"row":10,"hp":1} enemies=2 exit=null
+[real] unsafe_path to 3,5 n=1
+[real] approach_prefix 3 -> 3,5
+[real] layer=1 sm=BATTLE player={"col":4,"row":8,"hp":0} enemies=2 exit=null
+[console.log] [Director] player_died settle={"coins":17,"breakdown":{"layerCoins":10,"pickupCoins":1,"killCoins":6,"bossCoins":0,"hpCoins":0}}
+[console.log] [Director] audio_dump [{"id":"sfx_explosion","at":1790653906691,"skipped":false},{"id":"sfx_explosion","at":1790653908675,"skipped":false},{"id":"sfx_bomb_place","at":1790653909725,"skipped":false},{"id":"sfx_explosion","at":1790653911724,"skipped":false},{"id":"sfx_bomb_place","at":1790653911775,"skipped":false},{"id":"sfx_enemy_die","at":1790653913757,"skipped":false},{"id":"sfx_explosion","at":1790653913757,"skipped":false},{"id":"sfx_coin","at":1790653915591,"skipped":false},{"id":"sfx_player_hurt","at":1790653926824,"skipped":false},{"id":"sfx_coin","at":1790653929223,"skipped":false},{"id":"sfx_player_hurt","at":1790653949274,"skipped":false},{"id":"sfx_coin","at":1790653959307,"skipped":false}]
+[console.log] [Director] settle_persisted coins 14 -> 31
+[console.log] [FlowUI] showSettlement coins=17 mode=settle
+[real] evade 0->5 hp=0 -> 1,10
+[real] layer=1 sm=SETTLEMENT player={"col":4,"row":8,"hp":0} enemies=2 exit=null
+[real] SETTLEMENT settle={"victory":false,"coins":17,"breakdown":{"layerCoins":10,"pickupCoins":1,"killCoins":6,"bossCoins":0,"hpCoins":0}}
+[console.log] [FlowUI] click settle_ok mode=settle
+[console.log] [Director] confirmSettle -> openMeta sm=META_SHOP
+[console.log] [FlowUI] showMeta coins=31 n=4
+[real] after_settle_ok sm=META_SHOP
+[real] layer=1 sm=META_SHOP player={"col":4,"row":8,"hp":0} enemies=2 exit=null
+[console.log] [FlowUI] click buy_hpLevel mode=meta
+[console.log] [FlowUI] showMeta coins=1 n=4
+[real] buy=hpLevel coins 31->1 meta={"hpLevel":1,"speedLevel":0,"maxBombLevel":0,"rangeLevel":0}
+[console.log] [FlowUI] click meta_back mode=meta
+[real] layer=null sm=MENU player={"col":4,"row":8,"hp":0} enemies=0 exit=null
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=4
+[console.log] [GameScene] layer loaded seed=abA1:L0:3353163906 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"abA1","layerIndex":0,"layerSeed":3353163906,"start":[3,9],"tiles":"2222222|2011002|2100402|2110102|2110112|2020012|2100002|2000002|2100002|2000002|2000002|2222222","chests":[[4,2]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790653971520_884281 seed=abA1 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=50
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[real] advanced 1->0 sm=BATTLE
+[real] layer=0 sm=BATTLE player={"col":3,"row":9,"hp":4} enemies=1 exit=null
+[real] evade 2->6 hp=4 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] unsafe_path to 3,6 n=3
+[real] approach_prefix 4 -> 3,6
+[real] layer=0 sm=BATTLE player={"col":3,"row":5,"hp":3} enemies=1 exit=null
+[real] evade 2->6 hp=3 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] unsafe_path to 2,7 n=3
+[real] approach_prefix 5 -> 2,7
+[real] layer=0 sm=BATTLE player={"col":3,"row":6,"hp":3} enemies=1 exit=null
+[real] evade 1->6 hp=3 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] unsafe_path to 4,7 n=1
+[real] approach_prefix 5 -> 4,7
+[real] layer=0 sm=BATTLE player={"col":3,"row":6,"hp":3} enemies=1 exit=null
+[real] evade 1->6 hp=3 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] unsafe_path to 4,7 n=2
+[real] approach_prefix 5 -> 4,7
+[real] layer=0 sm=BATTLE player={"col":3,"row":6,"hp":3} enemies=1 exit=null
+[real] evade 1->6 hp=3 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] unsafe_path to 4,7 n=3
+[real] approach_prefix 5 -> 4,7
+[real] layer=0 sm=BATTLE player={"col":3,"row":6,"hp":3} enemies=1 exit=null
+[real] evade 1->6 hp=3 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] unsafe_path to 3,8 n=1
+[real] approach_prefix 5 -> 3,8
+[real] layer=0 sm=BATTLE player={"col":3,"row":6,"hp":3} enemies=1 exit=null
+[real] evade 1->6 hp=3 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] unsafe_path to 3,8 n=2
+[real] approach_prefix 5 -> 3,8
+[real] layer=0 sm=BATTLE player={"col":3,"row":6,"hp":3} enemies=1 exit=null
+[real] evade 1->6 hp=3 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] unsafe_path to 3,8 n=3
+[real] approach_prefix 5 -> 3,8
+[real] layer=0 sm=BATTLE player={"col":3,"row":6,"hp":3} enemies=1 exit=null
+[real] evade 1->6 hp=3 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] bomb#11 at=3,5
+[console.log] [GameScene] bomb placed col=3 row=5
+[real] fled 2 steps to 4,6
+[real] layer=0 sm=BATTLE player={"col":4,"row":6,"hp":3} enemies=1 exit=null
+[console.log] [GameScene] exit_ready col=2 row=7
+[real] evade 2->5 hp=3 -> 5,10
+[real] layer=0 sm=BATTLE player={"col":5,"row":10,"hp":3} enemies=0 exit={"col":2,"row":7}
+[console.log] [GameScene] exit_entered
+[console.log] [Director] layer_cleared hp=3 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[real] walked_to_exit sm=SKILL_PICK
+[real] layer=0 sm=SKILL_PICK player={"col":2,"row":7,"hp":3} enemies=0 exit=null
+[console.log] [FlowUI] click skill_poprocks mode=skill
+[console.log] [Director] skill_pick=poprocks
+[console.log] [Director] build_stats range=2 dmg=1 bombs=2 fuse=2 hp=4
+[console.log] [GameScene] layer loaded seed=abA1:L1:3369941525 enemies=3 pos=e_1_0@1,3 | e_1_1@3,4 | e_1_2@1,4 cell=102
+[console.log] [LevelRepro] {"seed":"abA1","layerIndex":1,"layerSeed":3369941525,"start":[3,9],"tiles":"2222222|2011012|2100042|2000012|2000112|2121002|2111012|2110112|2100002|2000002|2000002|2222222","chests":[[5,2]],"enemies":[{"id":"e_1_0","kind":"patrol","col":1,"row":3},{"id":"e_1_1","kind":"patrol","col":3,"row":4},{"id":"e_1_2","kind":"patrol","col":1,"row":4}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[real] skill=Btn_skill_poprocks options=Btn_skill_quickfuse,Btn_skill_item_greed,Btn_skill_poprocks
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[real] advanced 0->1 sm=BATTLE
+[real] layer=1 sm=BATTLE player={"col":3,"row":9,"hp":4} enemies=3 exit=null
+[real] bomb#12 at=3,7 breaching_wall=3,6
+[console.log] [GameScene] bomb placed col=3 row=7
+[real] fled 2 steps to 4,8
+[real] layer=1 sm=BATTLE player={"col":4,"row":8,"hp":4} enemies=3 exit=null
+[real] bomb#13 at=2,8 breaching_wall=1,8
+[console.log] [GameScene] bomb placed col=2 row=8
+[real] fled 2 steps to 1,9
+[real] layer=1 sm=BATTLE player={"col":1,"row":9,"hp":4} enemies=3 exit=null
+[real] unsafe_path to 4,5 n=3
+[real] approach_prefix 6 -> 4,5
+[real] layer=1 sm=BATTLE player={"col":4,"row":6,"hp":4} enemies=3 exit=null
+[real] bomb#14 at=2,6
+[console.log] [Director] build_stats range=2 dmg=1 bombs=3 fuse=2 hp=4
+[console.log] [GameScene] pickup item_bomb_up
+[console.log] [GameScene] bomb placed col=2 row=6
+[real] fled 2 steps to 3,7
+[real] layer=1 sm=BATTLE player={"col":3,"row":7,"hp":4} enemies=3 exit=null
+[real] bomb#15 at=5,5 breaching_wall=5,4
+[console.log] [GameScene] bomb placed col=5 row=5
+[real] fled 2 steps to 4,6
+[real] layer=1 sm=BATTLE player={"col":4,"row":6,"hp":4} enemies=3 exit=null
+[console.log] [Director] build_stats range=2 dmg=1 bombs=3 fuse=2 hp=4
+[console.log] [GameScene] pickup item_speed_up
+[real] bomb#16 at=1,6
+[console.log] [GameScene] bomb placed col=1 row=6
+[real] fled 2 steps to 2,7
+[real] layer=1 sm=BATTLE player={"col":2,"row":7,"hp":4} enemies=3 exit=null
+[real] unsafe_path to 4,2 n=3
+[real] approach_prefix 4 -> 4,2
+[real] layer=1 sm=BATTLE player={"col":3,"row":4,"hp":3} enemies=3 exit=null
+[real] evade 0->6 hp=3 -> 2,9
+[real] layer=1 sm=BATTLE player={"col":2,"row":9,"hp":3} enemies=3 exit=null
+[real] unsafe_path to 3,4 n=2
+[real] approach_prefix 5 -> 3,4
+[real] layer=1 sm=BATTLE player={"col":3,"row":5,"hp":3} enemies=3 exit=null
+[real] bomb#17 at=5,4 breaching_wall=5,3
+[console.log] [GameScene] bomb placed col=5 row=4
+[real] fled 2 steps to 4,5
+[real] layer=1 sm=BATTLE player={"col":4,"row":5,"hp":3} enemies=3 exit=null
+[real] evade 2->6 hp=3 -> 4,9
+[real] layer=1 sm=BATTLE player={"col":4,"row":9,"hp":3} enemies=3 exit=null
+[real] unsafe_path to 3,4 n=3
+[real] approach_prefix 5 -> 3,4
+[real] layer=1 sm=BATTLE player={"col":3,"row":5,"hp":3} enemies=3 exit=null
+[real] unsafe_path to 5,3 n=1
+[real] approach_prefix 3 -> 5,3
+[real] layer=1 sm=BATTLE player={"col":4,"row":3,"hp":3} enemies=3 exit=null
+[real] evade 2->6 hp=3 -> 4,9
+[real] layer=1 sm=BATTLE player={"col":4,"row":9,"hp":3} enemies=3 exit=null
+[real] unsafe_path to 1,3 n=2
+[real] approach_prefix 3 -> 1,3
+[real] layer=1 sm=BATTLE player={"col":4,"row":6,"hp":3} enemies=3 exit=null
+[real] evade 2->6 hp=3 -> 4,10
+[real] layer=1 sm=BATTLE player={"col":4,"row":10,"hp":3} enemies=3 exit=null
+[real] unsafe_path to 1,4 n=1
+[real] approach_prefix 3 -> 1,4
+[real] layer=1 sm=BATTLE player={"col":4,"row":7,"hp":3} enemies=3 exit=null
+[real] evade 2->6 hp=3 -> 5,10
+[real] layer=1 sm=BATTLE player={"col":5,"row":10,"hp":3} enemies=3 exit=null
+[real] unsafe_path to 3,5 n=2
+[real] approach_prefix 4 -> 3,5
+[real] layer=1 sm=BATTLE player={"col":4,"row":7,"hp":3} enemies=3 exit=null
+[real] unsafe_path to 1,3 n=3
+[real] approach_prefix 3 -> 1,3
+[real] layer=1 sm=BATTLE player={"col":4,"row":4,"hp":2} enemies=3 exit=null
+[real] evade 0->6 hp=2 -> 3,9
+[real] layer=1 sm=BATTLE player={"col":3,"row":9,"hp":2} enemies=3 exit=null
+[real] unsafe_path to 1,4 n=2
+[real] approach_prefix 4 -> 1,4
+[real] layer=1 sm=BATTLE player={"col":3,"row":5,"hp":2} enemies=3 exit=null
+[real] evade 1->6 hp=2 -> 4,10
+[real] layer=1 sm=BATTLE player={"col":4,"row":10,"hp":2} enemies=3 exit=null
+[real] unsafe_path to 3,5 n=3
+[real] approach_prefix 4 -> 3,5
+[real] layer=1 sm=BATTLE player={"col":4,"row":6,"hp":2} enemies=3 exit=null
+[real] unsafe_path to 2,4 n=2
+[real] approach_prefix 2 -> 2,4
+[real] layer=1 sm=BATTLE player={"col":4,"row":4,"hp":2} enemies=3 exit=null
+[real] evade 2->5 hp=2 -> 4,7
+[real] layer=1 sm=BATTLE player={"col":4,"row":7,"hp":2} enemies=3 exit=null
+[real] unsafe_path to 2,4 n=3
+[real] approach_prefix 3 -> 2,4
+[real] layer=1 sm=BATTLE player={"col":4,"row":4,"hp":2} enemies=3 exit=null
+[real] evade 1->4 hp=2 -> 4,7
+[real] layer=1 sm=BATTLE player={"col":4,"row":7,"hp":2} enemies=3 exit=null
+[real] evade 2->4 hp=2 -> 5,10
+[real] layer=1 sm=BATTLE player={"col":5,"row":10,"hp":1} enemies=3 exit=null
+[real] unsafe_path to 1,4 n=3
+[real] approach_prefix 2 -> 1,4
+[real] layer=1 sm=BATTLE player={"col":5,"row":8,"hp":0} enemies=3 exit=null
+[console.log] [Director] player_died settle={"coins":13,"breakdown":{"layerCoins":10,"pickupCoins":0,"killCoins":3,"bossCoins":0,"hpCoins":0}}
+[console.log] [Director] audio_dump [{"id":"sfx_bomb_place","at":1790654018971,"skipped":false},{"id":"sfx_explosion","at":1790654020955,"skipped":false},{"id":"sfx_bomb_place","at":1790654021721,"skipped":false},{"id":"sfx_coin","at":1790654023355,"skipped":false},{"id":"sfx_explosion","at":1790654023722,"skipped":false},{"id":"sfx_bomb_place","at":1790654024054,"skipped":false},{"id":"sfx_player_hurt","at":1790654025788,"skipped":false},{"id":"sfx_explosion","at":1790654026039,"skipped":false},{"id":"sfx_bomb_place","at":1790654030920,"skipped":false},{"id":"sfx_explosion","at":1790654032920,"skipped":false},{"id":"sfx_player_hurt","at":1790654043870,"skipped":false},{"id":"sfx_player_hurt","at":1790654054203,"skipped":false}]
+[console.log] [Director] settle_persisted coins 1 -> 14
+[console.log] [FlowUI] showSettlement coins=13 mode=settle
+[real] evade 0->6 hp=0 -> 1,10
+[real] layer=1 sm=SETTLEMENT player={"col":5,"row":8,"hp":0} enemies=3 exit=null
+[real] SETTLEMENT settle={"victory":false,"coins":13,"breakdown":{"layerCoins":10,"pickupCoins":0,"killCoins":3,"bossCoins":0,"hpCoins":0}}
+[console.log] [FlowUI] click settle_ok mode=settle
+[console.log] [Director] confirmSettle -> openMeta sm=META_SHOP
+[console.log] [FlowUI] showMeta coins=14 n=4
+[real] after_settle_ok sm=META_SHOP
+[real] layer=1 sm=META_SHOP player={"col":5,"row":8,"hp":0} enemies=3 exit=null
+[console.log] [FlowUI] click buy_hpLevel mode=meta
+[console.log] [FlowUI] click buy_speedLevel mode=meta
+[console.log] [FlowUI] click buy_maxBombLevel mode=meta
+[console.log] [FlowUI] click buy_rangeLevel mode=meta
+[real] meta_shop 无可负担升级 coins=14
+[console.log] [FlowUI] click meta_back mode=meta
+[real] layer=null sm=MENU player={"col":5,"row":8,"hp":0} enemies=0 exit=null
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=4
+[console.log] [GameScene] layer loaded seed=abA1:L0:3353163906 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"abA1","layerIndex":0,"layerSeed":3353163906,"start":[3,9],"tiles":"2222222|2011002|2100402|2110102|2110112|2020012|2100002|2000002|2100002|2000002|2000002|2222222","chests":[[4,2]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790654067569_629813 seed=abA1 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=78
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[real] advanced 1->0 sm=BATTLE
+[real] layer=0 sm=BATTLE player={"col":3,"row":9,"hp":4} enemies=1 exit=null
+[real] evade 2->6 hp=4 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] unsafe_path to 1,7 n=1
+[real] approach_prefix 4 -> 1,7
+[real] layer=0 sm=BATTLE player={"col":3,"row":5,"hp":3} enemies=1 exit=null
+[real] evade 2->6 hp=3 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] unsafe_path to 1,7 n=2
+[real] approach_prefix 5 -> 1,7
+[real] layer=0 sm=BATTLE player={"col":3,"row":6,"hp":3} enemies=1 exit=null
+[real] evade 1->6 hp=3 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] unsafe_path to 1,7 n=3
+[real] approach_prefix 5 -> 1,7
+[real] layer=0 sm=BATTLE player={"col":3,"row":6,"hp":3} enemies=1 exit=null
+[real] evade 1->6 hp=3 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] unsafe_path to 5,7 n=1
+[real] approach_prefix 5 -> 5,7
+[real] layer=0 sm=BATTLE player={"col":3,"row":6,"hp":3} enemies=1 exit=null
+[real] evade 1->6 hp=3 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] unsafe_path to 5,7 n=2
+[real] approach_prefix 5 -> 5,7
+[real] layer=0 sm=BATTLE player={"col":3,"row":6,"hp":3} enemies=1 exit=null
+[real] evade 1->6 hp=3 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] unsafe_path to 5,7 n=3
+[real] approach_prefix 5 -> 5,7
+[real] layer=0 sm=BATTLE player={"col":3,"row":6,"hp":3} enemies=1 exit=null
+[real] evade 1->6 hp=3 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] unsafe_path to 3,9 n=1
+[real] approach_prefix 5 -> 3,9
+[real] layer=0 sm=BATTLE player={"col":3,"row":6,"hp":3} enemies=1 exit=null
+[real] evade 1->6 hp=3 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] unsafe_path to 3,9 n=2
+[real] approach_prefix 5 -> 3,9
+[real] layer=0 sm=BATTLE player={"col":3,"row":6,"hp":3} enemies=1 exit=null
+[real] evade 1->6 hp=3 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] unsafe_path to 3,9 n=3
+[real] approach_prefix 5 -> 3,9
+[real] layer=0 sm=BATTLE player={"col":3,"row":6,"hp":3} enemies=1 exit=null
+[real] evade 1->6 hp=3 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] blacklist_expired reset n=20
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] bomb#18 at=3,6
+[console.log] [GameScene] bomb placed col=3 row=6
+[real] fled 2 steps to 4,5
+[real] layer=0 sm=BATTLE player={"col":4,"row":5,"hp":3} enemies=1 exit=null
+[real] unsafe_path to 2,7 n=1
+[real] approach_prefix 2 -> 2,7
+[real] layer=0 sm=BATTLE player={"col":4,"row":7,"hp":3} enemies=1 exit=null
+[console.log] [GameScene] exit_ready col=3 row=7
+[real] evade 1->6 hp=3 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=0 exit={"col":3,"row":7}
+[console.log] [GameScene] exit_entered
+[console.log] [Director] layer_cleared hp=3 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[real] walked_to_exit sm=SKILL_PICK
+[real] layer=0 sm=SKILL_PICK player={"col":3,"row":7,"hp":3} enemies=0 exit=null
+[console.log] [FlowUI] click skill_poprocks mode=skill
+[console.log] [Director] skill_pick=poprocks
+[console.log] [Director] build_stats range=2 dmg=1 bombs=2 fuse=2 hp=4
+[console.log] [GameScene] layer loaded seed=abA1:L1:3369941525 enemies=3 pos=e_1_0@1,3 | e_1_1@3,4 | e_1_2@1,4 cell=102
+[console.log] [LevelRepro] {"seed":"abA1","layerIndex":1,"layerSeed":3369941525,"start":[3,9],"tiles":"2222222|2011012|2100042|2000012|2000112|2121002|2111012|2110112|2100002|2000002|2000002|2222222","chests":[[5,2]],"enemies":[{"id":"e_1_0","kind":"patrol","col":1,"row":3},{"id":"e_1_1","kind":"patrol","col":3,"row":4},{"id":"e_1_2","kind":"patrol","col":1,"row":4}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[real] skill=Btn_skill_poprocks options=Btn_skill_quickfuse,Btn_skill_item_greed,Btn_skill_poprocks
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[real] advanced 0->1 sm=BATTLE
+[real] layer=1 sm=BATTLE player={"col":3,"row":9,"hp":4} enemies=3 exit=null
+[real] bomb#19 at=3,7 breaching_wall=3,6
+[console.log] [GameScene] bomb placed col=3 row=7
+[real] fled 2 steps to 4,8
+[real] layer=1 sm=BATTLE player={"col":4,"row":8,"hp":4} enemies=3 exit=null
+[real] bomb#20 at=2,8 breaching_wall=1,8
+[console.log] [GameScene] bomb placed col=2 row=8
+[real] fled 2 steps to 1,9
+[real] layer=1 sm=BATTLE player={"col":1,"row":9,"hp":4} enemies=3 exit=null
+[real] bomb#21 at=3,6
+[console.log] [GameScene] bomb placed col=3 row=6
+[real] fled 2 steps to 4,7
+[real] layer=1 sm=BATTLE player={"col":4,"row":7,"hp":4} enemies=3 exit=null
+[real] bomb#22 at=4,5
+[console.log] [GameScene] bomb placed col=4 row=5
+[real] fled 5 steps to 5,9
+[real] layer=1 sm=BATTLE player={"col":5,"row":9,"hp":3} enemies=3 exit=null
+[real] unsafe_path to 3,4 n=1
+[real] approach_prefix 5 -> 3,4
+[real] layer=1 sm=BATTLE player={"col":3,"row":6,"hp":3} enemies=3 exit=null
+[real] evade 2->6 hp=3 -> 2,9
+[real] layer=1 sm=BATTLE player={"col":2,"row":9,"hp":3} enemies=3 exit=null
+[real] unsafe_path to 3,3 n=1
+[console.log] [Director] build_stats range=2 dmg=1 bombs=3 fuse=2 hp=4
+[console.log] [GameScene] pickup item_bomb_up
+[real] approach_prefix 2 -> 3,3
+[real] layer=1 sm=BATTLE player={"col":2,"row":7,"hp":3} enemies=3 exit=null
+[real] evade 1->5 hp=3 -> 1,10
+[real] layer=1 sm=BATTLE player={"col":1,"row":10,"hp":3} enemies=3 exit=null
+[real] unsafe_path to 2,2 n=1
+[console.log] [GameScene] pickup coin
+[real] approach_prefix 4 -> 2,2
+[real] layer=1 sm=BATTLE player={"col":2,"row":7,"hp":3} enemies=3 exit=null
+[real] evade 1->6 hp=3 -> 4,10
+[real] layer=1 sm=BATTLE player={"col":4,"row":10,"hp":3} enemies=3 exit=null
+[real] unsafe_path to 2,3 n=1
+[real] approach_prefix 4 -> 2,3
+[real] layer=1 sm=BATTLE player={"col":4,"row":6,"hp":3} enemies=3 exit=null
+[real] evade 2->5 hp=3 -> 5,10
+[real] layer=1 sm=BATTLE player={"col":5,"row":10,"hp":3} enemies=3 exit=null
+[real] unsafe_path to 4,3 n=1
+[real] approach_prefix 4 -> 4,3
+[real] layer=1 sm=BATTLE player={"col":4,"row":7,"hp":3} enemies=3 exit=null
+[real] evade 1->6 hp=3 -> 2,10
+[real] layer=1 sm=BATTLE player={"col":2,"row":10,"hp":3} enemies=3 exit=null
+[real] unsafe_path to 5,6 n=1
+[real] approach_prefix 3 -> 5,6
+[real] layer=1 sm=BATTLE player={"col":2,"row":7,"hp":3} enemies=3 exit=null
+[real] evade 2->6 hp=3 -> 1,10
+[real] layer=1 sm=BATTLE player={"col":1,"row":10,"hp":3} enemies=3 exit=null
+[real] unsafe_path to 2,2 n=2
+[real] approach_prefix 5 -> 2,2
+[real] layer=1 sm=BATTLE player={"col":2,"row":6,"hp":3} enemies=3 exit=null
+[real] evade 2->3 hp=3 -> 2,8
+[real] layer=1 sm=BATTLE player={"col":2,"row":8,"hp":3} enemies=3 exit=null
+[real] unsafe_path to 2,3 n=2
+[real] approach_prefix 3 -> 2,3
+[real] layer=1 sm=BATTLE player={"col":3,"row":6,"hp":3} enemies=3 exit=null
+[real] evade 2->4 hp=3 -> 2,7
+[real] layer=1 sm=BATTLE player={"col":2,"row":7,"hp":3} enemies=3 exit=null
+[real] unsafe_path to 3,3 n=2
+[real] approach_prefix 2 -> 3,3
+[real] layer=1 sm=BATTLE player={"col":3,"row":6,"hp":3} enemies=3 exit=null
+[real] evade 2->4 hp=3 -> 2,7
+[real] layer=1 sm=BATTLE player={"col":2,"row":7,"hp":3} enemies=3 exit=null
+[real] unsafe_path to 3,2 n=1
+[real] approach_prefix 2 -> 3,2
+[real] layer=1 sm=BATTLE player={"col":3,"row":6,"hp":3} enemies=3 exit=null
+[console.log] [Director] build_stats range=2 dmg=1 bombs=3 fuse=2 hp=4
+[console.log] [GameScene] pickup item_speed_up
+[real] bomb#23 at=3,4
+[real] fled 2 steps to 2,3
+[real] layer=1 sm=BATTLE player={"col":2,"row":3,"hp":2} enemies=3 exit=null
+[console.log] [Director] player_died settle={"coins":14,"breakdown":{"layerCoins":10,"pickupCoins":1,"killCoins":3,"bossCoins":0,"hpCoins":0}}
+[console.log] [Director] audio_dump [{"id":"sfx_explosion","at":1790654113651,"skipped":false},{"id":"sfx_explosion","at":1790654115452,"skipped":false},{"id":"sfx_bomb_place","at":1790654116253,"skipped":false},{"id":"sfx_bomb_place","at":1790654118050,"skipped":false},{"id":"sfx_player_hurt","at":1790654118251,"skipped":false},{"id":"sfx_explosion","at":1790654118251,"skipped":false},{"id":"sfx_explosion","at":1790654120034,"skipped":false},{"id":"sfx_coin","at":1790654123052,"skipped":false},{"id":"sfx_coin","at":1790654125051,"skipped":false},{"id":"sfx_coin","at":1790654142418,"skipped":false},{"id":"sfx_player_hurt","at":1790654142715,"skipped":false},{"id":"sfx_player_hurt","at":1790654144083,"skipped":false}]
+[console.log] [Director] settle_persisted coins 14 -> 28
+[console.log] [FlowUI] showSettlement coins=14 mode=settle
+[real] evade 1->6 hp=2 -> 1,10
+[real] layer=1 sm=SETTLEMENT player={"col":3,"row":8,"hp":0} enemies=3 exit=null
+[real] SETTLEMENT settle={"victory":false,"coins":14,"breakdown":{"layerCoins":10,"pickupCoins":1,"killCoins":3,"bossCoins":0,"hpCoins":0}}
+[console.log] [FlowUI] click settle_ok mode=settle
+[console.log] [Director] confirmSettle -> openMeta sm=META_SHOP
+[console.log] [FlowUI] showMeta coins=28 n=4
+[real] after_settle_ok sm=META_SHOP
+[real] layer=1 sm=META_SHOP player={"col":3,"row":8,"hp":0} enemies=3 exit=null
+[console.log] [FlowUI] click buy_hpLevel mode=meta
+[console.log] [FlowUI] click buy_speedLevel mode=meta
+[console.log] [FlowUI] click buy_maxBombLevel mode=meta
+[console.log] [FlowUI] click buy_rangeLevel mode=meta
+[real] meta_shop 无可负担升级 coins=28
+[console.log] [FlowUI] click meta_back mode=meta
+[real] layer=null sm=MENU player={"col":3,"row":8,"hp":0} enemies=0 exit=null
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=4
+[console.log] [GameScene] layer loaded seed=abA1:L0:3353163906 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"abA1","layerIndex":0,"layerSeed":3353163906,"start":[3,9],"tiles":"2222222|2011002|2100402|2110102|2110112|2020012|2100002|2000002|2100002|2000002|2000002|2222222","chests":[[4,2]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790654150816_942430 seed=abA1 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=103
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[real] advanced 1->0 sm=BATTLE
+[real] layer=0 sm=BATTLE player={"col":3,"row":9,"hp":4} enemies=1 exit=null
+[real] evade 2->6 hp=4 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] unsafe_path to 3,6 n=1
+[real] approach_prefix 4 -> 3,6
+[real] layer=0 sm=BATTLE player={"col":3,"row":5,"hp":3} enemies=1 exit=null
+[real] evade 2->6 hp=3 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] bomb#24 at=3,6
+[console.log] [GameScene] bomb placed col=3 row=6
+[real] fled 2 steps to 4,5
+[real] layer=0 sm=BATTLE player={"col":4,"row":5,"hp":3} enemies=1 exit=null
+[real] unsafe_path to 2,7 n=2
+[real] approach_prefix 2 -> 2,7
+[real] layer=0 sm=BATTLE player={"col":4,"row":7,"hp":3} enemies=1 exit=null
+[console.log] [GameScene] exit_ready col=3 row=7
+[real] evade 1->6 hp=3 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=0 exit={"col":3,"row":7}
+[console.log] [GameScene] exit_entered
+[console.log] [Director] layer_cleared hp=3 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[real] walked_to_exit sm=SKILL_PICK
+[real] layer=0 sm=SKILL_PICK player={"col":3,"row":7,"hp":3} enemies=0 exit=null
+[console.log] [FlowUI] click skill_poprocks mode=skill
+[console.log] [Director] skill_pick=poprocks
+[console.log] [Director] build_stats range=2 dmg=1 bombs=2 fuse=2 hp=4
+[console.log] [GameScene] layer loaded seed=abA1:L1:3369941525 enemies=3 pos=e_1_0@1,3 | e_1_1@3,4 | e_1_2@1,4 cell=102
+[console.log] [LevelRepro] {"seed":"abA1","layerIndex":1,"layerSeed":3369941525,"start":[3,9],"tiles":"2222222|2011012|2100042|2000012|2000112|2121002|2111012|2110112|2100002|2000002|2000002|2222222","chests":[[5,2]],"enemies":[{"id":"e_1_0","kind":"patrol","col":1,"row":3},{"id":"e_1_1","kind":"patrol","col":3,"row":4},{"id":"e_1_2","kind":"patrol","col":1,"row":4}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[real] skill=Btn_skill_poprocks options=Btn_skill_quickfuse,Btn_skill_item_greed,Btn_skill_poprocks
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[real] advanced 0->1 sm=BATTLE
+[real] layer=1 sm=BATTLE player={"col":3,"row":9,"hp":4} enemies=3 exit=null
+[real] bomb#25 at=3,7 breaching_wall=3,6
+[console.log] [GameScene] bomb placed col=3 row=7
+[real] fled 2 steps to 4,8
+[real] layer=1 sm=BATTLE player={"col":4,"row":8,"hp":4} enemies=3 exit=null
+[real] bomb#26 at=2,8 breaching_wall=1,8
+[console.log] [GameScene] bomb placed col=2 row=8
+[real] fled 2 steps to 1,9
+[real] layer=1 sm=BATTLE player={"col":1,"row":9,"hp":4} enemies=3 exit=null
+[real] bomb#27 at=3,6
+[console.log] [GameScene] bomb placed col=3 row=6
+[real] fled 2 steps to 4,7
+[real] layer=1 sm=BATTLE player={"col":4,"row":7,"hp":4} enemies=3 exit=null
+[real] bomb#28 at=4,5 breaching_wall=4,4
+[console.log] [GameScene] bomb placed col=4 row=5
+[real] fled 5 steps to 5,9
+[real] layer=1 sm=BATTLE player={"col":5,"row":9,"hp":3} enemies=3 exit=null
+[real] unsafe_path to 3,4 n=2
+[real] approach_prefix 5 -> 3,4
+[real] layer=1 sm=BATTLE player={"col":3,"row":6,"hp":3} enemies=3 exit=null
+[real] evade 2->6 hp=3 -> 2,9
+[real] layer=1 sm=BATTLE player={"col":2,"row":9,"hp":3} enemies=3 exit=null
+[real] unsafe_path to 3,3 n=3
+[console.log] [Director] build_stats range=2 dmg=1 bombs=3 fuse=2 hp=4
+[console.log] [GameScene] pickup item_bomb_up
+[real] approach_prefix 3 -> 3,3
+[real] layer=1 sm=BATTLE player={"col":2,"row":6,"hp":3} enemies=3 exit=null
+[real] unsafe_path to 2,2 n=3
+[console.log] [Director] build_stats range=2 dmg=1 bombs=3 fuse=2 hp=4
+[console.log] [GameScene] pickup item_speed_up
+[real] approach_prefix 3 -> 2,2
+[real] layer=1 sm=BATTLE player={"col":3,"row":4,"hp":2} enemies=3 exit=null
+[real] evade 1->6 hp=2 -> 1,10
+[real] layer=1 sm=BATTLE player={"col":1,"row":10,"hp":2} enemies=3 exit=null
+[real] unsafe_path to 3,4 n=3
+[console.log] [GameScene] pickup coin
+[real] approach_prefix 3 -> 3,4
+[real] layer=1 sm=BATTLE player={"col":2,"row":8,"hp":2} enemies=3 exit=null
+[real] evade 2->6 hp=2 -> 4,10
+[real] layer=1 sm=BATTLE player={"col":4,"row":10,"hp":2} enemies=3 exit=null
+[real] unsafe_path to 4,2 n=1
+[real] approach_prefix 2 -> 4,2
+[real] layer=1 sm=BATTLE player={"col":4,"row":8,"hp":2} enemies=3 exit=null
+[real] unsafe_path to 3,5 n=1
+[real] approach_prefix 2 -> 3,5
+[real] layer=1 sm=BATTLE player={"col":4,"row":6,"hp":2} enemies=3 exit=null
+[real] evade 2->6 hp=2 -> 4,10
+[real] layer=1 sm=BATTLE player={"col":4,"row":10,"hp":2} enemies=3 exit=null
+[real] unsafe_path to 5,5 n=1
+[real] approach_prefix 3 -> 5,5
+[real] layer=1 sm=BATTLE player={"col":4,"row":7,"hp":2} enemies=3 exit=null
+[real] evade 1->6 hp=2 -> 2,10
+[real] layer=1 sm=BATTLE player={"col":2,"row":10,"hp":1} enemies=3 exit=null
+[real] unsafe_path to 5,6 n=2
+[real] approach_prefix 3 -> 5,6
+[real] layer=1 sm=BATTLE player={"col":2,"row":7,"hp":1} enemies=3 exit=null
+[real] evade 2->6 hp=1 -> 1,10
+[real] layer=1 sm=BATTLE player={"col":1,"row":10,"hp":1} enemies=3 exit=null
+[real] unsafe_path to 4,3 n=2
+[real] approach_prefix 5 -> 4,3
+[real] layer=1 sm=BATTLE player={"col":2,"row":6,"hp":1} enemies=3 exit=null
+[real] unsafe_path to 1,3 n=1
+[real] approach_prefix 3 -> 1,3
+[real] layer=1 sm=BATTLE player={"col":3,"row":4,"hp":1} enemies=3 exit=null
+[real] evade 2->4 hp=1 -> 3,7
+[real] layer=1 sm=BATTLE player={"col":3,"row":7,"hp":1} enemies=3 exit=null
+[real] evade 2->3 hp=1 -> 3,6
+[real] layer=1 sm=BATTLE player={"col":3,"row":6,"hp":1} enemies=3 exit=null
+[real] unsafe_path to 1,3 n=2
+[real] approach_prefix 2 -> 1,3
+[real] layer=1 sm=BATTLE player={"col":3,"row":4,"hp":1} enemies=3 exit=null
+[console.log] [Director] player_died settle={"coins":14,"breakdown":{"layerCoins":10,"pickupCoins":1,"killCoins":3,"bossCoins":0,"hpCoins":0}}
+[console.log] [Director] audio_dump [{"id":"sfx_explosion","at":1790654168899,"skipped":false},{"id":"sfx_explosion","at":1790654170684,"skipped":false},{"id":"sfx_bomb_place","at":1790654171599,"skipped":false},{"id":"sfx_bomb_place","at":1790654173434,"skipped":false},{"id":"sfx_player_hurt","at":1790654173600,"skipped":false},{"id":"sfx_explosion","at":1790654173600,"skipped":false},{"id":"sfx_explosion","at":1790654175417,"skipped":false},{"id":"sfx_coin","at":1790654178516,"skipped":false},{"id":"sfx_player_hurt","at":1790654179398,"skipped":false},{"id":"sfx_coin","at":1790654179531,"skipped":false},{"id":"sfx_coin","at":1790654182765,"skipped":false},{"id":"sfx_player_hurt","at":1790654187548,"skipped":false}]
+[console.log] [Director] settle_persisted coins 28 -> 42
+[console.log] [FlowUI] showSettlement coins=14 mode=settle
+[real] evade 2->4 hp=1 -> 2,7
+[real] layer=1 sm=SETTLEMENT player={"col":3,"row":5,"hp":0} enemies=3 exit=null
+[real] SETTLEMENT settle={"victory":false,"coins":14,"breakdown":{"layerCoins":10,"pickupCoins":1,"killCoins":3,"bossCoins":0,"hpCoins":0}}
+[console.log] [FlowUI] click settle_ok mode=settle
+[console.log] [Director] confirmSettle -> openMeta sm=META_SHOP
+[console.log] [FlowUI] showMeta coins=42 n=4
+[real] after_settle_ok sm=META_SHOP
+[real] layer=1 sm=META_SHOP player={"col":3,"row":5,"hp":0} enemies=3 exit=null
+[console.log] [FlowUI] click buy_hpLevel mode=meta
+[console.log] [FlowUI] click buy_speedLevel mode=meta
+[console.log] [FlowUI] showMeta coins=2 n=4
+[real] buy=speedLevel coins 42->2 meta={"hpLevel":1,"speedLevel":1,"maxBombLevel":0,"rangeLevel":0}
+[console.log] [FlowUI] click meta_back mode=meta
+[real] layer=null sm=MENU player={"col":3,"row":5,"hp":0} enemies=0 exit=null
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=4
+[console.log] [GameScene] layer loaded seed=abA1:L0:3353163906 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"abA1","layerIndex":0,"layerSeed":3353163906,"start":[3,9],"tiles":"2222222|2011002|2100402|2110102|2110112|2020012|2100002|2000002|2100002|2000002|2000002|2222222","chests":[[4,2]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790654201399_807765 seed=abA1 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=130
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[real] advanced 1->0 sm=BATTLE
+[real] layer=0 sm=BATTLE player={"col":3,"row":9,"hp":4} enemies=1 exit=null
+[real] evade 2->6 hp=4 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] unsafe_path to 3,6 n=2
+[real] approach_prefix 4 -> 3,6
+[real] layer=0 sm=BATTLE player={"col":3,"row":5,"hp":3} enemies=1 exit=null
+[real] evade 2->6 hp=3 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] bomb#29 at=3,6
+[console.log] [GameScene] bomb placed col=3 row=6
+[real] fled 2 steps to 4,5
+[real] layer=0 sm=BATTLE player={"col":4,"row":5,"hp":3} enemies=1 exit=null
+[real] unsafe_path to 2,7 n=3
+[real] approach_prefix 2 -> 2,7
+[real] layer=0 sm=BATTLE player={"col":4,"row":7,"hp":3} enemies=1 exit=null
+[console.log] [GameScene] exit_ready col=3 row=7
+[real] evade 1->6 hp=3 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=0 exit={"col":3,"row":7}
+[console.log] [GameScene] exit_entered
+[console.log] [Director] layer_cleared hp=3 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[real] walked_to_exit sm=SKILL_PICK
+[real] layer=0 sm=SKILL_PICK player={"col":3,"row":7,"hp":3} enemies=0 exit=null
+[console.log] [FlowUI] click skill_poprocks mode=skill
+[console.log] [Director] skill_pick=poprocks
+[console.log] [Director] build_stats range=2 dmg=1 bombs=2 fuse=2 hp=4
+[console.log] [GameScene] layer loaded seed=abA1:L1:3369941525 enemies=3 pos=e_1_0@1,3 | e_1_1@3,4 | e_1_2@1,4 cell=102
+[console.log] [LevelRepro] {"seed":"abA1","layerIndex":1,"layerSeed":3369941525,"start":[3,9],"tiles":"2222222|2011012|2100042|2000012|2000112|2121002|2111012|2110112|2100002|2000002|2000002|2222222","chests":[[5,2]],"enemies":[{"id":"e_1_0","kind":"patrol","col":1,"row":3},{"id":"e_1_1","kind":"patrol","col":3,"row":4},{"id":"e_1_2","kind":"patrol","col":1,"row":4}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[real] skill=Btn_skill_poprocks options=Btn_skill_quickfuse,Btn_skill_item_greed,Btn_skill_poprocks
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[real] advanced 0->1 sm=BATTLE
+[real] layer=1 sm=BATTLE player={"col":3,"row":9,"hp":4} enemies=3 exit=null
+[real] bomb#30 at=3,7 breaching_wall=3,6
+[console.log] [GameScene] bomb placed col=3 row=7
+[real] fled 2 steps to 4,8
+[real] layer=1 sm=BATTLE player={"col":4,"row":8,"hp":4} enemies=3 exit=null
+[real] bomb#31 at=2,8 breaching_wall=1,8
+[console.log] [GameScene] bomb placed col=2 row=8
+[real] fled 2 steps to 1,9
+[real] layer=1 sm=BATTLE player={"col":1,"row":9,"hp":4} enemies=3 exit=null
+[real] bomb#32 at=3,6
+[console.log] [GameScene] bomb placed col=3 row=6
+[real] fled 2 steps to 4,7
+[real] layer=1 sm=BATTLE player={"col":4,"row":7,"hp":4} enemies=3 exit=null
+[real] bomb#33 at=4,5 breaching_wall=4,4
+[console.log] [GameScene] bomb placed col=4 row=5
+[real] fled 5 steps to 5,9
+[real] layer=1 sm=BATTLE player={"col":5,"row":9,"hp":3} enemies=3 exit=null
+[real] unsafe_path to 2,4 n=1
+[console.log] [Director] build_stats range=2 dmg=1 bombs=2 fuse=2 hp=4
+[console.log] [GameScene] pickup item_speed_up
+[real] approach_prefix 6 -> 2,4
+[real] layer=1 sm=BATTLE player={"col":3,"row":5,"hp":3} enemies=3 exit=null
+[real] evade 1->6 hp=3 -> 2,9
+[real] layer=1 sm=BATTLE player={"col":2,"row":9,"hp":3} enemies=3 exit=null
+[real] unsafe_path to 2,3 n=3
+[console.log] [Director] build_stats range=2 dmg=1 bombs=3 fuse=2 hp=4
+[console.log] [GameScene] pickup item_bomb_up
+[real] approach_prefix 4 -> 2,3
+[real] layer=1 sm=BATTLE player={"col":3,"row":6,"hp":3} enemies=3 exit=null
+[real] evade 1->6 hp=3 -> 2,10
+[real] layer=1 sm=BATTLE player={"col":2,"row":10,"hp":2} enemies=3 exit=null
+[real] unsafe_path to 3,5 n=2
+[real] approach_prefix 4 -> 3,5
+[real] layer=1 sm=BATTLE player={"col":2,"row":6,"hp":2} enemies=3 exit=null
+[real] unsafe_path to 4,3 n=3
+[real] approach_prefix 2 -> 4,3
+[real] layer=1 sm=BATTLE player={"col":3,"row":5,"hp":2} enemies=3 exit=null
+[real] unsafe_path to 4,1 n=1
+[real] approach_prefix 2 -> 4,1
+[real] layer=1 sm=BATTLE player={"col":3,"row":3,"hp":2} enemies=3 exit=null
+[real] evade 1->6 hp=2 -> 3,9
+[real] layer=1 sm=BATTLE player={"col":3,"row":9,"hp":1} enemies=3 exit=null
+[real] unsafe_path to 3,5 n=3
+[real] approach_prefix 3 -> 3,5
+[real] layer=1 sm=BATTLE player={"col":3,"row":6,"hp":1} enemies=3 exit=null
+[real] evade 2->6 hp=1 -> 2,9
+[real] layer=1 sm=BATTLE player={"col":2,"row":9,"hp":1} enemies=3 exit=null
+[real] unsafe_path to 1,4 n=1
+[real] approach_prefix 4 -> 1,4
+[real] layer=1 sm=BATTLE player={"col":3,"row":6,"hp":1} enemies=3 exit=null
+[real] evade 1->5 hp=1 -> 1,10
+[real] layer=1 sm=BATTLE player={"col":1,"row":10,"hp":1} enemies=3 exit=null
+[real] unsafe_path to 3,2 n=2
+[console.log] [GameScene] pickup coin
+[real] approach_prefix 5 -> 3,2
+[real] layer=1 sm=BATTLE player={"col":2,"row":6,"hp":1} enemies=3 exit=null
+[real] unsafe_path to 4,1 n=2
+[real] approach_prefix 3 -> 4,1
+[real] layer=1 sm=BATTLE player={"col":3,"row":4,"hp":1} enemies=3 exit=null
+[real] evade 2->5 hp=1 -> 4,7
+[real] layer=1 sm=BATTLE player={"col":4,"row":7,"hp":1} enemies=3 exit=null
+[real] unsafe_path to 4,1 n=3
+[real] approach_prefix 4 -> 4,1
+[real] layer=1 sm=BATTLE player={"col":4,"row":3,"hp":1} enemies=3 exit=null
+[real] evade 1->4 hp=1 -> 2,6
+[real] layer=1 sm=BATTLE player={"col":2,"row":6,"hp":1} enemies=3 exit=null
+[real] evade 2->5 hp=1 -> 1,10
+[real] layer=1 sm=BATTLE player={"col":1,"row":10,"hp":1} enemies=3 exit=null
+[real] unsafe_path to 3,2 n=3
+[console.log] [Director] player_died settle={"coins":14,"breakdown":{"layerCoins":10,"pickupCoins":1,"killCoins":3,"bossCoins":0,"hpCoins":0}}
+[console.log] [Director] audio_dump [{"id":"sfx_explosion","at":1790654219430,"skipped":false},{"id":"sfx_explosion","at":1790654221313,"skipped":false},{"id":"sfx_bomb_place","at":1790654222246,"skipped":false},{"id":"sfx_bomb_place","at":1790654224047,"skipped":false},{"id":"sfx_player_hurt","at":1790654224230,"skipped":false},{"id":"sfx_explosion","at":1790654224230,"skipped":false},{"id":"sfx_explosion","at":1790654226034,"skipped":false},{"id":"sfx_coin","at":1790654227814,"skipped":false},{"id":"sfx_coin","at":1790654230030,"skipped":false},{"id":"sfx_player_hurt","at":1790654230763,"skipped":false},{"id":"sfx_player_hurt","at":1790654235347,"skipped":false},{"id":"sfx_coin","at":1790654241964,"skipped":false}]
+[console.log] [Director] settle_persisted coins 2 -> 16
+[console.log] [FlowUI] showSettlement coins=14 mode=settle
+[real] approach_prefix 5 -> 3,2
+[real] layer=1 sm=SETTLEMENT player={"col":2,"row":8,"hp":0} enemies=3 exit=null
+[real] SETTLEMENT settle={"victory":false,"coins":14,"breakdown":{"layerCoins":10,"pickupCoins":1,"killCoins":3,"bossCoins":0,"hpCoins":0}}
+[console.log] [FlowUI] click settle_ok mode=settle
+[console.log] [Director] confirmSettle -> openMeta sm=META_SHOP
+[console.log] [FlowUI] showMeta coins=16 n=4
+[real] after_settle_ok sm=META_SHOP
+[real] layer=1 sm=META_SHOP player={"col":2,"row":8,"hp":0} enemies=3 exit=null
+[console.log] [FlowUI] click buy_hpLevel mode=meta
+[console.log] [FlowUI] click buy_speedLevel mode=meta
+[console.log] [FlowUI] click buy_maxBombLevel mode=meta
+[console.log] [FlowUI] click buy_rangeLevel mode=meta
+[real] meta_shop 无可负担升级 coins=16
+[console.log] [FlowUI] click meta_back mode=meta
+[real] layer=null sm=MENU player={"col":2,"row":8,"hp":0} enemies=0 exit=null
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=4
+[console.log] [GameScene] layer loaded seed=abA1:L0:3353163906 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"abA1","layerIndex":0,"layerSeed":3353163906,"start":[3,9],"tiles":"2222222|2011002|2100402|2110102|2110112|2020012|2100002|2000002|2100002|2000002|2000002|2222222","chests":[[4,2]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790654255347_783295 seed=abA1 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=155
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[real] advanced 1->0 sm=BATTLE
+[real] layer=0 sm=BATTLE player={"col":3,"row":9,"hp":4} enemies=1 exit=null
+[real] evade 2->6 hp=4 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] unsafe_path to 3,6 n=3
+[real] approach_prefix 4 -> 3,6
+[real] layer=0 sm=BATTLE player={"col":3,"row":5,"hp":3} enemies=1 exit=null
+[real] evade 2->6 hp=3 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] unsafe_path to 4,7 n=1
+[real] approach_prefix 5 -> 4,7
+[real] layer=0 sm=BATTLE player={"col":3,"row":6,"hp":3} enemies=1 exit=null
+[real] evade 1->6 hp=3 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] unsafe_path to 4,7 n=2
+[real] approach_prefix 5 -> 4,7
+[real] layer=0 sm=BATTLE player={"col":3,"row":6,"hp":3} enemies=1 exit=null
+[real] evade 1->6 hp=3 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] unsafe_path to 4,7 n=3
+[real] approach_prefix 5 -> 4,7
+[real] layer=0 sm=BATTLE player={"col":3,"row":6,"hp":3} enemies=1 exit=null
+[real] evade 1->6 hp=3 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] unsafe_path to 3,8 n=1
+[real] approach_prefix 5 -> 3,8
+[real] layer=0 sm=BATTLE player={"col":3,"row":6,"hp":3} enemies=1 exit=null
+[real] evade 1->6 hp=3 -> 2,2
+[real] layer=0 sm=BATTLE player={"col":2,"row":2,"hp":3} enemies=1 exit=null
+[real] unsafe_path to 3,8 n=2
+[real] approach_prefix 5 -> 3,8

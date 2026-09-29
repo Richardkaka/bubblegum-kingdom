@@ -185,17 +185,28 @@ async function swipeDirection(dir) {
   if (!d) throw new Error(`unknown direction: ${dir}`);
   // G14 时间窗语义下，落在插值期的单发轻扫会被吞（0 步，M5 已拍板语义）。
   // 断言格位变化、未动则补发（等价真人连续 flick）；撞墙属预期不动，最多补 2 次。
+  // 批戊证据通道适配 (2026-09-28 满级档案吞吐实验): 中步挥指 100% 被吞、
+  // 停稳节奏 0 吞没 → 每次发扫前等 isMoving=false（等价真人"停稳再划下一格"）。
   const cellPos = () => evaluate(`(() => { const p = window.__scene && window.__scene._playerState; return p ? p.gridCol + ',' + p.gridRow : 'x'; })()`);
+  const isMoving = () => evaluate(`!!(window.__scene && window.__scene._playerState && window.__scene._playerState.isMoving)`);
+  const waitSettle = async (budgetMs) => {
+    const dl = Date.now() + budgetMs;
+    while (await isMoving()) {
+      if (Date.now() > dl) break;
+      await sleep(20);
+    }
+  };
   const before = await cellPos();
+  await waitSettle(500);
   await swipeOnce(d[0], d[1]);
   for (let attempt = 0; attempt < 3; attempt++) {
     const deadline = Date.now() + 300;
     for (;;) {
-      if ((await cellPos()) !== before) return;
+      if ((await cellPos()) !== before) { await waitSettle(500); return; }
       if (Date.now() > deadline) break;
       await sleep(40);
     }
-    if (attempt < 2) await swipeOnce(d[0], d[1]);
+    if (attempt < 2) { await waitSettle(500); await swipeOnce(d[0], d[1]); }
   }
 }
 
@@ -716,6 +727,7 @@ async function metaBuyOnce() {
 }
 
 async function swipeToward(name, maxSteps = 12) {
+  const moveState = () => evaluate(`(() => { const p = window.__scene && window.__scene._playerState; return p ? JSON.stringify([p.gridCol,p.gridRow,p.isMoving]) : 'x'; })()`);
   for (let i = 0; i < maxSteps; i++) {
     const target = await evaluate(`window.__pt(${JSON.stringify(name)})`);
     const player = await evaluate(`window.__pt('Player')`);
@@ -723,6 +735,9 @@ async function swipeToward(name, maxSteps = 12) {
     const dx = target.x - player.x;
     const dy = target.y - player.y;
     if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return true;
+    // 批戊通道适配: 等步进结束再发下一扫（中步挥指被 M5 语义整吞）
+    const dl = Date.now() + 400;
+    while (/"isMoving":true|,true\]$/.test(await moveState()) && Date.now() < dl) await sleep(20);
     if (Math.abs(dx) >= Math.abs(dy)) await swipeOnce(dx > 0 ? 180 : -180, 0);
     else await swipeOnce(0, dy > 0 ? 180 : -180);
     await sleep(240);
