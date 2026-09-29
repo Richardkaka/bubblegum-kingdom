@@ -166,5 +166,11 @@
   ],
   "allAudioMetaUnchanged": true,
   "sourceSamples": "none",
-  "status": "candidate; listening approval pending"
+  "status": "adopted by project owner on 2026-09-29",
+  "adoption": {
+    "date": "2026-09-29",
+    "confirmation": "采用",
+    "scope": "2 BGM and 9 replacement SFX; preserve existing death sound",
+    "doesNotImply": "WeChat real-device audio verification or full game flow acceptance"
+  }
 }
