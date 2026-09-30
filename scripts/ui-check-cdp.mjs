@@ -231,6 +231,66 @@ async function dragGesture(segs, endHoldMs = 0) {
   await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }
 
+// 真机双指回归探针（feel-0930 R1/R2）。
+// A 指=行走拖动（全程不抬手），B 指=放弹按钮。只用 CDP 多点 touch 注入复现真机双指，
+// 达成判定仍看游戏自身的 console 行（bomb placed / bomb_tap_dropped_during_swipe）与格位变化。
+// s.tapNode 默认 'BombButton'；s.holdButton=true 时 B 指先按住不放（专测按钮指抢占行走主指位）。
+async function twoFingerProbe(s) {
+  const scale = 720 / +W;
+  const node = s.tapNode || 'BombButton';
+  const bp = await evaluate(`window.__pt(${JSON.stringify(node)})`);
+  if (!bp) throw new Error(`twoFinger: 放弹按钮节点不可点：${node}`);
+  const A = { x: +W / 2, y: +H / 2, id: 1 };
+  const B = { x: bp.x, y: bp.y, id: 2 };
+  const segs = s.segments || [{ uiDx: 300, uiDy: 0, ms: 900 }];
+  const taps = s.taps || 3;
+  const cell = () => evaluate(`(() => { const p = window.__scene && window.__scene._playerState; return p ? p.gridCol + ',' + p.gridRow : 'x'; })()`);
+  const mark = logs.length;
+  const before = await cell();
+  const pt = (p) => ({ x: p.x, y: p.y, id: p.id });
+  const bTap = async () => {
+    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(A), pt(B)] });
+    await sleep(50);
+    await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [pt(B)] });
+    await sleep(60);
+  };
+
+  if (s.holdButton) {
+    // B 指先落在按钮上并保持按住
+    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(B)] });
+    await sleep(60);
+  }
+  await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: s.holdButton ? [pt(B), pt(A)] : [pt(A)] });
+  await sleep(40);
+
+  for (const g of segs) {
+    const tx = A.x + (g.uiDx || 0) / scale, ty = A.y + (g.uiDy || 0) / scale;
+    const steps = Math.max(1, Math.round((g.ms || 900) / 50));
+    const per = Math.max(1, Math.round(steps / (s.holdButton ? 1 : taps)));
+    for (let i = 1; i <= steps; i++) {
+      await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: (s.holdButton ? [pt(B)] : []).concat([{ x: A.x + (tx - A.x) * i / steps, y: A.y + (ty - A.y) * i / steps, id: A.id }]) });
+      await sleep((g.ms || 900) / steps);
+      if (!s.holdButton && i % per === 0 && i < steps) await bTap();
+    }
+    A.x = tx; A.y = ty;
+  }
+  if (s.holdButton) await bTap();
+  await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: s.holdButton ? [pt(A), pt(B)] : [pt(A)] });
+  await sleep(120);
+
+  const after = await cell();
+  const seen = logs.slice(mark).join('\n');
+  return {
+    holdButton: !!s.holdButton,
+    taps,
+    cellsBefore: before,
+    cellsAfter: after,
+    moved: before !== after,
+    bombPlaced: (seen.match(/bomb placed/g) || []).length,
+    droppedDuringSwipe: (seen.match(/bomb_tap_dropped/g) || []).length,
+  };
+}
+
 async function readGameState() {
   const raw = await evaluate(`(() => {
     const s = window.__scene;
@@ -794,6 +854,9 @@ async function run() {
     } else if (s.action === 'drag') {
       await dragGesture(s.segments, s.endHoldMs || 0);
       logs.push(`[drag] ${JSON.stringify(s.segments)} endHoldMs=${s.endHoldMs || 0}`);
+    } else if (s.action === 'twoFinger') {
+      const r = await twoFingerProbe(s);
+      logs.push(`[twoFinger] ${JSON.stringify(r)}`);
     } else if (s.action === 'swipeToward') {
       const ok = await swipeToward(s.node, s.maxSteps || 12);
       logs.push(`[swipeToward] ${s.node} ok=${ok}`);

@@ -62,7 +62,7 @@
         "被动观测：console 取 bomb placed 行 + 逐帧截图角色位置"
       ],
       "expected": "两种顺序下都出现 bomb placed，且 A 指拖动期间角色逐格推进；按住按钮时第二指能接管滑动状态机",
-      "actual": "未执行——依赖重构建；且 scripts/ui-check-cdp.mjs 现只支持单 touchPoint，需扩成多点",
+      "actual": "未执行——依赖重构建。探针已就位：scripts/ui-check-cdp.mjs 新增 twoFinger 动作（A 指连续拖动不抬手 + B 指按周期点 BombButton；holdButton=true 变体让 B 指先按住按钮再拖动，专打 R2 那条主指位抢占），判定读游戏自身 console 行（bomb placed / bomb_tap_dropped_during_swipe）与格位变化。该探针本次会话未运行过，首跑即首验，不作为已验证证据。",
       "status": "skipped",
       "evidence": {},
       "notes": "口径沿用 BUG-034：CDP touch 注入是输入层回归证据，不是通关达成证据，也不是手感判定（手感判定=真人手机）。"
