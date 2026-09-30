@@ -239,11 +239,42 @@ describe('G9/G10 源码防回归闸（GameScene 触摸编排 jest 不可实例�
     'utf8',
   ) as string;
 
-  it('G10：触摸三件套均带主指 identifier 守卫；滑动期按钮放弹被丢弃', () => {
+  it('G10 主指跟踪保留：双指并发时第二指不接管滑动、不顶掉主指', () => {
     expect(src).toMatch(/_activeTouchId = tid;/);
-    expect(src).toMatch(/if \(this\._touchActive && tid !== this\._activeTouchId\) return;/); // START 二指不覆盖
-    expect(src).toMatch(/if \(\(ev\.getID\(\) \?\? -2\) !== this\._activeTouchId\) return;/); // MOVE/END 只认主指
-    expect(src).toMatch(/bomb_tap_dropped_during_swipe/); // 滑动中按按钮 → 丢弃
+    // START：主指有效时二指不覆盖（例外见下一条：主指位被按钮指误占）
+    expect(src).toMatch(
+      /if \(this\._touchActive && this\._activeTouchId !== this\._swipeBlockedId && tid !== this\._activeTouchId\) return;/,
+    );
+    expect(src).toMatch(/else if \(tid !== this\._activeTouchId\) \{/); // MOVE 只认主指
+    expect(src).toMatch(/if \(this\._touchActive && tid !== this\._activeTouchId\) return;/); // END 只认主指
+  });
+
+  // feel-0930 R1：G10 的"双向互斥"是为单指针鼠标通道设计的，真机双指（一指走一指放）
+  // 下必然丢弃放弹，且丢弃路径不复位互斥态会连带把行走主指吞掉。此处锁定回退结果。
+  it('feel-0930 R1：行走中点放弹不再被丢弃（真机可边走边放）', () => {
+    const start = src.indexOf('private _onBombButtonTap');
+    const fn = src.slice(start, src.indexOf('\n  };', start));
+    expect(fn).toContain('this._tryPlaceBomb();');
+    expect(fn).not.toMatch(/_touchActive/); // 无"滑动中丢弃"分支
+    expect(src).not.toMatch(/_ignoreSwipe/); // 全局互斥布尔位已移除
+    expect(src).not.toMatch(/bomb_tap_dropped_during_swipe/);
+  });
+
+  it('feel-0930 R1：按钮指按 id 隔离——吞其滑动、不吞行走主指、抬起与冻结均复位', () => {
+    expect(src).toMatch(/this\._swipeBlockedId = tid;/); // 节点侧认领按钮指
+    expect(src).toMatch(/if \(tid === this\._swipeBlockedId\) return;/); // START/MOVE 只挡该指
+    expect(src).toMatch(/if \(tid === this\._swipeBlockedId\) this\._swipeBlockedId = -1;/); // END 复位
+    expect(src).toMatch(/this\._swipeBlockedId = -1;\s*\n\s*this\._btnPressed = false;/); // 冻结复位
+  });
+
+  it('feel-0930 R2：按钮指误占主指位时交还滑动状态机（真机"按住放弹→行走/拐弯失灵"）', () => {
+    // 全局 Input 派发可能先于按钮节点派发：节点侧要释放被误占的主指位…
+    const claim = src.slice(src.indexOf("Node.EventType.TOUCH_START, (e: EventTouch)"), src.indexOf('this._syncBombButtonState();', src.indexOf("Node.EventType.TOUCH_START, (e: EventTouch)")));
+    expect(claim).toMatch(/if \(this\._activeTouchId === tid\) \{/);
+    expect(claim).toMatch(/this\._activeTouchId = -1;/);
+    expect(claim).toMatch(/this\._emitDirectionIfChanged\(Direction\.NONE\);/);
+    // …并且拖动指的 MOVE 能把主指位接管过来（不依赖两处的派发先后顺序）
+    expect(src).toMatch(/if \(this\._activeTouchId === this\._swipeBlockedId\) \{/);
   });
 
   it('G9：墙钟兜底在面板 blocked 时只压引信不越权引爆', () => {
