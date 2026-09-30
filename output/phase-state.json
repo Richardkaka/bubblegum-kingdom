@@ -1,13 +1,12 @@
 {
-  "current_phase": "qa",
+  "current_phase": "selftest",
   "workflow": "lightweight",
-  "task_title": "关卡复现能力补齐（运行包取证+配置真源+交付整合）",
-  "branch": "mimo/level-repro-delivery",
-  "started_at": "2026-09-24T08:52:53+08:00",
-  "updated_at": "2026-09-28T21:16:47+08:00",
+  "task_title": "真机手感负向优化回退（放弹丢失/拐弯不灵/停不住）",
+  "branch": "fix/feel-rollback-0930",
+  "started_at": "2026-09-30T12:48:00+08:00",
+  "updated_at": "2026-09-30T13:12:14+08:00",
   "gates_passed": [
-    "selftest",
-    "verification-exit"
+    "selftest"
   ],
   "gates_pending": [
     "phase0",
@@ -16,23 +15,13 @@
     "phase3"
   ],
   "artifacts": [
-    "output/jev-music-style-judgment.json",
-    "output/analysis-route.md",
-    "output/music-verify-e2e.json",
-    "output/acceptance-criteria.json",
-    "output/music-design.md",
-    "output/music-repro-h1.json",
-    "output/v1.0-finalization/current/keep/level-repro/runtime-levelrepro-raw.log",
-    "output/v1.0-finalization/current/keep/level-repro/runtime-same-seed-compare.json",
-    "output/v1.0-finalization/current/keep/level-repro/jest-full-run.txt",
-    "output/v1.0-finalization/current/keep/level-repro/verification-summary.md",
-    "dev-docs/v1.0/05-设计方案与技术路线.md",
-    "dev-docs/v1.0/09-测试与验证记录.md",
-    "dev-docs/v1.0/17-第三方复验步骤书.md"
+    "output/feel-0930/00-phase0-understanding.md",
+    "output/feel-0930/jev-feel-triage.result.json",
+    "output/feel-0930/verification-record.json"
   ],
-  "blocked_by": null,
-  "next_action": "专项关卡复现已收口；完整游戏流程验证待全部开发修改后统一做",
-  "task_type": "",
+  "blocked_by": "awaiting:重构建批准（真机/浏览器 L4-L5 证据 + R-09 证据作废）",
+  "next_action": "等决策人批准重构建（web+wechat），随后跑 CDP 双指探针并交付手机复测；R3/R4 待项目负责人回答★2★3",
+  "task_type": "bug",
   "roles_active": [
     "R0"
   ]

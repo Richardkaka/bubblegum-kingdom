@@ -1,0 +1,84 @@
+{
+  "task_title": "真机手感负向优化回退（放弹丢失/拐弯不灵/停不住）— R1/R2",
+  "timestamp": "2026-09-30T21:20:00+08:00",
+  "tool_used": "tsc 5.9.3 + jest（代码级自测 L1/L2）；真机与浏览器 L4/L5 因重构建待决策人批准而未执行",
+  "environment": {
+    "branch": "fix/feel-rollback-0930",
+    "commit": "5efca34（本轮改动尚未提交，基线提交）",
+    "deploy_target": "local",
+    "note": "本记录写在任务目录 output/feel-0930/ 而非 output/verification-record.json —— 根路径那份属于音频任务且在另一助手工作区内，覆盖会毁掉他的记录。harness 根门控按 output/ 顶层找产物，看不见任务子目录，这是 harness 的已知弱点（已在 00-phase0-understanding.md 登记）。"
+  },
+  "protocol_quadruple": {
+    "build_identity": "未重构建：本轮只改 assets/scripts/core/GameScene.ts，build/web-mobile 与 build/wechatgame 仍是 2026-09-29 16:53/16:54 的旧产物（sha 73948c0f…/9a0faaee…，见 output/v1.0-finalization/current/final-artifact.sha256）——运行态证据不能归到本轮改动",
+    "start_save": "不适用（本任务是输入编排缺陷，不以通关为验收目标）",
+    "budget": "不适用",
+    "operation_channel": "待真机：项目负责人手机双指操作；代码级：jest 源码结构闸（GameScene 依赖 cc 无法在 jest 实例化，Jev 判 manual_playtest）"
+  },
+  "records": [
+    {
+      "scenario": "L1 静态检查：改动后全仓类型检查",
+      "type": "unit",
+      "steps": ["./node_modules/.bin/tsc --noEmit（主仓 TS 5.9.3，不用裸 npx 以免取到 TS 6.0.3 报 TS5101/TS5107）"],
+      "expected": "退出码 0，无诊断",
+      "actual": "退出码 0，无输出",
+      "status": "passed",
+      "evidence": { "exit_code": 0 },
+      "notes": ""
+    },
+    {
+      "scenario": "L2 单元测试全量（含输入语义被锁死的 68 条用例）",
+      "type": "unit",
+      "steps": [
+        "npx jest __tests__/system/batchC-combo-semantics.test.ts __tests__/core/InputManager.test.ts __tests__/core/batchD-swipe-window.test.ts __tests__/core/turn-corner-anchor.test.ts",
+        "npx jest（全量）"
+      ],
+      "expected": "输入四套件全绿；全量套件不因删除 _ignoreSwipe/放弹丢弃分支而回归",
+      "actual": "四套件 70/70；全量 21 suites / 354 tests 全绿。G10 源码闸由 1 条拆成 4 条：主指跟踪、行走中放弹不被丢弃、按钮指按 id 隔离、按钮指误占主指位时交还",
+      "status": "passed",
+      "evidence": { "exit_code": 0 },
+      "notes": "源码结构闸只锁结构，不证明手感；手感判定权在项目负责人手机（L5）。"
+    },
+    {
+      "scenario": "症状 A 真机复测：行走拖动中点放弹是否起爆、点过之后行走是否失灵",
+      "type": "e2e-device",
+      "steps": [
+        "npm run build:wechat（需决策人批准，见 blocker）",
+        "微信开发者工具真机调试，一指拖动行走、另一指点放弹按钮 ≥10 次",
+        "补测：先按住放弹按钮不放，再用第二指拖动行走"
+      ],
+      "expected": "每一次点放弹都起爆（console 出现 [GameScene] bomb placed）；点放弹期间与之后行走方向不被吞；按住按钮时第二指仍能行走/拐弯",
+      "actual": "未执行——本轮未重构建，旧产物不含 R1/R2",
+      "status": "skipped",
+      "evidence": {},
+      "notes": "修前存在性旁证（已由真机侧确认）：output/feel-0930/dropped-log-excerpt.txt —— 同一台真机上既有 bomb placed（去重 13 行）也有 bomb_tap_dropped_during_swipe（2 行），即「行走中点放弹经常放不出来」确实发生在真机，不是鼠标通道现象。OCR 通道只能证明存在性，不能算发生率（每帧重复整屏文本 + 实测丢帧 4 次）；项目负责人已明令后续禁止用截图 OCR 冒充日志通道。"
+    },
+    {
+      "scenario": "浏览器双指 CDP touch 探针：drag 行走 + 第二指点按钮 + 按住按钮再拖",
+      "type": "e2e-browser",
+      "steps": [
+        "npm run build:web（需决策人批准）",
+        "headless Chrome（禁 --disable-gpu，SwiftShader）+ 自起 9225 CDP + --touch-events=enabled",
+        "Input.dispatchTouchEvent 多 touchPoint 序列：A 指持续拖动，B 指 tap 放弹按钮区域；再跑 A 指按住按钮、B 指拖动",
+        "被动观测：console 取 bomb placed 行 + 逐帧截图角色位置"
+      ],
+      "expected": "两种顺序下都出现 bomb placed，且 A 指拖动期间角色逐格推进；按住按钮时第二指能接管滑动状态机",
+      "actual": "未执行——依赖重构建；且 scripts/ui-check-cdp.mjs 现只支持单 touchPoint，需扩成多点",
+      "status": "skipped",
+      "evidence": {},
+      "notes": "口径沿用 BUG-034：CDP touch 注入是输入层回归证据，不是通关达成证据，也不是手感判定（手感判定=真人手机）。"
+    }
+  ],
+  "summary": {
+    "total": 4,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 2,
+    "has_e2e_evidence": false
+  },
+  "blocker": {
+    "blocked_by": "awaiting:重构建批准（决策人）",
+    "why": "重构建会同时踩到三件共享状态：① 覆盖 build/web-mobile，而本机 8795 端口正以该目录喂另一助手 final-artifact.sha256 的证据链；② 覆盖 output/v1.0/builds/cocos-*.log/.verdict.json，这两个文件当前是另一助手的未提交改动；③ R-09：改 assets/scripts 后主脚本指纹变化，既有通关/难度证据全部作废；且会打断项目负责人手机上的当前对局。",
+    "mitigation_planned": "构建前先把上述 4 个文件原样备份到 output/feel-0930/prebuild-backup/，构建用独立日志路径（REQUIRED_SYMBOL=GameScene ./scripts/cocos-build.sh 直跑，等价于 npm 入口，见 BUG-025 的补正），产物 build/ 的指纹变化无法回退，须由决策人承担。"
+  },
+  "exemption": null
+}

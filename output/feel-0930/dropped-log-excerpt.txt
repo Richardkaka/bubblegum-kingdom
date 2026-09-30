@@ -1,0 +1,26 @@
+# feel-0930 修前症状 A 的真机侧旁证（OCR 摘录，已按行文本去重）
+# 来源：微信开发者工具「真机调试」控制台窗口截图 OCR（原始 rd-ocr-raw-frames.log 共 113 帧，未入库）。
+# 通道口径：2026-09-30 项目负责人明令禁止再用截图 OCR 冒充日志通道；真机 console 无官方读取接口。
+# 可用结论：仅能证明「同一台真机上既出现过 bomb placed，也出现过 bomb_tap_dropped_during_swipe」——即症状 A 真实存在。
+# 不可用结论：发生率/次数。OCR 每帧重复整屏文本且实测丢帧 4 次（11:14:03/:06/:10/:13），计数无统计意义。
+# 修后判定必须由真人手机复测（L5）。
+
+去重后唯一行数：16（其中 bomb placed 13 行、bomb_tap_dropped_during_swipe 2 行）
+
+首次出现帧	OCR 行
+帧时间戳	OCR 行
+2026-09-30T11:14:03+08:00	bomb placed col=5 row=9
+2026-09-30T11:14:03+08:00	bomb placed col=3 row=9
+2026-09-30T11:14:03+08:00	bomb_tap_dropped_during_swipe
+2026-09-30T11:14:03+08:00	［GameScene］ bomb placed col=4 row=6
+2026-09-30T11:14:03+08:00	bomb placed col=4 row=8
+2026-09-30T11:14:03+08:00	bomb placed col=4 row=7
+2026-09-30T11:14:03+08:00	［GameScene］ bomb placed col=4 row=10
+2026-09-30T11:14:06+08:00	［GameScene］ bomb placed col=3 row=8
+2026-09-30T11:14:10+08:00	IGameScene］ bomb_tap_dropped_during_Swipe
+2026-09-30T11:14:10+08:00	IGameScene］ bomb placed col=4 row=7
+2026-09-30T11:14:10+08:00	［GameScene］ bomb placed col=1 row=8
+2026-09-30T11:14:13+08:00	「GameScene］ bomb placed col=4 row=10
+2026-09-30T11:14:13+08:00	［GameScene］ bomb placed col=5 row=10
+2026-09-30T11:14:16+08:00	IGameScene］ bomb placed col=4 row=10
+2026-09-30T11:14:23+08:00	「GameScene］ bomb placed col=1 row=8
