@@ -19,6 +19,15 @@ export interface AgentProfile {
   reactionMs: number;
   decisionMs: number;
   mistakeRate: number;
+  /**
+   * 注意力半径（曼哈顿距离）。默认 Infinity＝保留旧口径（全盘同时处理）。
+   * 真人不会同时盯住屏幕上每一只怪：半径外的怪既不构成走位禁忌，也不会被优先去猎。
+   */
+  visionRadius?: number;
+  /** 不做多墙路线规划：只按"朝目标就近走、前面是墙就挖"处理（旧口径是全局代价场最优解） */
+  greedyDig?: boolean;
+  /** 换向时手指滑错/落空的概率（这一拍维持原方向） */
+  swipeMissRate?: number;
 }
 
 const DELTA: Array<[Direction, number, number]> = [
@@ -57,8 +66,9 @@ function blastOf(grid: GridSystem, c0: number, r0: number, range: number): Array
   return out;
 }
 
-/** 代价场：空格 1，可破坏墙/宝箱 DIG_COST（要炸才过得去），实心墙与危险格不可达 */
-function costField(snapGrid: CellType[], cols: number, rows: number, banned: Set<string>, c0: number, r0: number): Float64Array {
+/** 代价场：空格 1，可破坏墙/宝箱 DIG_COST（要炸才过得去），实心墙与危险格不可达。
+ *  wallImpassable＝真人口径：不规划"炸穿几面墙再拐弯"，墙就当不可通行。 */
+function costField(snapGrid: CellType[], cols: number, rows: number, banned: Set<string>, c0: number, r0: number, wallImpassable: boolean = false): Float64Array {
   const dist = new Float64Array(cols * rows).fill(Infinity);
   dist[r0 * cols + c0] = 0;
   const heap: Array<[number, number, number]> = [[0, c0, r0]];
@@ -76,6 +86,7 @@ function costField(snapGrid: CellType[], cols: number, rows: number, banned: Set
       let cost: number;
       if (t === CellType.SOLID_WALL) continue;
       else if (t === CellType.EMPTY || t === CellType.EXIT) cost = 1;
+      else if (wallImpassable) continue;
       else cost = DIG_COST;
       const nd = d + cost;
       if (nd < dist[nr * cols + nc]) {
@@ -91,6 +102,7 @@ export class HumanAgent {
   private hist: Snap[] = [];
   private nextPlanAt = 0;
   private dir: Direction = Direction.NONE;
+  private lastDir: Direction = Direction.NONE;
   private wantBomb = false;
   private readonly trace = process.env.SIM_TRACE === '1';
   /** 目标承诺：真人锁一只打 1.5 秒，不会因为巡逻怪走两步就换目标 */
@@ -101,6 +113,15 @@ export class HumanAgent {
   /** 按住放弹键等落脚：决策认定的那一格，角色停上去的那一帧才真的按下 */
   private plantCell: { c: number; r: number } | null = null;
   private intentUntil = 0;
+  /**
+   * 注意力圈外不等于"没有怪"：真人记得刚才看到它在哪，看不见就往那边走。
+   * 没有这份记忆的话，严格手在注意力半径外没目标时会站桩 236 秒不动（实测取证），
+   * 那是模型缺陷，不是真人的时间代价。
+   */
+  private lastSeen = new Map<string, { c: number; r: number; at: number }>();
+  /** 走过的格子：一个还在找目标的真人不会站在原地，而是朝还没去过的地方走 */
+  private visited = new Set<string>();
+  private static readonly MEMORY_S = 6;
 
   constructor(
     private readonly b: Battle,
@@ -116,6 +137,12 @@ export class HumanAgent {
       if (this.rng.next() >= this.p.mistakeRate) this.plan();
     }
     this.fireIntent(t);
+    // 手指滑错/落空：这一拍维持原方向（真人换向不是每次都成立）
+    if (this.dir !== this.lastDir && this.rng.next() < (this.p.swipeMissRate ?? 0)) {
+      this.dir = this.lastDir;
+    } else {
+      this.lastDir = this.dir;
+    }
     const out: SimInput = { dir: this.dir, bomb: this.wantBomb };
     this.wantBomb = false;
     return out;
@@ -145,11 +172,22 @@ export class HumanAgent {
     for (let r = 0; r < this.b.grid.height; r++) {
       for (let c = 0; c < this.b.grid.width; c++) walls.push(this.b.grid.cells[r][c].type);
     }
+    const vr = this.p.visionRadius ?? Infinity;
+    const pc = this.b.player.gridCol;
+    const pr = this.b.player.gridRow;
+    const visible = this.b.aliveEnemies()
+      // 注意力半径外的怪：这一帧"没在看"（既不躲它，也不去猎它）
+      .filter((e) => Math.abs(e.col - pc) + Math.abs(e.row - pr) <= vr);
+    this.visited.add(k(pc, pr));
+    for (const e of visible) this.lastSeen.set(e.id, { c: e.col, r: e.row, at: this.b.time });
+    for (const [id, m] of this.lastSeen) {
+      if (this.b.time - m.at > HumanAgent.MEMORY_S) this.lastSeen.delete(id);
+    }
     this.hist.push({
       meC: this.b.player.gridCol,
       meR: this.b.player.gridRow,
       hp: this.b.player.hp,
-      enemies: this.b.aliveEnemies().map((e) => ({
+      enemies: visible.map((e) => ({
         id: e.id,
         c: e.col,
         r: e.row,
@@ -184,6 +222,7 @@ export class HumanAgent {
     const grid = this.b.grid;
     const cols = grid.width;
     const rows = grid.height;
+    const greedy = !!this.p.greedyDig;
     const a = this.aim();
     const own = s.bombs.filter((b) => b.owner === 'player');
 
@@ -207,13 +246,13 @@ export class HumanAgent {
       return;
     }
 
-    const field = costField(s.walls, cols, rows, unsafe, a.c, a.r);
+    const field = costField(s.walls, cols, rows, unsafe, a.c, a.r, greedy);
     const distAt = (c: number, r: number): number => field[r * cols + c];
 
     // 2. 清层了 → 奔出口（出口可能被可破坏墙挡路，按 BUG-009 口径要挖）
     if (s.exit) {
-      if (!Number.isFinite(distAt(s.exit.c, s.exit.r))) {
-        this.dir = Direction.NONE;
+      if (!Number.isFinite(distAt(s.exit.c, s.exit.r)) && !greedy) {
+        this.recallOrExplore(cols, rows, s, unsafe);
         return;
       }
       this.stepAlong(cols, rows, s, unsafe, s.exit.c, s.exit.r);
@@ -221,9 +260,9 @@ export class HumanAgent {
     }
 
     // 3. 打猎：真人一次咬住一只（1.5 秒承诺期），顺路的掉落先捡
-    const tgt = this.pickTarget(s, distAt);
+    const tgt = this.pickTarget(s, distAt, greedy);
     if (!tgt) {
-      this.dir = Direction.NONE;
+      this.recallOrExplore(cols, rows, s, unsafe);
       return;
     }
     const dTgt = distAt(tgt.c, tgt.r);
@@ -265,9 +304,60 @@ export class HumanAgent {
     this.stepAlong(cols, rows, s, unsafe, tgt.c, tgt.r);
   }
 
+  /**
+   * 眼前没有可打的怪时，真人不会站住：先走向"记得它刚才在那儿"的格子（6 秒记忆），
+   * 记忆里也没有，就朝还没走过的格子继续探（探路把墙当高代价格，前面挡墙就挖）。
+   */
+  private recallOrExplore(cols: number, rows: number, s: Snap, unsafe: Set<string>): void {
+    const a = this.aim();
+    // 探路与记忆一律用"墙可挖"的代价场：真人不知道路怎么绕，但知道自己没走过的地方要去看看
+    const field = costField(s.walls, cols, rows, unsafe, a.c, a.r, false);
+    const seen = new Set(s.enemies.map((e) => e.id));
+    let goal: { c: number; r: number } | null = null;
+    let freshest = -Infinity;
+    for (const [id, m] of this.lastSeen) {
+      if (seen.has(id)) continue;
+      if (!Number.isFinite(field[m.r * cols + m.c])) continue;
+      // 走到跟前还没看见它：这条记忆作废（它挪走了或已经被炸掉）
+      if (Math.abs(m.c - a.c) + Math.abs(m.r - a.r) <= 1) {
+        this.lastSeen.delete(id);
+        continue;
+      }
+      if (m.at > freshest) {
+        freshest = m.at;
+        goal = { c: m.c, r: m.r };
+      }
+    }
+    if (!goal) {
+      let bestD = Infinity;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const d = field[r * cols + c];
+          if (!Number.isFinite(d) || d <= 0 || this.visited.has(k(c, r))) continue;
+          if (d < bestD) {
+            bestD = d;
+            goal = { c, r };
+          }
+        }
+      }
+    }
+    if (this.trace) {
+      console.log(`[E] aim=${a.c},${a.r} goal=${goal ? `${goal.c},${goal.r}` : '-'} mem=${this.lastSeen.size} vis=${this.visited.size}`);
+    }
+    if (!goal) {
+      this.dir = Direction.NONE; // 整张图都走过、记忆也空：没目标可寻，只能等
+      return;
+    }
+    this.stepAlong(cols, rows, s, unsafe, goal.c, goal.r);
+  }
+
   /** 咬住一只不打滑：承诺期内不换目标，除非它跑成不可达 */
-  private pickTarget(s: Snap, distAt: (c: number, r: number) => number): Snap['enemies'][number] | null {
-    const reachable = s.enemies.filter((e) => Number.isFinite(distAt(e.c, e.r)));
+  private pickTarget(s: Snap, distAt: (c: number, r: number) => number, greedy: boolean): Snap['enemies'][number] | null {
+    let reachable = s.enemies.filter((e) => Number.isFinite(distAt(e.c, e.r)));
+    if (!reachable.length && greedy) {
+      // 真人口径：怪在墙后面不等于看不见它，隔着墙也照打（挖过去或炸过去）
+      reachable = s.enemies;
+    }
     if (!reachable.length) return null;
     if (this.lock && this.b.time < this.lock.until) {
       const held = reachable.find((e) => e.id === this.lock!.id);
@@ -402,12 +492,19 @@ export class HumanAgent {
     const grid = this.b.grid;
     const a = this.aim();
     // 场从目标反向铺开：脚下往数值小的方向走才是朝目标去
-    const toTarget = costField(s.walls, cols, rows, unsafe, tc, tr);
-    if (!Number.isFinite(toTarget[a.r * cols + a.c])) {
+    const greedy = !!this.p.greedyDig;
+    const toTarget = costField(s.walls, cols, rows, unsafe, tc, tr, greedy);
+    // 真人口径：墙后面算"看不见的路"，此时只按"朝目标就近走、前面是墙就挖"处理
+    const openRoute = Number.isFinite(toTarget[a.r * cols + a.c]);
+    const man = (c: number, r: number): number => Math.abs(c - tc) + Math.abs(r - tr);
+    const distOf = (c: number, r: number): number => (openRoute ? toTarget[r * cols + c] : man(c, r));
+    const dMe = distOf(a.c, a.r);
+    if (!Number.isFinite(dMe)) {
       this.dir = Direction.NONE;
       return;
     }
-    const dMe = toTarget[a.r * cols + a.c];
+    // 代价场模式必须严格下坡；曼哈顿模式允许等价距离侧移（否则一堵墙就把人卡死在原地）
+    const limit = openRoute ? dMe - 1 : dMe;
     const lanes = this.laneCells(s);
     const ring = this.keepOutRing(s);
     let best: { dir: Direction; d: number; wall: boolean; open: number; c: number; r: number } | null = null;
@@ -416,8 +513,8 @@ export class HumanAgent {
       const nr = a.r + dr;
       if (nc < 0 || nr < 0 || nc >= cols || nr >= rows) continue;
       if (unsafe.has(k(nc, nr))) continue;
-      const d = toTarget[nr * cols + nc];
-      if (!Number.isFinite(d) || d >= dMe) continue;
+      const d = distOf(nc, nr);
+      if (!Number.isFinite(d) || d > limit) continue;
       // 真人不往怪身上撞：不踩它当下格与它要走的那格，追人怪还要外扩一圈禁踩
       if (s.enemies.some((e) => e.c === nc && e.r === nr) || lanes.has(k(nc, nr))) continue;
       if (ring.has(k(nc, nr)) && grid.cells[nr][nc].type !== CellType.BREAKABLE_WALL) continue;

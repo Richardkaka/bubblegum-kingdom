@@ -1,0 +1,1 @@
+{"model":"jev-1.13.0","answers":{"adopt":{"type":"choice","choice":"D27","confidence":0.84,"probabilities":{"D26_only":0.06,"D25":0.06,"smooth":0.0,"D27":0.88}},"is_time_fix":{"type":"noul","noul":0.8},"l5_new_wall":{"type":"noul","noul":0.55},"need_human":{"type":"noul","noul":0.93},"claim_clear":{"type":"noul","noul":0.04}},"usage":{"input_tokens":2044,"output_tokens":128}}

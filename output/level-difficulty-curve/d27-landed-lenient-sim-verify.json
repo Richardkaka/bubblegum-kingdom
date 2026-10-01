@@ -1,0 +1,1503 @@
+{
+  "generatedAt": "2026-10-01T18:04:15.389Z",
+  "protocol": {
+    "channel": "headless-model（真实纯逻辑系统逐帧仿真 + 拟人节奏策略；非屏幕级证据）",
+    "tickHz": 60,
+    "attemptsPerProfile": 20,
+    "baseSeed": "sim-verify",
+    "layerTimeoutS": 240,
+    "levelConfigOverride": null,
+    "numbersModified": false
+  },
+  "profiles": [
+    {
+      "profile": "novice",
+      "attempts": 20,
+      "fullClears": 0,
+      "fullClearRatePct": 0,
+      "firstClearAttempt": null,
+      "reachRatePct": [
+        100,
+        100,
+        95,
+        65,
+        30,
+        5
+      ],
+      "perLayer": [
+        {
+          "layer": 1,
+          "played": 20,
+          "deaths": 0,
+          "timeouts": 0,
+          "avgTimeS": 5.4,
+          "avgHpLostContact": 0.7,
+          "avgHpLostOwnBomb": 0.1,
+          "avgHpLostProjectile": 0
+        },
+        {
+          "layer": 2,
+          "played": 20,
+          "deaths": 1,
+          "timeouts": 0,
+          "avgTimeS": 16.2,
+          "avgHpLostContact": 1.7,
+          "avgHpLostOwnBomb": 0.3,
+          "avgHpLostProjectile": 0
+        },
+        {
+          "layer": 3,
+          "played": 19,
+          "deaths": 6,
+          "timeouts": 0,
+          "avgTimeS": 38.1,
+          "avgHpLostContact": 2.1,
+          "avgHpLostOwnBomb": 0.5,
+          "avgHpLostProjectile": 0
+        },
+        {
+          "layer": 4,
+          "played": 13,
+          "deaths": 6,
+          "timeouts": 1,
+          "avgTimeS": 46.5,
+          "avgHpLostContact": 5.9,
+          "avgHpLostOwnBomb": 0.7,
+          "avgHpLostProjectile": 0
+        },
+        {
+          "layer": 5,
+          "played": 6,
+          "deaths": 5,
+          "timeouts": 0,
+          "avgTimeS": 33.5,
+          "avgHpLostContact": 7.7,
+          "avgHpLostOwnBomb": 0.8,
+          "avgHpLostProjectile": 0.7
+        },
+        {
+          "layer": 6,
+          "played": 1,
+          "deaths": 1,
+          "timeouts": 0,
+          "avgTimeS": 13.2,
+          "avgHpLostContact": 5,
+          "avgHpLostOwnBomb": 0,
+          "avgHpLostProjectile": 0
+        }
+      ],
+      "trajectory": [
+        {
+          "attempt": 1,
+          "seed": "sim-verify:novice:1",
+          "layersReached": 3,
+          "results": "1:clear@4.7s hp3->3 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@15.6s hp3->3 k2 left0 bombs4 掉血(触0/弹0/敌弹0) 3:death@13.9s hp3->0 k0 left3 bombs4 掉血(触0/弹1/敌弹0)",
+          "coins": 20,
+          "spent": 0,
+          "meta": {
+            "hpLevel": 0,
+            "speedLevel": 0,
+            "maxBombLevel": 0,
+            "rangeLevel": 0
+          },
+          "skills": {
+            "coin_greed": 2,
+            "caramel": 1
+          }
+        },
+        {
+          "attempt": 2,
+          "seed": "sim-verify:novice:2",
+          "layersReached": 3,
+          "results": "1:clear@7.7s hp3->2 k1 left0 bombs2 掉血(触1/弹0/敌弹0) 2:clear@4.6s hp3->2 k2 left0 bombs1 掉血(触1/弹0/敌弹0) 3:death@40.7s hp3->0 k2 left1 bombs11 掉血(触2/弹0/敌弹0)",
+          "coins": 28,
+          "spent": 30,
+          "meta": {
+            "hpLevel": 1,
+            "speedLevel": 0,
+            "maxBombLevel": 0,
+            "rangeLevel": 0
+          },
+          "skills": {
+            "poprocks": 1,
+            "item_greed": 1,
+            "mint": 1,
+            "strawberry": 1
+          }
+        },
+        {
+          "attempt": 3,
+          "seed": "sim-verify:novice:3",
+          "layersReached": 3,
+          "results": "1:clear@4.1s hp4->4 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@15.4s hp4->5 k2 left0 bombs3 掉血(触0/弹0/敌弹0) 3:death@168.2s hp5->0 k1 left2 bombs58 掉血(触1/弹3/敌弹0)",
+          "coins": 22,
+          "spent": 40,
+          "meta": {
+            "hpLevel": 1,
+            "speedLevel": 1,
+            "maxBombLevel": 0,
+            "rangeLevel": 0
+          },
+          "skills": {
+            "mint": 1,
+            "lollipop": 1,
+            "pierce": 1
+          }
+        },
+        {
+          "attempt": 4,
+          "seed": "sim-verify:novice:4",
+          "layersReached": 2,
+          "results": "1:clear@4s hp4->4 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:death@7.4s hp4->0 k0 left2 bombs2 掉血(触2/弹0/敌弹0)",
+          "coins": 10,
+          "spent": 0,
+          "meta": {
+            "hpLevel": 1,
+            "speedLevel": 1,
+            "maxBombLevel": 0,
+            "rangeLevel": 0
+          },
+          "skills": {
+            "caramel": 1
+          }
+        },
+        {
+          "attempt": 5,
+          "seed": "sim-verify:novice:5",
+          "layersReached": 3,
+          "results": "1:clear@2.8s hp4->4 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@11.2s hp4->4 k2 left0 bombs3 掉血(触0/弹0/敌弹0) 3:death@12.4s hp5->0 k1 left2 bombs4 掉血(触2/弹1/敌弹0)",
+          "coins": 26,
+          "spent": 0,
+          "meta": {
+            "hpLevel": 1,
+            "speedLevel": 1,
+            "maxBombLevel": 0,
+            "rangeLevel": 0
+          },
+          "skills": {
+            "caramel": 1,
+            "lollipop": 1
+          }
+        },
+        {
+          "attempt": 6,
+          "seed": "sim-verify:novice:6",
+          "layersReached": 4,
+          "results": "1:clear@3.3s hp4->4 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@20.8s hp4->3 k2 left0 bombs6 掉血(触1/弹0/敌弹0) 3:clear@36.6s hp4->3 k3 left0 bombs9 掉血(触1/弹0/敌弹0) 4:death@7.7s hp4->0 k0 left4 bombs3 掉血(触5/弹0/敌弹0)",
+          "coins": 47,
+          "spent": 50,
+          "meta": {
+            "hpLevel": 2,
+            "speedLevel": 1,
+            "maxBombLevel": 0,
+            "rangeLevel": 0
+          },
+          "skills": {
+            "poprocks": 3,
+            "cooldown": 1,
+            "knockback": 1
+          }
+        },
+        {
+          "attempt": 7,
+          "seed": "sim-verify:novice:7",
+          "layersReached": 4,
+          "results": "1:clear@3.5s hp5->5 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@12.9s hp5->4 k2 left0 bombs3 掉血(触1/弹0/敌弹0) 3:clear@13.3s hp5->3 k3 left0 bombs4 掉血(触2/弹0/敌弹0) 4:death@29.2s hp5->0 k3 left1 bombs10 掉血(触5/弹0/敌弹0)",
+          "coins": 39,
+          "spent": 70,
+          "meta": {
+            "hpLevel": 3,
+            "speedLevel": 1,
+            "maxBombLevel": 0,
+            "rangeLevel": 0
+          },
+          "skills": {
+            "knockback": 1,
+            "coin_greed": 1,
+            "item_greed": 1,
+            "strawberry": 1
+          }
+        },
+        {
+          "attempt": 8,
+          "seed": "sim-verify:novice:8",
+          "layersReached": 5,
+          "results": "1:clear@4.4s hp6->6 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@9.6s hp6->4 k2 left0 bombs2 掉血(触2/弹0/敌弹0) 3:clear@41.1s hp6->6 k3 left0 bombs12 掉血(触2/弹0/敌弹0) 4:clear@19.6s hp8->5 k4 left0 bombs7 掉血(触4/弹0/敌弹0) 5:death@21.5s hp8->0 k1 left4 bombs9 掉血(触11/弹1/敌弹1)",
+          "coins": 59,
+          "spent": 0,
+          "meta": {
+            "hpLevel": 3,
+            "speedLevel": 1,
+            "maxBombLevel": 0,
+            "rangeLevel": 0
+          },
+          "skills": {
+            "cooldown": 2,
+            "lollipop": 2,
+            "coin_greed": 1,
+            "strawberry": 1,
+            "caramel": 1
+          }
+        },
+        {
+          "attempt": 9,
+          "seed": "sim-verify:novice:9",
+          "layersReached": 4,
+          "results": "1:clear@3.3s hp6->6 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@18.2s hp6->2 k2 left0 bombs5 掉血(触3/弹1/敌弹0) 3:clear@16.8s hp6->3 k3 left0 bombs4 掉血(触1/弹1/敌弹0) 4:death@13s hp6->0 k1 left3 bombs5 掉血(触3/弹0/敌弹0)",
+          "coins": 33,
+          "spent": 90,
+          "meta": {
+            "hpLevel": 4,
+            "speedLevel": 1,
+            "maxBombLevel": 0,
+            "rangeLevel": 0
+          },
+          "skills": {
+            "item_greed": 1,
+            "caramel": 2,
+            "cooldown": 1,
+            "poprocks": 1,
+            "mint": 2,
+            "strawberry": 1
+          }
+        },
+        {
+          "attempt": 10,
+          "seed": "sim-verify:novice:10",
+          "layersReached": 4,
+          "results": "1:clear@9.8s hp7->6 k1 left0 bombs3 掉血(触1/弹0/敌弹0) 2:clear@19.2s hp7->6 k2 left0 bombs5 掉血(触1/弹0/敌弹0) 3:clear@14.7s hp7->6 k3 left0 bombs4 掉血(触1/弹0/敌弹0) 4:timeout@240s hp7->3 k2 left2 bombs90 掉血(触1/弹1/敌弹0)",
+          "coins": 0,
+          "spent": 0,
+          "meta": {
+            "hpLevel": 4,
+            "speedLevel": 1,
+            "maxBombLevel": 0,
+            "rangeLevel": 0
+          },
+          "skills": {
+            "caramel": 2,
+            "strawberry": 1,
+            "quickfuse": 1,
+            "mint": 1,
+            "pierce": 1
+          }
+        },
+        {
+          "attempt": 11,
+          "seed": "sim-verify:novice:11",
+          "layersReached": 4,
+          "results": "1:clear@6.5s hp7->6 k1 left0 bombs2 掉血(触1/弹0/敌弹0) 2:clear@12.6s hp7->4 k2 left0 bombs3 掉血(触3/弹1/敌弹0) 3:clear@26.4s hp8->6 k3 left0 bombs7 掉血(触2/弹0/敌弹0) 4:death@28.2s hp8->0 k3 left1 bombs10 掉血(触8/弹0/敌弹0)",
+          "coins": 54,
+          "spent": 0,
+          "meta": {
+            "hpLevel": 4,
+            "speedLevel": 1,
+            "maxBombLevel": 0,
+            "rangeLevel": 0
+          },
+          "skills": {
+            "coin_greed": 1,
+            "lollipop": 1,
+            "strawberry": 2,
+            "no_self": 1
+          }
+        },
+        {
+          "attempt": 12,
+          "seed": "sim-verify:novice:12",
+          "layersReached": 4,
+          "results": "1:clear@6.8s hp7->5 k1 left0 bombs2 掉血(触2/弹1/敌弹0) 2:clear@25.7s hp7->5 k2 left0 bombs6 掉血(触2/弹0/敌弹0) 3:clear@186s hp7->7 k3 left0 bombs69 掉血(触0/弹0/敌弹0) 4:death@97.2s hp7->0 k3 left1 bombs36 掉血(触2/弹4/敌弹0)",
+          "coins": 39,
+          "spent": 70,
+          "meta": {
+            "hpLevel": 4,
+            "speedLevel": 1,
+            "maxBombLevel": 0,
+            "rangeLevel": 1
+          },
+          "skills": {
+            "poprocks": 2,
+            "pierce": 1,
+            "coin_greed": 1
+          }
+        },
+        {
+          "attempt": 13,
+          "seed": "sim-verify:novice:13",
+          "layersReached": 5,
+          "results": "1:clear@4.4s hp7->7 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@29.6s hp7->7 k2 left0 bombs8 掉血(触1/弹1/敌弹0) 3:clear@3.7s hp9->9 k3 left0 bombs1 掉血(触0/弹0/敌弹0) 4:clear@32s hp9->1 k4 left0 bombs11 掉血(触14/弹0/敌弹0) 5:death@19.9s hp9->0 k2 left3 bombs7 掉血(触10/弹2/敌弹0)",
+          "coins": 46,
+          "spent": 65,
+          "meta": {
+            "hpLevel": 4,
+            "speedLevel": 2,
+            "maxBombLevel": 0,
+            "rangeLevel": 1
+          },
+          "skills": {
+            "strawberry": 3,
+            "lollipop": 2,
+            "cooldown": 1,
+            "item_greed": 1,
+            "poprocks": 1
+          }
+        },
+        {
+          "attempt": 14,
+          "seed": "sim-verify:novice:14",
+          "layersReached": 5,
+          "results": "1:clear@12s hp7->7 k1 left0 bombs3 掉血(触1/弹0/敌弹0) 2:clear@10.5s hp8->7 k2 left0 bombs3 掉血(触2/弹0/敌弹0) 3:clear@25.4s hp9->4 k3 left0 bombs6 掉血(触6/弹0/敌弹0) 4:clear@9.1s hp9->1 k4 left0 bombs3 掉血(触4/弹2/敌弹0) 5:death@38.2s hp9->0 k3 left2 bombs11 掉血(触6/弹0/敌弹2)",
+          "coins": 60,
+          "spent": 0,
+          "meta": {
+            "hpLevel": 4,
+            "speedLevel": 2,
+            "maxBombLevel": 0,
+            "rangeLevel": 1
+          },
+          "skills": {
+            "mint": 2,
+            "lollipop": 2,
+            "caramel": 2,
+            "coin_greed": 1,
+            "chain": 1,
+            "strawberry": 1
+          }
+        },
+        {
+          "attempt": 15,
+          "seed": "sim-verify:novice:15",
+          "layersReached": 3,
+          "results": "1:clear@3.3s hp7->6 k1 left0 bombs1 掉血(触1/弹0/敌弹0) 2:clear@36.3s hp7->3 k2 left0 bombs8 掉血(触3/弹2/敌弹0) 3:death@7.2s hp7->0 k0 left3 bombs2 掉血(触3/弹1/敌弹0)",
+          "coins": 24,
+          "spent": 80,
+          "meta": {
+            "hpLevel": 4,
+            "speedLevel": 2,
+            "maxBombLevel": 1,
+            "rangeLevel": 1
+          },
+          "skills": {
+            "item_greed": 1,
+            "caramel": 2,
+            "rage": 1
+          }
+        },
+        {
+          "attempt": 16,
+          "seed": "sim-verify:novice:16",
+          "layersReached": 6,
+          "results": "1:clear@11.8s hp7->7 k1 left0 bombs3 掉血(触1/弹0/敌弹0) 2:clear@13.7s hp8->8 k2 left0 bombs3 掉血(触1/弹0/敌弹0) 3:clear@19s hp9->9 k3 left0 bombs4 掉血(触0/弹0/敌弹0) 4:clear@39.2s hp9->1 k4 left0 bombs11 掉血(触10/弹0/敌弹0) 5:clear@35.4s hp9->6 k5 left0 bombs10 掉血(触4/弹0/敌弹0) 6:death@13.2s hp9->0 k0 left1 bombs6 掉血(触5/弹0/敌弹0)",
+          "coins": 80,
+          "spent": 90,
+          "meta": {
+            "hpLevel": 4,
+            "speedLevel": 3,
+            "maxBombLevel": 1,
+            "rangeLevel": 1
+          },
+          "skills": {
+            "lollipop": 2,
+            "strawberry": 1,
+            "chain": 1,
+            "poprocks": 1,
+            "mint": 2,
+            "coin_greed": 1,
+            "caramel": 1,
+            "quickfuse": 1
+          }
+        },
+        {
+          "attempt": 17,
+          "seed": "sim-verify:novice:17",
+          "layersReached": 5,
+          "results": "1:clear@2.6s hp7->5 k1 left0 bombs1 掉血(触2/弹0/敌弹0) 2:clear@16.3s hp7->5 k2 left0 bombs4 掉血(触2/弹0/敌弹0) 3:clear@13.5s hp7->4 k3 left0 bombs4 掉血(触3/弹0/敌弹0) 4:clear@20s hp7->5 k4 left0 bombs6 掉血(触3/弹0/敌弹0) 5:death@58.2s hp7->0 k4 left1 bombs17 掉血(触9/弹0/敌弹1)",
+          "coins": 68,
+          "spent": 0,
+          "meta": {
+            "hpLevel": 4,
+            "speedLevel": 3,
+            "maxBombLevel": 1,
+            "rangeLevel": 1
+          },
+          "skills": {
+            "mint": 2,
+            "strawberry": 2,
+            "caramel": 2,
+            "quickfuse": 2,
+            "poprocks": 2,
+            "lollipop": 1
+          }
+        },
+        {
+          "attempt": 18,
+          "seed": "sim-verify:novice:18",
+          "layersReached": 3,
+          "results": "1:clear@3.9s hp7->6 k1 left0 bombs1 掉血(触1/弹0/敌弹0) 2:clear@19.5s hp7->3 k2 left0 bombs5 掉血(触5/弹0/敌弹0) 3:death@28.2s hp7->0 k1 left2 bombs9 掉血(触5/弹0/敌弹0)",
+          "coins": 51,
+          "spent": 110,
+          "meta": {
+            "hpLevel": 5,
+            "speedLevel": 3,
+            "maxBombLevel": 1,
+            "rangeLevel": 1
+          },
+          "skills": {
+            "caramel": 2,
+            "coin_greed": 1,
+            "strawberry": 1
+          }
+        },
+        {
+          "attempt": 19,
+          "seed": "sim-verify:novice:19",
+          "layersReached": 4,
+          "results": "1:clear@2.6s hp8->6 k1 left0 bombs1 掉血(触1/弹1/敌弹0) 2:clear@14s hp8->5 k2 left0 bombs4 掉血(触2/弹1/敌弹0) 3:clear@17.5s hp8->4 k3 left0 bombs4 掉血(触4/弹1/敌弹0) 4:death@22.4s hp8->0 k3 left1 bombs8 掉血(触6/弹1/敌弹0)",
+          "coins": 48,
+          "spent": 0,
+          "meta": {
+            "hpLevel": 5,
+            "speedLevel": 3,
+            "maxBombLevel": 1,
+            "rangeLevel": 1
+          },
+          "skills": {
+            "cooldown": 1,
+            "coin_greed": 1,
+            "strawberry": 3,
+            "poprocks": 1,
+            "mint": 1,
+            "caramel": 1
+          }
+        },
+        {
+          "attempt": 20,
+          "seed": "sim-verify:novice:20",
+          "layersReached": 5,
+          "results": "1:clear@5.7s hp8->8 k1 left0 bombs2 掉血(触1/弹0/敌弹0) 2:clear@11.4s hp9->8 k2 left0 bombs3 掉血(触2/弹0/敌弹0) 3:clear@38.5s hp10->4 k3 left0 bombs11 掉血(触5/弹1/敌弹0) 4:clear@46.6s hp10->2 k4 left0 bombs12 掉血(触12/弹1/敌弹0) 5:death@27.7s hp10->0 k2 left3 bombs9 掉血(触6/弹2/敌弹0)",
+          "coins": 52,
+          "spent": 0,
+          "meta": {
+            "hpLevel": 5,
+            "speedLevel": 3,
+            "maxBombLevel": 1,
+            "rangeLevel": 1
+          },
+          "skills": {
+            "lollipop": 2,
+            "mint": 2,
+            "knockback": 1,
+            "coin_greed": 1,
+            "strawberry": 3,
+            "poprocks": 2,
+            "chain": 1,
+            "caramel": 2
+          }
+        }
+      ],
+      "agentParams": {
+        "reactionMs": 250,
+        "decisionMs": 220,
+        "mistakeRate": 0.15
+      },
+      "skillPolicy": "random"
+    },
+    {
+      "profile": "casual",
+      "attempts": 20,
+      "fullClears": 1,
+      "fullClearRatePct": 5,
+      "firstClearAttempt": 17,
+      "reachRatePct": [
+        100,
+        100,
+        95,
+        80,
+        65,
+        30
+      ],
+      "perLayer": [
+        {
+          "layer": 1,
+          "played": 20,
+          "deaths": 0,
+          "timeouts": 0,
+          "avgTimeS": 4.6,
+          "avgHpLostContact": 0.2,
+          "avgHpLostOwnBomb": 0,
+          "avgHpLostProjectile": 0
+        },
+        {
+          "layer": 2,
+          "played": 20,
+          "deaths": 1,
+          "timeouts": 0,
+          "avgTimeS": 20.7,
+          "avgHpLostContact": 1.4,
+          "avgHpLostOwnBomb": 0.4,
+          "avgHpLostProjectile": 0
+        },
+        {
+          "layer": 3,
+          "played": 19,
+          "deaths": 2,
+          "timeouts": 1,
+          "avgTimeS": 33.4,
+          "avgHpLostContact": 2.2,
+          "avgHpLostOwnBomb": 0.5,
+          "avgHpLostProjectile": 0
+        },
+        {
+          "layer": 4,
+          "played": 16,
+          "deaths": 3,
+          "timeouts": 0,
+          "avgTimeS": 24.6,
+          "avgHpLostContact": 4.3,
+          "avgHpLostOwnBomb": 0.6,
+          "avgHpLostProjectile": 0
+        },
+        {
+          "layer": 5,
+          "played": 13,
+          "deaths": 5,
+          "timeouts": 2,
+          "avgTimeS": 61.1,
+          "avgHpLostContact": 7.2,
+          "avgHpLostOwnBomb": 0.5,
+          "avgHpLostProjectile": 0.6
+        },
+        {
+          "layer": 6,
+          "played": 6,
+          "deaths": 5,
+          "timeouts": 0,
+          "avgTimeS": 18.7,
+          "avgHpLostContact": 2.8,
+          "avgHpLostOwnBomb": 1.2,
+          "avgHpLostProjectile": 0
+        }
+      ],
+      "trajectory": [
+        {
+          "attempt": 1,
+          "seed": "sim-verify:casual:1",
+          "layersReached": 3,
+          "results": "1:clear@5s hp3->3 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@14.1s hp3->3 k2 left0 bombs4 掉血(触0/弹0/敌弹0) 3:death@10.5s hp3->0 k1 left2 bombs2 掉血(触0/弹1/敌弹0)",
+          "coins": 25,
+          "spent": 0,
+          "meta": {
+            "hpLevel": 0,
+            "speedLevel": 0,
+            "maxBombLevel": 0,
+            "rangeLevel": 0
+          },
+          "skills": {
+            "cooldown": 1,
+            "caramel": 1,
+            "poprocks": 1
+          }
+        },
+        {
+          "attempt": 2,
+          "seed": "sim-verify:casual:2",
+          "layersReached": 2,
+          "results": "1:clear@6.8s hp3->2 k1 left0 bombs2 掉血(触1/弹0/敌弹0) 2:death@25.3s hp3->0 k1 left1 bombs6 掉血(触1/弹1/敌弹0)",
+          "coins": 13,
+          "spent": 30,
+          "meta": {
+            "hpLevel": 1,
+            "speedLevel": 0,
+            "maxBombLevel": 0,
+            "rangeLevel": 0
+          },
+          "skills": {
+            "poprocks": 1
+          }
+        },
+        {
+          "attempt": 3,
+          "seed": "sim-verify:casual:3",
+          "layersReached": 6,
+          "results": "1:clear@5.7s hp4->4 k1 left0 bombs2 掉血(触0/弹0/敌弹0) 2:clear@26.6s hp4->1 k2 left0 bombs7 掉血(触4/弹1/敌弹0) 3:clear@15.4s hp6->3 k3 left0 bombs5 掉血(触2/弹1/敌弹0) 4:clear@43.7s hp6->1 k4 left0 bombs13 掉血(触5/弹1/敌弹0) 5:clear@26.7s hp6->1 k5 left0 bombs8 掉血(触4/弹1/敌弹0) 6:death@10.5s hp6->0 k0 left1 bombs4 掉血(触3/弹0/敌弹0)",
+          "coins": 86,
+          "spent": 90,
+          "meta": {
+            "hpLevel": 2,
+            "speedLevel": 1,
+            "maxBombLevel": 0,
+            "rangeLevel": 0
+          },
+          "skills": {
+            "poprocks": 3,
+            "lollipop": 2,
+            "knockback": 1,
+            "strawberry": 3,
+            "mint": 2,
+            "coin_greed": 1,
+            "caramel": 1
+          }
+        },
+        {
+          "attempt": 4,
+          "seed": "sim-verify:casual:4",
+          "layersReached": 5,
+          "results": "1:clear@3.5s hp5->5 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@13.9s hp5->5 k2 left0 bombs3 掉血(触0/弹0/敌弹0) 3:clear@30.1s hp5->2 k3 left0 bombs10 掉血(触5/弹0/敌弹0) 4:clear@32.6s hp6->2 k4 left0 bombs11 掉血(触5/弹0/敌弹0) 5:timeout@240s hp7->3 k4 left1 bombs79 掉血(触4/弹0/敌弹0)",
+          "coins": 0,
+          "spent": 0,
+          "meta": {
+            "hpLevel": 2,
+            "speedLevel": 1,
+            "maxBombLevel": 0,
+            "rangeLevel": 0
+          },
+          "skills": {
+            "no_self": 1,
+            "double": 1,
+            "mint": 2,
+            "lollipop": 2,
+            "caramel": 2,
+            "strawberry": 1,
+            "pierce": 1
+          }
+        },
+        {
+          "attempt": 5,
+          "seed": "sim-verify:casual:5",
+          "layersReached": 3,
+          "results": "1:clear@3.1s hp7->6 k1 left0 bombs1 掉血(触1/弹0/敌弹0) 2:clear@14.2s hp5->4 k2 left0 bombs3 掉血(触1/弹0/敌弹0) 3:timeout@240s hp5->1 k2 left1 bombs8 掉血(触5/弹0/敌弹0)",
+          "coins": 0,
+          "spent": 0,
+          "meta": {
+            "hpLevel": 2,
+            "speedLevel": 1,
+            "maxBombLevel": 0,
+            "rangeLevel": 0
+          },
+          "skills": {
+            "caramel": 2,
+            "lollipop": 1,
+            "mint": 1
+          }
+        },
+        {
+          "attempt": 6,
+          "seed": "sim-verify:casual:6",
+          "layersReached": 4,
+          "results": "1:clear@3.7s hp5->5 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@12.7s hp5->5 k2 left0 bombs4 掉血(触0/弹0/敌弹0) 3:clear@21.1s hp5->6 k3 left0 bombs6 掉血(触1/弹0/敌弹0) 4:death@25.7s hp7->0 k3 left1 bombs10 掉血(触8/弹0/敌弹0)",
+          "coins": 30,
+          "spent": 0,
+          "meta": {
+            "hpLevel": 2,
+            "speedLevel": 1,
+            "maxBombLevel": 0,
+            "rangeLevel": 0
+          },
+          "skills": {
+            "poprocks": 3,
+            "chain": 1,
+            "lollipop": 2,
+            "mint": 1
+          }
+        },
+        {
+          "attempt": 7,
+          "seed": "sim-verify:casual:7",
+          "layersReached": 4,
+          "results": "1:clear@2.9s hp5->4 k1 left0 bombs1 掉血(触1/弹0/敌弹0) 2:clear@38.7s hp5->1 k2 left0 bombs9 掉血(触4/弹0/敌弹0) 3:clear@16.5s hp5->4 k3 left0 bombs4 掉血(触1/弹0/敌弹0) 4:death@12.1s hp5->0 k2 left2 bombs4 掉血(触7/弹0/敌弹0)",
+          "coins": 33,
+          "spent": 65,
+          "meta": {
+            "hpLevel": 2,
+            "speedLevel": 2,
+            "maxBombLevel": 0,
+            "rangeLevel": 0
+          },
+          "skills": {
+            "strawberry": 3,
+            "caramel": 1,
+            "cooldown": 1,
+            "mint": 1
+          }
+        },
+        {
+          "attempt": 8,
+          "seed": "sim-verify:casual:8",
+          "layersReached": 5,
+          "results": "1:clear@4.3s hp5->5 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@27.5s hp6->4 k2 left0 bombs7 掉血(触2/弹0/敌弹0) 3:clear@15.3s hp6->4 k3 left0 bombs4 掉血(触0/弹1/敌弹0) 4:clear@19.2s hp6->2 k4 left0 bombs5 掉血(触1/弹1/敌弹0) 5:death@19.3s hp6->0 k3 left2 bombs6 掉血(触2/弹1/敌弹1)",
+          "coins": 72,
+          "spent": 70,
+          "meta": {
+            "hpLevel": 3,
+            "speedLevel": 2,
+            "maxBombLevel": 0,
+            "rangeLevel": 0
+          },
+          "skills": {
+            "lollipop": 1,
+            "caramel": 2,
+            "strawberry": 3,
+            "poprocks": 1
+          }
+        },
+        {
+          "attempt": 9,
+          "seed": "sim-verify:casual:9",
+          "layersReached": 5,
+          "results": "1:clear@3.8s hp6->6 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@40.3s hp6->3 k2 left0 bombs12 掉血(触2/弹1/敌弹0) 3:clear@13s hp7->6 k3 left0 bombs4 掉血(触1/弹0/敌弹0) 4:clear@30.7s hp7->3 k4 left0 bombs9 掉血(触5/弹0/敌弹0) 5:timeout@240s hp8->1 k4 left1 bombs8 掉血(触10/弹0/敌弹1)",
+          "coins": 0,
+          "spent": 0,
+          "meta": {
+            "hpLevel": 3,
+            "speedLevel": 2,
+            "maxBombLevel": 0,
+            "rangeLevel": 0
+          },
+          "skills": {
+            "caramel": 2,
+            "lollipop": 2,
+            "double": 1,
+            "strawberry": 1,
+            "chain": 1
+          }
+        },
+        {
+          "attempt": 10,
+          "seed": "sim-verify:casual:10",
+          "layersReached": 5,
+          "results": "1:clear@2.8s hp8->8 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@19.3s hp6->5 k2 left0 bombs5 掉血(触1/弹0/敌弹0) 3:clear@27.1s hp6->4 k3 left0 bombs8 掉血(触3/弹1/敌弹0) 4:clear@25.9s hp7->3 k4 left0 bombs9 掉血(触6/弹0/敌弹0) 5:death@20.8s hp8->0 k2 left3 bombs8 掉血(触8/弹0/敌弹0)",
+          "coins": 65,
+          "spent": 0,
+          "meta": {
+            "hpLevel": 3,
+            "speedLevel": 2,
+            "maxBombLevel": 0,
+            "rangeLevel": 0
+          },
+          "skills": {
+            "poprocks": 3,
+            "strawberry": 3,
+            "mint": 1,
+            "lollipop": 2,
+            "knockback": 1,
+            "caramel": 1,
+            "cooldown": 1
+          }
+        },
+        {
+          "attempt": 11,
+          "seed": "sim-verify:casual:11",
+          "layersReached": 5,
+          "results": "1:clear@4.3s hp6->6 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@17.7s hp6->3 k2 left0 bombs5 掉血(触3/弹0/敌弹0) 3:clear@22.9s hp6->4 k3 left0 bombs7 掉血(触3/弹0/敌弹0) 4:clear@26.8s hp6->5 k4 left0 bombs8 掉血(触2/弹0/敌弹0) 5:death@23.1s hp8->0 k2 left3 bombs9 掉血(触9/弹0/敌弹0)",
+          "coins": 61,
+          "spent": 90,
+          "meta": {
+            "hpLevel": 4,
+            "speedLevel": 2,
+            "maxBombLevel": 0,
+            "rangeLevel": 0
+          },
+          "skills": {
+            "poprocks": 1,
+            "no_self": 1,
+            "strawberry": 3,
+            "lollipop": 2
+          }
+        },
+        {
+          "attempt": 12,
+          "seed": "sim-verify:casual:12",
+          "layersReached": 3,
+          "results": "1:clear@4.7s hp7->7 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@17.6s hp7->1 k2 left0 bombs5 掉血(触5/弹1/敌弹0) 3:death@29.1s hp7->0 k2 left1 bombs10 掉血(触6/弹0/敌弹0)",
+          "coins": 30,
+          "spent": 70,
+          "meta": {
+            "hpLevel": 4,
+            "speedLevel": 2,
+            "maxBombLevel": 0,
+            "rangeLevel": 1
+          },
+          "skills": {
+            "caramel": 1,
+            "strawberry": 3,
+            "mint": 2,
+            "poprocks": 1
+          }
+        },
+        {
+          "attempt": 13,
+          "seed": "sim-verify:casual:13",
+          "layersReached": 4,
+          "results": "1:clear@7.3s hp7->7 k1 left0 bombs2 掉血(触0/弹0/敌弹0) 2:clear@11.4s hp7->6 k2 left0 bombs3 掉血(触1/弹0/敌弹0) 3:clear@13.6s hp7->5 k3 left0 bombs4 掉血(触0/弹1/敌弹0) 4:death@21s hp7->0 k3 left1 bombs7 掉血(触5/弹1/敌弹0)",
+          "coins": 34,
+          "spent": 0,
+          "meta": {
+            "hpLevel": 4,
+            "speedLevel": 2,
+            "maxBombLevel": 0,
+            "rangeLevel": 1
+          },
+          "skills": {
+            "mint": 2,
+            "double": 1,
+            "caramel": 2,
+            "poprocks": 2
+          }
+        },
+        {
+          "attempt": 14,
+          "seed": "sim-verify:casual:14",
+          "layersReached": 5,
+          "results": "1:clear@3s hp7->7 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@23.6s hp7->8 k2 left0 bombs6 掉血(触0/弹0/敌弹0) 3:clear@36.2s hp8->6 k3 left0 bombs9 掉血(触3/弹0/敌弹0) 4:clear@34.4s hp9->3 k4 left0 bombs11 掉血(触5/弹2/敌弹0) 5:death@19.1s hp9->0 k1 left4 bombs7 掉血(触11/弹1/敌弹0)",
+          "coins": 56,
+          "spent": 80,
+          "meta": {
+            "hpLevel": 4,
+            "speedLevel": 2,
+            "maxBombLevel": 1,
+            "rangeLevel": 1
+          },
+          "skills": {
+            "poprocks": 2,
+            "lollipop": 2,
+            "strawberry": 3,
+            "cooldown": 1,
+            "mint": 1
+          }
+        },
+        {
+          "attempt": 15,
+          "seed": "sim-verify:casual:15",
+          "layersReached": 6,
+          "results": "1:clear@4.9s hp7->8 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@31.4s hp8->6 k2 left0 bombs9 掉血(触1/弹1/敌弹0) 3:clear@25.1s hp8->7 k3 left0 bombs7 掉血(触2/弹0/敌弹0) 4:clear@15.2s hp9->2 k4 left0 bombs4 掉血(触5/弹2/敌弹0) 5:clear@34.5s hp9->1 k5 left0 bombs13 掉血(触18/弹0/敌弹0) 6:death@9.8s hp9->0 k0 left1 bombs4 掉血(触0/弹2/敌弹0)",
+          "coins": 77,
+          "spent": 0,
+          "meta": {
+            "hpLevel": 4,
+            "speedLevel": 2,
+            "maxBombLevel": 1,
+            "rangeLevel": 1
+          },
+          "skills": {
+            "lollipop": 2,
+            "cooldown": 2,
+            "strawberry": 3,
+            "mint": 1,
+            "caramel": 2,
+            "chain": 1,
+            "poprocks": 2
+          }
+        },
+        {
+          "attempt": 16,
+          "seed": "sim-verify:casual:16",
+          "layersReached": 6,
+          "results": "1:clear@2.8s hp7->7 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@11.5s hp7->6 k2 left0 bombs3 掉血(触1/弹1/敌弹0) 3:clear@23.9s hp7->2 k3 left0 bombs6 掉血(触2/弹1/敌弹0) 4:clear@20s hp7->4 k4 left0 bombs5 掉血(触3/弹1/敌弹0) 5:clear@40.3s hp9->1 k5 left0 bombs12 掉血(触7/弹1/敌弹0) 6:death@19.8s hp9->0 k0 left1 bombs7 掉血(触5/弹1/敌弹0)",
+          "coins": 80,
+          "spent": 110,
+          "meta": {
+            "hpLevel": 5,
+            "speedLevel": 2,
+            "maxBombLevel": 1,
+            "rangeLevel": 1
+          },
+          "skills": {
+            "chain": 1,
+            "caramel": 2,
+            "cooldown": 2,
+            "poprocks": 2,
+            "lollipop": 2,
+            "strawberry": 1
+          }
+        },
+        {
+          "attempt": 17,
+          "seed": "sim-verify:casual:17",
+          "layersReached": 6,
+          "results": "1:clear@3.3s hp8->8 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@15.6s hp8->8 k2 left0 bombs4 掉血(触0/弹0/敌弹0) 3:clear@17.7s hp8->7 k3 left0 bombs4 掉血(触0/弹1/敌弹0) 4:clear@32.8s hp8->8 k4 left0 bombs10 掉血(触2/弹0/敌弹0) 5:clear@31s hp10->1 k5 left0 bombs10 掉血(触10/弹0/敌弹2) 6:clear@22.2s hp10->2 k1 left0 bombs7 掉血(触4/弹1/敌弹0)",
+          "coins": 133,
+          "spent": 130,
+          "meta": {
+            "hpLevel": 6,
+            "speedLevel": 2,
+            "maxBombLevel": 1,
+            "rangeLevel": 1
+          },
+          "skills": {
+            "poprocks": 3,
+            "strawberry": 2,
+            "caramel": 2,
+            "lollipop": 2,
+            "mint": 1,
+            "knockback": 1,
+            "no_self": 1
+          }
+        },
+        {
+          "attempt": 18,
+          "seed": "sim-verify:casual:18",
+          "layersReached": 5,
+          "results": "1:clear@4.5s hp9->8 k1 left0 bombs1 掉血(触1/弹0/敌弹0) 2:clear@25.7s hp9->7 k2 left0 bombs7 掉血(触1/弹1/敌弹0) 3:clear@32.5s hp9->5 k3 left0 bombs10 掉血(触5/弹0/敌弹0) 4:clear@22.3s hp9->4 k4 left0 bombs7 掉血(触3/弹1/敌弹0) 5:death@29.3s hp9->0 k3 left2 bombs10 掉血(触1/弹2/敌弹1)",
+          "coins": 72,
+          "spent": 120,
+          "meta": {
+            "hpLevel": 6,
+            "speedLevel": 2,
+            "maxBombLevel": 1,
+            "rangeLevel": 2
+          },
+          "skills": {
+            "strawberry": 3,
+            "mint": 2,
+            "caramel": 2,
+            "poprocks": 1,
+            "cooldown": 1
+          }
+        },
+        {
+          "attempt": 19,
+          "seed": "sim-verify:casual:19",
+          "layersReached": 6,
+          "results": "1:clear@7.6s hp9->9 k1 left0 bombs2 掉血(触0/弹0/敌弹0) 2:clear@13.8s hp9->9 k2 left0 bombs4 掉血(触0/弹0/敌弹0) 3:clear@19.2s hp9->3 k3 left0 bombs5 掉血(触0/弹2/敌弹0) 4:clear@11.1s hp9->7 k4 left0 bombs3 掉血(触2/弹0/敌弹0) 5:clear@32.8s hp9->4 k5 left0 bombs10 掉血(触3/弹0/敌弹2) 6:death@28.2s hp9->0 k0 left1 bombs9 掉血(触0/弹2/敌弹0)",
+          "coins": 58,
+          "spent": 0,
+          "meta": {
+            "hpLevel": 6,
+            "speedLevel": 2,
+            "maxBombLevel": 1,
+            "rangeLevel": 2
+          },
+          "skills": {
+            "caramel": 2,
+            "cooldown": 1,
+            "knockback": 1,
+            "poprocks": 1,
+            "pierce": 1
+          }
+        },
+        {
+          "attempt": 20,
+          "seed": "sim-verify:casual:20",
+          "layersReached": 6,
+          "results": "1:clear@7.8s hp9->10 k1 left0 bombs2 掉血(触0/弹0/敌弹0) 2:clear@12.9s hp10->9 k2 left0 bombs3 掉血(触1/弹0/敌弹0) 3:clear@24.5s hp10->8 k3 left0 bombs6 掉血(触3/弹0/敌弹0) 4:clear@20.7s hp11->8 k4 left0 bombs6 掉血(触5/弹0/敌弹0) 5:clear@37.2s hp11->4 k5 left0 bombs13 掉血(触7/弹0/敌弹1) 6:death@21.8s hp11->0 k0 left1 bombs8 掉血(触5/弹1/敌弹0)",
+          "coins": 139,
+          "spent": 150,
+          "meta": {
+            "hpLevel": 7,
+            "speedLevel": 2,
+            "maxBombLevel": 1,
+            "rangeLevel": 2
+          },
+          "skills": {
+            "lollipop": 2,
+            "strawberry": 3,
+            "mint": 2,
+            "caramel": 2,
+            "poprocks": 2
+          }
+        }
+      ],
+      "agentParams": {
+        "reactionMs": 200,
+        "decisionMs": 170,
+        "mistakeRate": 0.07
+      },
+      "skillPolicy": "priority"
+    },
+    {
+      "profile": "expert",
+      "attempts": 20,
+      "fullClears": 2,
+      "fullClearRatePct": 10,
+      "firstClearAttempt": 14,
+      "reachRatePct": [
+        100,
+        100,
+        100,
+        85,
+        40,
+        35
+      ],
+      "perLayer": [
+        {
+          "layer": 1,
+          "played": 20,
+          "deaths": 0,
+          "timeouts": 0,
+          "avgTimeS": 3.9,
+          "avgHpLostContact": 0.1,
+          "avgHpLostOwnBomb": 0,
+          "avgHpLostProjectile": 0
+        },
+        {
+          "layer": 2,
+          "played": 20,
+          "deaths": 0,
+          "timeouts": 0,
+          "avgTimeS": 16.4,
+          "avgHpLostContact": 0.7,
+          "avgHpLostOwnBomb": 0,
+          "avgHpLostProjectile": 0
+        },
+        {
+          "layer": 3,
+          "played": 20,
+          "deaths": 2,
+          "timeouts": 1,
+          "avgTimeS": 34,
+          "avgHpLostContact": 1.2,
+          "avgHpLostOwnBomb": 0.5,
+          "avgHpLostProjectile": 0
+        },
+        {
+          "layer": 4,
+          "played": 17,
+          "deaths": 9,
+          "timeouts": 0,
+          "avgTimeS": 26.8,
+          "avgHpLostContact": 5.9,
+          "avgHpLostOwnBomb": 0.5,
+          "avgHpLostProjectile": 0
+        },
+        {
+          "layer": 5,
+          "played": 8,
+          "deaths": 1,
+          "timeouts": 0,
+          "avgTimeS": 37.7,
+          "avgHpLostContact": 6.1,
+          "avgHpLostOwnBomb": 0.8,
+          "avgHpLostProjectile": 0.5
+        },
+        {
+          "layer": 6,
+          "played": 7,
+          "deaths": 5,
+          "timeouts": 0,
+          "avgTimeS": 18.8,
+          "avgHpLostContact": 4,
+          "avgHpLostOwnBomb": 0.4,
+          "avgHpLostProjectile": 0
+        }
+      ],
+      "trajectory": [
+        {
+          "attempt": 1,
+          "seed": "sim-verify:expert:1",
+          "layersReached": 4,
+          "results": "1:clear@4.1s hp3->3 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@3.5s hp3->3 k2 left0 bombs1 掉血(触0/弹0/敌弹0) 3:clear@16.3s hp3->1 k3 left0 bombs5 掉血(触2/弹0/敌弹0) 4:death@7.6s hp3->0 k0 left4 bombs3 掉血(触3/弹0/敌弹0)",
+          "coins": 30,
+          "spent": 30,
+          "meta": {
+            "hpLevel": 1,
+            "speedLevel": 0,
+            "maxBombLevel": 0,
+            "rangeLevel": 0
+          },
+          "skills": {
+            "caramel": 2,
+            "chain": 1
+          }
+        },
+        {
+          "attempt": 2,
+          "seed": "sim-verify:expert:2",
+          "layersReached": 4,
+          "results": "1:clear@2.8s hp4->4 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@9.9s hp4->2 k2 left0 bombs2 掉血(触2/弹0/敌弹0) 3:clear@39.2s hp4->2 k3 left0 bombs12 掉血(触1/弹1/敌弹0) 4:death@30.9s hp4->0 k3 left1 bombs11 掉血(触1/弹1/敌弹0)",
+          "coins": 41,
+          "spent": 40,
+          "meta": {
+            "hpLevel": 1,
+            "speedLevel": 1,
+            "maxBombLevel": 0,
+            "rangeLevel": 0
+          },
+          "skills": {
+            "strawberry": 2,
+            "chain": 1,
+            "mint": 1,
+            "caramel": 1,
+            "poprocks": 2
+          }
+        },
+        {
+          "attempt": 3,
+          "seed": "sim-verify:expert:3",
+          "layersReached": 4,
+          "results": "1:clear@3.4s hp4->4 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@9.5s hp4->2 k2 left0 bombs2 掉血(触2/弹0/敌弹0) 3:clear@18.1s hp4->3 k3 left0 bombs5 掉血(触1/弹0/敌弹0) 4:death@6.3s hp4->0 k0 left4 bombs3 掉血(触5/弹0/敌弹0)",
+          "coins": 33,
+          "spent": 0,
+          "meta": {
+            "hpLevel": 1,
+            "speedLevel": 1,
+            "maxBombLevel": 0,
+            "rangeLevel": 0
+          },
+          "skills": {
+            "strawberry": 1,
+            "cooldown": 1,
+            "poprocks": 1
+          }
+        },
+        {
+          "attempt": 4,
+          "seed": "sim-verify:expert:4",
+          "layersReached": 4,
+          "results": "1:clear@3.6s hp4->4 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@21.4s hp4->4 k2 left0 bombs6 掉血(触1/弹0/敌弹0) 3:clear@41s hp5->4 k3 left0 bombs12 掉血(触1/弹0/敌弹0) 4:death@19.7s hp5->0 k3 left1 bombs8 掉血(触6/弹0/敌弹0)",
+          "coins": 37,
+          "spent": 50,
+          "meta": {
+            "hpLevel": 2,
+            "speedLevel": 1,
+            "maxBombLevel": 0,
+            "rangeLevel": 0
+          },
+          "skills": {
+            "caramel": 2,
+            "lollipop": 1,
+            "poprocks": 3,
+            "strawberry": 2,
+            "knockback": 1
+          }
+        },
+        {
+          "attempt": 5,
+          "seed": "sim-verify:expert:5",
+          "layersReached": 3,
+          "results": "1:clear@4s hp5->5 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@13s hp5->2 k2 left0 bombs4 掉血(触3/弹0/敌弹0) 3:death@29.7s hp5->0 k2 left1 bombs11 掉血(触3/弹0/敌弹0)",
+          "coins": 26,
+          "spent": 0,
+          "meta": {
+            "hpLevel": 2,
+            "speedLevel": 1,
+            "maxBombLevel": 0,
+            "rangeLevel": 0
+          },
+          "skills": {
+            "cooldown": 1,
+            "mint": 1,
+            "caramel": 2,
+            "poprocks": 1
+          }
+        },
+        {
+          "attempt": 6,
+          "seed": "sim-verify:expert:6",
+          "layersReached": 5,
+          "results": "1:clear@2.2s hp5->5 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@16.1s hp5->5 k2 left0 bombs5 掉血(触0/弹0/敌弹0) 3:clear@29.6s hp5->3 k3 left0 bombs9 掉血(触3/弹1/敌弹0) 4:clear@30.4s hp7->2 k4 left0 bombs10 掉血(触5/弹1/敌弹0) 5:death@22.5s hp7->0 k3 left2 bombs7 掉血(触8/弹0/敌弹1)",
+          "coins": 56,
+          "spent": 70,
+          "meta": {
+            "hpLevel": 3,
+            "speedLevel": 1,
+            "maxBombLevel": 0,
+            "rangeLevel": 0
+          },
+          "skills": {
+            "poprocks": 3,
+            "lollipop": 2,
+            "mint": 2,
+            "strawberry": 3,
+            "caramel": 2
+          }
+        },
+        {
+          "attempt": 7,
+          "seed": "sim-verify:expert:7",
+          "layersReached": 4,
+          "results": "1:clear@3.2s hp6->6 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@17.2s hp6->6 k2 left0 bombs5 掉血(触0/弹0/敌弹0) 3:clear@22.7s hp6->6 k3 left0 bombs7 掉血(触0/弹0/敌弹0) 4:death@20.3s hp6->0 k2 left2 bombs8 掉血(触9/弹0/敌弹0)",
+          "coins": 54,
+          "spent": 70,
+          "meta": {
+            "hpLevel": 3,
+            "speedLevel": 1,
+            "maxBombLevel": 0,
+            "rangeLevel": 1
+          },
+          "skills": {
+            "strawberry": 1,
+            "cooldown": 1,
+            "caramel": 1,
+            "mint": 1,
+            "poprocks": 1
+          }
+        },
+        {
+          "attempt": 8,
+          "seed": "sim-verify:expert:8",
+          "layersReached": 6,
+          "results": "1:clear@7.9s hp6->6 k1 left0 bombs2 掉血(触0/弹0/敌弹0) 2:clear@14.9s hp6->6 k2 left0 bombs4 掉血(触0/弹0/敌弹0) 3:clear@12.5s hp6->5 k3 left0 bombs4 掉血(触1/弹0/敌弹0) 4:clear@48.9s hp6->3 k4 left0 bombs13 掉血(触5/弹0/敌弹0) 5:clear@70.9s hp7->2 k5 left0 bombs21 掉血(触7/弹0/敌弹0) 6:death@15.3s hp8->0 k0 left1 bombs6 掉血(触3/弹1/敌弹0)",
+          "coins": 72,
+          "spent": 80,
+          "meta": {
+            "hpLevel": 3,
+            "speedLevel": 1,
+            "maxBombLevel": 1,
+            "rangeLevel": 1
+          },
+          "skills": {
+            "mint": 1,
+            "cooldown": 1,
+            "no_self": 1,
+            "caramel": 2,
+            "strawberry": 2,
+            "poprocks": 2,
+            "lollipop": 2
+          }
+        },
+        {
+          "attempt": 9,
+          "seed": "sim-verify:expert:9",
+          "layersReached": 4,
+          "results": "1:clear@3.6s hp6->6 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@26s hp6->6 k2 left0 bombs8 掉血(触1/弹0/敌弹0) 3:clear@25.4s hp7->6 k3 left0 bombs7 掉血(触1/弹0/敌弹0) 4:death@13.3s hp7->0 k1 left3 bombs6 掉血(触10/弹0/敌弹0)",
+          "coins": 36,
+          "spent": 0,
+          "meta": {
+            "hpLevel": 3,
+            "speedLevel": 1,
+            "maxBombLevel": 1,
+            "rangeLevel": 1
+          },
+          "skills": {
+            "strawberry": 2,
+            "lollipop": 1,
+            "mint": 1,
+            "caramel": 1
+          }
+        },
+        {
+          "attempt": 10,
+          "seed": "sim-verify:expert:10",
+          "layersReached": 4,
+          "results": "1:clear@3.2s hp6->6 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@15.8s hp6->6 k2 left0 bombs4 掉血(触0/弹0/敌弹0) 3:clear@17.3s hp6->2 k3 left0 bombs5 掉血(触3/弹1/敌弹0) 4:death@28.5s hp6->0 k3 left1 bombs9 掉血(触6/弹1/敌弹0)",
+          "coins": 31,
+          "spent": 65,
+          "meta": {
+            "hpLevel": 3,
+            "speedLevel": 2,
+            "maxBombLevel": 1,
+            "rangeLevel": 1
+          },
+          "skills": {
+            "strawberry": 2,
+            "poprocks": 1,
+            "cooldown": 1,
+            "caramel": 1
+          }
+        },
+        {
+          "attempt": 11,
+          "seed": "sim-verify:expert:11",
+          "layersReached": 3,
+          "results": "1:clear@8.4s hp6->6 k1 left0 bombs2 掉血(触0/弹0/敌弹0) 2:clear@10.1s hp6->5 k2 left0 bombs3 掉血(触1/弹0/敌弹0) 3:timeout@240s hp6->6 k2 left1 bombs74 掉血(触0/弹0/敌弹0)",
+          "coins": 0,
+          "spent": 0,
+          "meta": {
+            "hpLevel": 3,
+            "speedLevel": 2,
+            "maxBombLevel": 1,
+            "rangeLevel": 1
+          },
+          "skills": {
+            "pierce": 1,
+            "cooldown": 1
+          }
+        },
+        {
+          "attempt": 12,
+          "seed": "sim-verify:expert:12",
+          "layersReached": 6,
+          "results": "1:clear@3s hp6->6 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@17.5s hp6->6 k2 left0 bombs5 掉血(触0/弹0/敌弹0) 3:clear@24.3s hp6->6 k3 left0 bombs7 掉血(触0/弹0/敌弹0) 4:clear@21.2s hp6->2 k4 left0 bombs6 掉血(触7/弹0/敌弹0) 5:clear@32.3s hp7->2 k5 left0 bombs11 掉血(触5/弹2/敌弹0) 6:death@14.7s hp7->0 k0 left1 bombs5 掉血(触3/弹0/敌弹0)",
+          "coins": 63,
+          "spent": 0,
+          "meta": {
+            "hpLevel": 3,
+            "speedLevel": 2,
+            "maxBombLevel": 1,
+            "rangeLevel": 1
+          },
+          "skills": {
+            "knockback": 1,
+            "strawberry": 2,
+            "poprocks": 3,
+            "mint": 1,
+            "lollipop": 1,
+            "chain": 1,
+            "caramel": 1
+          }
+        },
+        {
+          "attempt": 13,
+          "seed": "sim-verify:expert:13",
+          "layersReached": 6,
+          "results": "1:clear@3.1s hp6->6 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@10.4s hp6->5 k2 left0 bombs3 掉血(触1/弹0/敌弹0) 3:clear@24.7s hp6->8 k3 left0 bombs7 掉血(触0/弹0/敌弹0) 4:clear@33.4s hp8->5 k4 left0 bombs11 掉血(触2/弹1/敌弹0) 5:clear@32.1s hp8->3 k5 left0 bombs10 掉血(触8/弹0/敌弹0) 6:death@18.7s hp8->0 k0 left1 bombs8 掉血(触4/弹0/敌弹0)",
+          "coins": 81,
+          "spent": 90,
+          "meta": {
+            "hpLevel": 4,
+            "speedLevel": 2,
+            "maxBombLevel": 1,
+            "rangeLevel": 1
+          },
+          "skills": {
+            "cooldown": 1,
+            "poprocks": 3,
+            "lollipop": 2,
+            "strawberry": 3,
+            "mint": 2,
+            "caramel": 1
+          }
+        },
+        {
+          "attempt": 14,
+          "seed": "sim-verify:expert:14",
+          "layersReached": 6,
+          "results": "1:clear@3.6s hp7->6 k1 left0 bombs1 掉血(触1/弹0/敌弹0) 2:clear@22.8s hp7->6 k2 left0 bombs5 掉血(触1/弹0/敌弹0) 3:clear@20.2s hp7->5 k3 left0 bombs6 掉血(触2/弹1/敌弹0) 4:clear@38.9s hp7->2 k4 left0 bombs13 掉血(触7/弹1/敌弹0) 5:clear@50.1s hp8->4 k5 left0 bombs16 掉血(触6/弹0/敌弹1) 6:clear@10.2s hp9->5 k1 left0 bombs3 掉血(触3/弹0/敌弹0)",
+          "coins": 147,
+          "spent": 200,
+          "meta": {
+            "hpLevel": 5,
+            "speedLevel": 3,
+            "maxBombLevel": 1,
+            "rangeLevel": 1
+          },
+          "skills": {
+            "poprocks": 3,
+            "strawberry": 3,
+            "lollipop": 2,
+            "caramel": 2,
+            "mint": 1
+          }
+        },
+        {
+          "attempt": 15,
+          "seed": "sim-verify:expert:15",
+          "layersReached": 4,
+          "results": "1:clear@2.5s hp8->8 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@33.5s hp8->8 k2 left0 bombs8 掉血(触0/弹0/敌弹0) 3:clear@16.2s hp8->9 k3 left0 bombs5 掉血(触0/弹0/敌弹0) 4:death@37.9s hp9->0 k2 left2 bombs14 掉血(触11/弹1/敌弹0)",
+          "coins": 44,
+          "spent": 0,
+          "meta": {
+            "hpLevel": 5,
+            "speedLevel": 3,
+            "maxBombLevel": 1,
+            "rangeLevel": 1
+          },
+          "skills": {
+            "poprocks": 2,
+            "mint": 1,
+            "lollipop": 2,
+            "chain": 1
+          }
+        },
+        {
+          "attempt": 16,
+          "seed": "sim-verify:expert:16",
+          "layersReached": 4,
+          "results": "1:clear@3.4s hp8->8 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@11.5s hp8->8 k2 left0 bombs3 掉血(触0/弹0/敌弹0) 3:clear@24.8s hp8->8 k3 left0 bombs8 掉血(触2/弹0/敌弹0) 4:death@21.5s hp10->0 k1 left3 bombs8 掉血(触9/弹0/敌弹0)",
+          "coins": 49,
+          "spent": 0,
+          "meta": {
+            "hpLevel": 5,
+            "speedLevel": 3,
+            "maxBombLevel": 1,
+            "rangeLevel": 1
+          },
+          "skills": {
+            "double": 1,
+            "poprocks": 1,
+            "lollipop": 2,
+            "cooldown": 1
+          }
+        },
+        {
+          "attempt": 17,
+          "seed": "sim-verify:expert:17",
+          "layersReached": 6,
+          "results": "1:clear@2.7s hp8->7 k1 left0 bombs1 掉血(触1/弹0/敌弹0) 2:clear@4.9s hp8->8 k2 left0 bombs1 掉血(触0/弹0/敌弹0) 3:clear@28.8s hp8->6 k3 left0 bombs9 掉血(触3/弹0/敌弹0) 4:clear@23.9s hp9->5 k4 left0 bombs7 掉血(触4/弹1/敌弹0) 5:clear@32s hp9->2 k5 left0 bombs10 掉血(触5/弹2/敌弹1) 6:death@35.5s hp9->0 k0 left1 bombs14 掉血(触3/弹1/敌弹0)",
+          "coins": 122,
+          "spent": 130,
+          "meta": {
+            "hpLevel": 6,
+            "speedLevel": 3,
+            "maxBombLevel": 1,
+            "rangeLevel": 1
+          },
+          "skills": {
+            "double": 1,
+            "poprocks": 2,
+            "lollipop": 1,
+            "strawberry": 3
+          }
+        },
+        {
+          "attempt": 18,
+          "seed": "sim-verify:expert:18",
+          "layersReached": 6,
+          "results": "1:clear@6.9s hp9->9 k1 left0 bombs2 掉血(触0/弹0/敌弹0) 2:clear@34.4s hp9->8 k2 left0 bombs11 掉血(触1/弹0/敌弹0) 3:clear@12.7s hp9->9 k3 left0 bombs4 掉血(触0/弹0/敌弹0) 4:clear@51.5s hp9->4 k4 left0 bombs17 掉血(触5/弹1/敌弹0) 5:clear@32.8s hp10->4 k5 left0 bombs11 掉血(触6/弹1/敌弹0) 6:death@27.3s hp11->0 k0 left1 bombs10 掉血(触6/弹0/敌弹0)",
+          "coins": 101,
+          "spent": 150,
+          "meta": {
+            "hpLevel": 7,
+            "speedLevel": 3,
+            "maxBombLevel": 1,
+            "rangeLevel": 1
+          },
+          "skills": {
+            "strawberry": 3,
+            "mint": 2,
+            "poprocks": 3,
+            "lollipop": 2,
+            "caramel": 1,
+            "double": 1
+          }
+        },
+        {
+          "attempt": 19,
+          "seed": "sim-verify:expert:19",
+          "layersReached": 6,
+          "results": "1:clear@3.3s hp10->10 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@18.5s hp10->11 k2 left0 bombs5 掉血(触0/弹0/敌弹0) 3:clear@20.5s hp11->10 k3 left0 bombs5 掉血(触0/弹1/敌弹0) 4:clear@21.7s hp11->7 k4 left0 bombs7 掉血(触5/弹0/敌弹0) 5:clear@28.7s hp11->5 k5 left0 bombs10 掉血(触4/弹1/敌弹1) 6:clear@10s hp11->2 k1 left0 bombs3 掉血(触6/弹1/敌弹0)",
+          "coins": 148,
+          "spent": 120,
+          "meta": {
+            "hpLevel": 7,
+            "speedLevel": 3,
+            "maxBombLevel": 1,
+            "rangeLevel": 2
+          },
+          "skills": {
+            "cooldown": 2,
+            "lollipop": 2,
+            "poprocks": 1,
+            "strawberry": 3,
+            "caramel": 2,
+            "mint": 1
+          }
+        },
+        {
+          "attempt": 20,
+          "seed": "sim-verify:expert:20",
+          "layersReached": 3,
+          "results": "1:clear@2.6s hp10->10 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@17.8s hp10->9 k2 left0 bombs5 掉血(触1/弹0/敌弹0) 3:death@15.5s hp10->0 k2 left1 bombs6 掉血(触0/弹4/敌弹0)",
+          "coins": 20,
+          "spent": 0,
+          "meta": {
+            "hpLevel": 7,
+            "speedLevel": 3,
+            "maxBombLevel": 1,
+            "rangeLevel": 2
+          },
+          "skills": {
+            "caramel": 1,
+            "pierce": 1
+          }
+        }
+      ],
+      "agentParams": {
+        "reactionMs": 120,
+        "decisionMs": 120,
+        "mistakeRate": 0.02
+      },
+      "skillPolicy": "priority"
+    }
+  ]
+}

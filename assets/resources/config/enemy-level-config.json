@@ -33,7 +33,7 @@
     {
       "layerIndex": 2,
       "wallDensity": 0.35,
-      "breakableCount": 20,
+      "breakableCount": 14,
       "enemies": [
         { "kind": "patrol", "count": 3 }
       ],
@@ -45,7 +45,7 @@
     {
       "layerIndex": 3,
       "wallDensity": 0.38,
-      "breakableCount": 22,
+      "breakableCount": 16,
       "enemies": [
         { "kind": "patrol", "count": 3 },
         { "kind": "chase", "count": 1 }

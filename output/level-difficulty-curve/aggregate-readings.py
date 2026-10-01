@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""只读聚合器：把同目录的仿真原始报告按「候选 × 手」合并成 04 号证据表的数字。
+用途：台账里的每个读数都必须能由本脚本从原始 json 复现，禁止手写。
+用法：python3 aggregate-readings.py"""
+import json
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SETS = {
+    ("D25", "strict"): ["hand2-new-curve.json", "hand2-new-verify.json",
+                        "power-d25-strict-p3.json", "power-d25-strict-p4.json"],
+    ("D25", "lenient"): ["hand2-lenient-d25-curve.json", "hand2-lenient-d25-verify.json",
+                         "power-d25-lenient-p3.json", "power-d25-lenient-p4.json"],
+    ("D26", "strict"): ["l3only-strict-curve.json", "l3only-strict-verify.json",
+                        "l3only-strict-p3.json", "l3only-strict-p4.json"],
+    ("D26", "lenient"): ["l3only-lenient-curve.json", "l3only-lenient-verify.json",
+                         "l3only-lenient-p3.json", "l3only-lenient-p4.json"],
+    ("平滑", "strict"): ["smooth-strict-curve.json", "smooth-strict-verify.json",
+                         "power-smooth-strict-p3.json", "power-smooth-strict-p4.json"],
+    ("平滑", "lenient"): ["smooth-lenient-curve.json", "smooth-lenient-verify.json",
+                          "power-smooth-lenient-p3.json", "power-smooth-lenient-p4.json"],
+    ("D27", "strict"): ["l4only-strict-curve.json", "l4only-strict-verify.json",
+                        "l4only-strict-p3.json", "l4only-strict-p4.json"],
+    ("D27", "lenient"): ["l4only-lenient-curve.json", "l4only-lenient-verify.json",
+                         "l4only-lenient-p3.json", "l4only-lenient-p4.json"],
+    # 落地复现：不带 SIM_LEVEL 注入、直接读仓库配置重跑，读数必须与上面注入候选完全一致
+    ("D27-落地", "strict"): ["d27-landed-strict-sim-curve.json", "d27-landed-strict-sim-verify.json",
+                             "d27-landed-strict-sim-p3.json", "d27-landed-strict-sim-p4.json"],
+    ("D27-落地", "lenient"): ["d27-landed-lenient-sim-curve.json", "d27-landed-lenient-sim-verify.json",
+                              "d27-landed-lenient-sim-p3.json", "d27-landed-lenient-sim-p4.json"],
+}
+
+
+def aggregate(files):
+    reports = [json.load(open(os.path.join(HERE, f))) for f in files]
+    for r in reports:
+        assert r["protocol"]["numbersModified"] is False, "读数被改过，拒算"
+    out = {}
+    for name in [p["profile"] for p in reports[0]["profiles"]]:
+        acc = dict(n=0, fc=0, reach=[0] * 6, played=[0] * 6, deaths=[0] * 6,
+                   timeouts=[0] * 6, time=[0.0] * 6, first=[], clears=[])
+        for r, seed in zip(reports, [x["protocol"]["baseSeed"] for x in reports]):
+            p = {q["profile"]: q for q in r["profiles"]}[name]
+            acc["n"] += p["attempts"]
+            acc["fc"] += p["fullClears"]
+            for i, v in enumerate(p["reachRatePct"]):
+                acc["reach"][i] += round(v * p["attempts"] / 100)
+            for lay in p["perLayer"]:
+                i = lay["layer"] - 1
+                acc["played"][i] += lay["played"]
+                acc["deaths"][i] += lay["deaths"]
+                acc["timeouts"][i] += lay["timeouts"]
+                if lay["avgTimeS"] is not None:
+                    acc["time"][i] += lay["avgTimeS"] * lay["played"]
+            for t in p["trajectory"]:
+                if t["attempt"] == 1:
+                    acc["first"].append((seed, t["layersReached"] - 1))
+                if "6:clear" in t["results"]:
+                    acc["clears"].append((seed, t["attempt"], t["meta"]["hpLevel"]))
+            assert p["fullClears"] == sum(1 for t in p["trajectory"] if "6:clear" in t["results"])
+        out[name] = acc
+    return out
+
+
+if __name__ == "__main__":
+    for (cand, hand), files in SETS.items():
+        print(f"\n### {cand} / {hand}")
+        for name, a in aggregate(files).items():
+            pct = lambda x, d: round(100 * x / d) if d else None
+            avg = [round(a["time"][i] / a["played"][i], 1) if a["played"][i] else None for i in range(6)]
+            print(f"{name:14s} n={a['n']} 首遍推进层={[v for _, v in a['first']]} 全清={a['fc']}")
+            print(f"{'':14s} 到达%={[pct(x, a['n']) for x in a['reach']]} 阵亡%={[pct(a['deaths'][i], a['played'][i]) for i in range(6)]}")
+            print(f"{'':14s} 逐层均时={avg} 240s命中={a['timeouts']}(总{sum(a['timeouts'])})")
+            if a["clears"]:
+                print(f"{'':14s} 全清局(种子,局号,hpLevel)={a['clears']}")

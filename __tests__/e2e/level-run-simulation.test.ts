@@ -40,6 +40,23 @@ const PROFILES: Record<string, ProfileSpec> = {
     agent: { reactionMs: 120, decisionMs: 120, mistakeRate: 0.02 },
     skillPolicy: 'priority',
   },
+  // ── 严格手（C1 去乐观偏差）：注意力半径有限、不做多墙路线规划、换向会滑 ──
+  'strict-novice': {
+    name: 'strict-novice',
+    agent: { reactionMs: 250, decisionMs: 220, mistakeRate: 0.15, visionRadius: 4, greedyDig: true, swipeMissRate: 0.12 },
+    skillPolicy: 'random',
+  },
+  'strict-casual': {
+    name: 'strict-casual',
+    agent: { reactionMs: 200, decisionMs: 170, mistakeRate: 0.07, visionRadius: 5, greedyDig: true, swipeMissRate: 0.06 },
+    skillPolicy: 'priority',
+  },
+  // 高手仍会规划路线（老玩家确实会算挖哪面墙），但注意力与手指误差同样收紧
+  'strict-expert': {
+    name: 'strict-expert',
+    agent: { reactionMs: 120, decisionMs: 120, mistakeRate: 0.02, visionRadius: 6, greedyDig: false, swipeMissRate: 0.02 },
+    skillPolicy: 'priority',
+  },
 };
 
 type Attempt = AttemptOutcome;
@@ -125,7 +142,7 @@ function summarize(profile: string, attempts: Attempt[]): Record<string, unknown
       for (let i = 1; i <= attempts; i++) {
         results.push(session.playAttempt(i, `${baseSeed}:${name}:${i}`, timeoutS));
       }
-      reports.push(summarize(name, results));
+      reports.push({ ...summarize(name, results), agentParams: profile.agent, skillPolicy: profile.skillPolicy });
     }
 
     const report = {

@@ -1,0 +1,44 @@
+[console.timeEnd] Init Base: 4.748046875 ms
+[console.timeEnd] Init Infrastructure: 104.838134765625 ms
+[warning] []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.
+[console.timeEnd] Init SubSystem: 99.972900390625 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 21.483154296875 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 18.244140625 ms
+[console.timeEnd] InitScene: 0.0869140625 ms
+[console.timeEnd] AttachPersist: 0.0009765625 ms
+[console.timeEnd] AutoRelease: 0.044921875 ms
+[console.timeEnd] Destroy: 0.055908203125 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 4.238037109375 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[eval] D26 六层墙数（构建内配置实测）="[14,8,14,22,24,12]"
+[shot] output/level-difficulty-curve/screen-d26/shot-00-menu.png
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=d26:L0:1108162779 enemies=1 pos=e_0_0@3,7 cell=102
+[tap] Btn_start css=(187.5,328.3) world=[360,650] size=[360,88]
+[console.log] [LevelRepro] {"seed":"d26","layerIndex":0,"layerSeed":1108162779,"start":[3,9],"tiles":"2222222|2001112|2110002|2011102|2010112|2010002|2410002|2000102|2000002|2000002|2000002|2222222","chests":[[1,6]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790875788173_17025 seed=d26 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[http 404] http://127.0.0.1:8907/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[eval] L1 现场（可破坏墙数/敌人数/玩家数值）="{\"walls\":14,\"enemies\":[\"patrol@3,7\"]}"
+[shot] output/level-difficulty-curve/screen-d26/shot-10-L1-start.png
+[shot] output/level-difficulty-curve/screen-d26/shot-11-L1-later.png

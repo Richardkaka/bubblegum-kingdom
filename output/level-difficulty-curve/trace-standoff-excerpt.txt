@@ -1,0 +1,25 @@
+# 站桩取证（缺陷手 · 新曲线 D25 · SIM_SEED=sim-curve · strict-casual 单局）
+# 生成命令：LEVEL_SIM=1 SIM_PROFILES=strict-casual SIM_ATTEMPTS=1 SIM_SEED=sim-curve SIM_TRACE=1 npx jest --runInBand __tests__/e2e/level-run-simulation.test.ts
+[TRACE L2] t=1.0 me=4,9 hp=3 cleared=false exit=- foes=p2,1h1,p5,2h1,p4,8h1 in=2 bombs=1 cd=0.07
+[TRACE L2] t=2.0 me=1,10 hp=3 cleared=false exit=- foes=p2,1h1,p5,2h1,p4,8h1 in=1 bombs=1 cd=0.00
+[TRACE L2] t=3.0 me=3,8 hp=3 cleared=false exit=- foes=p2,1h1,p5,2h1 in=3 bombs=0 cd=0.00
+[TRACE L2] t=4.0 me=1,8 hp=3 cleared=false exit=- foes=p2,1h1,p5,2h1 in=0 bombs=0 cd=0.00
+[TRACE L2] t=5.0 me=1,8 hp=3 cleared=false exit=- foes=p2,1h1,p5,2h1 in=0 bombs=0 cd=0.00
+[TRACE L2] t=6.0 me=1,8 hp=3 cleared=false exit=- foes=p2,1h1,p5,2h1 in=0 bombs=0 cd=0.00
+[TRACE L2] t=7.0 me=1,8 hp=3 cleared=false exit=- foes=p2,1h1,p5,2h1 in=0 bombs=0 cd=0.00
+[TRACE L2] t=8.0 me=1,8 hp=3 cleared=false exit=- foes=p2,1h1,p5,2h1 in=0 bombs=0 cd=0.00
+[TRACE L2] t=9.0 me=1,8 hp=3 cleared=false exit=- foes=p2,1h1,p5,2h1 in=0 bombs=0 cd=0.00
+[TRACE L2] t=10.0 me=1,8 hp=3 cleared=false exit=- foes=p2,1h1,p5,2h1 in=0 bombs=0 cd=0.00
+[TRACE L2] t=11.0 me=1,8 hp=3 cleared=false exit=- foes=p2,1h1,p5,2h1 in=0 bombs=0 cd=0.00
+[TRACE L2] t=12.0 me=1,8 hp=3 cleared=false exit=- foes=p2,1h1,p5,2h1 in=0 bombs=0 cd=0.00
+[TRACE L2] t=235.0 me=1,8 hp=3 cleared=false exit=- foes=p3,1h1,p4,2h1 in=0 bombs=0 cd=0.00
+[TRACE L2] t=236.0 me=1,8 hp=3 cleared=false exit=- foes=p3,1h1,p4,2h1 in=0 bombs=0 cd=0.00
+[TRACE L2] t=237.0 me=1,8 hp=3 cleared=false exit=- foes=p3,1h1,p5,3h1 in=0 bombs=0 cd=0.00
+[TRACE L2] t=238.0 me=1,8 hp=3 cleared=false exit=- foes=p3,1h1,p4,2h1 in=0 bombs=0 cd=0.00
+[TRACE L2] t=239.0 me=1,8 hp=3 cleared=false exit=- foes=p3,1h1,p5,3h1 in=0 bombs=0 cd=0.00
+[TRACE L2] t=240.0 me=1,8 hp=3 cleared=false exit=- foes=p3,1h1,p4,2h1 in=0 bombs=0 cd=0.00
+
+# 同局同种子在修手（6 秒视觉记忆 + 探路）后：
+[TRACE L2] t=29.0 me=3,3 hp=3 cleared=false exit=- foes=p4,2h1,p3,3h1 in=3 bombs=0 cd=0.00
+[TRACE L2] t=30.0 me=1,2 hp=3 cleared=false exit=- foes=p4,2h1,p3,3h1 in=0 bombs=1 cd=0.00
+[TRACE L2] t=31.0 me=1,2 hp=3 cleared=false exit=- foes=p3,1h1,p4,3h1 in=0 bombs=1 cd=0.00
