@@ -4,18 +4,19 @@
   "task_title": "关卡难度曲线合理化（降低通关门槛，先量后改）",
   "branch": "feature/level-difficulty-curve",
   "started_at": "2026-10-01T19:30:00+08:00",
-  "updated_at": "2026-10-02T02:30:00+08:00",
+  "updated_at": "2026-10-02T02:35:00+08:00",
   "gates_passed": [
     "phase0-understanding（难度现状量化 + 改动半径）",
     "analysis-route（只动怪物侧：配置表 + 兜底表，玩家侧数值锁死不动）",
     "implementation（D25 曲线定案落地 + 被锁测试同步 + 新增仿真通道；D26 第 3 层墙 20→14、D27 第 4 层墙 22→16 两次耗时修正）",
-    "selftest（tsc 0 错；25 套 400 例全绿，D25/D26/D27 各跑一次）",
+    "selftest（tsc 0 错；26 套 407 例全绿（收口时把墙数真理源探针固化为 1 套不变量测试），D25/D26/D27 各跑一次）",
     "channel-selfcheck（严格手「圈外无目标即站桩 236 秒」通道缺陷已修：6 秒视觉记忆 + 未走过格子探路；此前严格手读数作废重跑）",
     "rebuild-both-platforms（web/wechat verdict=pass，Cocos 原始退出码 36 按记录保留）",
     "screen-level-non-regression（真实 touch 只读观测：D27 构建内配置 [14,8,14,16,24,12]、L1 现场墙 13、build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3 未变）",
     "landed-config-reproduction（落地读数与注入候选 profiles 段完全一致：D26 2/2 批、D27 8/8 批，仅 levelConfigOverride 与时间戳不同）",
     "noise-calibration（D26↔D27 只差第 4 层，用五个同配置层标定批间噪声：慢手逐层均时带宽达 ±11 秒 ⇒ 均时与全清计数不单独作结论，挂账 N-8）",
-    "jev-cross-check-d27（候选选择 D27 Choice 0.88；「耗时修正非削弱」Noul 0.80；「破坏递增曲线」0.55 置信不足不作结论；「真人复测不可省略」0.93；「足以宣称人手工通关」0.04）"
+    "jev-cross-check-d27（候选选择 D27 Choice 0.88；「耗时修正非削弱」Noul 0.80；「破坏递增曲线」0.55 置信不足不作结论；「真人复测不可省略」0.93；「足以宣称人手工通关」0.04）",
+    "wall-count-truth（200 种子实测：六层场上实放墙数＝配置 breakableCount，仅第 1 层 13 或 14（均值 13.54，该层必掉宝箱吃掉一个候选格）；repair 触发六层全为 0；上半场候选格上限 34~37 ⇒ 配到 36 以上被静默截断。已固化为 __tests__/system/wall-count-truth.test.ts，断言「实放＝配置、宝箱层允许少 1」而不锁曲线值）"
   ],
   "gates_pending": [
     "clearability-verdict（需真人屏幕级复测第 1~4 层；仿真通道的「通过」只用于曲线形状比较，不出通关结论）"
@@ -62,7 +63,8 @@
     "output/level-difficulty-curve/d27-landed-lenient-sim-curve.json",
     "output/level-difficulty-curve/jev-d27.req.json",
     "output/level-difficulty-curve/jev-d27.raw.json",
-    "output/level-difficulty-curve/screen-d27/"
+    "output/level-difficulty-curve/screen-d27/",
+    "__tests__/system/wall-count-truth.test.ts"
   ],
   "blocked_by": "awaiting: 真人复测第 1~4 层（N-1，按 D27 构建）；是否 push 待决策人点头",
   "next_action": "向决策人交书面总结并请求 5 分钟真人复测（D27 构建：业务 JS web 4fba968409d1a163 / 微信 3b7750d58b1abf6a，源配置 ae50d329dcb4f4ba，构建内资源配置件 86c30d6dbaabc063，逐层墙数 14/8/14/16/24/12）；复测前不再自驱第四轮数值改动",
