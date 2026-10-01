@@ -86,9 +86,9 @@ export interface IdleAnimConfig {
 export interface BombAnimConfig {
   /** 播放帧率 (fps)，默认 8 (每帧 125ms) */
   fps?: number;
-  /** 触发产生真实炸弹实体的帧索引 (从 0 起算，默认 3 对应第 04 帧) */
-  spawnFrameIndex?: number;
-  /** 是否允许在生成炸弹后被移动立即打断切入 walk (默认 true，提升操作手感) */
+  /** 被走路打断前最少要展示的帧数 (默认 1 = 至少亮 125ms)。feel-1001 A：弹体不再等动画 */
+  minDisplayFrames?: number;
+  /** 是否允许在放弹后被移动打断切入 walk (默认 true，提升操作手感) */
   allowMoveInterruptAfterSpawn?: boolean;
 }
 
@@ -248,7 +248,7 @@ export const DEFAULT_PLAYER_ANIM_CONFIG: PlayerAnimConfig = {
   },
   bomb: {
     fps: 8,
-    spawnFrameIndex: 3,
+    minDisplayFrames: 1,
     allowMoveInterruptAfterSpawn: true,
   },
   hurt: {
@@ -322,8 +322,6 @@ export class PlayerVisual extends Component {
   // 放炸弹动作状态
   private _bombFrameIndex = 0;
   private _bombTimer = 0;
-  private _bombSpawnTriggered = false;
-  private _onSpawnBombCallback: (() => void) | null = null;
   private _onBombCompleteCallback: (() => void) | null = null;
 
   // 受击动作状态
@@ -775,16 +773,12 @@ export class PlayerVisual extends Component {
   }
 
   /**
-   * 启动放炸弹一次性动作
+   * 启动放炸弹一次性动作（feel-1001 A：纯表现，弹体由 caller 当场生成，不再等动画帧）
    *
-   * @param callbacks.onSpawnBomb 在进入第 04 帧时触发（此时画面上角色已后撤空手，用于生成地面炸弹实体）
-   * @param callbacks.onComplete 4 帧播完后切回待机/移动时触发
+   * @param onComplete 4 帧播完后切回待机/移动时触发
    * @returns 是否成功启动放弹动作（若当前已处于放弹或受击中返回 false）
    */
-  public playBombAction(callbacks?: {
-    onSpawnBomb?: () => void;
-    onComplete?: () => void;
-  }): boolean {
+  public playBombAction(onComplete?: () => void): boolean {
     if (this._currentClip === 'bomb' || this._currentClip === 'hurt') {
       return false; // 防止重复重入
     }
@@ -792,30 +786,16 @@ export class PlayerVisual extends Component {
     this._currentClip = 'bomb';
     this._bombFrameIndex = 0;
     this._bombTimer = 0;
-    this._bombSpawnTriggered = false;
-    this._onSpawnBombCallback = callbacks?.onSpawnBomb ?? null;
-    this._onBombCompleteCallback = callbacks?.onComplete ?? null;
+    this._onBombCompleteCallback = onComplete ?? null;
 
     if (this._bombFrames.length > 0) {
       this._setSpriteFrame(this._bombFrames[0]);
     } else {
-      // 容错：若无 bomb 素材，直接同步触发生成与完成
-      this._triggerSpawnBomb();
+      // 容错：若无 bomb 素材，直接同步完成
       this._finishBombAction();
       this._switchToIdle(this._facing);
     }
     return true;
-  }
-
-  private _triggerSpawnBomb(): void {
-    if (!this._bombSpawnTriggered) {
-      this._bombSpawnTriggered = true;
-      if (this._onSpawnBombCallback) {
-        const cb = this._onSpawnBombCallback;
-        this._onSpawnBombCallback = null;
-        cb();
-      }
-    }
   }
 
   private _finishBombAction(): void {
@@ -1114,10 +1094,12 @@ export class PlayerVisual extends Component {
 
     const bombFps = this._config.bomb?.fps ?? 8;
     const frameDuration = 1.0 / Math.max(1, bombFps);
-    const spawnIdx = this._config.bomb?.spawnFrameIndex ?? 3;
-    const allowInterruptAfterSpawn = this._config.bomb?.allowMoveInterruptAfterSpawn ?? true;
+    const minDisplayFrames = this._config.bomb?.minDisplayFrames ?? 1;
+    const allowMoveInterrupt = this._config.bomb?.allowMoveInterruptAfterSpawn ?? true;
 
-    if (this._bombSpawnTriggered && isMoving && allowInterruptAfterSpawn) {
+    // feel-1001 A：弹体已在按下当帧生成，动画不再锁住行走 —— 展示满 minDisplayFrames 帧
+    // （默认 125ms，保证放弹动作看得见）后，角色一起步就切回 walk。
+    if (this._bombFrameIndex >= minDisplayFrames && isMoving && allowMoveInterrupt) {
       this._finishBombAction();
       this._switchToWalk(this._facing);
       return;
@@ -1128,12 +1110,7 @@ export class PlayerVisual extends Component {
       this._bombTimer -= frameDuration;
       this._bombFrameIndex++;
 
-      if (this._bombFrameIndex === spawnIdx) {
-        this._triggerSpawnBomb();
-      }
-
       if (this._bombFrameIndex >= this._bombFrames.length) {
-        this._triggerSpawnBomb();
         this._finishBombAction();
         if (isMoving) {
           this._switchToWalk(this._facing);

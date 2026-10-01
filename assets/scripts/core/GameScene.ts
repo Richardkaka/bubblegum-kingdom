@@ -148,6 +148,11 @@ const GRID_HALF = VIS_GRID_HALF;
 const PLAYER_VISUAL_SIZE = Math.floor(VIS_CELL * 0.7);
 const BOMB_BUTTON_SIZE = VIS_BOMB_BTN;
 const BOMB_BUTTON_MARGIN = VIS_BOMB_MARGIN;
+/**
+ * feel-1001 A：按钮指"滑出按钮范围"即交还行走通道的半径（设计px）。
+ * 按钮半径内的搓动不作为方向输入（防误走），拖出后这根手指就是行走指。
+ */
+const BOMB_SWIPE_RELEASE_PX = Math.round(BOMB_BUTTON_SIZE / 2) + 20;
 const COLOR_STROKE = VC.stroke;
 const COLOR_BOMB_BUTTON = VC.bombBtn;
 const COLOR_BOMB_BUTTON_DISABLED = VC.bombBtnCool;
@@ -1219,7 +1224,10 @@ export class GameScene extends Component {
       this._btnPressed = true;
       // 按钮指按 id 认领，避免用全局布尔位误伤行走主指（feel-0930 R1）。
       const tid = e.getID() ?? -2;
+      const pressLoc = e.getUILocation();
       this._swipeBlockedId = tid;
+      this._btnPressX = pressLoc.x;
+      this._btnPressY = pressLoc.y;
       // 全局 Input 派发可能先于本节点派发，让按在按钮上的手指抢占了主指位；
       // 此时必须把主指位交还（否则另一根手指拖动不进出方向=行走/拐弯失灵）。
       if (this._activeTouchId === tid) {
@@ -1228,19 +1236,27 @@ export class GameScene extends Component {
         this._swipeSamples.length = 0;
         this._emitDirectionIfChanged(Direction.NONE);
       }
+      // feel-1001 A：按下这一帧就放弹。旧语义把放弹绑在 TOUCH_END，而该指从按下起
+      // 就被隔离到抬手为止 —— 单指玩家"按住按钮不抬手直接拖出去走"因此在架构上不成立
+      // （真机体感：放完弹必须再停一下才能走，等于被炸弹卡一下）。
+      this._tryPlaceBomb();
       this._syncBombButtonState();
     }, this);
-    btn.on(Node.EventType.TOUCH_END, this._onBombButtonTap, this);
-    btn.on(Node.EventType.TOUCH_CANCEL, () => { this._btnPressed = false; this._syncBombButtonState(); }, this);
+    btn.on(Node.EventType.TOUCH_MOVE, this._onTouchMove, this);
+    btn.on(Node.EventType.TOUCH_END, this._onBombButtonRelease, this);
+    btn.on(Node.EventType.TOUCH_CANCEL, this._onBombButtonRelease, this);
   }
 
   private _btnPressed = false;
   /**
-   * 起点落在放弹按钮上的手指 id：该指的移动不作为滑动输入。
+   * 起点落在放弹按钮上的手指 id：在按钮半径内的搓动不作为滑动输入。
    * 用 id 而非全局布尔位——布尔位会把正在拖动的行走主指一并吞掉，
    * 且放弹被丢弃时不复位（真机双指下表现为"点一次放弹，行走失灵"）。
    */
   private _swipeBlockedId = -1;
+  /** 按钮指按下时的 UI 坐标（判"滑出按钮范围即交还行走"用，feel-1001 A） */
+  private _btnPressX = 0;
+  private _btnPressY = 0;
 
   private _syncBombButtonState(): void {
     if (this._bombBtnGfx2 === null) return;
@@ -1248,7 +1264,6 @@ export class GameScene extends Component {
     this._bombBtnGfx2.clear();
     paintBombButton(this._bombBtnGfx2, this._btnPressed, cooling, this._bombHintPulse);
     if (this._bombButtonOpacity) this._bombButtonOpacity.opacity = cooling ? 160 : 255;
-    this._btnPressed = false;
   }
 
   private _createJoystickHint(): void {
@@ -1504,22 +1519,30 @@ export class GameScene extends Component {
     // 出口脉冲已由 tile 绘制
   }
 
-  private _onBombButtonTap = (): void => {
-    // 清层后仍须可放弹：去出口的路可能被可破坏墙封死（BUG-009）
-    if (!this._ready || this._bombSystem === null || !this._battleActive) return;
-    if (this._director?.ui?.isBlockingBattleInput()) return;
-    // 真机手感修订（feel-0930 R1）：放弹不再因"另一手指正在拖动行走"被丢弃。
-    // 放弹是全游戏唯一攻击手段，双指（一指走一指放）是触屏的基本操作形态；
-    // 旧 G10 双向互斥是为单指针鼠标通道设计的，在真机上等于禁用"边走边放"。
-    // 走位漂移由主指跟踪（_activeTouchId）防住，按钮指的滑动由 _swipeBlockedId 防住。
-    this._tryPlaceBomb();
+  /**
+   * 放弹按钮抬手/取消 — 放弹已在按下那一帧完成（feel-1001 A），这里回收按压视觉与隔离槽。
+   * 必须无条件交还 _swipeBlockedId：节点 TOUCH_END 依赖 hit test，手指滑离按钮后
+   * 这里一次也收不到，旧版把拖出后的手指永久锁在按钮指状态（实测=拖出去完全不走）。
+   * 行走中不重置 _btnPressed：那会让按钮在仍被按住时视觉熄灭，下一帧的 START
+   * 又会把它当新按压，按钮半径内的搓动就不再被吞。
+   */
+  private _onBombButtonRelease = (e?: EventTouch): void => {
+    this._btnPressed = false;
+    const tid = e && typeof e.getID === 'function' ? (e.getID() ?? -2) : -2;
+    if (this._swipeBlockedId === tid || (tid === -2 && this._swipeBlockedId !== -1)) {
+      this._swipeBlockedId = -1;
+    }
     this._syncBombButtonState();
+    // 被按钮捕获的手指，全局 Input 的 TOUCH_END 同样不派发：行走槽必须在这里交还。
+    // 否则 _touchActive 一直为真，下一根手指被当成"第二指"忽略（真机体感=划不动了）。
+    if (e && tid !== -2 && this._touchActive && this._activeTouchId === tid) this._onTouchEnd(e);
   };
 
-  /** 尝试在玩家当前格放弹 — §3.5 流程 (支持放弹动作与第 04 帧精准生成炸弹实体) */
+  /** 尝试在玩家当前格放弹 — §3.5 流程 (feel-1001 A：按下即生成实体，放弹动作为纯表现) */
   private _tryPlaceBomb(): void {
-    if (this._bombSystem === null) return;
-    if (this._playerVisual?.isBombing()) return;
+    if (!this._ready || this._bombSystem === null || !this._battleActive) return;
+    if (this._director?.ui?.isBlockingBattleInput()) return;
+    // feel-1001 A：不再因"放弹动画播放中"拒绝放弹 — 动画是表现，放弹节奏由 placeCooldown/maxBombs 管
 
     const col = this._playerState.gridCol;
     const row = this._playerState.gridRow;
@@ -1540,52 +1563,43 @@ export class GameScene extends Component {
       return;
     }
 
-    const doActualSpawn = () => {
-      if (this._bombSystem === null) return;
-      const result = this._bombSystem.place(
-        col,
-        row,
-        'player',
-        this._grid,
-        this._playerState,
-      );
-      if (result.success && result.bomb !== undefined) {
-        const bomb = result.bomb;
-        this._tutorialBombDone = true;
-        this._bombHintPulse = 0;
-        this._refreshTutorial();
-        this._playerState = {
-          ...this._playerState,
-          bombCooldownRemaining: this._bombConfig.placeCooldown,
-        };
-        this._syncBombButtonState();
-        // 发事件
-        gameEventBus.emit(EVT_BOMB_PLACED, {
-          col: bomb.col,
-          row: bomb.row,
-          owner: bomb.owner,
-        });
-        this._director?.onBombPlaced();
-        // 在当前格显示炸弹占位标记 (独立实体)
-        this._createBombMarker(bomb.col, bomb.row);
-        this._armFuseFallback(bomb.id);
-        console.log(`[GameScene] bomb placed col=${bomb.col} row=${bomb.row}`);
-      } else if (result.failureReason !== undefined) {
+    // 预检全部通过 → 当场生成弹体（feel-1001 A：旧版要等放弹动画第 04 帧 ≈375ms，
+    // 且生成前不许走路动画打断，真机体感是"按下后卡半秒才出弹、期间不能走"）
+    if (this._bombSystem === null) return;
+    const result = this._bombSystem.place(
+      col,
+      row,
+      'player',
+      this._grid,
+      this._playerState,
+    );
+    if (!result.success || result.bomb === undefined) {
+      if (result.failureReason !== undefined) {
         console.log(`[GameScene] 放弹失败: ${result.failureReason}`);
       }
-    };
-
-    if (this._playerVisual && this._playerVisual.isReady()) {
-      // 播放一次性放弹动作，在进入第 04 帧时生成独立炸弹实体
-      this._playerVisual.playBombAction({
-        onSpawnBomb: () => {
-          doActualSpawn();
-        },
-      });
-    } else {
-      // 视觉未就绪（如测试环境），同步生成
-      doActualSpawn();
+      return;
     }
+    const bomb = result.bomb;
+    this._tutorialBombDone = true;
+    this._bombHintPulse = 0;
+    this._refreshTutorial();
+    this._playerState = {
+      ...this._playerState,
+      bombCooldownRemaining: this._bombConfig.placeCooldown,
+    };
+    // 发事件
+    gameEventBus.emit(EVT_BOMB_PLACED, {
+      col: bomb.col,
+      row: bomb.row,
+      owner: bomb.owner,
+    });
+    this._director?.onBombPlaced();
+    // 在当前格显示炸弹占位标记 (独立实体)
+    this._createBombMarker(bomb.col, bomb.row);
+    this._armFuseFallback(bomb.id);
+    // 一次性放弹动作（纯表现）：角色一起步即被打断，不再锁住行走
+    if (this._playerVisual && this._playerVisual.isReady()) this._playerVisual.playBombAction();
+    console.log(`[GameScene] bomb placed col=${bomb.col} row=${bomb.row}`);
   }
 
   /** BUG-011：单弹墙钟兜底调度（页面后台/rAF 停走时引信仍按时到期） */
@@ -1835,7 +1849,17 @@ export class GameScene extends Component {
     if (this._director?.ui?.isBlockingBattleInput()) return;
     if (!this._battleActive) return;
     const tid = ev.getID() ?? -2; // 平台 getID 类型为 number|null，统一兜底
-    if (tid === this._swipeBlockedId) return; // 已确认为按钮指（节点侧先派发时走这条）
+    if (tid === this._swipeBlockedId) {
+      // 节点侧先派发时走这条：按下点仍在按钮半径内 = 这次按压自己认领的按钮指
+      const pressLoc = ev.getUILocation();
+      if (Math.hypot(pressLoc.x - this._btnPressX, pressLoc.y - this._btnPressY) < BOMB_SWIPE_RELEASE_PX) return;
+      // 同 id 但按在别处 = 上一指的抬起事件没送达留下的陈旧隔离槽（节点 TOUCH_END 依赖 hit
+      // test，手指滑离按钮后不再派发）。必须自愈，否则平台复用该 id 时整根新手指被一路吞掉。
+      console.log(`[GameScene] touch_start stale_blocked_released tid=${tid}`);
+      this._swipeBlockedId = -1;
+      this._btnPressed = false;
+      this._syncBombButtonState();
+    }
     if (this._btnPressed && tid !== this._activeTouchId) {
       // 起点在放弹按钮上的指：只用于放弹，其移动不进滑动状态机；
       // 关键是不再影响已经按住拖动的行走主指
@@ -1855,7 +1879,20 @@ export class GameScene extends Component {
 
   private _onTouchMove(ev: EventTouch): void {
     const tid = ev.getID() ?? -2;
-    if (tid === this._swipeBlockedId) return; // 按钮指的滑动不作为方向输入
+    if (tid === this._swipeBlockedId) {
+      // feel-1001 A：按钮指只在"还按在按钮上"时被吞。拖出按钮半径即把这根手指交还给
+      // 行走通道 —— 旧版隔离只由抬手解除，单指玩家"按住按钮直接拖出去走"因此永远走不了。
+      const loc = ev.getUILocation();
+      if (Math.hypot(loc.x - this._btnPressX, loc.y - this._btnPressY) < BOMB_SWIPE_RELEASE_PX) return;
+      this._swipeBlockedId = -1;
+      this._btnPressed = false;
+      if (this._touchActive && this._activeTouchId !== -1 && this._activeTouchId !== tid) return; // 主指另有其人，不抢占
+      this._activeTouchId = tid;
+      this._touchActive = true;
+      this._swipeSamples.length = 0;
+      this._swipeSamples.push({ x: loc.x, y: -loc.y, t: performance.now() });
+      return;
+    }
     if (this._activeTouchId === this._swipeBlockedId) {
       // 主指位仍被已识别的按钮指占着 → 把滑动状态机交还给真正拖动的手指
       this._touchActive = true;

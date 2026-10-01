@@ -251,20 +251,63 @@ describe('G9/G10 源码防回归闸（GameScene 触摸编排 jest 不可实例�
 
   // feel-0930 R1：G10 的"双向互斥"是为单指针鼠标通道设计的，真机双指（一指走一指放）
   // 下必然丢弃放弹，且丢弃路径不复位互斥态会连带把行走主指吞掉。此处锁定回退结果。
-  it('feel-0930 R1：行走中点放弹不再被丢弃（真机可边走边放）', () => {
-    const start = src.indexOf('private _onBombButtonTap');
-    const fn = src.slice(start, src.indexOf('\n  };', start));
-    expect(fn).toContain('this._tryPlaceBomb();');
+  it('feel-0930 R1：行走中放弹不因"正在拖动"被丢弃（放弹入口无滑动互斥分支）', () => {
+    const start = src.indexOf('private _tryPlaceBomb');
+    const fn = src.slice(start, src.indexOf('\n  }', start));
+    expect(fn).toContain('this._bombSystem.place(');
     expect(fn).not.toMatch(/_touchActive/); // 无"滑动中丢弃"分支
     expect(src).not.toMatch(/_ignoreSwipe/); // 全局互斥布尔位已移除
     expect(src).not.toMatch(/bomb_tap_dropped_during_swipe/);
   });
 
-  it('feel-0930 R1：按钮指按 id 隔离——吞其滑动、不吞行走主指、抬起与冻结均复位', () => {
+  // feel-1001 A：放弹即时化。旧语义把放弹绑在按钮 TOUCH_END，而该指从按下起就被隔离到
+  // 抬手为止 → 单指"按住按钮不抬手直接拖出去走"在架构上不成立（真机=被炸弹卡一下）。
+  it('feel-1001 A：按下按钮当帧即放弹，抬手不再触发放弹', () => {
+    const claim = src.slice(src.indexOf('Node.EventType.TOUCH_START, (e: EventTouch)'),
+                            src.indexOf('}, this);', src.indexOf('Node.EventType.TOUCH_START, (e: EventTouch)')));
+    expect(claim).toContain('this._tryPlaceBomb();');
+    expect(claim).toContain('this._swipeBlockedId = tid;');
+    expect(src).toMatch(/btn\.on\(Node\.EventType\.TOUCH_END, this\._onBombButtonRelease, this\);/);
+    const start = src.indexOf('private _onBombButtonRelease');
+    const fn = src.slice(start, src.indexOf('\n  };', start));
+    expect(fn).not.toMatch(/_tryPlaceBomb/); // 抬手只清按压视觉
+  });
+
+  it('feel-1001 A：按钮指滑出按钮半径即交还行走（隔离不再只能靠抬手解除）', () => {
+    const start = src.indexOf('private _onTouchMove');
+    const fn = src.slice(start, src.indexOf('\n  }', start));
+    expect(fn).toMatch(/if \(tid === this\._swipeBlockedId\) \{/);
+    expect(fn).toContain('BOMB_SWIPE_RELEASE_PX');
+    expect(fn).toMatch(/this\._swipeBlockedId = -1;/);
+    expect(fn).toMatch(/if \(this\._touchActive && this\._activeTouchId !== -1 && this\._activeTouchId !== tid\) return;/);
+    expect(src).toMatch(/const BOMB_SWIPE_RELEASE_PX = Math\.round\(BOMB_BUTTON_SIZE \/ 2\) \+ 20;/);
+    // 被按钮捕获的手指，Cocos 不会把 MOVE 派发到全局 Input 通道（实测一次都没进）：
+    // 按钮节点必须把 MOVE 转给同一个滑动状态机，否则"拖出半径交还行走"永远不触发。
+    expect(src).toMatch(/btn\.on\(Node\.EventType\.TOUCH_MOVE, this\._onTouchMove, this\);/);
+  });
+
+  it('feel-0930 R1：按钮指按 id 隔离——抬起与冻结均复位', () => {
     expect(src).toMatch(/this\._swipeBlockedId = tid;/); // 节点侧认领按钮指
-    expect(src).toMatch(/if \(tid === this\._swipeBlockedId\) return;/); // START/MOVE 只挡该指
-    expect(src).toMatch(/if \(tid === this\._swipeBlockedId\) this\._swipeBlockedId = -1;/); // END 复位
+    // feel-1001 A 修正：同 id 但按在按钮半径之外 = 陈旧隔离槽，必须自愈而不是继续吞这根手指
+    const start = src.indexOf('private _onTouchStart');
+    const startFn = src.slice(start, src.indexOf('\n  }', start));
+    expect(startFn).toMatch(/if \(tid === this\._swipeBlockedId\) \{/);
+    expect(startFn).toMatch(/stale_blocked_released/);
+    expect(startFn.match(/_swipeBlockedId = -1;/g)).toHaveLength(1);
+    expect(src).toMatch(/if \(tid === this\._swipeBlockedId\) this\._swipeBlockedId = -1;/); // 全局 END 复位
     expect(src).toMatch(/this\._swipeBlockedId = -1;\s*\n\s*this\._btnPressed = false;/); // 冻结复位
+  });
+
+  it('feel-1001 A：按钮抬手无条件交还隔离槽（滑离按钮时节点 END 不会派发）', () => {
+    const rel = src.indexOf('private _onBombButtonRelease');
+    const fn = src.slice(rel, src.indexOf('\n  };', rel));
+    expect(fn).toMatch(/const tid = e && typeof e\.getID === 'function'/);
+    expect(fn).toMatch(/if \(this\._swipeBlockedId === tid \|\| \(tid === -2 && this\._swipeBlockedId !== -1\)\) \{/);
+    expect(fn).toMatch(/this\._swipeBlockedId = -1;/);
+    expect(fn).toMatch(/this\._btnPressed = false;/);
+    // 抬手还要把行走主指位交还给全局 END 语义（按钮捕获的手指收不到全局 TOUCH_END）
+    expect(fn).toMatch(/this\._activeTouchId === tid\) this\._onTouchEnd\(e\);/);
+    expect(fn).not.toMatch(/_tryPlaceBomb\(/);
   });
 
   it('feel-0930 R2：按钮指误占主指位时交还滑动状态机（真机"按住放弹→行走/拐弯失灵"）', () => {

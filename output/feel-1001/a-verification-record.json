@@ -1,0 +1,45 @@
+{
+  "task": "feel-1001 A 放弹即时化（按下即生成 + 滑出按钮半径交还行走）",
+  "date": "2026-10-01",
+  "branch": "feature/feel-clear-1001",
+  "protocol": {
+    "build_identity": {
+      "platform": "web-mobile",
+      "config": "./build-config.web-mobile.json",
+      "assets_main_index_sha256": "a415ea6c5fd2b88989d7cc4e3a83d3e3d5ebcd5e93fdb2de32fb79f550530cf6",
+      "bomb_config_sha256": "9025c65e7c010ef38cc2a08e6af903df64369... (未改动，仅记录读取口径)",
+      "build_verdict": "output/feel-1001/builds/A5-web-build.verdict.json (verdict=pass, cocosExitCode=36 按 R-08 以完成标记+产物新鲜度判定)"
+    },
+    "start_state": "存档未改动（未清 storage、未改数值）；每轮 reload 后点 Btn_start 进入第一层战斗，起点格 3,9，hp=3",
+    "budget": "6 个场景 × 单轮，超时上限 600s/轮；停止条件=场景跑完或离开战斗(sm≠BATTLE)",
+    "channel": "CDP Input.dispatchTouchEvent 多点触摸注入（屏幕级操作，等价真人手指）；window.__scene/__game 仅只读采样作被动取证，未写任何状态、未用 CDP bot 自由策略、未改数值"
+  },
+  "unit": { "tsc": "noEmit 干净", "jest": "22 suites / 363 tests 全绿" },
+  "jev": {
+    "role": "协作判定与测试设计，不替代屏幕级验收",
+    "answers": {
+      "必须屏幕级实测的行为": { "拖出半径立即起步": 0.86, "按钮半径内搓动不吞方向": 0.85, "双指并发不失灵": 0.84, "放弹失败时行走照常": 0.83, "按下当帧出弹": 0.75 },
+      "不必占用 e2e 轮次": { "抬手不再放第二枚": 0.39, "按压高亮可见": 0.36 },
+      "最大未验证风险": "触摸ID生命周期(0.86) — 已被实测命中两次，见 findings",
+      "探针充分性": "1.45/2（不足，需补场景）→ 已补 slow / stealGuard / 双指弧线",
+      "最该补的场景": "双指真实弧线拐(0.35) ≈ 冻结窗口按按钮(0.34) > 拖出后再按回(0.27) ≫ 慢速拖出(0.04)"
+    }
+  },
+  "findings": [
+    "缺陷1（实测命中）：被按钮节点捕获的手指，Cocos 不把 MOVE 派发到全局 Input 通道 → 旧写法里\"滑出半径交还行走\"的判据一次都没被执行（证据 a-touch.console.log：拖出 500+UIpx 期间 blocked 恒为 2、采样数恒为 0）。修法：btn.on(Node.EventType.TOUCH_MOVE, this._onTouchMove, this)。",
+    "缺陷2（实测命中）：手指滑离按钮后节点 TOUCH_END 同样不派发 → _swipeBlockedId 残留，_btnPressed 被下一帧的全局 START 清零（按压视觉永不显示），且平台复用同一 id 时新手指被当成按钮指一路吞掉。修法：_onBombButtonRelease 携带事件并无条件交还隔离槽，并在该指就是行走主指时转交全局 _onTouchEnd；_onTouchStart 增加\"同 id 但按在按钮半径外=陈旧槽自愈\"。"
+  ],
+  "e2e": {
+    "steps": "output/feel-1001/steps-a-touch.json",
+    "log": "output/feel-1001/a5-touch.console.log（修复前对照：a-touch / a3-touch / a4-touch）",
+    "results": {
+      "pressSlideWalk(正常速)": "按下当帧 bomb placed ✅；半径内搓动 dir 恒 NONE ✅；第 3 步跨出半径即交还(blk -1/act 2/ta true)并判出 LEFT，格位 3,9→1,9 ✅；抬手不再放第二枚(bombTotal=1) ✅",
+      "pressSlideWalk(慢拖≈190px/s)": "交还发生但在第 12 步，之后仍判不出方向、格位不动 ❌→ 归 B 阶段的速度门限缺陷（20px/90ms≈222px/s），本轮不修，已留基线证据",
+      "twoFingerHold": "B 指按住按钮（弹已在按下帧生成、不抬手），A 指 RIGHT/UP 连续走位 3,9→4,8，主指位未被按钮指抢占 ✅",
+      "stealGuard": "行走中按下按钮：当帧出弹(bombPlacedWithWalker=true)，active 仍=1、blocked 立即交还，按钮指拖出半径不抢主指位，A 指方向继续输出 ✅",
+      "repressBlocked": "脚下有弹时再按：放弹失败 unplaceable、bombAfterRepress=0，同一根手指拖出后 LEFT 正常行走 ✅",
+      "arc(双指按住按钮走弧线)": "dirsSeen RIGHT→UP→LEFT，格位 3,9→1,9，bomb=1、无 bomb_tap_dropped、未离开战斗 ✅"
+    },
+    "residual": "慢拖起步（B）；微信真机 L5 手感复测（E 收口）；死亡/切层冻结窗口按按钮只由单测源码闸与冻结复位块覆盖，未做 e2e。"
+  }
+}

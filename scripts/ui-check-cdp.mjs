@@ -350,6 +350,162 @@ async function twoFingerProbe(s) {
   };
 }
 
+// feel-1001 A 探针：放弹按钮的触摸编排。操作通道只有 CDP 多点 touch 注入（屏幕级，等价手指），
+// 读 window.__scene 的内部字段仅用于被动取证，不写任何状态、不参与达成。
+// scenario:
+//  pressSlideWalk — 单指按住按钮：按下当帧出弹 → 按钮半径内搓动不出方向 → 拖出半径立即起步；抬手不再放第二枚
+//  twoFingerHold  — B 指按住按钮不放（弹已在按下帧生成），A 指走位不受影响
+//  stealGuard     — 行走主指正在拖动时按下按钮（按下即放弹），按钮指拖出半径只交还不抢占
+//  repressBlocked — 弹量已满时再按按钮：放弹失败，但同一根手指拖出后行走通道照常
+async function btnTouchProbe(s) {
+  const scale = 720 / +W;
+  const scenario = s.scenario || 'pressSlideWalk';
+  const bp = await evaluate(`window.__pt("BombButton")`);
+  if (!bp) throw new Error('btnTouch: 放弹按钮节点不可点');
+  const B = { x: bp.x, y: bp.y, id: 2 };
+  const A = { x: +W / 2, y: +H / 2, id: 1 };
+  const pt = (p) => ({ x: p.x, y: p.y, id: p.id });
+  const DIR_NAME = { 0: 'NONE', 1: 'UP', 2: 'DOWN', 3: 'LEFT', 4: 'RIGHT' };
+  const snap = () => evaluate(`(() => {
+    const sc = window.__scene, p = sc && sc._playerState, d = sc ? sc._currentDirection : -1;
+    return JSON.stringify({
+      cell: p ? p.gridCol + ',' + p.gridRow : 'x', hp: p ? p.hp : -1, moving: p ? !!p.isMoving : null,
+      dir: (d >= 0 && d <= 4) ? d : -1,
+      blocked: sc ? sc._swipeBlockedId : -9, active: sc ? sc._activeTouchId : -9,
+      touchActive: sc ? !!sc._touchActive : null, btnPressed: sc ? !!sc._btnPressed : null,
+      ns: (sc && sc._swipeSamples) ? sc._swipeSamples.length : -1,
+      last: (sc && sc._swipeSamples && sc._swipeSamples.length) ? [Math.round(sc._swipeSamples[sc._swipeSamples.length - 1].x), Math.round(sc._swipeSamples[sc._swipeSamples.length - 1].y)] : null,
+      press: sc ? [Math.round(sc._btnPressX || 0), Math.round(sc._btnPressY || 0)] : null,
+      sm: window.__game ? window.__game.smState() : 'x'});
+  })()`);
+  const mark = logs.length;
+  const seenBomb = () => (logs.slice(mark).join('\n').match(/bomb placed/g) || []).length;
+  const seenFail = () => (logs.slice(mark).join('\n').match(/放弹失败: (\w+)/g) || []).map((x) => x.split(': ')[1]);
+  const pushDir = (bag, q) => { if (q.dir >= 0 && bag[bag.length - 1] !== DIR_NAME[q.dir]) bag.push(DIR_NAME[q.dir]); };
+  // 从 from 出发按设计像素位移累加拖动，每步返回方向采样；离开战斗立即停
+  const dragFrom = async (from, uiDx, uiDy, ms, bag, keep, label) => {
+    const tx = from.x + uiDx / scale, ty = from.y + uiDy / scale;
+    const steps = Math.max(1, Math.round(ms / 40));
+    for (let i = 1; i <= steps; i++) {
+      const cur = { x: from.x + (tx - from.x) * i / steps, y: from.y + (ty - from.y) * i / steps, id: from.id };
+      const pts = (keep ? [pt(keep)] : []).concat([cur]);
+      await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pts });
+      await sleep(ms / steps);
+      const q = JSON.parse(await snap());
+      pushDir(bag, q);
+      out.trace.push(`${label || 'seg'}#${i} css=(${Math.round(cur.x)},${Math.round(cur.y)}) dir=${DIR_NAME[q.dir]} blk=${q.blocked} act=${q.active} ta=${q.touchActive} ns=${q.ns} last=${JSON.stringify(q.last)} press=${JSON.stringify(q.press)} cell=${q.cell}`);
+      if (q.sm !== 'BATTLE') return { aborted: `sm=${q.sm} hp=${q.hp}` };
+    }
+    from.x = tx; from.y = ty;
+    return {};
+  };
+  const out = { scenario, buttonCss: [Math.round(B.x), Math.round(B.y)], trace: [] };
+  // CSS 像素 → 游戏 UI 坐标（与 __pt 同一套换算，用于核对按钮半径判据到底量的是什么单位）
+  const env = JSON.parse(await evaluate(`JSON.stringify((()=>{const c=document.querySelector('canvas').getBoundingClientRect();const vis=cc.view.getVisibleSize();const vo=cc.view.getVisibleOrigin?cc.view.getVisibleOrigin():{x:0,y:0};return{left:c.left,top:c.top,w:c.width,h:c.height,vw:vis.width,vh:vis.height,ox:vo.x,oy:vo.y};})())`));
+  out.uiEnv = [Math.round(env.vw), Math.round(env.vh), Math.round(env.ox), Math.round(env.oy)];
+  const uiOf = (x, y) => [Math.round(env.ox + ((x - env.left) / env.w) * env.vw),
+                           Math.round(env.oy + (1 - (y - env.top) / env.h) * env.vh)];
+
+  // 1) 按下按钮当帧
+  await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(B)] });
+  await sleep(60);
+  out.atPress = JSON.parse(await snap());
+  out.bombPlacedAtPress = seenBomb() > 0;
+  out.failAtPress = seenFail();
+
+  // 2) 还在按钮半径内搓动（真人在按钮上磨手）：不应产生行走方向
+  //    3) 不抬手拖出按钮半径 → 交还行走通道，应立即出方向
+  //       slow=true 时用接近判据阈值的速度慢拖（真人在按钮上慢慢挪手指的形态）
+  if (scenario === 'pressSlideWalk') {
+    const wiggle = [];
+    for (let i = 0; i < 6; i++) {
+      const ox = ((i % 2 ? 1 : -1) * 30) / scale, oy = ((i % 3 ? 1 : -1) * 30) / scale;
+      await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: B.x + ox, y: B.y + oy, id: B.id }] });
+      await sleep(30);
+      const q = JSON.parse(await snap());
+      pushDir(wiggle, q);
+    }
+    out.wiggleDirs = wiggle;
+    out.cellBeforeSlide = JSON.parse(await snap()).cell;
+    const slide = [];
+    const r1 = await dragFrom(B, -200, -180, s.slow ? 1200 : 240, slide);
+    const r2 = await dragFrom(B, -300, 0, s.slow ? 1600 : 400, slide);
+    out.slideDirs = slide;
+    out.aborted = r1.aborted || r2.aborted;
+  } else {
+    out.cellBeforeSlide = out.atPress.cell;
+  }
+
+  if (scenario === 'twoFingerHold') {
+    // B 指按着不动（弹已在按下帧生成），A 指负责走位
+    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(A)] });
+    await sleep(40);
+    const dirsA = [];
+    const ra = await dragFrom(A, 280, 0, 600, dirsA, B);
+    const rb = await dragFrom(A, 0, -280, 600, dirsA, B);
+    out.dirsA = dirsA;
+    out.aborted = ra.aborted || rb.aborted;
+    out.midHold = JSON.parse(await snap());
+    await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [pt(A)] });
+    await sleep(80);
+  }
+
+  if (scenario === 'stealGuard') {
+    // 行走主指正在拖动时按下放弹按钮：按钮指不得把主指位抢走（Jev 判定的最大残余风险）
+    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(A)] });
+    await sleep(40);
+    const dirsA = [];
+    const r = await dragFrom(A, 280, 0, 400, dirsA);
+    out.dirsBeforeButton = dirsA;
+    out.aborted = r.aborted;
+    if (!out.aborted) {
+      await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(B)] });
+      await sleep(60);
+      out.bombPlacedWithWalker = seenBomb() > 0;
+      out.withButton = JSON.parse(await snap());   // 期望 blocked=2、active=1（主指仍是行走指）
+      const dirsB = [];
+      const r2 = await dragFrom(A, 0, -280, 400, dirsB, B);
+      const r3 = await dragFrom(B, -300, 0, 400, dirsB, A);  // B 拖出半径：只交还，不抢占
+      out.dirsAfterButton = dirsB;
+      out.afterSteal = JSON.parse(await snap());   // 期望 active 仍为 1
+      out.aborted = r2.aborted || r3.aborted;
+      await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [pt(A)] });
+      await sleep(80);
+    }
+  }
+
+  // 4) 抬手：不得再放第二枚（放弹已前移到按下帧）
+  await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [pt(B)] });
+  await sleep(120);
+  out.pressUi = uiOf(B.x, B.y);      // 与 atPress.press 同单位，直接比对才知半径判的是不是同一点
+  out.wiggleUi = uiOf(B.x - 40 / scale, B.y - 30 / scale); // 半径内搓动的代表点（应 < 99 设计px）
+  out.slideEndUi = uiOf(B.x, B.y);   // 拖出段终点（应 > 99 设计px）
+  out.afterLift = JSON.parse(await snap());
+  out.bombTotal = seenBomb();
+  out.failAfterLift = seenFail();
+
+  if (scenario === 'repressBlocked') {
+    // 冷却/弹量占满时再按一次，然后同一根手指拖出去走
+    const before = seenBomb();
+    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(B)] });
+    await sleep(60);
+    out.repress = JSON.parse(await snap());
+    const dirs = [];
+    await dragFrom(B, -300, 0, 420, dirs);
+    out.repressDirs = dirs;
+    await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [pt(B)] });
+    await sleep(80);
+    out.bombAfterRepress = seenBomb() - before;
+    out.repressFail = seenFail();
+  }
+
+  const fin = JSON.parse(await snap());
+  out.cellsAfter = fin.cell;
+  out.moved = out.cellBeforeSlide !== out.cellsAfter;
+  out.hpAfter = fin.hp;
+  return out;
+}
+
 async function readGameState() {
   const raw = await evaluate(`(() => {
     const s = window.__scene;
@@ -916,6 +1072,9 @@ async function run() {
     } else if (s.action === 'twoFinger') {
       const r = await twoFingerProbe(s);
       logs.push(`[twoFinger] ${JSON.stringify(r)}`);
+    } else if (s.action === 'btnTouch') {
+      const r = await btnTouchProbe(s);
+      logs.push(`[btnTouch] ${JSON.stringify(r)}`);
     } else if (s.action === 'swipeToward') {
       const ok = await swipeToward(s.node, s.maxSteps || 12);
       logs.push(`[swipeToward] ${s.node} ok=${ok}`);

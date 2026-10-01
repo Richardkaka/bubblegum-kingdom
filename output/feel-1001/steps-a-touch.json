@@ -1,0 +1,44 @@
+[
+  { "action": "sleep", "ms": 2500 },
+  { "wait": "!!(window.__game && window.__scene && window.__game.ui)", "timeout": 30000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 1600 },
+  { "action": "btnTouch", "scenario": "pressSlideWalk" },
+  { "action": "shot", "name": "a1-按下即放弹-拖出起步" },
+
+  { "action": "reload" },
+  { "wait": "!!(window.__game && window.__scene && window.__game.ui)", "timeout": 30000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 1600 },
+  { "action": "btnTouch", "scenario": "pressSlideWalk", "slow": true },
+  { "action": "shot", "name": "a2-慢拖出按钮(量B阶段残余)" },
+
+  { "action": "reload" },
+  { "wait": "!!(window.__game && window.__scene && window.__game.ui)", "timeout": 30000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 1600 },
+  { "action": "btnTouch", "scenario": "twoFingerHold" },
+  { "action": "shot", "name": "a3-按住按钮另一指走位" },
+
+  { "action": "reload" },
+  { "wait": "!!(window.__game && window.__scene && window.__game.ui)", "timeout": 30000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 1600 },
+  { "action": "btnTouch", "scenario": "stealGuard" },
+  { "action": "shot", "name": "a4-行走中按按钮不抢占主指" },
+
+  { "action": "reload" },
+  { "wait": "!!(window.__game && window.__scene && window.__game.ui)", "timeout": 30000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 1600 },
+  { "action": "btnTouch", "scenario": "repressBlocked" },
+  { "action": "shot", "name": "a5-放弹失败时行走照常" },
+
+  { "action": "reload" },
+  { "wait": "!!(window.__game && window.__scene && window.__game.ui)", "timeout": 30000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 1600 },
+  { "action": "twoFinger", "holdButton": true, "taps": 1, "sampleEvery": 3,
+    "segments": [ { "uiDx": 200, "uiDy": -60, "ms": 500 }, { "uiDx": 60, "uiDy": -240, "ms": 500 }, { "uiDx": -200, "uiDy": -60, "ms": 500 } ] },
+  { "action": "shot", "name": "a6-双指按住按钮走弧线" }
+]

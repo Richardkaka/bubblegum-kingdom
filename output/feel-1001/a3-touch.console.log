@@ -1,0 +1,268 @@
+[console.timeEnd] Init Base: 6.279052734375 ms
+[console.timeEnd] Init Infrastructure: 104.906982421875 ms
+[console.timeEnd] Init SubSystem: 56.775146484375 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 39.81689453125 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 16.7509765625 ms
+[console.timeEnd] InitScene: 0.155029296875 ms
+[console.timeEnd] AttachPersist: 0.00390625 ms
+[console.timeEnd] AutoRelease: 0.06787109375 ms
+[console.timeEnd] Destroy: 0.087890625 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 8.053955078125 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[tap] Btn_start css=(195.0,416.6) world=[360,789] size=[360,88]
+[console.log] [GameScene] layer loaded seed=616934416:L0:3880648245 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"616934416","layerIndex":0,"layerSeed":3880648245,"start":[3,9],"tiles":"2222222|2100102|2000002|2000102|2111102|2421002|2000112|2100102|2100002|2000002|2000002|2222222","chests":[[1,5]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790834561367_720281 seed=616934416 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED
+[http 404] http://127.0.0.1:8799/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.log] [GameScene] bomb placed col=3 row=9
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[console.log] [GameScene] exit_ready col=4 row=2
+[btnTouch] {"scenario":"pressSlideWalk","buttonCss":[334,783],"trace":["seg#1 css=(316,767) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#2 css=(298,750) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#3 css=(280,734) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#4 css=(262,718) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#5 css=(244,702) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#6 css=(226,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#1 css=(210,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#2 css=(193,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#3 css=(177,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#4 css=(161,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#5 css=(145,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#6 css=(128,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#7 css=(112,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#8 css=(96,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#9 css=(80,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#10 css=(63,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9"],"uiEnv":[720,1558,0,0],"atPress":{"cell":"3,9","hp":3,"moving":false,"dir":0,"blocked":2,"active":-1,"touchActive":false,"btnPressed":true,"ns":0,"last":null,"press":[617,113],"sm":"BATTLE"},"bombPlacedAtPress":true,"failAtPress":[],"wiggleDirs":["NONE"],"cellBeforeSlide":"3,9","slideDirs":["NONE"],"pressUi":[117,293],"wiggleUi":[77,323],"slideEndUi":[117,293],"afterLift":{"cell":"3,9","hp":2,"moving":false,"dir":0,"blocked":-1,"active":-1,"touchActive":false,"btnPressed":false,"ns":0,"last":null,"press":[617,113],"sm":"BATTLE"},"bombTotal":1,"failAfterLift":[],"cellsAfter":"3,9","moved":false,"hpAfter":2}
+[shot] /Users/momo/Documents/projects/bubblegum-kingdom/output/feel-1001/a3-touch-a1-按下即放弹-拖出起步.png
+[http 404] http://127.0.0.1:8799/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.timeEnd] Init Base: 2.64599609375 ms
+[console.timeEnd] Init Infrastructure: 13.455078125 ms
+[console.timeEnd] Init SubSystem: 51.991943359375 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 38.5029296875 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 15.68212890625 ms
+[console.timeEnd] InitScene: 0.052001953125 ms
+[console.timeEnd] AttachPersist: 0.001953125 ms
+[console.timeEnd] AutoRelease: 0.012939453125 ms
+[console.timeEnd] Destroy: 0.033935546875 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 3.0439453125 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[reload] done + helpers re-injected
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[tap] Btn_start css=(195.0,416.6) world=[360,789] size=[360,88]
+[console.log] [GameScene] layer loaded seed=375444843:L0:124794175 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"375444843","layerIndex":0,"layerSeed":124794175,"start":[3,9],"tiles":"2222222|2000002|2110102|2141002|2010112|2021102|2001002|2010012|2000012|2000002|2000002|2222222","chests":[[2,3]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790834571030_793715 seed=375444843 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[http 404] http://127.0.0.1:8799/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.log] [GameScene] bomb placed col=3 row=9
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[console.log] [GameScene] explosion feedback n=8 src=3,9 cells=3,9|3,8|3,7|3,10|2,9|1,9|4,9|5,9
+[console.log] [GameScene] exit_ready col=1 row=7
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[btnTouch] {"scenario":"pressSlideWalk","buttonCss":[334,783],"trace":["seg#1 css=(331,780) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#2 css=(327,776) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#3 css=(323,773) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#4 css=(320,770) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#5 css=(316,767) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#6 css=(313,763) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#7 css=(309,760) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#8 css=(305,757) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#9 css=(302,754) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#10 css=(298,750) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#11 css=(294,747) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#12 css=(291,744) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#13 css=(287,741) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#14 css=(284,737) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#15 css=(280,734) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#16 css=(276,731) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#17 css=(273,728) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#18 css=(269,724) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#19 css=(266,721) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#20 css=(262,718) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#21 css=(258,715) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#22 css=(255,711) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#23 css=(251,708) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#24 css=(248,705) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#25 css=(244,702) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#26 css=(240,698) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#27 css=(237,695) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#28 css=(233,692) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#29 css=(229,689) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#30 css=(226,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#1 css=(222,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#2 css=(218,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#3 css=(214,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#4 css=(210,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#5 css=(206,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#6 css=(202,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#7 css=(197,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#8 css=(193,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#9 css=(189,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#10 css=(185,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#11 css=(181,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#12 css=(177,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#13 css=(173,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#14 css=(169,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#15 css=(165,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#16 css=(161,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#17 css=(157,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#18 css=(153,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#19 css=(149,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#20 css=(145,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#21 css=(141,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#22 css=(137,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#23 css=(132,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#24 css=(128,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#25 css=(124,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#26 css=(120,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#27 css=(116,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#28 css=(112,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#29 css=(108,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#30 css=(104,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#31 css=(100,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#32 css=(96,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#33 css=(92,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#34 css=(88,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#35 css=(84,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#36 css=(80,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#37 css=(76,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#38 css=(72,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#39 css=(67,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#40 css=(63,685) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9"],"uiEnv":[720,1558,0,0],"atPress":{"cell":"3,9","hp":3,"moving":false,"dir":0,"blocked":2,"active":-1,"touchActive":false,"btnPressed":true,"ns":0,"last":null,"press":[617,113],"sm":"BATTLE"},"bombPlacedAtPress":true,"failAtPress":[],"wiggleDirs":["NONE"],"cellBeforeSlide":"3,9","slideDirs":["NONE"],"pressUi":[117,293],"wiggleUi":[77,323],"slideEndUi":[117,293],"afterLift":{"cell":"3,9","hp":2,"moving":false,"dir":0,"blocked":-1,"active":-1,"touchActive":false,"btnPressed":false,"ns":0,"last":null,"press":[617,113],"sm":"BATTLE"},"bombTotal":1,"failAfterLift":[],"cellsAfter":"3,9","moved":false,"hpAfter":2}
+[shot] /Users/momo/Documents/projects/bubblegum-kingdom/output/feel-1001/a3-touch-a2-慢拖出按钮(量B阶段残余).png
+[http 404] http://127.0.0.1:8799/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.timeEnd] Init Base: 2.37890625 ms
+[console.timeEnd] Init Infrastructure: 10.9560546875 ms
+[console.timeEnd] Init SubSystem: 45.864990234375 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 20.6279296875 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 16.09814453125 ms
+[console.timeEnd] InitScene: 0.032958984375 ms
+[console.timeEnd] AttachPersist: 0.001953125 ms
+[console.timeEnd] AutoRelease: 0.0087890625 ms
+[console.timeEnd] Destroy: 0.025146484375 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 2.419189453125 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[reload] done + helpers re-injected
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[tap] Btn_start css=(195.0,416.6) world=[360,789] size=[360,88]
+[console.log] [GameScene] layer loaded seed=86907701:L0:1324904463 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"86907701","layerIndex":0,"layerSeed":1324904463,"start":[3,9],"tiles":"2222222|2010002|2011402|2100002|2101012|2000012|2111012|2010002|2000002|2000002|2000002|2222222","chests":[[4,2]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790834586865_861487 seed=86907701 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[http 404] http://127.0.0.1:8799/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED
+[console.log] [GameScene] bomb placed col=3 row=9
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[console.log] [GameScene] explosion feedback n=8 src=3,9 cells=3,9|3,8|3,7|3,10|2,9|1,9|4,9|5,9
+[console.log] [GameScene] exit_ready col=5 row=9
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[btnTouch] {"scenario":"twoFingerHold","buttonCss":[334,783],"trace":["seg#1 css=(205,422) dir=NONE blk=-1 act=1 ta=true ns=1 last=[379,-779] press=[617,113] cell=3,9","seg#2 css=(215,422) dir=NONE blk=-1 act=1 ta=true ns=2 last=[397,-779] press=[617,113] cell=3,9","seg#3 css=(225,422) dir=NONE blk=-1 act=1 ta=true ns=3 last=[416,-779] press=[617,113] cell=3,9","seg#4 css=(235,422) dir=NONE blk=-1 act=1 ta=true ns=4 last=[435,-779] press=[617,113] cell=3,9","seg#5 css=(246,422) dir=NONE blk=-1 act=1 ta=true ns=5 last=[453,-779] press=[617,113] cell=3,9","seg#6 css=(256,422) dir=NONE blk=-1 act=1 ta=true ns=6 last=[472,-779] press=[617,113] cell=3,9","seg#7 css=(266,422) dir=NONE blk=-1 act=1 ta=true ns=7 last=[491,-779] press=[617,113] cell=3,9","seg#8 css=(276,422) dir=NONE blk=-1 act=1 ta=true ns=8 last=[509,-779] press=[617,113] cell=3,9","seg#9 css=(286,422) dir=NONE blk=-1 act=1 ta=true ns=9 last=[528,-779] press=[617,113] cell=3,9","seg#10 css=(296,422) dir=NONE blk=-1 act=1 ta=true ns=10 last=[547,-779] press=[617,113] cell=3,9","seg#11 css=(306,422) dir=NONE blk=-1 act=1 ta=true ns=11 last=[565,-779] press=[617,113] cell=3,9","seg#12 css=(316,422) dir=NONE blk=-1 act=1 ta=true ns=12 last=[584,-779] press=[617,113] cell=3,9","seg#13 css=(326,422) dir=NONE blk=-1 act=1 ta=true ns=13 last=[603,-779] press=[617,113] cell=3,9","seg#14 css=(337,422) dir=NONE blk=-1 act=1 ta=true ns=14 last=[621,-779] press=[617,113] cell=3,9","seg#15 css=(347,422) dir=NONE blk=-1 act=1 ta=true ns=15 last=[640,-779] press=[617,113] cell=3,9","seg#1 css=(347,412) dir=NONE blk=-1 act=1 ta=true ns=16 last=[640,-798] press=[617,113] cell=3,9","seg#2 css=(347,402) dir=NONE blk=-1 act=1 ta=true ns=17 last=[640,-816] press=[617,113] cell=3,9","seg#3 css=(347,392) dir=NONE blk=-1 act=1 ta=true ns=18 last=[640,-835] press=[617,113] cell=3,9","seg#4 css=(347,382) dir=UP blk=-1 act=1 ta=true ns=19 last=[640,-854] press=[617,113] cell=3,9","seg#5 css=(347,371) dir=UP blk=-1 act=1 ta=true ns=20 last=[640,-872] press=[617,113] cell=3,9","seg#6 css=(347,361) dir=NONE blk=-1 act=1 ta=true ns=21 last=[640,-891] press=[617,113] cell=3,8","seg#7 css=(347,351) dir=NONE blk=-1 act=1 ta=true ns=22 last=[640,-910] press=[617,113] cell=3,8","seg#8 css=(347,341) dir=NONE blk=-1 act=1 ta=true ns=23 last=[640,-928] press=[617,113] cell=3,8","seg#9 css=(347,331) dir=NONE blk=-1 act=1 ta=true ns=24 last=[640,-947] press=[617,113] cell=3,8","seg#10 css=(347,321) dir=UP blk=-1 act=1 ta=true ns=25 last=[640,-966] press=[617,113] cell=3,8","seg#11 css=(347,311) dir=NONE blk=-1 act=1 ta=true ns=26 last=[640,-984] press=[617,113] cell=3,8","seg#12 css=(347,301) dir=NONE blk=-1 act=1 ta=true ns=27 last=[640,-1003] press=[617,113] cell=3,7","seg#13 css=(347,291) dir=NONE blk=-1 act=1 ta=true ns=28 last=[640,-1022] press=[617,113] cell=3,7","seg#14 css=(347,280) dir=UP blk=-1 act=1 ta=true ns=29 last=[640,-1040] press=[617,113] cell=3,7","seg#15 css=(347,270) dir=UP blk=-1 act=1 ta=true ns=30 last=[640,-1059] press=[617,113] cell=3,7"],"uiEnv":[720,1558,0,0],"atPress":{"cell":"3,9","hp":3,"moving":false,"dir":0,"blocked":2,"active":-1,"touchActive":false,"btnPressed":true,"ns":0,"last":null,"press":[617,113],"sm":"BATTLE"},"bombPlacedAtPress":true,"failAtPress":[],"cellBeforeSlide":"3,9","dirsA":["NONE","UP","NONE","UP","NONE","UP"],"midHold":{"cell":"3,7","hp":2,"moving":false,"dir":1,"blocked":-1,"active":1,"touchActive":true,"btnPressed":false,"ns":30,"last":[640,-1059],"press":[617,113],"sm":"BATTLE"},"pressUi":[617,113],"wiggleUi":[577,143],"slideEndUi":[617,113],"afterLift":{"cell":"3,7","hp":2,"moving":false,"dir":0,"blocked":-1,"active":-1,"touchActive":false,"btnPressed":false,"ns":0,"last":null,"press":[617,113],"sm":"BATTLE"},"bombTotal":1,"failAfterLift":[],"cellsAfter":"3,7","moved":true,"hpAfter":2}
+[shot] /Users/momo/Documents/projects/bubblegum-kingdom/output/feel-1001/a3-touch-a3-按住按钮另一指走位.png
+[http 404] http://127.0.0.1:8799/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.timeEnd] Init Base: 2.50390625 ms
+[console.timeEnd] Init Infrastructure: 13.39208984375 ms
+[console.timeEnd] Init SubSystem: 43.10107421875 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 20.537841796875 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 20.23095703125 ms
+[console.timeEnd] InitScene: 0.0419921875 ms
+[console.timeEnd] AttachPersist: 0.003173828125 ms
+[console.timeEnd] AutoRelease: 0.010009765625 ms
+[console.timeEnd] Destroy: 0.030029296875 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 2.9619140625 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[reload] done + helpers re-injected
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[tap] Btn_start css=(195.0,416.6) world=[360,789] size=[360,88]
+[console.log] [GameScene] layer loaded seed=752219527:L0:482432905 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"752219527","layerIndex":0,"layerSeed":482432905,"start":[3,9],"tiles":"2222222|2000102|2110102|2011002|2000002|2021112|2140002|2100112|2000002|2000002|2000002|2222222","chests":[[2,6]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790834597544_750980 seed=752219527 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[http 404] http://127.0.0.1:8799/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.log] [GameScene] bomb placed col=3 row=9
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[console.log] [GameScene] explosion feedback n=8 src=3,9 cells=3,9|3,8|3,7|3,10|2,9|1,9|4,9|5,9
+[console.log] [GameScene] exit_ready col=2 row=1
+[btnTouch] {"scenario":"stealGuard","buttonCss":[334,783],"trace":["seg#1 css=(210,422) dir=NONE blk=-1 act=1 ta=true ns=1 last=[388,-779] press=[617,113] cell=3,9","seg#2 css=(225,422) dir=RIGHT blk=-1 act=1 ta=true ns=2 last=[416,-779] press=[617,113] cell=3,9","seg#3 css=(241,422) dir=RIGHT blk=-1 act=1 ta=true ns=3 last=[444,-779] press=[617,113] cell=3,9","seg#4 css=(256,422) dir=RIGHT blk=-1 act=1 ta=true ns=4 last=[472,-779] press=[617,113] cell=3,9","seg#5 css=(271,422) dir=RIGHT blk=-1 act=1 ta=true ns=5 last=[500,-779] press=[617,113] cell=4,9","seg#6 css=(286,422) dir=RIGHT blk=-1 act=1 ta=true ns=6 last=[528,-779] press=[617,113] cell=4,9","seg#7 css=(301,422) dir=RIGHT blk=-1 act=1 ta=true ns=7 last=[556,-779] press=[617,113] cell=5,9","seg#8 css=(316,422) dir=RIGHT blk=-1 act=1 ta=true ns=8 last=[584,-779] press=[617,113] cell=5,9","seg#9 css=(331,422) dir=RIGHT blk=-1 act=1 ta=true ns=9 last=[612,-779] press=[617,113] cell=5,9","seg#10 css=(347,422) dir=RIGHT blk=-1 act=1 ta=true ns=10 last=[640,-779] press=[617,113] cell=5,9","seg#1 css=(347,407) dir=UP blk=-1 act=1 ta=true ns=11 last=[640,-807] press=[617,113] cell=5,9","seg#2 css=(347,392) dir=UP blk=-1 act=1 ta=true ns=12 last=[640,-835] press=[617,113] cell=5,9","seg#3 css=(347,377) dir=UP blk=-1 act=1 ta=true ns=13 last=[640,-863] press=[617,113] cell=5,8","seg#4 css=(347,361) dir=UP blk=-1 act=1 ta=true ns=14 last=[640,-891] press=[617,113] cell=5,8","seg#5 css=(347,346) dir=UP blk=-1 act=1 ta=true ns=15 last=[640,-919] press=[617,113] cell=5,8","seg#6 css=(347,331) dir=UP blk=-1 act=1 ta=true ns=16 last=[640,-947] press=[617,113] cell=5,8","seg#7 css=(347,316) dir=UP blk=-1 act=1 ta=true ns=17 last=[640,-975] press=[617,113] cell=5,8","seg#8 css=(347,301) dir=UP blk=-1 act=1 ta=true ns=18 last=[640,-1003] press=[617,113] cell=5,8","seg#9 css=(347,286) dir=UP blk=-1 act=1 ta=true ns=19 last=[640,-1031] press=[617,113] cell=5,8","seg#10 css=(347,270) dir=UP blk=-1 act=1 ta=true ns=20 last=[640,-1059] press=[617,113] cell=5,8","seg#1 css=(318,783) dir=NONE blk=-1 act=1 ta=true ns=20 last=[640,-1059] press=[617,113] cell=5,8","seg#2 css=(302,783) dir=NONE blk=-1 act=1 ta=true ns=20 last=[640,-1059] press=[617,113] cell=5,8","seg#3 css=(285,783) dir=NONE blk=-1 act=1 ta=true ns=20 last=[640,-1059] press=[617,113] cell=5,8","seg#4 css=(269,783) dir=NONE blk=-1 act=1 ta=true ns=20 last=[640,-1059] press=[617,113] cell=5,8","seg#5 css=(253,783) dir=NONE blk=-1 act=1 ta=true ns=20 last=[640,-1059] press=[617,113] cell=5,8","seg#6 css=(237,783) dir=NONE blk=-1 act=1 ta=true ns=20 last=[640,-1059] press=[617,113] cell=5,8","seg#7 css=(220,783) dir=NONE blk=-1 act=1 ta=true ns=20 last=[640,-1059] press=[617,113] cell=5,8","seg#8 css=(204,783) dir=NONE blk=-1 act=1 ta=true ns=20 last=[640,-1059] press=[617,113] cell=5,8","seg#9 css=(188,783) dir=NONE blk=-1 act=1 ta=true ns=20 last=[640,-1059] press=[617,113] cell=5,8","seg#10 css=(172,783) dir=NONE blk=-1 act=1 ta=true ns=20 last=[640,-1059] press=[617,113] cell=5,8"],"uiEnv":[720,1558,0,0],"atPress":{"cell":"3,9","hp":3,"moving":false,"dir":0,"blocked":2,"active":-1,"touchActive":false,"btnPressed":true,"ns":0,"last":null,"press":[617,113],"sm":"BATTLE"},"bombPlacedAtPress":true,"failAtPress":[],"cellBeforeSlide":"3,9","dirsBeforeButton":["NONE","RIGHT"],"bombPlacedWithWalker":true,"withButton":{"cell":"5,9","hp":3,"moving":false,"dir":0,"blocked":-1,"active":1,"touchActive":true,"btnPressed":false,"ns":10,"last":[640,-779],"press":[617,113],"sm":"BATTLE"},"dirsAfterButton":["UP","NONE"],"afterSteal":{"cell":"5,8","hp":3,"moving":false,"dir":0,"blocked":-1,"active":1,"touchActive":true,"btnPressed":false,"ns":20,"last":[640,-1059],"press":[617,113],"sm":"BATTLE"},"pressUi":[317,113],"wiggleUi":[277,143],"slideEndUi":[317,113],"afterLift":{"cell":"5,8","hp":3,"moving":false,"dir":0,"blocked":-1,"active":-1,"touchActive":false,"btnPressed":false,"ns":0,"last":null,"press":[617,113],"sm":"BATTLE"},"bombTotal":1,"failAfterLift":[],"cellsAfter":"5,8","moved":true,"hpAfter":3}
+[shot] /Users/momo/Documents/projects/bubblegum-kingdom/output/feel-1001/a3-touch-a4-行走中按按钮不抢占主指.png
+[http 404] http://127.0.0.1:8799/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.timeEnd] Init Base: 2.133056640625 ms
+[console.timeEnd] Init Infrastructure: 11.9111328125 ms
+[console.timeEnd] Init SubSystem: 43.986083984375 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 21.176025390625 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 17.717041015625 ms
+[console.timeEnd] InitScene: 0.028076171875 ms
+[console.timeEnd] AttachPersist: 0.0009765625 ms
+[console.timeEnd] AutoRelease: 0.009033203125 ms
+[console.timeEnd] Destroy: 0.02197265625 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 2.0439453125 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[reload] done + helpers re-injected
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[tap] Btn_start css=(195.0,416.6) world=[360,789] size=[360,88]
+[console.log] [GameScene] layer loaded seed=288884655:L0:3472689573 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"288884655","layerIndex":0,"layerSeed":3472689573,"start":[3,9],"tiles":"2222222|2100112|2121002|2110102|2100002|2020002|2410012|2010012|2000012|2000002|2000002|2222222","chests":[[1,6]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790834608664_641452 seed=288884655 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[http 404] http://127.0.0.1:8799/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.log] [GameScene] bomb placed col=3 row=9
+[console.log] [GameScene] 放弹失败: unplaceable
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[btnTouch] {"scenario":"repressBlocked","buttonCss":[334,783],"trace":["seg#1 css=(319,783) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#2 css=(305,783) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#3 css=(290,783) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#4 css=(275,783) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#5 css=(260,783) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#6 css=(246,783) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#7 css=(231,783) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#8 css=(216,783) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#9 css=(201,783) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#10 css=(186,783) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9","seg#11 css=(172,783) dir=NONE blk=2 act=-1 ta=false ns=0 last=null press=[617,113] cell=3,9"],"uiEnv":[720,1558,0,0],"atPress":{"cell":"3,9","hp":3,"moving":false,"dir":0,"blocked":2,"active":-1,"touchActive":false,"btnPressed":true,"ns":0,"last":null,"press":[617,113],"sm":"BATTLE"},"bombPlacedAtPress":true,"failAtPress":[],"cellBeforeSlide":"3,9","pressUi":[617,113],"wiggleUi":[577,143],"slideEndUi":[617,113],"afterLift":{"cell":"3,9","hp":3,"moving":false,"dir":0,"blocked":-1,"active":-1,"touchActive":false,"btnPressed":false,"ns":0,"last":null,"press":[617,113],"sm":"BATTLE"},"bombTotal":1,"failAfterLift":[],"repress":{"cell":"3,9","hp":3,"moving":false,"dir":0,"blocked":2,"active":-1,"touchActive":false,"btnPressed":true,"ns":0,"last":null,"press":[617,113],"sm":"BATTLE"},"repressDirs":["NONE"],"bombAfterRepress":0,"repressFail":["unplaceable"],"cellsAfter":"3,9","moved":false,"hpAfter":3}
+[shot] /Users/momo/Documents/projects/bubblegum-kingdom/output/feel-1001/a3-touch-a5-放弹失败时行走照常.png
+[http 404] http://127.0.0.1:8799/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.timeEnd] Init Base: 2.68505859375 ms
+[console.timeEnd] Init Infrastructure: 12.0791015625 ms
+[console.timeEnd] Init SubSystem: 42.507080078125 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 21.402099609375 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 13.169921875 ms
+[console.timeEnd] InitScene: 0.044921875 ms
+[console.timeEnd] AttachPersist: 0.001953125 ms
+[console.timeEnd] AutoRelease: 0.010986328125 ms
+[console.timeEnd] Destroy: 0.02685546875 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 2.8291015625 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[reload] done + helpers re-injected
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[tap] Btn_start css=(195.0,416.6) world=[360,789] size=[360,88]
+[console.log] [GameScene] layer loaded seed=772499339:L0:2446704926 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"772499339","layerIndex":0,"layerSeed":2446704926,"start":[3,9],"tiles":"2222222|2040112|2001102|2100012|2000112|2020002|2011012|2100112|2000002|2000002|2000002|2222222","chests":[[2,1]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790834617382_334196 seed=772499339 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[http 404] http://127.0.0.1:8799/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.log] [GameScene] bomb placed col=3 row=9
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[console.log] [GameScene] explosion feedback n=8 src=3,9 cells=3,9|3,8|3,7|3,10|2,9|1,9|4,9|5,9
+[console.log] [GameScene] exit_ready col=3 row=10
+[twoFinger] {"holdButton":true,"taps":1,"cellsBefore":"3,9","cellsAfter":"1,8","moved":true,"hpBefore":3,"hpAfter":3,"smBefore":"BATTLE","smAfter":"BATTLE","dirsSeen":["RIGHT","NONE","UP","LEFT"],"stillDirs":[],"jitterDirs":[],"aborted":null,"bombPlaced":1,"placeFailed":[],"droppedDuringSwipe":0}
+[shot] /Users/momo/Documents/projects/bubblegum-kingdom/output/feel-1001/a3-touch-a6-双指按住按钮走弧线.png

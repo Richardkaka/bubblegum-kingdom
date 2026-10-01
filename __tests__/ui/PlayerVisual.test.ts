@@ -287,8 +287,11 @@ describe('PlayerVisual — 待机 (Idle) 呼吸与眨眼状态机算法', () => 
   });
 });
 
-describe('PlayerVisual — 放炸弹 (Bomb) 一次性动作与生成时机算法', () => {
-  test('放炸弹默认配置满足美术交付规格：4 帧序列, 8fps, 第 04 帧(索引 3)生成实体', () => {
+describe('PlayerVisual — 放炸弹 (Bomb) 一次性动作（feel-1001 A：弹体不再等动画帧）', () => {
+  const visualSrc = fs.readFileSync(path.join(__dirname, '../../assets/scripts/ui/PlayerVisual.ts'), 'utf8');
+  const sceneSrc = fs.readFileSync(path.join(__dirname, '../../assets/scripts/core/GameScene.ts'), 'utf8');
+
+  test('放炸弹动画素材与节奏符合美术交付规格：4 帧序列, 8fps', () => {
     expect(DEFAULT_PLAYER_ANIM_CONFIG.bombFramePaths).toHaveLength(4);
     expect(DEFAULT_PLAYER_ANIM_CONFIG.bombFramePaths).toEqual([
       'textures/player/male_bomb_01',
@@ -297,142 +300,32 @@ describe('PlayerVisual — 放炸弹 (Bomb) 一次性动作与生成时机算法
       'textures/player/male_bomb_04',
     ]);
     expect(DEFAULT_PLAYER_ANIM_CONFIG.bomb?.fps).toBe(8);
-    expect(DEFAULT_PLAYER_ANIM_CONFIG.bomb?.spawnFrameIndex).toBe(3); // 对应第 04 帧
+    expect(DEFAULT_PLAYER_ANIM_CONFIG.bomb?.minDisplayFrames).toBe(1);
     expect(DEFAULT_PLAYER_ANIM_CONFIG.bomb?.allowMoveInterruptAfterSpawn).toBe(true);
   });
 
-  test('player-anim-config.json 包含完整 bomb 配置', () => {
+  test('player-anim-config.json 的 bomb 段不再保留"动画第 04 帧才生成实体"旧门', () => {
     const cfgPath = path.join(__dirname, '../../assets/resources/config/player-anim-config.json');
     const content = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
     expect(content.anim.bombFramePaths).toHaveLength(4);
-    expect(content.anim.bomb).toBeDefined();
     expect(content.anim.bomb.fps).toBe(8);
-    expect(content.anim.bomb.spawnFrameIndex).toBe(3);
+    expect(content.anim.bomb.minDisplayFrames).toBe(1);
+    expect(content.anim.bomb.spawnFrameIndex).toBeUndefined();
     expect(content.anim.bomb.allowMoveInterruptAfterSpawn).toBe(true);
   });
 
-  // 模拟放炸弹状态机
-  interface BombSimState {
-    clip: 'idle' | 'walk' | 'bomb';
-    frameIndex: number;
-    timer: number;
-    spawnTriggered: boolean;
-    completed: boolean;
-    spawnTriggerCount: number;
-  }
-
-  function stepBombAction(
-    state: BombSimState,
-    dt: number,
-    fps = 8,
-    spawnIdx = 3,
-    totalFrames = 4,
-  ): BombSimState {
-    if (state.clip !== 'bomb') return state;
-    const next = { ...state };
-    const frameDuration = 1.0 / Math.max(1, fps);
-    next.timer += dt;
-
-    while (next.timer >= frameDuration) {
-      next.timer -= frameDuration;
-      next.frameIndex++;
-
-      // 进入 spawnIdx (第 04 帧)
-      if (next.frameIndex === spawnIdx && !next.spawnTriggered) {
-        next.spawnTriggered = true;
-        next.spawnTriggerCount++;
-      }
-
-      // 超过最后一帧：完成并切回待机
-      if (next.frameIndex >= totalFrames) {
-        if (!next.spawnTriggered) {
-          next.spawnTriggered = true;
-          next.spawnTriggerCount++;
-        }
-        next.completed = true;
-        next.clip = 'idle';
-        next.frameIndex = 0;
-        break;
-      }
-    }
-    return next;
-  }
-
-  test('8fps 速率下推进：0~375ms 依次经过 01(取弹)->02(持弹)->03(弯腰)，地面尚未生成炸弹', () => {
-    let state: BombSimState = {
-      clip: 'bomb',
-      frameIndex: 0,
-      timer: 0,
-      spawnTriggered: false,
-      completed: false,
-      spawnTriggerCount: 0,
-    };
-
-    // 0~100ms：仍停留在第 0 帧 (01 伸手取弹)
-    state = stepBombAction(state, 0.1);
-    expect(state.frameIndex).toBe(0);
-    expect(state.spawnTriggered).toBe(false);
-
-    // 累计到达 125ms：推进到第 1 帧 (02 双手持弹)
-    state = stepBombAction(state, 0.025);
-    expect(state.frameIndex).toBe(1);
-    expect(state.spawnTriggered).toBe(false);
-
-    // 再过 125ms (累计 250ms)：推进到第 2 帧 (03 弯腰下放)
-    state = stepBombAction(state, 0.125);
-    expect(state.frameIndex).toBe(2);
-    expect(state.spawnTriggered).toBe(false);
-  });
-
-  test('在 375ms 进入第 04 帧时，精准触发且仅触发一次炸弹实体生成回调', () => {
-    let state: BombSimState = {
-      clip: 'bomb',
-      frameIndex: 2, // 当前在 03 弯腰
-      timer: 0,
-      spawnTriggered: false,
-      completed: false,
-      spawnTriggerCount: 0,
-    };
-
-    // 经过 125ms 进入第 3 帧 (04 帧：空手后撤)
-    state = stepBombAction(state, 0.125);
-    expect(state.frameIndex).toBe(3);
-    expect(state.spawnTriggered).toBe(true);
-    expect(state.spawnTriggerCount).toBe(1); // 严格触发 1 次，无重复生成两颗炸弹
-
-    // 在 04 帧停留 100ms，仍然保持 spawnTriggerCount = 1
-    state = stepBombAction(state, 0.1);
-    expect(state.frameIndex).toBe(3);
-    expect(state.spawnTriggerCount).toBe(1);
-  });
-
-  test('播完第 04 帧后 (累计 500ms)，一次性动作完成并切回待机', () => {
-    let state: BombSimState = {
-      clip: 'bomb',
-      frameIndex: 3, // 当前在 04 帧
-      timer: 0,
-      spawnTriggered: true,
-      completed: false,
-      spawnTriggerCount: 1,
-    };
-
-    // 再经过 125ms，4 帧完整播完
-    state = stepBombAction(state, 0.125);
-    expect(state.completed).toBe(true);
-    expect(state.clip).toBe('idle');
-  });
-
-  test('生成炸弹后允许移动打断：若玩家在 04 帧输入移动，可提前切入 walk 提升手感', () => {
-    let clip: 'idle' | 'walk' | 'bomb' = 'bomb';
-    let spawnTriggered = true; // 已经进入 04 帧生成了炸弹
-    const allowMoveInterruptAfterSpawn = true;
-    const isMoving = true;
-
-    if (clip === 'bomb' && spawnTriggered && isMoving && allowMoveInterruptAfterSpawn) {
-      clip = 'walk';
-    }
-
-    expect(clip).toBe('walk');
+  // GameScene/PlayerVisual 是 cc 编排组件，jest 不可实例化 → 源码闸锁定"放弹即时化"结果
+  test('源码闸：弹体由 _tryPlaceBomb 当场生成，放弹动画不再持有生成回调', () => {
+    expect(visualSrc).not.toMatch(/spawnFrameIndex/);
+    expect(visualSrc).not.toMatch(/_triggerSpawnBomb/);
+    expect(visualSrc).not.toMatch(/_bombSpawnTriggered/);
+    expect(visualSrc).toMatch(/this\._bombFrameIndex >= minDisplayFrames && isMoving && allowMoveInterrupt/);
+    const start = sceneSrc.indexOf('private _tryPlaceBomb');
+    const fn = sceneSrc.slice(start, sceneSrc.indexOf('\n  }', start));
+    expect(fn).toContain('this._bombSystem.place(');
+    expect(fn).not.toMatch(/onSpawnBomb/);
+    expect(fn).not.toMatch(/isBombing\(\)/);
+    expect(fn).toMatch(/playBombAction\(\)/);
   });
 });
 
