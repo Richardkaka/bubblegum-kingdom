@@ -253,7 +253,13 @@ async function twoFingerProbe(s) {
   // Direction 是数值枚举（NONE=0/UP=1/DOWN=2/LEFT=3/RIGHT=4），必须显式映射，
   // 否则 `||` 会把 NONE=0 吞成缺失值。
   const DIR_NAME = { 0: 'NONE', 1: 'UP', 2: 'DOWN', 3: 'LEFT', 4: 'RIGHT' };
-  const snap = () => evaluate(`(() => { const sc = window.__scene; const p = sc && sc._playerState; const d = sc ? sc._currentDirection : -1; return JSON.stringify({cell:p?p.gridCol+','+p.gridRow:'x',hp:p?p.hp:-1,dir:(d>=0&&d<=4)?d:-1,sm:window.__game?window.__game.smState():'x'}); })()`);
+  // 被动快照追加：bl=战斗输入是否被 UI 屏蔽, ba=是否在战斗中, tg=当前方向目标格(类型+是否有弹)
+  // 只为钉死"方向已发出但角色不动"属于哪一类（UI 屏蔽 / 在途 / 目标格不可通行），不写任何状态。
+  const snap = () => evaluate(`(() => { const sc = window.__scene; const p = sc && sc._playerState; const d = sc ? sc._currentDirection : -1;
+    const D = {1:[0,-1],2:[0,1],3:[-1,0],4:[1,0]}; let tg='none';
+    if (p && D[d]) { const c = sc._grid.getCell(p.gridCol + D[d][0], p.gridRow + D[d][1]); tg = c ? (c.col+','+c.row+'=t'+c.type+(c.hasBomb?'B':'')) : 'oob'; }
+    const g = window.__game; const bl = !!(g && g.ui && g.ui.isBlockingBattleInput && g.ui.isBlockingBattleInput());
+    return JSON.stringify({cell:p?p.gridCol+','+p.gridRow:'x',hp:p?p.hp:-1,dir:(d>=0&&d<=4)?d:-1,sm:g?g.smState():'x',bl:bl,ba:!!(sc&&sc._battleActive),mv:!!(p&&p.isMoving),tg:tg}); })()`);
   const mark = logs.length;
   const before = JSON.parse(await snap());
   const pt = (p) => ({ x: p.x, y: p.y, id: p.id });
@@ -282,6 +288,9 @@ async function twoFingerProbe(s) {
   const cellTimeline = [{ ms: 0, cell: before.cell }];
   const segMarks = [];
   let lastCell = before.cell;
+  const blockTimeline = [];
+  const stuckSamples = [];
+  let lastBl = null;
   for (let gi = 0; gi < segs.length; gi++) {
     const g = segs[gi];
     segMarks.push({ seg: gi, atMs: Math.round(Date.now() - t0), uiDx: g.uiDx, uiDy: g.uiDy, durMs: g.ms || 900 });
@@ -300,6 +309,11 @@ async function twoFingerProbe(s) {
           dirs.push(DIR_NAME[q.dir]);
           dirTimeline.push({ ms: el, dir: DIR_NAME[q.dir] });
         }
+        // 「方向已发出却没走」的现场：静止 + 战斗中 + UI 未屏蔽 → 只可能是目标格挡住（tg 给出类型/弹）
+        if (q.dir >= 1 && q.ba && !q.bl && !q.mv && q.cell === lastCell) {
+          stuckSamples.push({ ms: el, dir: DIR_NAME[q.dir], tg: q.tg });
+        }
+        if (q.bl !== lastBl) { lastBl = q.bl; blockTimeline.push({ ms: el, bl: q.bl, ba: q.ba }); }
         if (q.cell !== lastCell) { lastCell = q.cell; cellTimeline.push({ ms: el, cell: q.cell }); }
         if (q.sm !== 'BATTLE') { aborted = `sm=${q.sm} hp=${q.hp}`; logs.push(`[twoFinger] 中断：已离开战斗 ${aborted}`); break; }
       }
@@ -357,6 +371,8 @@ async function twoFingerProbe(s) {
     dirTimeline,
     cellTimeline,
     segMarks,
+    blockTimeline,
+    stuckSamples,
     stillDirs,
     jitterDirs,
     aborted,

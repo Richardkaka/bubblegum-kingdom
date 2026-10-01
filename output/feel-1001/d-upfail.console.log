@@ -1,0 +1,45 @@
+[console.timeEnd] Init Base: 6.501953125 ms
+[console.timeEnd] Init Infrastructure: 40.14794921875 ms
+[console.timeEnd] Init SubSystem: 52.902099609375 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 77.89794921875 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 16.68212890625 ms
+[console.timeEnd] InitScene: 0.151123046875 ms
+[console.timeEnd] AttachPersist: 0.0029296875 ms
+[console.timeEnd] AutoRelease: 0.070068359375 ms
+[console.timeEnd] Destroy: 0.092041015625 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 8.444091796875 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[tap] Btn_start css=(187.5,328.3) world=[360,650] size=[360,88]
+[console.log] [GameScene] layer loaded seed=113655734:L0:3446724856 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"113655734","layerIndex":0,"layerSeed":3446724856,"start":[3,9],"tiles":"2222222|2010102|2421002|2011012|2000012|2010002|2000102|2100102|2100012|2000002|2000002|2222222","chests":[[1,2]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790840590052_6827 seed=113655734 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED
+[http 404] http://127.0.0.1:8799/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED
+[error] Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED
+[error] Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[twoFinger] {"holdButton":false,"taps":0,"cellsBefore":"3,9","cellsAfter":"5,9","moved":true,"hpBefore":3,"hpAfter":3,"smBefore":"BATTLE","smAfter":"BATTLE","dirsSeen":["RIGHT"],"dirTimeline":[{"ms":273,"dir":"RIGHT"}],"cellTimeline":[{"ms":0,"cell":"3,9"},{"ms":550,"cell":"4,9"},{"ms":809,"cell":"5,9"}],"segMarks":[{"seg":0,"atMs":0,"uiDx":130,"uiDy":0,"durMs":420}],"blockTimeline":[{"ms":273,"bl":false,"ba":true}],"stuckSamples":[{"ms":1064,"dir":"RIGHT","tg":"6,9=t2"}],"stillDirs":[],"jitterDirs":[],"aborted":null,"bombPlaced":0,"placeFailed":[],"droppedDuringSwipe":0}
+[console.log] [GameScene] bomb placed col=5 row=9
+[tap] BombButton css=(321.4,608.1) world=[617,113] size=[158,158]
+[twoFinger] {"holdButton":false,"taps":0,"cellsBefore":"5,9","cellsAfter":"5,9","moved":false,"hpBefore":3,"hpAfter":3,"smBefore":"BATTLE","smAfter":"BATTLE","dirsSeen":["NONE","UP"],"dirTimeline":[{"ms":157,"dir":"NONE"},{"ms":292,"dir":"UP"}],"cellTimeline":[{"ms":0,"cell":"5,9"}],"segMarks":[{"seg":0,"atMs":0,"uiDx":0,"uiDy":-130,"durMs":420}],"blockTimeline":[{"ms":157,"bl":false,"ba":true}],"stuckSamples":[{"ms":292,"dir":"UP","tg":"5,8=t1"},{"ms":441,"dir":"UP","tg":"5,8=t1"},{"ms":595,"dir":"UP","tg":"5,8=t1"},{"ms":744,"dir":"UP","tg":"5,8=t1"},{"ms":891,"dir":"UP","tg":"5,8=t1"},{"ms":1044,"dir":"UP","tg":"5,8=t1"},{"ms":1186,"dir":"UP","tg":"5,8=t1"}],"stillDirs":[],"jitterDirs":[],"aborted":null,"bombPlaced":0,"placeFailed":[],"droppedDuringSwipe":0}
+[eval] u-上拖结果="{\"bombCells\":[\"5,9\"],\"cell\":\"5,9\",\"hp\":3,\"moving\":false,\"curDir\":0,\"neigh\":{\"u\":\"5,8=t1\",\"d\":\"5,10=t0\",\"l\":\"4,9=t0\",\"r\":\"6,9=t2\"},\"live\":[\"0.43\"]}"
+[shot] /Users/momo/Documents/projects/bubblegum-kingdom/output/feel-1001/d-upfail-u-放弹后立即上拖.png

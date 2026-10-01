@@ -1,0 +1,35 @@
+[console.timeEnd] Init Base: 6.416015625 ms
+[console.timeEnd] Init Infrastructure: 14.3271484375 ms
+[console.timeEnd] Init SubSystem: 46.13916015625 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 24.5859375 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 17.64404296875 ms
+[console.timeEnd] InitScene: 0.14111328125 ms
+[console.timeEnd] AttachPersist: 0.001953125 ms
+[console.timeEnd] AutoRelease: 0.058837890625 ms
+[console.timeEnd] Destroy: 0.0751953125 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 6.070068359375 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=437153532:L0:779966892 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"437153532","layerIndex":0,"layerSeed":779966892,"start":[3,9],"tiles":"2222222|2100012|2100012|2101012|2010142|2000102|2110002|2100012|2000002|2000002|2000002|2222222","chests":[[5,4]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[tap] Btn_start css=(187.5,328.3) world=[360,650] size=[360,88]
+[console.log] [Director] run_start id=run_1790840628656_762121 seed=437153532 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[http 404] http://127.0.0.1:8799/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[twoFinger] {"holdButton":false,"taps":0,"cellsBefore":"3,9","cellsAfter":"5,9","moved":true,"hpBefore":3,"hpAfter":3,"smBefore":"BATTLE","smAfter":"BATTLE","dirsSeen":["RIGHT"],"dirTimeline":[{"ms":485,"dir":"RIGHT"}],"cellTimeline":[{"ms":0,"cell":"3,9"},{"ms":485,"cell":"4,9"},{"ms":965,"cell":"5,9"}],"segMarks":[{"seg":0,"atMs":1,"uiDx":130,"uiDy":0,"durMs":420}],"blockTimeline":[{"ms":485,"bl":false,"ba":true}],"stuckSamples":[],"stillDirs":[],"jitterDirs":[],"aborted":null,"bombPlaced":0,"placeFailed":[],"droppedDuringSwipe":0}
+[console.log] [GameScene] bomb placed col=5 row=9
+[tap] BombButton css=(321.4,608.1) world=[617,113] size=[158,158]
+[eval] n0-放弹="{\"bombCells\":[\"5,9\"],\"cell\":\"5,9\",\"live\":[\"1.88\"]}"
+[twoFinger] {"holdButton":false,"taps":0,"cellsBefore":"5,9","cellsAfter":"3,9","moved":true,"hpBefore":3,"hpAfter":3,"smBefore":"BATTLE","smAfter":"BATTLE","dirsSeen":[],"dirTimeline":[],"cellTimeline":[{"ms":0,"cell":"5,9"}],"segMarks":[{"seg":0,"atMs":0,"uiDx":-70,"uiDy":0,"durMs":300}],"blockTimeline":[],"stuckSamples":[],"stillDirs":[],"jitterDirs":[],"aborted":null,"bombPlaced":0,"placeFailed":[],"droppedDuringSwipe":0}
+[eval] n1-退一格="{\"bombCells\":[\"5,9\"],\"cell\":\"3,9\",\"live\":[\"0.94\"]}"
+[twoFinger] {"holdButton":false,"taps":0,"cellsBefore":"3,9","cellsAfter":"4,9","moved":true,"hpBefore":3,"hpAfter":2,"smBefore":"BATTLE","smAfter":"BATTLE","dirsSeen":[],"dirTimeline":[],"cellTimeline":[{"ms":0,"cell":"3,9"}],"segMarks":[{"seg":0,"atMs":0,"uiDx":70,"uiDy":0,"durMs":300}],"blockTimeline":[],"stuckSamples":[],"stillDirs":[],"jitterDirs":[],"aborted":null,"bombPlaced":0,"placeFailed":[],"droppedDuringSwipe":0}
+[eval] n2-拖回活弹格结果="{\"bombCells\":[],\"cell\":\"4,9\",\"hp\":2,\"live\":[]}"
+[shot] /Users/momo/Documents/projects/bubblegum-kingdom/output/feel-1001/d-neg-n-活弹格不可再进入.png

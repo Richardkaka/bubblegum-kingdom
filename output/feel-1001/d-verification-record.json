@@ -1,0 +1,96 @@
+{
+  "task": "feel-1001 D — 弹格=障碍物（人/怪不可通行），但放弹当刻人可在格内四向走出；走出后不可再经过",
+  "date": "2026-10-01",
+  "decision_maker_rule": "放了炸弹的格子，相当于有阻拦物，不能通行（人或者怪物都不行），但是如果是在放的那一刻，人此时还在格子里面，是可以走任意东南西北方向出去的。只是走出去了，就不能再经过这一格。",
+  "verdict": "语义在现有代码中已成立，本轮源码零改动；交付 16 条逻辑用例 + 5 轮屏幕级取证把它锁死",
+  "why_zero_change": "通行性判据只作用于『目标格』：GridSystem.isPassable(col,row) 对 hasBomb 直接 false，PlayerController.tick 只在启动下一步时查目标格，从不查出发格。因此『人已在弹格内 → 四向可出』与『弹格不可作为落点』是同一条判据的两面，无需特例分支。怪物侧 bfsNextStep / 巡逻试探同样只排除带弹邻居，故怪物站在自己脚下弹上也能走开。",
+  "protocol_quadruple": {
+    "build_identity": {
+      "artifact": "build/web-mobile/assets/main/index.js",
+      "sha256": "c37d9c2922560c07d9582fdb07437aee785c44313e861e041b14b242c394ea92",
+      "source_head": "b6de31b (feature/feel-clear-1001，含 A=55da01e 与 B=b6de31b；D 无源码改动)",
+      "markers_in_package": { "BOMB_SWIPE_RELEASE_PX": 3, "START_ACCUM_PX": 4, "PERP_NOISE_PX": 4 },
+      "served_at": "http://127.0.0.1:8799/index.html?e2e=1&cb=<每次跑新>",
+      "cache_disabled": true
+    },
+    "start_save": "未清档、未改档：每轮 reload 后真人式点 Btn_start 进战斗，起点格 3,9 / hp=3（由被动采样读出）",
+    "budget": "5 轮取证（d-bombcell 三场景、d-reentry、d-reentry2、d-neg、d-neg2），每轮单轮串行，runner 超时 30s/等待、无 aborted、无重试刷结果",
+    "operation_channel": "CDP Input.dispatchTouchEvent 多点触摸注入（屏幕级，等价手指），判定依据只用游戏自身 console 行（bomb placed / explosion feedback）与被动采样的格位/方向/目标格类型；禁止且未使用任何游戏内写入、内存改写、存档改写、自由策略 bot"
+  },
+  "logic_tests": {
+    "file": "__tests__/core/feel1001-d-bomb-cell.test.ts",
+    "count": 16,
+    "result": "16/16 绿（assets 源码零改动）",
+    "coverage_map": {
+      "d1-1": "站在自己刚放的弹格上，UP/DOWN/LEFT/RIGHT 四向都能走出",
+      "d1-2": "走出后能立刻连走第二格（弹格不连坐）",
+      "d2-1/d2-2/d2-3": "离开后弹格不可再进入；isPassable=false 且 tryStep=null；墙判定与弹判定互不干扰",
+      "d3-1": "在途时弹落出发格：行程照常完成",
+      "d3-2": "在途时弹落目标格（Boss 落邻格）：在途行程允许完成，到站后仍可走出（Jev k1 判 0.74 支持『走完这一步』胜过回弹/半路停）",
+      "d3-3": "到站后再想走进相邻弹格仍被拒",
+      "d4-1/d4-2/d4-3/d4-4": "怪物不可把弹格当落点；巡逻怪四向试探排除弹格；怪物脚下有弹仍能走开；BFS 绕开弹格",
+      "d5": "站在弹格上再次放弹被拒（unplaceable）",
+      "d6": "引信归零清除标记后该格恢复可通行",
+      "d7": "出口格被放上弹同样不可进入（EXIT 不例外）",
+      "d8": "四向全被封死时不穿弹移动（格位保持、isMoving=false）"
+    }
+  },
+  "e2e": {
+    "positive_walk_out": [
+      {
+        "run": "d-bombcell 场景 d3",
+        "steps": "站定 tap BombButton（弹落 3,9）→ 单指 RIGHT 150/600 + UP 150/600",
+        "evidence": "cellTimeline 3,9→4,9(516ms)→5,9(744ms)→5,8(1878ms)；explosion feedback src=3,9；hp 3→3，末态 stillOnBomb=false",
+        "meaning": "放弹当刻人仍在格内 → 不抬手就走出去，爆炸时人已离开弹格"
+      },
+      {
+        "run": "d-reentry2 场景 q",
+        "steps": "RIGHT 走到 5,9 → tap BombButton（弹落 5,9，引信 1.88 起算）→ 单指 LEFT 130/380",
+        "evidence": "cellTimeline 5,9→4,9(478ms)→3,9(688ms)→2,9(926ms)，全程 bombCells=[5,9] 仍活、hp 3→3",
+        "meaning": "抬手后重新按指（真人『松手再走』形态）同样能从活弹格里走连续多格"
+      },
+      {
+        "run": "d-neg 场景 n",
+        "steps": "RIGHT 到 5,9 → 放弹（live 1.88）→ LEFT 70/300",
+        "evidence": "5,9→3,9（退两格），n1 时 bombCells=[5,9] live=0.94，hp 3→3",
+        "meaning": "同上；且证明走出速度足以在引信内离开中心格"
+      },
+      {
+        "run": "d-bombcell 场景 d1（双指）",
+        "steps": "行走指全程不抬手，按钮指途中 tap 放弹（taps=2）",
+        "evidence": "bombPlaced=1，droppedDuringSwipe=0，placeFailed=[]，cellTimeline 3,9→4,9(403ms)→5,9(761ms) 连续",
+        "meaning": "边走边防弹不吞指令（feel-1001 A 的正题），行走不因放弹中断"
+      }
+    ],
+    "negative_cannot_reenter": {
+      "run": "d-neg2 场景 v",
+      "steps": "RIGHT 到 5,9 → 放弹 → LEFT 45/180 退到 4,9（v1 时 live=1.39）→ 单指 RIGHT 130/420 贴回弹格",
+      "evidence": "dirTimeline RIGHT@201ms 已发出；blockTimeline bl:false ba:true；stuckSamples ms=201/288/372/461 四次全部 tg=\"5,9=t0B\"（目标格类型是空地、但带活弹）；cellTimeline 全程停在 4,9，moved=false，hp 3→3",
+      "meaning": "方向判定正常、UI 未屏蔽、目标格本身可走，仅因带弹被拒 → 『走出去后不能再经过这一格』在屏幕级钉死"
+    },
+    "false_alarm_ruled_out": {
+      "run": "d-reentry 首跑 + d-upfail 复跑",
+      "observation": "放弹后单指 UP 130/420 一格未动，一度像是『被炸弹卡住』",
+      "forensics": "d-upfail 加宽被动快照后 stuckSamples 连续 7 次给出 tg=\"5,8=t1\"（CellType=1 可破坏墙），bl:false ba:true；同局 q-刚放弹 的邻格 dump 显示 5,8 有时是 t0（每局地图随机）",
+      "conclusion": "走不动的原因是撞上可破坏墙（要靠炸弹炸开的关卡障碍），属于既定规则而非弹格锁；不存在『放弹后移动被锁死』的残留门"
+    },
+    "channel_caveat": "每次采样是一次 CDP evaluate 往返，手势名义 ms 会被拉长约 2~3 倍；因此判『是否走出/是否被挡』只看 cellTimeline 与 stuckSamples 的目标格事实，不看名义时长，也不把『引信先到点』的跑次当负向证据（d2 首跑即属此类，已弃用其结论）"
+  },
+  "jev": {
+    "file": "output/feel-1001/jev-d-testdesign.json",
+    "answers": {
+      "k1_in_transit_target_has_bomb": "choice=走完这一步（到站后可再走出），conf 0.65，概率 0.74/0.16/0.10 → 现有实现按此登记为设计口径",
+      "k2_zero_change_sufficient": "noul 0.72 → 支持不改源码，故本轮以测试锁定为主",
+      "k3_logic_coverage": "score 2.51/3（conf 0.51）→ 判定为『覆盖主干与主要边界，接近穷尽』，据此补了 d7 出口格与 d8 四面封死两条边界",
+      "k4_primary_e2e": "choice=s1 conf 0.29（s1 0.46 / s3 0.43）→ 两类都跑了（双指边走边放 + 站定放弹后走出）",
+      "k5_negative_e2e": "choice=s2 conf 1.0 → 负向取证按『走开再拖回』设计，最终用 d-neg2 拿到贴脸拒绝的铁证",
+      "k6_rebuild_needed": "noul 0.25 → Jev 认为需要重构建才能复测；事实核对：D 零改动，但整轮复测依赖 A/B，微信包已重构建（6746cfd5），web 包为 c37d9c29，两者都已含 A/B 标记",
+      "k7_stand_on_bomb_no_restack": "score 1.35/3（轻微别扭，玩家很快学会挪一步再放）→ 不改，作为已知手感成本登记"
+    }
+  },
+  "residual": [
+    "真机（非注入）双指复测仍未做：任务 #9，需决策人上手；同时要做真机触摸采样率取证，用来校准 feel-1001 B 的『同号段 ≥2 帧』暂定门槛（当前为【暂定】，不得写进设计文档）",
+    "C（在途步允许垂直改目标格，消灭拐弯多走 1 格）未动，属 PlayerController 层，是宽弧拐弯滞后的唯一残留来源",
+    "可破坏墙在视觉上与实心墙难以一眼区分，是『放弹后往那个方向走不动』的主要误判来源；是否加视觉区分属产品设计，未擅自改"
+  ]
+}

@@ -1,0 +1,17 @@
+[
+  { "action": "sleep", "ms": 2500 },
+  { "wait": "!!(window.__game && window.__scene && window.__game.ui)", "timeout": 30000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 1600 },
+  { "action": "eval", "label": "r-起点", "expr": "(() => { const p=window.__scene._playerState; return JSON.stringify({cell:p.gridCol+','+p.gridRow,hp:p.hp}); })()" },
+  { "action": "twoFinger", "taps": 0, "sampleEvery": 2,
+    "segments": [ { "uiDx": 130, "uiDy": 0, "ms": 420 } ] },
+  { "action": "tap", "node": "BombButton" },
+  { "action": "twoFinger", "taps": 0, "sampleEvery": 2,
+    "segments": [ { "uiDx": 0, "uiDy": -130, "ms": 420 } ] },
+  { "action": "eval", "label": "r-走开时弹仍活", "expr": "(() => { const s=window.__scene,p=s._playerState,b=[]; s._grid.cells.forEach((row,r)=>row.forEach((c,cc)=>{ if(c.hasBomb) b.push(cc+','+r); })); const live=s._bombSystem&&s._bombSystem.bombs.map(x=>x.col+','+x.row+':'+x.fuseRemaining.toFixed(2)); return JSON.stringify({bombCells:b,live,liveCell:p.gridCol+','+p.gridRow,hp:p.hp}); })()" },
+  { "action": "twoFinger", "taps": 0, "sampleEvery": 1,
+    "segments": [ { "uiDx": 0, "uiDy": 130, "ms": 380 } ] },
+  { "action": "eval", "label": "r-回拖进弹格结果", "expr": "(() => { const s=window.__scene,p=s._playerState,b=[]; s._grid.cells.forEach((row,r)=>row.forEach((c,cc)=>{ if(c.hasBomb) b.push(cc+','+r); })); return JSON.stringify({bombCells:b,cell:p.gridCol+','+p.gridRow,hp:p.hp}); })()" },
+  { "action": "shot", "name": "r-走开后立即拖回被挡" }
+]

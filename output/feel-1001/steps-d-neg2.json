@@ -1,0 +1,16 @@
+[
+  { "action": "sleep", "ms": 2500 },
+  { "wait": "!!(window.__game && window.__scene && window.__game.ui)", "timeout": 30000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 1600 },
+  { "action": "twoFinger", "taps": 0, "sampleEvery": 4,
+    "segments": [ { "uiDx": 130, "uiDy": 0, "ms": 420 } ] },
+  { "action": "tap", "node": "BombButton" },
+  { "action": "twoFinger", "taps": 0, "sampleEvery": 8,
+    "segments": [ { "uiDx": -45, "uiDy": 0, "ms": 180 } ] },
+  { "action": "eval", "label": "v1-退到弹格旁", "expr": "(() => { const s=window.__scene,p=s._playerState,b=[]; s._grid.cells.forEach((row,r)=>row.forEach((c,cc)=>{ if(c.hasBomb) b.push(cc+','+r); })); return JSON.stringify({bombCells:b,cell:p.gridCol+','+p.gridRow,live:s._bombSystem.bombs.map(x=>x.fuseRemaining.toFixed(2))}); })()" },
+  { "action": "twoFinger", "taps": 0, "sampleEvery": 1,
+    "segments": [ { "uiDx": 130, "uiDy": 0, "ms": 420 } ] },
+  { "action": "eval", "label": "v2-拖回活弹格结果", "expr": "(() => { const s=window.__scene,p=s._playerState,b=[]; s._grid.cells.forEach((row,r)=>row.forEach((c,cc)=>{ if(c.hasBomb) b.push(cc+','+r); })); return JSON.stringify({bombCells:b,cell:p.gridCol+','+p.gridRow,hp:p.hp,live:s._bombSystem.bombs.map(x=>x.fuseRemaining.toFixed(2))}); })()" },
+  { "action": "shot", "name": "v-活弹格贴脸拒绝进入" }
+]
