@@ -1,0 +1,73 @@
+{
+  "task": "feel-1001 C — 在途步「半程放行」提前收尾转向（消灭拐弯在旧轴上的多走窗口）",
+  "date": "2026-10-01",
+  "branch": "fix/feel-rollback-0930",
+  "decision": {
+    "source": "output/feel-1001/jev-c-design.json",
+    "chosen": "O3 半程放行（Jev c1 conf 0.56，O3 概率 0.68 / O2 0.16 / O1 0.15 / O4 0.01）",
+    "rules": [
+      "在途帧先按旧轴推进，再判：新方向与在途轴垂直 + 连续读满 2 帧 + 本步进度 > 0.5 + 新轴落格可走 → 本帧沿在途轴补完到目标格中心、宣布到达，同帧按新方向起步",
+      "未过中线 / 只读 1 帧 / 同轴反向 / 新轴落格被墙或弹挡住 → 完全维持旧行为（走完本格）",
+      "提前收尾必须照常上报「到达新格」（金币拾取、出口结算、教学刷新挂在它上面）"
+    ],
+    "rejected": "O1 随时提前收尾（跳变最多一整格，Jev 判明显别扭）、O2 折线切角（绕过格中心会丢拾取与出口结算，Jev 0.72/0.74）"
+  },
+  "code_changes": [
+    "assets/scripts/core/PlayerController.ts：新增导出 TURN_INTERRUPT_FRAMES=2、TURN_INTERRUPT_PROGRESS=0.5；PlayerState 新增 turnHoldDir/turnHoldFrames（createPlayerState 初始化 NONE/0，其余构造点均为 spread）；新增 tryTurnInterrupt() 与 stepProgress()；tick 在途分支接入打断门；同帧既到达又起步时 arrivedNewCell 不再被「起步」覆盖",
+    "scripts/ui-check-cdp.mjs：twoFinger 被动快照追加 px/py/cs，dirTimeline 每项追加 mv/cell/tg/phase（方向发出时刻角色是否在途、本格已走比例）——纯只读观测，不参与达成任何结果"
+  ],
+  "side_effect_found": {
+    "fact": "旧实现里「本帧到达 + 同帧起步」只上报起步结果（false），等于长按连续行走过程中每一格的到达事件都不发；只有停下来的那一格才发。这次顺带补齐。",
+    "blast_radius_checked": "arrivedNewCell 的消费者只有三处：EVT_PLAYER_GRID_CHANGED（全仓无监听者）、_tutorialMoveDone/_refreshTutorial（幂等置位）、_completeLayerAtExit（旧口径下「边走边踩到出口」不结算，补齐后才会结算）。拾取走的是 GameScene._tryPickupAtPlayer()（每帧按格位判定并清空该格 hasItem），与到达标记无关 → 不存在重复入账路径。",
+    "jev_risk": "output/feel-1001/jev-c-testdesign.raw.json risk_side_effect = 0.76（档 0「不可能出错」0.61 / 档 2「消费方不幂等」0.26）→ 逐条核对消费方后按代码事实压到「只影响出口结算时机，且是修正方向」"
+  },
+  "unit_evidence": {
+    "file": "__tests__/core/feel1001-c-turn-interrupt.test.ts",
+    "result": "9/9 绿；全仓 25 suites / 401 tests 全绿；npx tsc --noEmit 无错",
+    "cases": {
+      "c0": "门槛常量登记（2 帧 / 0.5 进度）",
+      "c1": "进度 0.6 + 连读 2 帧 → 第 2 个新轴帧落位目标格中心并立即起步，x 恰为格中心（沿旧轴补完，不是斜跳）",
+      "c2": "提前量：新轴起步比「走完本格」早 ≥60ms（60fps 帧精确，含 2 帧量化容忍）",
+      "c3": "本步进度 ≤0.5 期间不落位、不换轴、不上报到达；过中线后第 8 帧才允许",
+      "c4": "只持续 1 帧的新轴（抖动/拐后回摆）不打断在途步",
+      "c5": "新轴落格有弹 → 不提前收尾，照常走完本格后停住；全程不曾把目标改成弹格（D 语义不回归、不穿弹）",
+      "c6": "同轴反向不触发打断",
+      "c7": "提前收尾帧照常上报到达；随后进入 EXIT 格仍按整格落点上报（出口结算不丢）",
+      "c8": "位移守恒：旧轴合计恰为 1 格，像素停在格中心，不出现半格悬空"
+    }
+  },
+  "e2e_evidence": {
+    "protocol": {
+      "build_identity": "本轮 e2e 跑在 build/web-mobile（本次重构建，assets/main/index.js sha256 前缀 a30f1550，416142B；包内标记 TURN_INTERRUPT_FRAMES×3 / TURN_INTERRUPT_PROGRESS×3 / tryTurnInterrupt×2 / turnHoldFrames×4；判定 output/feel-1001/builds/C-web-build.verdict.json verdict=pass，Cocos 退出码 36 与本任务前已记录的常态一致）。同一份源码另建微信侧：build/wechatgame assets/main/index.js sha256 前缀 9ce9b948，161637B，标记 TURN_INTERRUPT_FRAMES×1 / TURN_INTERRUPT_PROGRESS×1 / turnHoldFrames×4，判定 C-wechat-build.verdict.json verdict=pass——微信侧只到「构建有效」，未做开发者工具自动化验证，不构成微信端验证声明",
+      "start_save": "本地 http://127.0.0.1:8799/index.html?e2e=1&seed=feel1001c（固定 seed，runCoins 起点 0，未做任何存档/内存改写；每轮 reload 后重新开局，起点格 3,9，hp 3）",
+      "budget": "两轮取证：steps-c-turn.json（5 场景）+ steps-c-turn2.json（4 场景，含 3 次拐弯长跑），全部在 600s 内跑完，无超预算",
+      "channel": "CDP touch 事件（headless Chrome :9225，--touch-actions=enabled）单指走位 + 双指放弹；截图与只读快照为被动观测"
+    },
+    "map_read": "seed=feel1001c 实测地图 7x11，起点 3,9 四周可走：(4,9)(5,9) 空、(6,9) 硬墙、(5,8)(5,7)(4,8)(4,7)(3,8)(3,7) 空、(3,6) 可破坏墙 → 走位必须先把角色挪到 (1,9) 才有 4 格长廊（steps-c-turn.json 首版因此只测到「撞墙后转向」，不算在途拐弯证据，已用 steps-c-turn2.json 重做）",
+    "confirmed": [
+      "在途拐弯真实发生：steps-c-turn2 run2/run4/run6/run8 的方向发出样本均带 mv=true 且 phase>0（新轴是在角色还在两格之间时就发出的，不是停下来才发的）→ 屏幕级确实走进了 C 的新规则作用范围，没有把人顶停或丢方向",
+      "拐弯非回归：四轮的格序列分别为 1,9→2,9→3,9→3,8→3,7 / 1,9→2,9→3,9→4,9→4,8→4,7 / 1,9→2,9→3,9→4,9→5,9→5,8→5,7 / 1,9→…→4,9→4,8→4,7→5,7，新轴发出后旧轴（RIGHT）都没有再多出任何一格，新轴如期逐格推进；不存在「拐了还往前顶一格」或「拐了走不动」",
+      "落格中心守恒：三连弯长跑（run8，右→上→右）结束时 moving=false、cell=5,7、pixelX=561、pixelY=765，该格 cs=102 的中心恰为 (5*102+51, 7*102+51)=(561,765) → 提前收尾没有把人留在半格悬空处",
+      "抖动不误拐：steps-c-turn run3 在停指（stillDirs 全 NONE）与 8px 抖动（jitterDirs 12 次全 NONE）期间没有发出任何新轴，格位与 hp 未变 → 输入层不会给移动层喂假新轴，c4 的门在真链路上不会被触发",
+      "没有穿弹/自炸：steps-c-turn run4 行走中放弹 + 立即垂直拐，弹格未被再次进入，hp 3→3，smState 全程 BATTLE",
+      "无副作用回归：长跑后 runCoins 0→0（该图起点走廊无可拾取物，未出现凭空入账）、hp 未因到达事件多发而异常扣减（run2 的 3→2 是敌方接触伤害，格位与弹道无关）"
+    ],
+    "not_confirmed": [
+      "「拐弯早 ≥80~125ms」这一条只能由帧精确单测（c1/c2）成立，屏幕级取证通道分辨不了：新旧两条规则走出的**格序列完全相同**（差别只在旧轴最后那半格用多长时间补完，上限 ≈137ms），而本通道一次采样是一次 CDP 往返（实测采样间隔 87~100ms），格变化时刻各带最多一个采样间隔的滞后，可分辨下限 ≈150ms > 效果上限 → 屏幕级只承担非回归职责，不声称验证了提前量",
+      "S7「提前收尾帧踩到出口即结算」未做屏幕级取证：要走到出口必须先真手清层，禁止用任何辅助手段达成；只有单测 c7 + 消费方代码核对支撑",
+      "S6 的「新轴落格被弹挡住不提前收尾」屏幕级只覆盖了 D 轮已有的活弹拒绝进入（d-neg2），本轮未重复取证；逻辑门由 c5 锁定"
+    ],
+    "artifacts": [
+      "output/feel-1001/steps-c-turn.json + c-turn.console.log + c-turn-c1..c5-*.png",
+      "output/feel-1001/steps-c-turn2.json + c-turn2.console.log + c-turn2-ca..cd-*.png",
+      "output/feel-1001/steps-c-map.json + c-map.console.log（只读地图取证）",
+      "output/feel-1001/jev-c-testdesign.req.json + jev-c-testdesign.raw.json",
+      "output/feel-1001/builds/C-web-build.log|.verdict.json、C-wechat-build.log|.verdict.json（两端重构建留档）"
+    ]
+  },
+  "residual": [
+    "C 与真机手感：本改动的收益（≤半格提前）只有在真人手指连续弧线里才体感明显，浏览器通道分辨不了 → 仍需真人复测「边走边斜拐」是否不再顶一格",
+    "微信侧已带 C 重构建（9ce9b948，verdict=pass）但没有微信端验证：需决策人在开发者工具/真机刷新后复测「边走边斜拐」；本轮没有对微信模拟器做任何操作，以免打断决策人正在跑的复测",
+    "出口结算时机因补齐到达事件而变化（旧：边走边踩出口不结算）→ 需要在真人通关复测时专门盯一次「连续走位踩出口是否正常进层」"
+  ]
+}

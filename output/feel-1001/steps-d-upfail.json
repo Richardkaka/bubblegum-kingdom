@@ -1,0 +1,13 @@
+[
+  { "action": "sleep", "ms": 2500 },
+  { "wait": "!!(window.__game && window.__scene && window.__game.ui)", "timeout": 30000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 1600 },
+  { "action": "twoFinger", "taps": 0, "sampleEvery": 2,
+    "segments": [ { "uiDx": 130, "uiDy": 0, "ms": 420 } ] },
+  { "action": "tap", "node": "BombButton" },
+  { "action": "twoFinger", "taps": 0, "sampleEvery": 1,
+    "segments": [ { "uiDx": 0, "uiDy": -130, "ms": 420 } ] },
+  { "action": "eval", "label": "u-上拖结果", "expr": "(() => { const s=window.__scene,p=s._playerState,b=[]; s._grid.cells.forEach((row,r)=>row.forEach((c,cc)=>{ if(c.hasBomb) b.push(cc+','+r); })); const nb={}; for (const k of [['u',0,-1],['d',0,1],['l',-1,0],['r',1,0]]) { const c=p.gridCol+k[1], r=p.gridRow+k[2]; const cell=s._grid.getCell(c,r); nb[k[0]]=cell?(c+','+r+'=t'+cell.type+(cell.hasBomb?'B':'')):'oob'; } return JSON.stringify({bombCells:b,cell:p.gridCol+','+p.gridRow,hp:p.hp,moving:!!p.isMoving,curDir:s._currentDirection,neigh:nb,live:s._bombSystem.bombs.map(x=>x.fuseRemaining.toFixed(2))}); })()" },
+  { "action": "shot", "name": "u-放弹后立即上拖" }
+]

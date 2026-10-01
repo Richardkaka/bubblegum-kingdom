@@ -259,7 +259,9 @@ async function twoFingerProbe(s) {
     const D = {1:[0,-1],2:[0,1],3:[-1,0],4:[1,0]}; let tg='none';
     if (p && D[d]) { const c = sc._grid.getCell(p.gridCol + D[d][0], p.gridRow + D[d][1]); tg = c ? (c.col+','+c.row+'=t'+c.type+(c.hasBomb?'B':'')) : 'oob'; }
     const g = window.__game; const bl = !!(g && g.ui && g.ui.isBlockingBattleInput && g.ui.isBlockingBattleInput());
-    return JSON.stringify({cell:p?p.gridCol+','+p.gridRow:'x',hp:p?p.hp:-1,dir:(d>=0&&d<=4)?d:-1,sm:g?g.smState():'x',bl:bl,ba:!!(sc&&sc._battleActive),mv:!!(p&&p.isMoving),tg:tg}); })()`);
+    // px/py=像素坐标(格中心系)、cs=格边长：用于算「方向发出时本步已走过的比例」，钉死拐弯发生在在途还是站定
+    const px = p ? Math.round(p.pixelX * 10) / 10 : -1, py = p ? Math.round(p.pixelY * 10) / 10 : -1;
+    return JSON.stringify({cell:p?p.gridCol+','+p.gridRow:'x',hp:p?p.hp:-1,dir:(d>=0&&d<=4)?d:-1,sm:g?g.smState():'x',bl:bl,ba:!!(sc&&sc._battleActive),mv:!!(p&&p.isMoving),tg:tg,px:px,py:py,cs:sc?sc._grid.cellPixelSize:-1}); })()`);
   const mark = logs.length;
   const before = JSON.parse(await snap());
   const pt = (p) => ({ x: p.x, y: p.y, id: p.id });
@@ -307,7 +309,14 @@ async function twoFingerProbe(s) {
         const el = Math.round(Date.now() - t0);
         if (q.dir >= 0 && dirs[dirs.length - 1] !== DIR_NAME[q.dir]) {
           dirs.push(DIR_NAME[q.dir]);
-          dirTimeline.push({ ms: el, dir: DIR_NAME[q.dir] });
+          // 方向发出那一刻的现场：是否在途、本格已走比例（phase=0 表示刚落到格中心）
+          let phase = null;
+          if (q.cs > 0 && q.px >= 0) {
+            const [cc, rr] = String(q.cell).split(',').map(Number);
+            const cx = cc * q.cs + q.cs / 2, cy = rr * q.cs + q.cs / 2;
+            phase = Math.round((Math.abs(q.px - cx) + Math.abs(q.py - cy)) / q.cs * 100) / 100;
+          }
+          dirTimeline.push({ ms: el, dir: DIR_NAME[q.dir], mv: q.mv, cell: q.cell, tg: q.tg, phase: phase });
         }
         // 「方向已发出却没走」的现场：静止 + 战斗中 + UI 未屏蔽 → 只可能是目标格挡住（tg 给出类型/弹）
         if (q.dir >= 1 && q.ba && !q.bl && !q.mv && q.cell === lastCell) {
