@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>《泡泡糖王国》玩法创新研究报告 — 从炸弹人到泡泡堂的代际跃迁</title>
+<style>
+  :root{
+    --candy:#e86da4; --candy-deep:#c94f86; --mint:#5ecdb3; --cream:#fff8f2;
+    --ink:#3b2a38; --sub:#8a7284; --line:#f0dfe7; --card:#ffffff;
+    --amber:#f2a65a; --blue:#6f9ceb; --green:#69c98a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    background:var(--cream); color:var(--ink); line-height:1.75; font-size:15px;
+    padding:0 0 80px;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:0 24px;}
+  /* header */
+  header{
+    background:linear-gradient(135deg,#ffd9ea 0%,#fff3f9 45%,#d8f6ee 100%);
+    border-bottom:4px solid var(--candy); padding:56px 24px 40px; text-align:center;
+  }
+  header .kicker{font-size:13px;letter-spacing:4px;color:var(--candy-deep);font-weight:700;}
+  header h1{font-size:30px;line-height:1.4;margin:12px 0 8px;color:var(--ink);}
+  header .sub{color:var(--sub);font-size:15px;}
+  header .meta{margin-top:18px;font-size:12.5px;color:var(--sub);}
+  header .meta span{margin:0 10px;}
+  /* toc */
+  .toc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 26px;margin:28px 0;}
+  .toc h2{font-size:16px;color:var(--candy-deep);margin-bottom:10px;}
+  .toc ol{margin-left:20px;font-size:14px;}
+  .toc li{margin:4px 0;}
+  .toc a{color:var(--ink);text-decoration:none;}
+  .toc a:hover{color:var(--candy-deep);}
+  /* sections */
+  section{margin-top:44px;}
+  h2.sec{
+    font-size:21px;color:var(--ink);border-left:6px solid var(--candy);
+    padding-left:12px;margin-bottom:18px;line-height:1.4;
+  }
+  h3{font-size:17px;margin:22px 0 10px;color:var(--candy-deep);}
+  h4{font-size:15px;margin:16px 0 6px;}
+  p{margin:8px 0;}
+  ul,ol{margin:8px 0 8px 22px;}
+  li{margin:4px 0;}
+  strong{color:var(--candy-deep);}
+  /* cards */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:16px 0;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;}
+  .card .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1px;padding:2px 10px;border-radius:20px;margin-bottom:8px;}
+  .tag.c{background:#ffe9f3;color:#d63c83;} .tag.r{background:#fff1dc;color:#c7820f;}
+  .tag.e{background:#e8f0ff;color:#3367c9;} .tag.g{background:#e4f7ea;color:#2e8b4f;}
+  .card h4{margin:0 0 6px;font-size:15px;}
+  .card p{font-size:13.5px;color:#57434f;margin:4px 0;}
+  /* tables */
+  table{width:100%;border-collapse:collapse;margin:14px 0;background:#fff;font-size:13.5px;}
+  th{background:var(--candy);color:#fff;padding:8px 10px;text-align:left;font-weight:600;}
+  td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;}
+  tr:nth-child(even) td{background:#fdf7fa;}
+  td.k{font-weight:700;color:var(--candy-deep);white-space:nowrap;}
+  /* boxes */
+  .note{background:#fffbe9;border:1px solid #f2dfae;border-radius:10px;padding:12px 16px;font-size:13.5px;margin:12px 0;}
+  .warn{background:#ffefef;border:1px solid #f3c2c2;border-radius:10px;padding:12px 16px;font-size:13.5px;margin:12px 0;}
+  .ok{background:#effaf2;border:1px solid #bfe6cc;border-radius:10px;padding:12px 16px;font-size:13.5px;margin:12px 0;}
+  /* plan blocks */
+  .plan{border:1px solid var(--line);border-radius:14px;background:#fff;padding:20px 22px;margin:18px 0;}
+  .plan .head{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+  .plan .badge{font-size:12px;font-weight:800;padding:3px 12px;border-radius:6px;color:#fff;white-space:nowrap;}
+  .plan.a .badge{background:var(--mint);} .plan.b .badge{background:var(--amber);} .plan.c .badge{background:var(--candy);}
+  .plan h4{margin:0;font-size:16px;}
+  .plan .goal{font-size:13px;color:var(--sub);margin-bottom:10px;}
+  .plan .why,.plan .risk{font-size:13.5px;margin:8px 0;}
+  .plan .why strong{color:#2e8b4f;}
+  .plan .risk strong{color:#d64545;}
+  /* ladder */
+  .path{display:grid;gap:10px;margin:14px 0;}
+  .step{background:#fff;border:1px solid var(--line);border-left:5px solid var(--mint);border-radius:10px;padding:12px 16px;font-size:14px;}
+  .step b{color:var(--ink);}
+  .step .t{font-size:11px;color:var(--sub);display:block;margin-bottom:2px;}
+  /* discuss */
+  .q{background:#fff;border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:10px;padding:14px 18px;margin:12px 0;}
+  .q h4{margin:0 0 4px;font-size:15px;color:#3367c9;}
+  .q p{font-size:13.5px;margin:4px 0;}
+  .q .opts{margin-top:6px;font-size:12.5px;color:var(--sub);}
+  footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);color:var(--sub);font-size:12.5px;text-align:center;}
+  .appendix{font-size:12.5px;color:#6d5a68;background:#faf3f7;border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-top:14px;}
+  @media(max-width:640px){
+    header h1{font-size:23px;}
+    h2.sec{font-size:18px;}
+    .cards{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker">GAME DESIGN RESEARCH · 玩法创新研究</div>
+  <h1>《泡泡糖王国》玩法创新研究报告<br>从炸弹人到泡泡堂的代际跃迁</h1>
+  <div class="sub">保留"爆炸"内核，但让玩法与延伸发生质变</div>
+  <div class="meta"><span>📅 2026-09-26</span><span>📌 依据：工程代码 v1.0 候选 + 决策台账 + 泡泡困敌需求</span></div>
+</header>
+
+<div class="wrap">
+
+<div class="toc">
+  <h2>目录</h2>
+  <ol>
+    <li><a href="#s1">执行摘要（TL;DR）</a></li>
+    <li><a href="#s2">现状诊断：为什么现在"就是炸弹人"</a></li>
+    <li><a href="#s3">参照系：炸弹人 → 泡泡堂到底质变了什么</a></li>
+    <li><a href="#s4">六个可迁移的创新杠杆</a></li>
+    <li><a href="#s5">创新方案：A / B / C 三档（含机制设计、风险与验证）</a></li>
+    <li><a href="#s6">推荐路径与实施优先级</a></li>
+    <li><a href="#s7">需要与决策人确认的讨论点</a></li>
+    <li><a href="#s8">附录：工程事实快照</a></li>
+  </ol>
+</div>
+
+<!-- ============ 1 ============ -->
+<section id="s1">
+<h2 class="sec">一、执行摘要（TL;DR）</h2>
+<p>《泡泡糖王国》现在已经"做完"的，是一套标准炸弹人循环：<strong>放弹 → 2 秒引信 → 十字爆炸 → 破墙清敌 → 3 选 1 变强 → 再来一局</strong>。机制、技能、养成、美术全部搭好，但它和 1983 年的《炸弹人》在<strong>玩法结构上几乎一致</strong>——这正是"玩腻了"的来源。</p>
+<p>对比 2003 年《泡泡堂》对炸弹人的改造，它的成功不在于"把炸弹改成泡泡"这个皮相，而在于六个<strong>结构层</strong>的变化：杀伤模型从"定时引爆"变为"被动困敌+主动处决"、交互动词从"放/躲"扩展到"推/踢/破"、时间节奏从"不可控倒计时"变为"等还是破的决策"、目标从"清版"变得多样、地图从"空场地"变成"有性格的地形"、单局玩法之上长出了社交与模式生态。</p>
+<p>因此本报告的建议分三档推进，全部以<strong>已立项的"泡泡困敌机制"为地基</strong>，不推翻现有代码，只做"结构层"创新，目标是让玩家在 5 秒内说一句"这不是炸弹人"：</p>
+<div class="cards">
+  <div class="card"><span class="tag g">A 档 · 机制深挖（1–2 周）</span><h4>让"困"有博弈</h4><p>困敌挣扎、定向破裂、泡泡成熟度、口味化合、连泡传导——在地基上做策略深度。</p></div>
+  <div class="card"><span class="tag r">B 档 · 玩法延伸（v1.1）</span><h4>让"局"不重样</h4><p>房间目标随机、踢泡弹射、气流电梯、地形交互、共振风暴——Roguelike 化与竖屏纵向化。</p></div>
+  <div class="card"><span class="tag c">C 档 · 代际跃迁（长期）</span><h4>让"泡"成为世界观</h4><p>泡遁位移、困敌驯化骑行、泡泡图鉴与实验室、镜像挑战——从玩法到生态。</p></div>
+</div>
+<div class="note"><strong>一句话结论：</strong>泡泡堂对炸弹人的最大启示是"<strong>把引爆的主动权交给玩家，再给玩家一堆用它搞事的方法</strong>"。泡泡糖王国的创新主线应当是：<strong>泡泡不只是定时炸弹的换皮，而是可推、可连、可骑、可发酵、可化合的"活体道具"</strong>。</div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="s2">
+<h2 class="sec">二、现状诊断：为什么现在"就是炸弹人"</h2>
+<p>先对照经典炸弹人公式与当前工程事实（依据 §8 附录与 19 号规则书）：</p>
+<table>
+  <tr><th style="width:30%">结构层</th><th style="width:35%">经典炸弹人</th><th style="width:35%">泡泡糖王国现状</th></tr>
+  <tr><td class="k">放置物</td><td>炸弹：放即定时</td><td>炸弹（fuseTime 2.0s），仍是定时引爆</td></tr>
+  <tr><td class="k">杀伤模型</td><td>定时十字爆炸，敌我皆伤</td><td>定时十字爆炸，含玩家自伤（技能可免）</td></tr>
+  <tr><td class="k">交互动词</td><td>放弹 + 躲避</td><td>放弹 + 躲避，与炸弹人一致</td></tr>
+  <tr><td class="k">地图</td><td>网格 + 软墙/硬墙</td><td>7×12 竖盘 + 软墙/硬墙 + 随机关卡</td></tr>
+  <tr><td class="k">目标</td><td>清版通关</td><td>清敌 → 出口 → 下一层（本质仍是清版）</td></tr>
+  <tr><td class="k">长线</td><td>单局即完</td><td>Roguelike 技能池 + 金币养成（已有）</td></tr>
+</table>
+<p>结论：工程的<strong>外壳</strong>（Roguelike、竖屏、养成、技能）是现代的，但<strong>内核</strong>（定时爆炸、十字杀伤、清版目标、单一动词）仍然是 1983 年的。玩家记住的不是"技能 3 选 1"，而是"我放的炸弹跟小时候玩的一样"。<strong>包装现代、内核古董</strong>，是"没新意"的直接原因。</p>
+
+<h3>已立项的"泡泡困敌机制"：好地基，但只是半代创新</h3>
+<p>工程已有一份待实施需求（<code>dev-docs/玩法调整需求-泡泡困敌机制.md</code>），核心改动：泡泡不再自动爆炸 → 敌人碰泡被<strong>困住</strong> → 玩家碰自己的泡 → <strong>十字范围破裂</strong> → 困敌受伤害；玩家不被困，泡泡 8 秒自行消散（Q1–Q4 已定稿）。</p>
+<div class="ok"><strong>价值：</strong>它完成了泡泡堂式创新的第一步——<strong>杀伤从"定时引爆"改为"玩家主动处决"</strong>，主动权交接给玩家，这是质变的最关键一步。</div>
+<div class="warn"><strong>仍然不够：</strong>当前设计里，"破泡"是玩家进格子触发的<strong>一个布尔事件</strong>——碰 = 原地十字爆，无方向、无取舍、无代价。处决有了，但"处决的玩法"（朝哪打？什么时候打？连着打？用泡做什么？）还没有。泡泡 <em>只是</em> 炸弹的另一种引爆方式，还不是"可玩的泡"。这正是本报告 A 档要补的层。</div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="s3">
+<h2 class="sec">三、参照系：炸弹人 → 泡泡堂到底质变了什么</h2>
+<p>要做出"炸弹人 → 泡泡堂"量级的变化，先精确拆出泡泡堂当年动了哪六根结构梁（都以"爆炸/泡泡"为内核，但每一层都变了）：</p>
+<table>
+  <tr><th style="width:16%">结构层</th><th style="width:28%">炸弹人（1983）</th><th style="width:28%">泡泡堂（2003）</th><th style="width:28%">质变本质</th></tr>
+  <tr><td class="k">① 杀伤模型</td><td>定时引爆，范围无差别</td><td>泡困住 → 玩家主动戳破 → 处决</td><td>杀伤从"等时间"变为"等玩家下令"，<strong>主动权反转</strong></td></tr>
+  <tr><td class="k">② 交互动词</td><td>放弹、跑</td><td>放泡、踢泡、推泡、破泡</td><td>泡泡可被<strong>操控移动</strong>，从陷阱升级为投掷武器</td></tr>
+  <tr><td class="k">③ 时间结构</td><td>固定引信，不可控</td><td>泡泡存续期由玩家抉择"何时破/要不要破"</td><td>"等 vs 破"成为<strong>战术决策点</strong>，节奏由玩家书写</td></tr>
+  <tr><td class="k">④ 空间结构</td><td>空网格+墙</td><td>多层、传送格、冰面、水域等<strong>性格地形</strong></td><td>地图自身参与玩法，走位有"主题"</td></tr>
+  <tr><td class="k">⑤ 目标结构</td><td>清版/生存</td><td>PK、夺宝、团队、僵尸模式等<strong>目标池</strong></td><td>同一套爆炸内核承载<strong>多种玩法目标</strong></td></tr>
+  <tr><td class="k">⑥ 元结构</td><td>单局即完</td><td>角色差异、道具经济、房间、社交、排行榜</td><td>单局玩法之上长出<strong>游戏厅/社交生态</strong></td></tr>
+</table>
+<p>一句话概括泡泡堂的公式：<strong>引爆的主动权 + 操控泡泡的方法 + 有性格的地图 + 多样化的目标 + 玩家之间的关系</strong>。它对炸弹人的升级是全方位的，但每一步都建立在"爆炸/泡泡"这个内核上——这正是用户要的"核心都是爆炸，但玩法延伸发生很大变化"。</p>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="s4">
+<h2 class="sec">四、六个可迁移的创新杠杆</h2>
+<p>把上面六个质变，翻译成泡泡糖王国可落地的六个杠杆（后文方案全部由这些杠杆组合而成）：</p>
+<div class="cards">
+  <div class="card"><span class="tag g">L1</span><h4>杀伤主动权</h4><p>处决时机、方向、对象由玩家决定，而不是倒计时。已由困敌机制开启，可继续加深。</p></div>
+  <div class="card"><span class="tag g">L2</span><h4>泡泡可操控性</h4><p>推/踢/连/吸泡——泡泡是玩家可以"甩出去"的武器，不是钉在地上的雷。</p></div>
+  <div class="card"><span class="tag g">L3</span><h4>时间战术</h4><p>"早破 vs 晚破"收益不同（发酵/成熟度），让等待本身成为策略。</p></div>
+  <div class="card"><span class="tag r">L4</span><h4>地形性格</h4><p>糖浆地板、棉花糖平台、气流格——地图格子参与泡泡交互，走位有内容。</p></div>
+  <div class="card"><span class="tag r">L5</span><h4>目标池化</h4><p>每层任务从目标池抽取（清敌/破壁取宝/护送/限时/保龄），一局多目标不重样。</p></div>
+  <div class="card"><span class="tag c">L6</span><h4>泡泡生态</h4><p>泡泡成为可收集、可养成、可骑乘的世界观对象，局外有图鉴与实验室。</p></div>
+</div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="s5">
+<h2 class="sec">五、创新方案：A / B / C 三档</h2>
+<p>三档不是"选一个"，而是<strong>可以叠加的深度递进</strong>。A 档立即做、成本最低；B 档是下一个版本的主体；C 档决定这个游戏的长期身份。每个方案的"风险"列已标注与现有决策台账的冲突点，供 §7 讨论。</p>
+
+<h3>A 档 · 机制深挖：让"困"有博弈（最小改动，1–2 周）</h3>
+<p>目标：在泡泡困敌地基上，把"处决"从<strong>一个布尔事件</strong>变成<strong>一组决策</strong>。全部只动 BombSystem / EnemySystem / 技能配置，不新增系统。</p>
+
+<div class="plan a">
+  <div class="head"><span class="badge">A1</span><h4>困敌挣扎机制：被泡住的敌人会"挣泡"</h4></div>
+  <div class="goal">对应 L1（杀伤主动权）+ 泡泡堂敌人能吃泡的压迫感</div>
+  <p>被困敌人进入<strong>挣扎状态</strong>：根据敌方 HP / 类型设定挣扎条（如 patrol 3s 挣脱、chase 2s、boss 8s 挣脱并立刻反击）。玩家要么在挣脱前碰破处决，要么放弃这个泡。挣扎中的泡有轻微摇晃表现，进度可读。</p>
+  <ul>
+    <li>设计要点：挣脱只释放敌人（泡消失），不造成伤害；玩家破泡优先级 &gt; 挣脱判定。</li>
+    <li>对现有代码：扩 <code>EnemySystem.trapped</code> 状态机（现为纯停止），加挣脱计时与释放事件。</li>
+  </ul>
+  <p class="why"><strong>为什么有趣：</strong>"困住但没杀死"从"免费时间"变成"限时答题"，每一泡都有紧张感和取舍。</p>
+  <p class="risk"><strong>风险：</strong>推翻困敌需求 2.2 条"被困=完全停止"的现基线，需要决策人重新划 Q 线（见 §7 D1）。</p>
+</div>
+
+<div class="plan a">
+  <div class="head"><span class="badge">A2</span><h4>定向破裂：破泡方向由玩家"冲入方向"决定</h4></div>
+  <div class="goal">对应 L1 + 竖屏纵向空间（7×12 竖盘的上下方向值得利用）</div>
+  <p>泡泡破裂不再总是"以泡为中心十字"，而是<strong>以泡为中心、以玩家触碰方向为主的扇形/单向往外波及</strong>（如朝上冲进泡 → 主要范围向上延伸 1 格，侧向仍保留 1 格）。破裂范围 = 原 range 逻辑（复现 <code>_computeExplosionRange</code>），只是<strong>主方向优先、其余方向减 1</strong>。</p>
+  <ul>
+    <li>设计要点：默认仍可退回"十字破裂"（如无方向输入时）；"定向破裂"也可以做成`方向+1`技能，降低改动面。</li>
+    <li>收益：玩家可以<strong>推着波走</strong>——向敌人堆里冲泡，把困敌"挤"到期望方向，制造纵向连击。</li>
+  </ul>
+  <p class="why"><strong>为什么有趣：</strong>处决从"踩一脚"变成"选角度"，操作上限明显提升，且天然适配滑动方向输入（单手零新操作）。</p>
+  <p class="risk"><strong>风险：</strong>19 号规则书把"十字范围破裂"定为基线；方向化会改变可读性。建议作为技能而非默认行为（见 §7 D2）。</p>
+</div>
+
+<div class="plan a">
+  <div class="head"><span class="badge">A3</span><h4>泡泡成熟度：泡放得越久，越"熟"也越危险</h4></div>
+  <div class="goal">对应 L3（时间战术），把"8 秒存续"从倒计时变成决策曲线</div>
+  <p>泡泡分三段生命：</p>
+  <ul>
+    <li><strong>生泡期（0–1.5s）</strong>：可被敌人穿透、范围小（range 减 1）、破泡收益低但安全；</li>
+    <li><strong>熟泡期（1.5–5s）</strong>：正常困敌 + 满范围，玩家最优破泡窗口；</li>
+    <li><strong>过熟期（5–8s）</strong>：范围再 +1、伤害 +0.5，但同时敌我警告提示变强、强行破泡时玩家受到轻微冲击（1 点，可被技能减免）。</li>
+  </ul>
+  <p class="why"><strong>为什么有趣：</strong>"现在破还是赌一把更大"成为持续 8 秒的心理博弈；高手敢养泡、新手安全破，形成技术分层。</p>
+  <p class="risk"><strong>风险：</strong>与"玩家不受伤"的 Q2 基线冲突（过熟破泡自伤 1 点）；建议过熟惩罚改为"1 秒僵直"而非掉血，避免与 Q2 直接抵触（见 §7 D1）。</p>
+</div>
+
+<div class="plan a">
+  <div class="head"><span class="badge">A4</span><h4>泡泡口味化合：五种糖果泡 = 五种"波及效果"</h4></div>
+  <div class="goal">对应世界观统一（糖果王国）+ 数值技能 → 机制技能</div>
+  <p>把破泡波及效果按糖果口味标签化。掉落道具/技能掉落改为<strong>"泡泡口味"</strong>：</p>
+  <table>
+    <tr><th>口味</th><th>波及效果（破泡时对波及单位生效）</th><th>对标现有技能</th></tr>
+    <tr><td>薄荷泡</td><td>波及敌人减速 40% / 3s</td><td>跳跳糖（速度）镜像</td></tr>
+    <tr><td>焦糖泡</td><td>波及敌人被黏住 1.2s（无法移动）</td><td>焦糖（伤害）重置为控场</td></tr>
+    <tr><td>草莓泡</td><td>波及伤害 +1</td><td>草莓酱（提升）具体化</td></tr>
+    <tr><td>可乐泡</td><td>波及击退 2 格（撞墙停）</td><td>推力增强（机制化）</td></tr>
+    <tr><td>泡泡糖泡</td><td>波及敌人 60% 概率掉落双倍金币</td><td>金币贪婪（可视化）</td></tr>
+  </table>
+  <p>技能池现有 15 项中 5 项数值技能被"口味化"完后<strong>视觉与语义统一</strong>，玩家记忆成本反而更低（"焦糖=黏""薄荷=慢"）。</p>
+  <p class="why"><strong>为什么有趣：</strong>让"泡泡"从一个动作变成一个<strong>属性系统</strong>，"我这一局玩薄荷流还是焦糖流"成为 build 语言。</p>
+  <p class="risk"><strong>风险：</strong>口味 = 现有技能重定义，涉及技能表、技能描述与部分测试更新；收益是主题统一，需产品确认（见 §7 D6）。</p>
+</div>
+
+<div class="plan a">
+  <div class="head"><span class="badge">A5</span><h4>连泡传导：新泡放在已熟泡相邻格 → 瞬间"接引"</h4></div>
+  <div class="goal">对应 L2（可操控性）的静态版：规划而非投掷</div>
+  <p>当新泡泡放在一个<strong>已存在泡泡的相邻格</strong>时，新泡立刻"借"旧泡的成熟度（旧泡处于熟泡期则新泡也直接熟），并建立<strong>传导链</strong>：破任意一环 → 沿链闪电式连锁（比现有 chain 更规则、可预判）。</p>
+  <ul>
+    <li>设计要点：链长度上限 4（可被技能加）；传导不改变伤害，只改变<strong>节奏与可规划性</strong>；连泡数计入技能"连锁引爆"的效果。</li>
+    <li>遗留：实现复用现有 chain 逻辑，只是把"延时连锁"改为"即时应答 + 方向规则"。— 见现有 BombSystem chainDelay 0.1s。</li>
+  </ul>
+  <p class="why"><strong>为什么有趣：</strong>玩家开始"摆阵"而不是"丢雷"，规划感带来策略玩家；配合 A3 成熟度产生"养一排泡"的高级玩法。</p>
+  <p class="risk"><strong>风险：</strong>连泡 + 熟泡可能过强，需限制链长与数值表；grep 现有 chain 测试后再实施。</p>
+</div>
+
+<h3>B 档 · 玩法延伸：让"局"不重样（v1.1 主体，中等改动）</h3>
+<p>目标：把"目标单一（清版）+ 地图单一（墙+空地）"升级为<strong>目标池 + 地形性格</strong>，让 Roguelike 的"每局不一样"从数值层进入玩法层。</p>
+
+<div class="plan b">
+  <div class="head"><span class="badge">B1</span><h4>房间目标池：每层抽一个特殊目标</h4></div>
+  <div class="goal">对应 L5（目标池化），泡泡堂"夺宝/PK 模式"的单人化变体</div>
+  <p>保留"清敌=通关"为默认目标，新增 4 种特殊房间（按层随机出现，首层必为教学正常关）：</p>
+  <table>
+    <tr><th>房间</th><th>目标</th><th>泡泡能力侧重</th></tr>
+    <tr><td>🎁 破壁夺宝</td><td>限时炸开指定软墙取出宝物（3 处）</td><td>连泡、定向破裂、范围</td></tr>
+    <tr><td>👑 护送蛋糕</td><td>护送"蛋糕车"到出口（敌人会偷吃）</td><td>困敌、控场、挣扎时间管理</td></tr>
+    <tr><td>⚡ 限时生存</td><td>在持续刷怪的封闭房间撑 40s</td><td>成熟度、踢泡清场、连泡阵</td></tr>
+    <tr><td>🎳 泡泡保龄</td><td>把 3 个困敌泡"撞"进洞（利用踢泡）</td><td>踢泡、推力、方向控制</td></tr>
+  </table>
+  <ul>
+    <li>设计要点：特殊房间通关给"稀有技能三选一"或双倍金币，作为路线决策奖励；特殊房间占比随层数提升（如 1/4 → 1/2）。</li>
+  </ul>
+  <p class="why"><strong>为什么有趣：</strong>同一套爆炸内核 × 4 种目标 = 即时新鲜感；"这局走夺宝流还是生存流"让 3 选 1 之外的<strong>路线选择</strong>出现。</p>
+  <p class="risk"><strong>风险：</strong>新增房间 = LevelGenerator + 通关条件改动，需更新 19 号规则书"清敌=通关"基线；建议作为<strong>独立玩法引入而非覆盖默认关</strong>（见 §7 D4）。</p>
+</div>
+
+<div class="plan b">
+  <div class="head"><span class="badge">B2</span><h4>踢泡弹射：滑动方向 = 踢泡方向（泡泡滚出去）</h4></div>
+  <div class="goal">对应 L2（可操控性）的动态版，泡泡堂"踢泡"的正统延续</div>
+  <p>玩家滑动冲向一个（未被困住任何敌人的）泡泡时，不破泡而是<strong>把它沿滑动方向踢飞</strong>：泡泡沿直线滚动直到撞硬墙/另一敌人/地图边缘才破裂；滚动过程中可击穿软墙（-1 耐久）、可撞飞沿途敌人（击退 1 格，不困敌）。</p>
+  <ul>
+    <li>设计要点：踢泡不消耗放置冷却；踢出的泡继承 A3 成熟度；困了敌人的泡不能踢（保持"处决需近身"的原则）；每层踢泡次数由"推力"类技能加成。</li>
+    <li>遗留冲突：决策台账 D-GAP-01 明确"不加踢弹"，但那是针对<strong>炸弹（会炸到自己）</strong>的判定——泡泡可推且玩家不被困，语义完全不同，需要重新划线（见 §7 D3）。</li>
+  </ul>
+  <p class="why"><strong>为什么有趣：</strong>"踢泡"是泡泡堂玩家最上头的操作之一，因为它把泡从"埋雷"变成"进球"，且与竖屏单手滑动天然同构。</p>
+  <p class="risk"><strong>风险：</strong>踢泡与定向破裂（A2）共用方向输入，需定义优先级（滑动→踢；停留触碰→破）；物理滚动需少量新增碰撞逻辑。</p>
+</div>
+
+<div class="plan b">
+  <div class="head"><span class="badge">B3</span><h4>气流电梯：竖屏纵向的第二生存维度</h4></div>
+  <div class="goal">对应 L4（地形性格）+ 7×12 竖屏的差异化优势</div>
+  <p>地图设置"气流格"：周期性（每 6s 喷发 1s）向上喷起<strong>一切在气流派生的泡泡</strong>（含困住敌人的泡）上移一层。<strong>玩家可利用气流把困敌泡送上连锁层</strong>，也可被气流吹起的敌人泡砸到（1 点伤害）。</p>
+  <ul>
+    <li>设计要点：气流格数量 1–2/层，位置固定可见；上升的泡"过熟期"计时冻结，落地后继续；上层的泡掉下来成为"天降处决"。</li>
+  </ul>
+  <p class="why"><strong>为什么有趣：</strong>竖屏小游戏常见的痛点是"地图只有左右穿梭"，气流给上下的玩法（这是横版炸弹人给不了的），也让"送泡上楼"成为新的规划语言。</p>
+  <p class="risk"><strong>风险：</strong>纵向位移可能让单手玩家漏看；需要强视觉提示（气流预喷动画）。</p>
+</div>
+
+<div class="plan b">
+  <div class="head"><span class="badge">B4</span><h4>地形性格：三块"会互动"的地板</h4></div>
+  <div class="goal">对应 L4 的铺垫实现，最低成本让地图有个性</div>
+  <table>
+    <tr><th>地形</th><th>对泡泡</th><th>对玩家/敌人</th></tr>
+    <tr><td>🍬 糖浆格（减速）</td><td>泡放上去后拖延 1s 才"进期"（更持久的生泡时间）</td><td>经过减速 30%；敌人在其中被困时间 +1s</td></tr>
+    <tr><td>🪷 棉花糖台</td><td>泡放上去会<strong>缓慢滑向台边</strong>（B2 踢泡前的最佳"送泡"道具）</td><td>可作为挡板（硬性地形）</td></tr>
+    <tr><td>🦘 跳跳糖格</td><td>落泡弹起 1 格（产生"跳跃泡"），落地后正常</td><td>玩家踩到跳一跳（可跳过一格的阻挡）</td></tr>
+  </table>
+  <p class="why"><strong>为什么有趣：</strong>三种地形 × 泡泡 = 三种操作谜题，地图不再是背景板；且都是"糖果"语义，世界观零违和。</p>
+  <p class="risk"><strong>风险：</strong>地形需要 LevelGenerator 扩展与美术一格贴图；建议 v1.1 先上一块（糖浆格）验证再追加。</p>
+</div>
+
+<div class="plan b">
+  <div class="head"><span class="badge">B5</span><h4>泡泡共振风暴：连续处决的系统级奖励</h4></div>
+  <div class="goal">对应 L5 的奖励结构 + "爽点放大器"</div>
+  <p>引入<strong>共振计数器</strong>：8 秒内破泡处决敌人 ≥ 3，触发"泡泡共振"——全场现存泡泡全部<strong>轻微颤抖</strong>，下次破泡产生额外 1 格范围 + 双倍金币掉落（持续到计数器重置）。</p>
+  <ul>
+    <li>设计要点：这是对现有"连锁引爆"技能从"个别技能"升级为"通用系统"，技能改为"共振阈值 3 → 2"。</li>
+  </ul>
+  <p class="why"><strong>为什么有趣：</strong>把"连杀"变成游戏自身的语言，高手可以"养共振"，新手偶尔爽到——留存钩子加强了（对应 19 号 §4 留存钩子）。</p>
+  <p class="risk"><strong>风险：</strong>数值必须可调（阈值、窗口），避免变成"无脑连泡"唯一策略。</p>
+</div>
+
+<h3>C 档 · 代际跃迁：让"泡"成为世界观（长期身份）</h3>
+<p>目标：泡泡从"武器"升级为"<strong>可收集、可操控、可驯化</strong>的世界观对象"——这是泡泡堂没有做到、泡泡糖王国可以独占的差异化。C 档不要求立刻全做，但决定了游戏 2 年后的样子。</p>
+
+<div class="plan c">
+  <div class="head"><span class="badge">C1</span><h4>泡遁：泡泡成为移动工具（上下两层位移革命）</h4></div>
+  <div class="goal">核心循环的移动层创新，竖屏+Roguelike 的天然组合</div>
+  <p>新增<strong>"吹泡跃"</strong>：玩家朝上滑动（长按 0.3s）→ 吹出脚下泡泡并<strong>踩泡弹跳</strong>到上一层（原地上升 1–2 格，穿越不可通过格/敌人），落地泡泡保留可继续困敌。上限由"弹跳等级"控制（1→2 层）。</p>
+  <ul>
+    <li>设计要点：此技能可作为稀有技能进入 3 选 1 池（而非全体默认），让"会飞"成为 build 差异；与气流（B3）配合形成"纵向流派"。</li>
+  </ul>
+  <p class="why"><strong>为什么有趣：</strong>泡泡第一次改变<strong>移动方式</strong>而非只影响伤害——"爆炸内核"的延伸从纵向维度炸开，横版炸弹人/泡泡堂都做不到。</p>
+  <p class="risk"><strong>风险：</strong>移动是手感底线（19 号 §5 调参对象），必须严格试玩验证；建议先从"技能化"隔离风险。</p>
+</div>
+
+<div class="plan c">
+  <div class="head"><span class="badge">C2</span><h4>困敌驯化：被泡住的敌人可以"骑着走"</h4></div>
+  <div class="goal">"杀敌人" → "收服敌人"的玩法革命（泡泡堂从未有过）</div>
+  <p>当敌人被困且玩家使用"C2 驯化泡"（专有道具/技能）破泡时，不击杀而将其<strong>驯化为坐骑</strong>：1 次性骑乘，玩家获得该敌人的移动特性（如骑 chase 敌人获得 3 格/秒猛冲撞掉沿途敌人），骑乘结束敌人"友好离开"不攻击玩家。</p>
+  <ul>
+    <li>设计要点：Boss 不可驯化（保持压迫）；驯化成功后给特殊金币奖励；有"驯化图鉴"收集（见 C3）。</li>
+  </ul>
+  <p class="why"><strong>为什么有趣：</strong>把"杀戮循环"的一部分替换成"<strong>收服循环</strong>"，情绪从紧张变成惊喜——这是与泡泡堂最大的情感差异点。</p>
+  <p class="risk"><strong>风险：</strong>玩法定义较大，需要新的状态机分支；建议作为远期版本的重头戏，先做图鉴骨架。</p>
+</div>
+
+<div class="plan c">
+  <div class="head"><span class="badge">C3</span><h4>泡泡图鉴 + 泡泡实验室（局外生态）</h4></div>
+  <div class="goal">元结构升级：单局 → 收集 + 养成 + 主题化</div>
+  <ul>
+    <li><strong>泡泡图鉴</strong>：每个口味/形态的泡泡首次完成"特定结果"（如用薄荷泡连杀 3 人）解锁图鉴卡，卡面可展示、可分享——给收集玩家目标。</li>
+    <li><strong>泡泡实验室</strong>：局外消耗金币合成"配方泡"（局内开局携带一个自定义泡泡：薄荷+焦糖=黏人果冻），替代或叠加现有 MetaProgression 4 项升级，让养成可见。</li>
+    <li>沉淀：与现有 <code>SaveSystem</code> 的 schema 扩展兼容，新增 collection 字段。</li>
+  </ul>
+  <p class="why"><strong>为什么有趣：</strong>让"泡泡"成为玩家<strong>拥有的东西</strong>而不是每局消耗品——局外动机从"变强"升级为"拥有与收藏"。</p>
+  <p class="risk"><strong>风险：</strong>内容量需求大（图鉴美术）；建议先做"收藏数值梗概"，美术随 v1.1 素材批次走。</p>
+</div>
+
+<div class="plan c">
+  <div class="head"><span class="badge">C4</span><h4>镜像挑战：不做实时联机，做"异步竞速"</h4></div>
+  <div class="goal">在 D06（排行榜延期）约束内，给多人感一个低成本的钩子</div>
+  <p>每日/每周生成<strong>同一种子地图 + 同一目标</strong>的"挑战赛"：玩家成绩（通关时间）进入榜单的<strong>异步镜像</strong>——不实时对战，但能看到"好友用时与你差多少"，并提供重试。彻底绕开实时联机与开放数据域的复杂依赖（用现有 <code>SaveSystem</code> + 云存储即可起步）。</p>
+  <p class="why"><strong>为什么有趣：</strong>泡泡堂的社交核心是"和人玩"，镜像挑战用 10% 的工程量给了"和熟人比"的动机；同时为未来真联机留接口。</p>
+  <p class="risk"><strong>风险：</strong>仍需后端/榜单存储；若 D06 延期意图"不做任何社交"，此条放远期（见 §7 D7）。</p>
+</div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="s6">
+<h2 class="sec">六、推荐路径与实施优先级</h2>
+<p>以"先用最小的改动证明方向，再逐步加深"为原则，给出建议路线（时间按单人小团队估算）：</p>
+<div class="path">
+  <div class="step"><span class="t">第 0 步 · 就地先行（0.5–1 周）</span><b>把已立项的"泡泡困敌机制"代码落地</b>（需求文档 Q1–Q4 原样实施），先让"玩家主动处决"跑通，作为一切创新的物理地基。验收：放泡不再自动爆、碰泡处决、困敌释放，全部走 7 号验收清单。</div>
+  <div class="step"><span class="t">第 1 步 · A 档精选（1–2 周，随第 0 步同版本发布）</span><b>A1 挣扎 + A2 定向破裂（技能化）+ A5 连泡传导</b>。三项叠加成本低（都在现 BombSystem 内），但已能让玩家说出"这跟炸弹人不一样"：困敌挣扎带来紧张、定向带来技巧、连泡带来规划。</div>
+  <div class="step"><span class="t">第 2 步 · A 档完整 + 手感校验（v1.1 前）</span><b>A3 成熟度 + A4 口味化合</b>（同步把 5 个数值技能口味化）。此时"泡泡"已拥有自己的系统语言，世界观彻底统一。跑一次 20 号可玩性实测规程（15 问判据）确认"放泡→处决"手感曲线。</div>
+  <div class="step"><span class="t">第 3 步 · B 档 v1.1 主体</span><b>B1 房间目标池（先上 2 种）+ B2 踢泡 + B4 糖浆格</b>。目标池化与踢泡是"每局不重样"的玩法级保证；B3 气流可在 B 档末尾追加。</div>
+  <div class="step"><span class="t">第 4 步 · C 档远景（v1.2+）</span><b>C1 泡遁 → C2 驯化 → C3 图鉴/实验室 → C4 镜像挑战</b>按数据与美术资源逐项解锁，不必一次做完。</div>
+</div>
+
+<div class="note"><strong>关键校验闸门（每一步发布前）：</strong>① 单局时长仍控制在 2–4 分钟；② "放泡→处决"一气呵成、无多余点击；③ 新玩家 30 秒内能说出游戏"和炸弹人不同在哪"；④ 技能使用率方差 &gt; 20%（避免单一流派统治）；⑤ 所有新旧单元测试保持通过（现 4 suites / 100 tests 基线）。</div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="s7">
+<h2 class="sec">七、需要与决策人确认的讨论点</h2>
+<p>以下 7 个问题影响"先做哪个、以什么基线做"，建议逐一拍板后按 §6 路线执行：</p>
+
+<div class="q">
+  <h4>D1. 玩家"不被困/自伤"红线是否松动？</h4>
+  <p>现定稿 Q2"玩家不会被困"、Q1"玩家不受伤"。A3 过熟惩罚与泡泡堂式"玩家也可被自己泡困住"的博弈，都触这条线。泡泡堂当年最有记忆点的体验之一就是"自己也被泡住，连按挣扎"。</p>
+  <p class="opts">可选：① 维持现状（推荐先维持，A3 惩罚改为僵直）；② 开放"敌泡可短暂困玩家 1s"作为精英敌人技能。</p>
+</div>
+
+<div class="q">
+  <h4>D2. 破裂方向：默认十字，还是技能化定向？</h4>
+  <p>A2 定向破裂与 19 号规则书"十字范围破裂"基线冲突。考虑到方向操作是竖屏单手的高价值能力，建议<strong>默认保持十字、定向作为稀有技能进入池子</strong>，让"会玩定向流"成为卖点。</p>
+</div>
+
+<div class="q">
+  <h4>D3. 踢泡（B2）与 D-GAP-01"不加踢弹"是否重新划线？</h4>
+  <p>台账 D-GAP-01 排除"踢弹"是因为炸弹会自伤、堵路要用引信解除；泡泡可推且玩家不被困，语义完全不同。建议<strong>显式记录"泡泡可踢、炸弹不踢"的新划线</strong>，避免开发困惑。</p>
+</div>
+
+<div class="q">
+  <h4>D4. 特殊房间（B1）是"替换"还是"追加"现有通关条件？</h4>
+  <p>建议作为<strong>独立稀有房间</strong>插入层序列（不改变默认清敌关），风险最小；若数据证明目标池深受欢迎，再做全面池化。</p>
+</div>
+
+<div class="q">
+  <h4>D5. 泡泡熟泡期（A3）的数值窗口：1.5s / 5s / 8s 是否可接受？</h4>
+  <p>手速型玩家倾向更短的熟泡期；规划型玩家倾向更长。需要一轮模拟器实测（20 号规程）后定参，建议先以 1.5/4.5/8 试跑。</p>
+</div>
+
+<div class="q">
+  <h4>D6. A4 口味化会把 5 个现有数值技能"重定义"——是否允许？</h4>
+  <p>口味化是"语义统一 + 机制化"的一次性改造，会动技能描述与部分测试。若产品希望 v1.0 后不再动技能池，可推迟到 v1.1 与 B 档一起做。</p>
+</div>
+
+<div class="q">
+  <h4>D7. 镜像挑战（C4）与 D06"排行榜/社交延期"的关系？</h4>
+  <p>若延期意图是"v1.0 不做任何社交"，C4 顺延；若只是"暂缺后端资源"，C4 可以作为下一步的切入方案（工程量仅为真联机的 1/5）。</p>
+</div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section id="s8">
+<h2 class="sec">八、附录：工程事实快照（研究依据）</h2>
+<table>
+  <tr><th style="width:26%">事实项</th><th style="width:74%">当前状态</th></tr>
+  <tr><td class="k">引擎/平台</td><td>Cocos Creator 3.8 LTS + TypeScript；微信小游戏；竖屏 7×12 网格（col=7, row=12）</td></tr>
+  <tr><td class="k">炸弹系统</td><td><code>BombSystem</code>：fuseTime 2.0s / baseRange 2 / baseDamage 1 / maxBombs 1 / placeCooldown 0.3s / chainDelay 0.1s；含自伤、连锁、双重爆炸</td></tr>
+  <tr><td class="k">技能池</td><td>15 项：草莓酱、跳跳糖、薄荷糖、焦糖、棒棒糖、引信缩短、冷却缩短、金币贪婪、道具贪婪、推力增强、连锁引爆、穿墙爆炸、自伤减免、双重爆炸、满血狂暴（common 70 / rare 25 / epic 5）</td></tr>
+  <tr><td class="k">局外养成</td><td><code>MetaProgression</code>：生命（7级）、身法（7级）、炸弹上限（3级）、炸弹范围（3级）；金币永久保留</td></tr>
+  <tr><td class="k">敌人</td><td>patrol / chase / ranged / boss 四类；6 层（第 6 层 Boss 两阶段）；HP 1–8；追击速度 2.5 格/s</td></tr>
+  <tr><td class="k">核心循环</td><td>19 号规则书：放弹→十字爆炸→破墙→清敌→出口→3 选 1→下一层（5 层+Boss）；单局 2–4 分钟；失败仅三来源（接触/封路自炸/远程弹）</td></tr>
+  <tr><td class="k">已立项玩法调整</td><td>泡泡困敌机制需求（dev-docs/玩法调整需求-泡泡困敌机制.md）：主动处决、敌困、玩家不困不伤、8s 消散；<strong>当前工程尚未实施</strong>（BombSystem 仍为定时引信）</td></tr>
+  <tr><td class="k">关键决策约束</td><td>D-GAP-01 不加踢弹；D06 排行榜/社交延期；19 号 §8 禁止新增核心机制（v1.0 范围冻结）——<strong>本报告创新属于 v1.0 后的玩法升级范畴，需作为新版本范围立项</strong></td></tr>
+  <tr><td class="k">测试基线</td><td>4 suites / 100 tests 全绿；<code>npx tsc --noEmit</code> 通过</td></tr>
+</table>
+</section>
+
+<footer>
+  《泡泡糖王国》玩法创新研究报告 · 2026-09-26 · 供产品/开发讨论使用<br>
+  说明：本报告对工程现状的判断均基于项目代码与 dev-docs 文档；创新方案为策划建议，实施前需按 §7 讨论点逐条拍板。
+</footer>
+
+</div>
+</body>
+</html>
