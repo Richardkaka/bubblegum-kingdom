@@ -1,0 +1,96 @@
+15:58:25.032 timeEnd Init Base: 4.535888671875 ms
+15:58:25.035 timeEnd Init Infrastructure: 399.15283203125 ms
+15:58:25.036 timeEnd Init SubSystem: 30.77392578125 ms
+15:58:25.036 log Cocos Creator v3.8.8
+15:58:25.036 log Using custom pipeline: Builtin
+15:58:25.036 timeEnd Init Project: 27.779052734375 ms
+15:58:25.036 timeEnd LoadScene db://assets/scenes/main.scene: 18.69189453125 ms
+15:58:25.037 timeEnd InitScene: 0.239990234375 ms
+15:58:25.037 timeEnd AttachPersist: 0.0048828125 ms
+15:58:25.038 timeEnd AutoRelease: 0.110107421875 ms
+15:58:25.038 timeEnd Destroy: 0.126953125 ms
+15:58:25.038 timeEnd Activate: 9.01708984375 ms
+15:58:25.038 log Success to load scene: db://assets/scenes/main.scene
+15:58:25.039 log [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+15:58:25.039 log [FlowUI] click start mode=menu
+15:58:25.039 log [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+15:58:25.039 log [GameScene] layer loaded seed=358533498:L0:324404909 enemies=1 pos=e_0_0@3,7 cell=102
+15:58:25.039 log [LevelRepro] {"seed":"358533498","layerIndex":0,"layerSeed":324404909,"start":[3,9],"tiles":"2222222|2411002|2121002|2010012|2001102|2010002|2110102|2000102|2000012|2000002|2000002|2222222","chests":[[1,1]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+15:58:25.039 log [Director] run_start id=run_1790696836396_613785 seed=358533498 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+15:58:25.039 log [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+15:58:25.039 log [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+15:58:25.039 log [GameScene] bomb placed col=3 row=8
+15:58:25.039 log [GameScene] exit_ready col=3 row=3
+1790696723962.809 log:error Failed to load resource: the server responded with a status of 404 (File not found)
+# daemon connected 2026-09-29T15:58:25.040Z
+# daemon err fetch failed
+15:58:56.661 timeEnd Init Base: 1.754150390625 ms
+15:58:56.662 timeEnd Init Infrastructure: 9.49609375 ms
+15:58:56.662 timeEnd Init SubSystem: 34.237060546875 ms
+15:58:56.662 log Cocos Creator v3.8.8
+15:58:56.662 log Using custom pipeline: Builtin
+15:58:56.662 timeEnd Init Project: 25.49609375 ms
+1790697536242.254 log:error Failed to load resource: the server responded with a status of 404 (File not found)
+# daemon connected 2026-09-29T15:58:56.663Z
+15:58:58.141 timeEnd LoadScene db://assets/scenes/main.scene: 17.780029296875 ms
+15:58:58.142 timeEnd InitScene: 0.208984375 ms
+15:58:58.142 timeEnd AttachPersist: 0.0029296875 ms
+15:58:58.142 timeEnd AutoRelease: 0.09814453125 ms
+15:58:58.142 timeEnd Destroy: 0.125 ms
+15:58:58.151 timeEnd Activate: 8.923828125 ms
+15:58:58.151 log Success to load scene: db://assets/scenes/main.scene
+15:58:58.188 log [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+16:02:13.810 log [FlowUI] click start mode=menu
+16:02:13.812 log [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+16:02:13.819 log [GameScene] layer loaded seed=152048820:L0:1326345585 enemies=1 pos=e_0_0@3,7 cell=102
+16:02:13.820 log [LevelRepro] {"seed":"152048820","layerIndex":0,"layerSeed":1326345585,"start":[3,9],"tiles":"2222222|2000112|2020012|2111002|2010002|2021002|2001042|2110002|2100012|2000002|2000002|2222222","chests":[[5,6]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+16:02:13.820 log [Director] run_start id=run_1790697733810_274964 seed=152048820 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+16:02:13.821 log [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+16:02:13.986 log [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+16:03:02.645 log [GameScene] bomb placed col=3 row=9
+16:03:04.625 log [GameScene] exit_ready col=1 row=6
+16:04:38.920 log [GameScene] bomb placed col=3 row=7
+16:09:23.869 log [GameScene] exit_entered
+16:09:23.870 log [Director] layer_cleared hp=2 to=skill_pick settle=
+16:09:23.871 log [FlowUI] showSkillPick n=3
+16:09:45.376 log [FlowUI] click skill_chain mode=skill
+16:09:45.378 log [Director] skill_pick=chain
+16:09:45.379 log [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+16:09:45.380 log [GameScene] layer loaded seed=152048820:L1:1309567966 enemies=3 pos=e_1_0@3,4 | e_1_1@2,4 | e_1_2@3,2 cell=102
+16:09:45.381 log [LevelRepro] {"seed":"152048820","layerIndex":1,"layerSeed":1309567966,"start":[3,9],"tiles":"2222222|2010012|2020012|2411012|2100112|2120102|2101112|2110002|2000012|2000002|2000002|2222222","chests":[[1,3]],"enemies":[{"id":"e_1_0","kind":"patrol","col":3,"row":4},{"id":"e_1_1","kind":"patrol","col":2,"row":4},{"id":"e_1_2","kind":"patrol","col":3,"row":2}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+16:09:45.388 log [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+16:10:44.152 log [GameScene] bomb placed col=2 row=8
+16:11:25.836 log [GameScene] bomb placed col=3 row=9
+16:11:51.870 log [Director] build_stats range=2 dmg=1 bombs=2 fuse=2 hp=3
+16:11:51.873 log [GameScene] pickup item_bomb_up
+16:11:53.069 log [GameScene] bomb placed col=2 row=6
+16:12:08.939 log [Director] player_died settle={"coins":13,"breakdown":{"layerCoins":10,"pickupCoins":0,"killCoins":3,"bossCoins":0,"hpCoins":0}}
+16:12:08.939 log [Director] audio_dump [{"id":"sfx_explosion","at":1790697880923,"skipped":false},{"id":"sfx_skill_pick","at":1790698163885,"skipped":false},{"id":"sfx_level_clear","at":1790698163885,"skipped":false},{"id":"sfx_bomb_place","at":1790698244153,"skipped":false},{"id":"sfx_player_hurt","at":1790698246153,"skipped":false},{"id":"sfx_explosion","at":1790698246153,"skipped":false},{"id":"sfx_bomb_place","at":1790698285836,"skipped":false},{"id":"sfx_explosion","at":1790698287836,"skipped":false},{"id":"sfx_coin","at":1790698311886,"skipped":false},{"id":"sfx_bomb_place","at":1790698313069,"skipped":false},{"id":"sfx_player_hurt","at":1790698315056,"skipped":false},{"id":"sfx_explosion","at":1790698315056,"skipped":false}]
+16:12:08.940 log [Director] settle_persisted coins 0 -> 13
+16:12:08.940 log [FlowUI] showSettlement coins=13 mode=settle
+16:13:27.025 log [FlowUI] click settle_ok mode=settle
+16:13:27.026 log [Director] confirmSettle -> openMeta sm=META_SHOP
+16:13:27.027 log [FlowUI] showMeta coins=13 n=4
+16:13:47.092 log [FlowUI] click meta_back mode=meta
+16:13:48.159 log [FlowUI] click start mode=menu
+16:13:48.159 log [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+16:13:48.163 log [GameScene] layer loaded seed=798748808:L0:2984285710 enemies=1 pos=e_0_0@3,7 cell=102
+16:13:48.163 log [LevelRepro] {"seed":"798748808","layerIndex":0,"layerSeed":2984285710,"start":[3,9],"tiles":"2222222|2101102|2001002|2000102|2040112|2020012|2010002|2110102|2100012|2000002|2000002|2222222","chests":[[2,4]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+16:13:48.163 log [Director] run_start id=run_1790698428158_742561 seed=798748808 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+16:13:48.163 log [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=22
+16:13:48.169 log [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+16:13:58.769 log [GameScene] bomb placed col=3 row=9
+16:14:00.754 log [GameScene] exit_ready col=4 row=9
+16:14:16.251 log [GameScene] exit_entered
+16:14:16.252 log [Director] layer_cleared hp=3 to=skill_pick settle=
+16:14:16.253 log [FlowUI] showSkillPick n=3
+16:14:39.525 log [FlowUI] click skill_caramel mode=skill
+16:14:39.525 log [Director] skill_pick=caramel
+16:14:39.526 log [Director] build_stats range=2 dmg=2 bombs=1 fuse=2 hp=3
+16:14:39.529 log [GameScene] layer loaded seed=798748808:L1:3001063329 enemies=3 pos=e_1_0@4,4 | e_1_1@1,7 | e_1_2@5,4 cell=102
+16:14:39.529 log [LevelRepro] {"seed":"798748808","layerIndex":1,"layerSeed":3001063329,"start":[3,9],"tiles":"2222222|2100002|2121002|2011002|2001002|2111112|2010112|2000112|2100012|2000002|2000002|2222222","chests":[],"enemies":[{"id":"e_1_0","kind":"patrol","col":4,"row":4},{"id":"e_1_1","kind":"patrol","col":1,"row":7},{"id":"e_1_2","kind":"patrol","col":5,"row":4}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+16:14:39.536 log [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+16:14:54.035 log [Director] player_died settle={"coins":13,"breakdown":{"layerCoins":10,"pickupCoins":0,"killCoins":3,"bossCoins":0,"hpCoins":0}}
+16:14:54.037 log [Director] audio_dump [{"id":"sfx_death","at":1790698328957,"skipped":false},{"id":"bgm_menu","at":1790698328968,"skipped":false},{"id":"bgm_menu","at":1790698407026,"skipped":false},{"id":"bgm_menu","at":1790698427092,"skipped":false},{"id":"bgm_battle","at":1790698428163,"skipped":false},{"id":"sfx_bomb_place","at":1790698438769,"skipped":false},{"id":"sfx_enemy_die","at":1790698440756,"skipped":false},{"id":"sfx_explosion","at":1790698440756,"skipped":false},{"id":"sfx_level_clear","at":1790698456256,"skipped":false},{"id":"sfx_skill_pick","at":1790698456256,"skipped":false},{"id":"sfx_player_hurt","at":1790698490702,"skipped":false},{"id":"sfx_player_hurt","at":1790698491736,"skipped":false}]
+16:14:54.037 log [Director] settle_persisted coins 13 -> 26
+16:14:54.037 log [FlowUI] showSettlement coins=13 mode=settle

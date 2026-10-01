@@ -9,20 +9,45 @@
     "selftest"
   ],
   "gates_pending": [
-    "phase0",
-    "phase1",
-    "qa",
-    "phase3"
+    "clearability-verdict (需真人屏幕级验收，agent 通道不能出结论)"
   ],
   "artifacts": [
     "output/feel-0930/00-phase0-understanding.md",
     "output/feel-0930/jev-feel-triage.result.json",
-    "output/feel-0930/verification-record.json"
+    "output/feel-0930/verification-record.json",
+    "output/00-phase0-understanding.md",
+    "output/analysis-route.md",
+    "output/clearability/HANDOFF.md",
+    "output/clearability/S4-realplay-evidence.md",
+    "output/clearability/jev-clearability-triage.request.json",
+    "output/clearability/jev-clearability-triage.result.json",
+    "output/clearability/jev-precondition.request.json",
+    "output/clearability/jev-precondition.result.json",
+    "__tests__/system/clearability-precondition.test.ts",
+    "dev-docs/v1.0/09-测试与验证记录.md",
+    "dev-docs/v1.0/12-遗留事项与交接.md"
   ],
   "blocked_by": "awaiting:真机 L5 复测（项目负责人手机；微信新产物 fbe702ec 已就绪）",
   "next_action": "项目负责人真机双指复测三症状；按结果决定 C3（斜向/缓弯迟滞）与「抖动≥10px 跨轴翻转」新发现是否开工",
   "task_type": "bug",
+  "merged_task_history": [
+    {
+      "task_title": "确保六层彻底通关（难度曲线难点收口）",
+      "branch": "codex/clearability-d25",
+      "started_at": "2026-09-29T09:52:19+08:00",
+      "updated_at": "2026-09-30T00:25:00+08:00",
+      "gates_passed": [
+        "phase0",
+        "analysis-route",
+        "phase1"
+      ],
+      "verdict": "未确认：合规通道下六层全清既未证实也未证伪（agent 单步往返 20-60 秒导致角色原地站立死亡，与难度无关）；assets 零改动保持不变",
+      "next_action": "组织真人零档屏幕操作验收；结论齐备后再回填 09 号与 19 号 §3",
+      "task_type": "bug"
+    }
+  ],
   "roles_active": [
     "R0"
-  ]
+  ],
+  "integration_note": "2026-10-01 五线并入 main 时合并了手感线与通关线的任务状态：两任务各自的人类门均未过，新任务开工前须按 harness 重写本文件。"
 }
