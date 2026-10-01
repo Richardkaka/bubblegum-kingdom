@@ -1,10 +1,10 @@
 {
-  "current_phase": "selftest",
+  "current_phase": "verification",
   "workflow": "lightweight",
   "task_title": "真机手感负向优化回退（放弹丢失/拐弯不灵/停不住）",
   "branch": "fix/feel-rollback-0930",
   "started_at": "2026-09-30T12:48:00+08:00",
-  "updated_at": "2026-09-30T13:12:14+08:00",
+  "updated_at": "2026-10-01T03:57:10+08:00",
   "gates_passed": [
     "selftest"
   ],
@@ -19,8 +19,8 @@
     "output/feel-0930/jev-feel-triage.result.json",
     "output/feel-0930/verification-record.json"
   ],
-  "blocked_by": "awaiting:重构建批准（真机/浏览器 L4-L5 证据 + R-09 证据作废）",
-  "next_action": "等决策人批准重构建（web+wechat），随后跑 CDP 双指探针并交付手机复测；R3/R4 待项目负责人回答★2★3",
+  "blocked_by": "awaiting:真机 L5 复测（项目负责人手机；微信新产物 fbe702ec 已就绪）",
+  "next_action": "项目负责人真机双指复测三症状；按结果决定 C3（斜向/缓弯迟滞）与「抖动≥10px 跨轴翻转」新发现是否开工",
   "task_type": "bug",
   "roles_active": [
     "R0"

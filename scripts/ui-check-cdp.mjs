@@ -234,59 +234,118 @@ async function dragGesture(segs, endHoldMs = 0) {
 // 真机双指回归探针（feel-0930 R1/R2）。
 // A 指=行走拖动（全程不抬手），B 指=放弹按钮。只用 CDP 多点 touch 注入复现真机双指，
 // 达成判定仍看游戏自身的 console 行（bomb placed / bomb_tap_dropped_during_swipe）与格位变化。
-// s.tapNode 默认 'BombButton'；s.holdButton=true 时 B 指先按住不放（专测按钮指抢占行走主指位）。
+// s.tapNode 默认 'BombButton'；s.holdButton=true 时 B 指先按住不放（专测按钮指抢占行走主指位）；
+// s.taps=0 表示本轮不碰按钮（纯走位/转弯观测）。
+// 放弹会自伤并触发击退，所以格位变化不能单独当"走位成功"的证据：
+// 这里按帧采样输入状态机的当前方向 dirsSeen 作主判据，并在离开战斗时立即中断。
 async function twoFingerProbe(s) {
   const scale = 720 / +W;
   const node = s.tapNode || 'BombButton';
-  const bp = await evaluate(`window.__pt(${JSON.stringify(node)})`);
-  if (!bp) throw new Error(`twoFinger: 放弹按钮节点不可点：${node}`);
+  const taps = s.taps === undefined ? 3 : s.taps;
+  let B = null;
+  if (taps > 0) {
+    const bp = await evaluate(`window.__pt(${JSON.stringify(node)})`);
+    if (!bp) throw new Error(`twoFinger: 放弹按钮节点不可点：${node}`);
+    B = { x: bp.x, y: bp.y, id: 2 };
+  }
   const A = { x: +W / 2, y: +H / 2, id: 1 };
-  const B = { x: bp.x, y: bp.y, id: 2 };
   const segs = s.segments || [{ uiDx: 300, uiDy: 0, ms: 900 }];
-  const taps = s.taps || 3;
-  const cell = () => evaluate(`(() => { const p = window.__scene && window.__scene._playerState; return p ? p.gridCol + ',' + p.gridRow : 'x'; })()`);
+  // Direction 是数值枚举（NONE=0/UP=1/DOWN=2/LEFT=3/RIGHT=4），必须显式映射，
+  // 否则 `||` 会把 NONE=0 吞成缺失值。
+  const DIR_NAME = { 0: 'NONE', 1: 'UP', 2: 'DOWN', 3: 'LEFT', 4: 'RIGHT' };
+  const snap = () => evaluate(`(() => { const sc = window.__scene; const p = sc && sc._playerState; const d = sc ? sc._currentDirection : -1; return JSON.stringify({cell:p?p.gridCol+','+p.gridRow:'x',hp:p?p.hp:-1,dir:(d>=0&&d<=4)?d:-1,sm:window.__game?window.__game.smState():'x'}); })()`);
   const mark = logs.length;
-  const before = await cell();
+  const before = JSON.parse(await snap());
   const pt = (p) => ({ x: p.x, y: p.y, id: p.id });
+  const dirs = [];
+  // CDP 语义：touchStart 只声明**新落下**的点，touchMove 带全部活动点，
+  // touchEnd 只声明**抬起**的点。把已经按住的手指重复塞进 touchStart，
+  // Chrome 会重置该指的跟踪 → 另一根手指的 move 流整段失效（feel-0930 首跑误判为"游戏没反应"）。
   const bTap = async () => {
-    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(A), pt(B)] });
+    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(B)] });
     await sleep(50);
     await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [pt(B)] });
     await sleep(60);
   };
 
-  if (s.holdButton) {
-    // B 指先落在按钮上并保持按住
+  if (B && s.holdButton) {
     await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(B)] });
     await sleep(60);
   }
-  await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: s.holdButton ? [pt(B), pt(A)] : [pt(A)] });
+  await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(A)] });
   await sleep(40);
 
+  let aborted = null;
   for (const g of segs) {
     const tx = A.x + (g.uiDx || 0) / scale, ty = A.y + (g.uiDy || 0) / scale;
-    const steps = Math.max(1, Math.round((g.ms || 900) / 50));
-    const per = Math.max(1, Math.round(steps / (s.holdButton ? 1 : taps)));
+    const durMs = g.ms || 900;
+    const steps = Math.max(1, Math.round(durMs / 50));
+    const per = taps > 0 && !s.holdButton ? Math.max(1, Math.round(steps / taps)) : Infinity;
     for (let i = 1; i <= steps; i++) {
-      await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: (s.holdButton ? [pt(B)] : []).concat([{ x: A.x + (tx - A.x) * i / steps, y: A.y + (ty - A.y) * i / steps, id: A.id }]) });
-      await sleep((g.ms || 900) / steps);
-      if (!s.holdButton && i % per === 0 && i < steps) await bTap();
+      const at = { x: A.x + (tx - A.x) * i / steps, y: A.y + (ty - A.y) * i / steps, id: A.id };
+      await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: (B && s.holdButton ? [pt(B)] : []).concat([at]) });
+      await sleep(durMs / steps);
+      if (i % (s.sampleEvery || 2) === 0) {
+        const q = JSON.parse(await snap());
+        if (q.dir >= 0 && dirs[dirs.length - 1] !== DIR_NAME[q.dir]) dirs.push(DIR_NAME[q.dir]);
+        if (q.sm !== 'BATTLE') { aborted = `sm=${q.sm} hp=${q.hp}`; logs.push(`[twoFinger] 中断：已离开战斗 ${aborted}`); break; }
+      }
+      if (i < steps && i % per === 0) await bTap();
     }
     A.x = tx; A.y = ty;
+    if (aborted) break;
   }
-  if (s.holdButton) await bTap();
-  await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: s.holdButton ? [pt(A), pt(B)] : [pt(A)] });
+  // 按住变体：B 指从开局就按着，"放弹"发生在它抬起的那一刻（按钮 TOUCH_END），
+  // 因此这里只补一次抬起，不能再发 touchStart（那等于对已按下的点重复声明）。
+  if (B && s.holdButton && !aborted) {
+    await sleep(80);
+    await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [pt(B)] });
+    await sleep(80);
+  }
+
+  // 停指/微抖观测（C4 机制取证，均在抬手之前采样）：
+  // stillMs=按住不动且完全不发事件；jitterPx>0=按住不动但持续发 ±N px 微抖事件（真机玻璃屏形态）
+  const stillDirs = [];
+  const jitterDirs = [];
+  if (!aborted && s.stillMs) {
+    const n = Math.max(1, Math.round(s.stillMs / 50));
+    for (let i = 0; i < n; i++) {
+      await sleep(50);
+      const sd = JSON.parse(await snap()).dir; stillDirs.push(sd >= 0 ? DIR_NAME[sd] : sd);
+    }
+  }
+  if (!aborted && s.jitterPx) {
+    const n = Math.max(1, Math.round((s.jitterMs || 400) / 30));
+    for (let i = 0; i < n; i++) {
+      const ox = ((i % 2 ? 1 : -1) * s.jitterPx) / scale;
+      const oy = ((i % 3 ? 1 : -1) * s.jitterPx) / scale;
+      await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: (B && s.holdButton ? [pt(B)] : []).concat([{ x: A.x + ox, y: A.y + oy, id: A.id }]) });
+      await sleep(30);
+      const jd = JSON.parse(await snap()).dir; jitterDirs.push(jd >= 0 ? DIR_NAME[jd] : jd);
+    }
+  }
+
+  await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [pt(A)] });
   await sleep(120);
 
-  const after = await cell();
+  const after = JSON.parse(await snap());
   const seen = logs.slice(mark).join('\n');
   return {
     holdButton: !!s.holdButton,
     taps,
-    cellsBefore: before,
-    cellsAfter: after,
-    moved: before !== after,
+    cellsBefore: before.cell,
+    cellsAfter: after.cell,
+    moved: before.cell !== after.cell,
+    hpBefore: before.hp,
+    hpAfter: after.hp,
+    smBefore: before.sm,
+    smAfter: after.sm,
+    dirsSeen: dirs,
+    stillDirs,
+    jitterDirs,
+    aborted,
     bombPlaced: (seen.match(/bomb placed/g) || []).length,
+    placeFailed: (seen.match(/放弹失败: (\w+)/g) || []).map((x) => x.split(': ')[1]),
     droppedDuringSwipe: (seen.match(/bomb_tap_dropped/g) || []).length,
   };
 }
@@ -868,7 +927,19 @@ async function run() {
     } else if (s.action === 'reload') {
       await send('Page.reload', { ignoreCache: true });
       await sleep(5000);
-      logs.push('[reload] done');
+      // reload 销毁执行上下文：辅助函数必须重新注入，否则后续 tap/twoFinger 会报
+      // "window.__pt is not a function"（feel-0930 双指探针首跑踩到）
+      const readyDeadline = Date.now() + 30000;
+      for (;;) {
+        let ready = false;
+        try { ready = await evaluate('!!(window.cc && window.cc.director)'); } catch { ready = false; }
+        if (ready) break;
+        if (Date.now() > readyDeadline) throw new Error('reload 后 window.cc 未就绪');
+        await sleep(300);
+      }
+      await evaluate(POINT_HELPER);
+      await evaluate(PROBE_HELPER);
+      logs.push('[reload] done + helpers re-injected');
     } else if (s.action === 'eval') {
       logs.push(`[eval] ${s.label || s.expr}=${JSON.stringify(await evaluate(s.expr))}`);
     } else if (s.action === 'shot') {

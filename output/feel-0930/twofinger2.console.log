@@ -1,0 +1,324 @@
+[console.timeEnd] Init Base: 6.440185546875 ms
+[console.timeEnd] Init Infrastructure: 18.2939453125 ms
+[console.timeEnd] Init SubSystem: 54.2919921875 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 82.7470703125 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 16.944091796875 ms
+[console.timeEnd] InitScene: 0.18994140625 ms
+[console.timeEnd] AttachPersist: 0.0029296875 ms
+[console.timeEnd] AutoRelease: 0.0830078125 ms
+[console.timeEnd] Destroy: 0.10400390625 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 8.63916015625 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[tap] Btn_start css=(187.5,328.3) world=[360,650] size=[360,88]
+[console.log] [GameScene] layer loaded seed=366030434:L0:2546340306 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"366030434","layerIndex":0,"layerSeed":2546340306,"start":[3,9],"tiles":"2222222|2000012|2100012|2010112|2010002|2141012|2110002|2010002|2000012|2000002|2000002|2222222","chests":[[2,5]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790826726266_534880 seed=366030434 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[http 404] http://127.0.0.1:8799/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED
+[error] Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[eval] C0开局="{\"sm\":\"BATTLE\",\"cell\":\"3,9\",\"hp\":3}"
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED
+[error] Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED
+[drag] [{"uiDx":280,"uiDy":0,"ms":700}] endHoldMs=0
+[eval] C0对照-既有单指drag="{\"cell\":\"5,9\",\"hp\":3}"
+[shot] output/feel-0930/twofinger2-c0-control-drag.png
+[http 404] http://127.0.0.1:8799/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.timeEnd] Init Base: 2.64208984375 ms
+[console.timeEnd] Init Infrastructure: 14.282958984375 ms
+[console.timeEnd] Init SubSystem: 35.625 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 19.85400390625 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 16.81884765625 ms
+[console.timeEnd] InitScene: 0.033935546875 ms
+[console.timeEnd] AttachPersist: 0.001953125 ms
+[console.timeEnd] AutoRelease: 0.009033203125 ms
+[console.timeEnd] Destroy: 0.029052734375 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 2.971923828125 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[reload] done + helpers re-injected
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[tap] Btn_start css=(187.5,328.3) world=[360,650] size=[360,88]
+[console.log] [GameScene] layer loaded seed=198829103:L0:761200810 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"198829103","layerIndex":0,"layerSeed":761200810,"start":[3,9],"tiles":"2222222|2000102|2021002|2000112|2010112|2001012|2111042|2000102|2000002|2000002|2000002|2222222","chests":[[5,6]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790826734976_691932 seed=198829103 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[http 404] http://127.0.0.1:8799/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[twoFinger] {"holdButton":false,"taps":0,"cellsBefore":"3,9","cellsAfter":"5,9","moved":true,"hpBefore":3,"hpAfter":3,"smBefore":"BATTLE","smAfter":"BATTLE","dirsSeen":["NONE","RIGHT","NONE","RIGHT"],"stillDirs":[],"jitterDirs":[],"aborted":null,"bombPlaced":0,"placeFailed":[],"droppedDuringSwipe":0}
+[shot] output/feel-0930/twofinger2-c1-twofinger-单指路径.png
+[http 404] http://127.0.0.1:8799/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.timeEnd] Init Base: 2.030029296875 ms
+[console.timeEnd] Init Infrastructure: 11.928955078125 ms
+[console.timeEnd] Init SubSystem: 29.02099609375 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 20.2861328125 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 5.486083984375 ms
+[console.timeEnd] InitScene: 0.041015625 ms
+[console.timeEnd] AttachPersist: 0.001953125 ms
+[console.timeEnd] AutoRelease: 0.010009765625 ms
+[console.timeEnd] Destroy: 0.193115234375 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 3.365966796875 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[reload] done + helpers re-injected
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[tap] Btn_start css=(187.5,328.3) world=[360,650] size=[360,88]
+[console.log] [GameScene] layer loaded seed=480839910:L0:3480605833 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"480839910","layerIndex":0,"layerSeed":3480605833,"start":[3,9],"tiles":"2222222|2011002|2000012|2010002|2001002|2121402|2010002|2100112|2100012|2000002|2000002|2222222","chests":[[4,5]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790826744513_30596 seed=480839910 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[http 404] http://127.0.0.1:8799/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[console.log] [GameScene] bomb placed col=3 row=9
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[twoFinger] {"holdButton":false,"taps":2,"cellsBefore":"3,9","cellsAfter":"3,9","moved":false,"hpBefore":3,"hpAfter":3,"smBefore":"BATTLE","smAfter":"BATTLE","dirsSeen":["NONE"],"stillDirs":[],"jitterDirs":[],"aborted":null,"bombPlaced":1,"placeFailed":[],"droppedDuringSwipe":0}
+[shot] output/feel-0930/twofinger2-v1-行走中点放弹.png
+[http 404] http://127.0.0.1:8799/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.timeEnd] Init Base: 2.797119140625 ms
+[console.timeEnd] Init Infrastructure: 14.14306640625 ms
+[console.timeEnd] Init SubSystem: 42.197998046875 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 21.56298828125 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 16.72998046875 ms
+[console.timeEnd] InitScene: 0.027099609375 ms
+[console.timeEnd] AttachPersist: 0.001953125 ms
+[console.timeEnd] AutoRelease: 0.009033203125 ms
+[console.timeEnd] Destroy: 0.026123046875 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 2.12890625 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[reload] done + helpers re-injected
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[tap] Btn_start css=(187.5,328.3) world=[360,650] size=[360,88]
+[console.log] [GameScene] layer loaded seed=486520072:L0:2314910271 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"486520072","layerIndex":0,"layerSeed":2314910271,"start":[3,9],"tiles":"2222222|2100112|2020112|2101002|2001042|2101002|2000012|2100012|2000012|2000002|2000002|2222222","chests":[[5,4]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790826754683_648337 seed=486520072 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[http 404] http://127.0.0.1:8799/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[twoFinger] {"holdButton":true,"taps":1,"cellsBefore":"3,9","cellsAfter":"3,9","moved":false,"hpBefore":3,"hpAfter":3,"smBefore":"BATTLE","smAfter":"BATTLE","dirsSeen":["NONE"],"stillDirs":[],"jitterDirs":[],"aborted":null,"bombPlaced":0,"placeFailed":[],"droppedDuringSwipe":0}
+[console.log] [GameScene] bomb placed col=3 row=9
+[shot] output/feel-0930/twofinger2-v2-按住按钮再拖动.png
+[http 404] http://127.0.0.1:8799/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.timeEnd] Init Base: 2.97900390625 ms
+[console.timeEnd] Init Infrastructure: 11.537841796875 ms
+[console.timeEnd] Init SubSystem: 37.52294921875 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 20.864990234375 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 16.784912109375 ms
+[console.timeEnd] InitScene: 0.028076171875 ms
+[console.timeEnd] AttachPersist: 0.0009765625 ms
+[console.timeEnd] AutoRelease: 0.008056640625 ms
+[console.timeEnd] Destroy: 0.02197265625 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 2.455078125 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[reload] done + helpers re-injected
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[tap] Btn_start css=(187.5,328.3) world=[360,650] size=[360,88]
+[console.log] [GameScene] layer loaded seed=960477425:L0:3622210585 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"960477425","layerIndex":0,"layerSeed":3622210585,"start":[3,9],"tiles":"2222222|2140002|2000112|2001012|2100012|2021102|2100012|2100102|2000002|2000002|2000002|2222222","chests":[[2,1]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790826764775_811635 seed=960477425 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[http 404] http://127.0.0.1:8799/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[twoFinger] {"holdButton":false,"taps":0,"cellsBefore":"3,9","cellsAfter":"5,7","moved":true,"hpBefore":3,"hpAfter":3,"smBefore":"BATTLE","smAfter":"BATTLE","dirsSeen":["NONE","RIGHT","NONE","RIGHT","UP","NONE","UP","NONE"],"stillDirs":[],"jitterDirs":[],"aborted":null,"bombPlaced":0,"placeFailed":[],"droppedDuringSwipe":0}
+[shot] output/feel-0930/twofinger2-v3-无抬手直角转弯.png
+[http 404] http://127.0.0.1:8799/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.timeEnd] Init Base: 1.822021484375 ms
+[console.timeEnd] Init Infrastructure: 9.81884765625 ms
+[console.timeEnd] Init SubSystem: 37.677978515625 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 20.52587890625 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 16.76708984375 ms
+[console.timeEnd] InitScene: 0.028076171875 ms
+[console.timeEnd] AttachPersist: 0.001953125 ms
+[console.timeEnd] AutoRelease: 0.0078125 ms
+[console.timeEnd] Destroy: 0.026123046875 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 2.364013671875 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[reload] done + helpers re-injected
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[tap] Btn_start css=(187.5,328.3) world=[360,650] size=[360,88]
+[console.log] [GameScene] layer loaded seed=743152519:L0:1289815544 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"743152519","layerIndex":0,"layerSeed":1289815544,"start":[3,9],"tiles":"2222222|2011002|2120042|2011112|2001012|2110002|2010002|2000012|2000002|2000002|2000002|2222222","chests":[[5,2]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790826776458_762054 seed=743152519 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[http 404] http://127.0.0.1:8799/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[twoFinger] {"holdButton":false,"taps":0,"cellsBefore":"3,9","cellsAfter":"5,9","moved":true,"hpBefore":3,"hpAfter":3,"smBefore":"BATTLE","smAfter":"BATTLE","dirsSeen":["NONE","RIGHT","NONE","RIGHT"],"stillDirs":["NONE","NONE","NONE","NONE","NONE","NONE","NONE","NONE"],"jitterDirs":[],"aborted":null,"bombPlaced":0,"placeFailed":[],"droppedDuringSwipe":0}
+[shot] output/feel-0930/twofinger2-v4-停指不发事件.png
+[http 404] http://127.0.0.1:8799/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.timeEnd] Init Base: 2.032958984375 ms
+[console.timeEnd] Init Infrastructure: 11.806884765625 ms
+[console.timeEnd] Init SubSystem: 29.56494140625 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 20.672119140625 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 17.4990234375 ms
+[console.timeEnd] InitScene: 0.02392578125 ms
+[console.timeEnd] AttachPersist: 0.001220703125 ms
+[console.timeEnd] AutoRelease: 0.008056640625 ms
+[console.timeEnd] Destroy: 0.02099609375 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 1.93017578125 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[reload] done + helpers re-injected
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[tap] Btn_start css=(187.5,328.3) world=[360,650] size=[360,88]
+[console.log] [GameScene] layer loaded seed=358762249:L0:29993985 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"358762249","layerIndex":0,"layerSeed":29993985,"start":[3,9],"tiles":"2222222|2011002|2101012|2000142|2001102|2020112|2001112|2010002|2000002|2000002|2000002|2222222","chests":[[5,3]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790826785593_929306 seed=358762249 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED
+[http 404] http://127.0.0.1:8799/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[twoFinger] {"holdButton":false,"taps":0,"cellsBefore":"3,9","cellsAfter":"1,9","moved":true,"hpBefore":3,"hpAfter":3,"smBefore":"BATTLE","smAfter":"BATTLE","dirsSeen":["NONE","LEFT","NONE"],"stillDirs":[],"jitterDirs":["NONE","NONE","NONE","NONE","NONE","NONE","NONE","NONE","NONE","NONE","NONE","NONE","NONE","NONE","NONE","NONE","NONE"],"aborted":null,"bombPlaced":0,"placeFailed":[],"droppedDuringSwipe":0}
+[shot] output/feel-0930/twofinger2-v5-停指持续微抖.png

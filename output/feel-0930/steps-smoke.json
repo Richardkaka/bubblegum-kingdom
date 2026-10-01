@@ -1,0 +1,6 @@
+[
+ {"action":"sleep","ms":3000},
+ {"wait":"!!(window.__game && window.__scene && window.__game.ui)","timeout":30000},
+ {"action":"eval","label":"smoke","expr":"JSON.stringify({sm:window.__game.smState(),ui:window.__game.ui.mode})"},
+ {"action":"shot","name":"00-smoke"}
+]

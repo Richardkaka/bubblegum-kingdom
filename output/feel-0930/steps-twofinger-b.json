@@ -1,0 +1,22 @@
+[
+  { "action": "sleep", "ms": 2500 },
+  { "wait": "!!(window.__game && window.__scene && window.__game.ui)", "timeout": 30000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 1600 },
+  { "action": "twoFinger", "taps": 2, "sampleEvery": 3, "segments": [ { "uiDx": 280, "uiDy": 0, "ms": 600 }, { "uiDx": 280, "uiDy": 0, "ms": 600 } ] },
+  { "action": "shot", "name": "v1b-行走中点放弹-快拖" },
+
+  { "action": "reload" },
+  { "wait": "!!(window.__game && window.__scene && window.__game.ui)", "timeout": 30000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 1600 },
+  { "action": "twoFinger", "holdButton": true, "taps": 1, "sampleEvery": 3, "segments": [ { "uiDx": -280, "uiDy": 0, "ms": 600 }, { "uiDx": -280, "uiDy": 0, "ms": 600 } ] },
+  { "action": "shot", "name": "v2b-按住按钮再拖动-快拖" },
+
+  { "action": "reload" },
+  { "wait": "!!(window.__game && window.__scene && window.__game.ui)", "timeout": 30000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 1600 },
+  { "action": "twoFinger", "taps": 2, "sampleEvery": 3, "segments": [ { "uiDx": 0, "uiDy": 280, "ms": 600 }, { "uiDx": 280, "uiDy": 0, "ms": 600 } ] },
+  { "action": "shot", "name": "v3b-下转右直角-快拖" }
+]

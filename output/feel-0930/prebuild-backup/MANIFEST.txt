@@ -1,0 +1,11 @@
+# 构建前指纹快照 2026-10-01T03:41:46Z — 这些文件属于另一助手的未提交改动，本轮构建走独立日志路径，不覆盖它们
+a8fe2725575e65e24148fa2ae3bf366e1343e2b109399558a37ed48de560f0dc  output/feel-0930/prebuild-backup/MANIFEST.txt
+eba05c60830fad2044eb8806cad881af65114cfa331c7abd81f29351df55e912  output/feel-0930/prebuild-backup/cocos-web-build.log
+06f711bdae21b3d4fcef35f2f4c348dd281af11c47b464ca3daee204c58d0d72  output/feel-0930/prebuild-backup/cocos-web-build.verdict.json
+5043ebbd638d886f4257b3fb6c639ae23419179a1fca022781b76f8f93d8f534  output/feel-0930/prebuild-backup/cocos-wechat-build.log
+94cc6f7f7af6203af3cf6ae24d7e24751b36a210c475342b4c627637fb34a23a  output/feel-0930/prebuild-backup/cocos-wechat-build.verdict.json
+
+# 构建前 build 产物指纹（= final-artifact.sha256 绑定对象，构建后必然变化）
+73948c0fb319f1848e1dc4481ec11eb47701b6656bb1a610054254be1ce524e4  build/web-mobile/assets/main/index.js
+9a0faaee795f43f9a1ab41f75b82c33a970b40337af6123c96a0a1fda4a2a0f0  build/wechatgame/assets/main/index.js
+1dd04f420ea6cf6ca35093d88bda0fa9a3b266f033104809bc46cac3126164fb  build/wechatgame/game.json

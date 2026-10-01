@@ -1,0 +1,23 @@
+[http 404] http://127.0.0.1:8799/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.timeEnd] Init Base: 7.953125 ms
+[console.timeEnd] Init Infrastructure: 402.643798828125 ms
+[warning] [.WebGL-0x10c000c8a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x10c000c8a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x10c000c8a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x10c000c8a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+[console.timeEnd] Init SubSystem: 169.240966796875 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 32.751953125 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 16.968017578125 ms
+[console.timeEnd] InitScene: 0.114990234375 ms
+[console.timeEnd] AttachPersist: 0.0029296875 ms
+[console.timeEnd] AutoRelease: 0.051025390625 ms
+[console.timeEnd] Destroy: 0.06298828125 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 4.84716796875 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[eval] smoke="{\"sm\":\"MENU\",\"ui\":\"menu\"}"
+[shot] output/feel-0930/smoke-00-smoke.png
