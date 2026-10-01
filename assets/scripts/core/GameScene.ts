@@ -230,6 +230,8 @@ export class GameScene extends Component {
   private _touchActive = false;
   private _activeTouchId = -1;
   private _lastEmittedDir: Direction = Direction.NONE;
+  // feel-1001 B：上次方向发出时刻——弧线拐弯的换向判定只看这之后的手指轨迹
+  private _dirEmittedAt = 0;
 
   // 防崩守卫:场景构建完成前 update 不推进逻辑
   private _ready = false;
@@ -432,9 +434,9 @@ export class GameScene extends Component {
 
     // 1. 玩家移动 tick
     // G14：按住期间每帧按「最近时间窗手指位移」重估方向——停指即停、中途可变向
-    // 360° 手感修订：传入当前方向做换轴迟滞，45° 附近抖动不再翻转
+    // feel-1001 B：传入上次方向发出时刻，弧线拐弯在旧轴推进见顶前就能判出新轴
     if (this._touchActive) {
-      this._emitDirectionIfChanged(swipeDirectionFromSamples(this._swipeSamples, performance.now(), SWIPE_WINDOW_MS, SWIPE_THRESHOLD_PX, this._lastEmittedDir));
+      this._emitDirectionIfChanged(swipeDirectionFromSamples(this._swipeSamples, performance.now(), SWIPE_WINDOW_MS, SWIPE_THRESHOLD_PX, this._lastEmittedDir, undefined, this._dirEmittedAt));
     }
     const moveResult = tick(this._playerState, safeDt, this._currentDirection, this._grid);
     this._playerState = moveResult.state;
@@ -1923,6 +1925,7 @@ export class GameScene extends Component {
   private _emitDirectionIfChanged(dir: Direction): void {
     if (dir === this._lastEmittedDir) return;
     this._lastEmittedDir = dir;
+    this._dirEmittedAt = dir === Direction.NONE ? 0 : performance.now();
     this._currentDirection = dir;
     gameEventBus.emit(EVT_INPUT_DIRECTION_CHANGED, dir);
   }

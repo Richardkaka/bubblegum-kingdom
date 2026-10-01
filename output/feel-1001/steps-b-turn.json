@@ -1,0 +1,42 @@
+[
+  { "action": "sleep", "ms": 2500 },
+  { "wait": "!!(window.__game && window.__scene && window.__game.ui)", "timeout": 30000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 1600 },
+  { "action": "twoFinger", "taps": 0, "sampleEvery": 1,
+    "segments": [ { "uiDx": 120, "uiDy": 0, "ms": 800 } ] },
+  { "action": "shot", "name": "b1-慢速直拖150px每秒" },
+
+  { "action": "reload" },
+  { "wait": "!!(window.__game && window.__scene && window.__game.ui)", "timeout": 30000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 1600 },
+  { "action": "twoFinger", "taps": 0, "sampleEvery": 1,
+    "segments": [ { "uiDx": 150, "uiDy": 0, "ms": 600 }, { "uiDx": 0, "uiDy": -150, "ms": 600 } ] },
+  { "action": "shot", "name": "b2-慢速L形拐弯" },
+
+  { "action": "reload" },
+  { "wait": "!!(window.__game && window.__scene && window.__game.ui)", "timeout": 30000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 1600 },
+  { "action": "twoFinger", "taps": 0, "sampleEvery": 1,
+    "segments": [ { "uiDx": 200, "uiDy": 0, "ms": 400 }, { "uiDx": 0, "uiDy": -40, "ms": 200 } ] },
+  { "action": "shot", "name": "b3-先快后慢突然拐弯" },
+
+  { "action": "reload" },
+  { "wait": "!!(window.__game && window.__scene && window.__game.ui)", "timeout": 30000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 1600 },
+  { "action": "twoFinger", "taps": 0, "sampleEvery": 1,
+    "segments": [ { "uiDx": 120, "uiDy": 0, "ms": 400 }, { "uiDx": 60, "uiDy": -60, "ms": 250 }, { "uiDx": 0, "uiDy": -120, "ms": 400 } ] },
+  { "action": "shot", "name": "b4-弧线斜拐" },
+
+  { "action": "reload" },
+  { "wait": "!!(window.__game && window.__scene && window.__game.ui)", "timeout": 30000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 1600 },
+  { "action": "twoFinger", "taps": 0, "sampleEvery": 1,
+    "stillMs": 250, "jitterPx": 8, "jitterMs": 400,
+    "segments": [ { "uiDx": 150, "uiDy": 0, "ms": 600 } ] },
+  { "action": "shot", "name": "b5-停指后原地抖动8px" }
+]

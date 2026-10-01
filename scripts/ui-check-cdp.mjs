@@ -276,7 +276,15 @@ async function twoFingerProbe(s) {
   await sleep(40);
 
   let aborted = null;
-  for (const g of segs) {
+  // feel-1001 B 取证时间线：方向发出与格位变化的相对毫秒（被动采样，不参与达成）
+  const t0 = Date.now();
+  const dirTimeline = [];
+  const cellTimeline = [{ ms: 0, cell: before.cell }];
+  const segMarks = [];
+  let lastCell = before.cell;
+  for (let gi = 0; gi < segs.length; gi++) {
+    const g = segs[gi];
+    segMarks.push({ seg: gi, atMs: Math.round(Date.now() - t0), uiDx: g.uiDx, uiDy: g.uiDy, durMs: g.ms || 900 });
     const tx = A.x + (g.uiDx || 0) / scale, ty = A.y + (g.uiDy || 0) / scale;
     const durMs = g.ms || 900;
     const steps = Math.max(1, Math.round(durMs / 50));
@@ -287,7 +295,12 @@ async function twoFingerProbe(s) {
       await sleep(durMs / steps);
       if (i % (s.sampleEvery || 2) === 0) {
         const q = JSON.parse(await snap());
-        if (q.dir >= 0 && dirs[dirs.length - 1] !== DIR_NAME[q.dir]) dirs.push(DIR_NAME[q.dir]);
+        const el = Math.round(Date.now() - t0);
+        if (q.dir >= 0 && dirs[dirs.length - 1] !== DIR_NAME[q.dir]) {
+          dirs.push(DIR_NAME[q.dir]);
+          dirTimeline.push({ ms: el, dir: DIR_NAME[q.dir] });
+        }
+        if (q.cell !== lastCell) { lastCell = q.cell; cellTimeline.push({ ms: el, cell: q.cell }); }
         if (q.sm !== 'BATTLE') { aborted = `sm=${q.sm} hp=${q.hp}`; logs.push(`[twoFinger] 中断：已离开战斗 ${aborted}`); break; }
       }
       if (i < steps && i % per === 0) await bTap();
@@ -341,6 +354,9 @@ async function twoFingerProbe(s) {
     smBefore: before.sm,
     smAfter: after.sm,
     dirsSeen: dirs,
+    dirTimeline,
+    cellTimeline,
+    segMarks,
     stillDirs,
     jitterDirs,
     aborted,

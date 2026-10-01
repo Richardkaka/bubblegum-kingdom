@@ -59,24 +59,60 @@ export interface SwipeSample {
 /**
  * 360° 手感修订 (2026-09-26): 换轴需新轴位移 ≥ 旧轴 × 此比例（迟滞），
  * 45° 边界附近手指抖动不再在两个方向间来回翻转；斜向不再因每轴阈值被吞成 NONE。
+ *
+ * feel-1001 B：采样序列的**跨轴换向**不再走这条迟滞（改由「拐点→末采样 的有符号
+ * 累计位移」判定，见 TURN_ACCUM_PX），本常量仅在直接调用 discretizeSwipe 并传入
+ * prevDir 时参与主轴选择。原因：人手拐弯是弧线，旧轴残留在 90ms 窗里仍然存在，
+ * 1.25 的惩罚会把"已经拐过去"判成"还没拐"，实测表现为拐弯变直走
+ * （慢速弧线 +1.3~1.9 格，190px/s 以下完全不拐）。
  */
 export const SWIPE_AXIS_DOMINANCE = 1.25;
 
 /**
+ * feel-1001 B 起步判据：最近此毫秒数内的**累计位移**（不再要求 90ms 内的位移模 ≥20px）。
+ * 旧判据等价于 20px/90ms ≈ 222 设计px/s 的隐藏速度门限——正常人谨慎拖动约 180~250px/s，
+ * 于是"手指确实在往一个方向挪，角色却完全不动"。累计位移与时间窗解耦后只剩距离门限。
+ */
+export const START_WINDOW_MS = 200;
+export const START_ACCUM_PX = 14;
+
+/**
+ * feel-1001 B 换轴判据：从"沿旧轴推进最远的那个采样（拐点）"算起，
+ * 垂直方向的有符号累计位移 ≥ 此值、且大于沿旧轴的累计残留，即判换轴。
+ * 用有符号累计（不是窗内位移模）→ 弧线不被惩罚、原地抖动自然抵消。
+ */
+export const TURN_WINDOW_MS = 250;
+export const TURN_ACCUM_PX = 12;
+/** 垂直轴上小于此值的逐帧增量按触屏量化噪声处理：不截断同号段，也不参与定号 */
+export const PERP_NOISE_PX = 2;
+
+/**
  * 核心纯函数: 采样序列 → 方向
  *
- * 三层语义 (批戊 2026-09-28):
- * 1) 停指即停：末采样距今 ≥ stopMs (与位移积分窗解耦，默认 SWIPE_STOP_MS) → NONE。
+ * 三层语义 (批戊 2026-09-28 + feel-1001 B 拆分)：
+ * 1) 停指即停：末采样距今 ≥ stopMs (默认 SWIPE_STOP_MS) → NONE。
  *    抬手由 caller 清采样后另发 NONE；此处只管"手指按住但不再移动"。
- * 2) 明确方向：取「末采样相对 windowMs 之前最近采样」位移做 discretizeSwipe（含换轴迟滞）→ 4 方向。
- * 3) 慢拖维持（P13，防走停脉冲）：位移不足阈值时，仅当沿 prevDir 轴的**前向投影**
- *    ≥ CONTINUE_FLOOR_PX 才维持 prevDir；停指/回拢/垂直微抖 → 熄灭。
- *    旧版无条件维持 prevDir → 玩家减速靠近目标、手指仍在渗行时角色持续起步（"走过"主因）。
+ * 2) 起步 (prevDir=NONE，B)：最近 START_WINDOW_MS 内的位移模 ≥ START_ACCUM_PX 即出方向。
+ *    旧版复用 90ms/20px → 等价 222 设计px/s 的隐藏速度门限，真人谨慎拖动(180~250px/s)
+ *    常常"手指确实在挪、角色完全不动"。
+ * 3) 行走中 (prevDir 存在)：
+ *    - 换轴 (B)：两条互补判据，均以"累计位移"而非速度为准入
+ *      a) 拐点累计：在 TURN_WINDOW_MS 内取「沿 prevDir 前向投影最大的采样」为拐点，
+ *         拐点→末采样 的**垂直轴有符号累计位移** ≥ TURN_ACCUM_PX 即判换向。
+ *         拐点之后旧轴残留必 ≤0，故不再乘 1.25 惩罚新轴；拐角型(L 形)最快。
+ *      b) 弧线提前 (需调用方传 turnAnchorT)：从"上次方向发出时刻"起算的位移，
+ *         垂直分量 ≥ TURN_ACCUM_PX 且 ≥ 旧轴分量 × 迟滞比 → 判换向。
+ *         拐前位移被锚点排除，故弧线（先快后慢的突然拐弯）可在旧轴见顶前判出。
+ *    - 同轴：沿用 windowMs/threshold（延续方向与 180° 反向调头，批戊已验证）。
+ *      窗口口径判出的**跨轴**结果一律不采信（旧轴残留会把刚拐出的方向拉回旧轴）。
+ *    - 慢拖维持 (P13)：位移不足阈值时仅当沿 prevDir 前向投影 ≥ CONTINUE_FLOOR_PX 才维持。
  *
- * @param windowMs 位移积分窗 (方向判定/迟滞基线)
- * @param threshold 位移模阈值
- * @param prevDir 当前已发出方向（换轴迟滞 + 慢拖维持基线）
+ * @param windowMs 同轴位移积分窗 (行走中方向判定基线)
+ * @param threshold 同轴位移模阈值
+ * @param prevDir 当前已发出方向（换轴/迟滞/慢拖维持基线）
  * @param stopMs 停指熄灭窗（与 windowMs 解耦）
+ * @param turnAnchorT 上次"方向发出"的时刻（调用方维护）；>0 时启用弧线提前换向，
+ *                    0 = 未提供（仅拐点累计口径）
  */
 export function swipeDirectionFromSamples(
   samples: readonly SwipeSample[],
@@ -85,49 +121,132 @@ export function swipeDirectionFromSamples(
   threshold: number = SWIPE_THRESHOLD_PX,
   prevDir: Direction = Direction.NONE,
   stopMs: number = SWIPE_STOP_MS,
+  turnAnchorT: number = 0,
 ): Direction {
   if (samples.length === 0) return Direction.NONE;
   const last = samples[samples.length - 1];
   // 1) 停指即停（解耦后的短窗，比位移窗更快熄灭）
   if (nowT - last.t >= stopMs) return Direction.NONE;
-  let ref = samples[0];
-  for (let i = samples.length - 1; i >= 0; i--) {
-    if (samples[i].t <= last.t - windowMs) {
-      ref = samples[i];
-      break;
+
+  // 2) 起步：B 与行走中判据分离，只看累计位移不看速度（位移同样取同号连续段，
+  //    见 axisRun —— 端点法在手指犹豫/微抖时会把一次往返读成"起步"）
+  if (prevDir === Direction.NONE) {
+    const startRef = windowRef(samples, last, START_WINDOW_MS);
+    const rx = axisRun(samples, startRef.t, (dx) => dx);
+    const ry = axisRun(samples, startRef.t, (dx, dy) => dy);
+    return discretizeSwipe(last.x - rx, last.y - ry, last.x, last.y, START_ACCUM_PX);
+  }
+
+  const ref = windowRef(samples, last, windowMs);
+  // 3) 换轴：拐点重锚定 + 垂直轴有符号累计位移（B；拐点是旧轴推进见顶处，
+  //    其后的旧轴残留必 ≤0，干净拐弯（直角/斜拐）不受惩罚）
+  const turnRef = windowRef(samples, last, TURN_WINDOW_MS);
+  let corner = turnRef;
+  let cornerProj = 0;
+  for (let i = 0; i < samples.length; i++) {
+    if (samples[i].t < turnRef.t) continue;
+    const p = forwardProjection(samples[i].x - turnRef.x, samples[i].y - turnRef.y, prevDir);
+    if (p > cornerProj) {
+      cornerProj = p;
+      corner = samples[i];
     }
   }
-  // 2) 明确方向（含 discretizeSwipe 的换轴迟滞）
-  const dir = discretizeSwipe(ref.x, ref.y, last.x, last.y, threshold, prevDir);
-  // 2') 拐点重锚定（转弯修订）：窗口位移被旧轴残留主导时 path 2 会延续旧方向
-  //     （拐点多走 1 格/吞向根因）。取沿 prevDir 轴前向投影最大的采样为拐点，
-  //     拐点→末采样 消除了旧轴残留，仅当其判出**垂直轴**方向时优先采用；
-  //     同轴（反向调头/回拉）不介入，保持批戊已验证的"回拢判停"语义。
-  if (prevDir !== Direction.NONE) {
-    let corner = ref;
-    let cornerProj = 0;
+  const perp = perpAccum(samples, corner.t, prevDir);
+  if (perp.mag >= TURN_ACCUM_PX) return perp.dir;
+  // 3') 弧线提前换向（B 的另一半）：以"上次发出方向的时刻"为锚点重新测量——
+  //     拐前的旧轴位移全部落在锚点之前，残留污染被因果锚点排除，因此这里敢用
+  //     12px 累计门限（旧口径需 20px/90ms ≈ 222px/s）。人手"突然拐弯"是先快后慢的
+  //     弧线，等旧轴推进见顶（拐点口径）会晚 0.3~0.7s ≈ 多走 1~2 格。
+  //     迟滞比仍取 SWIPE_AXIS_DOMINANCE：持续 45° 斜拖不来回翻轴（C3/C4 实测抖动源）。
+  //     垂直分量同样走"同号连续段"口径（见 perpAccum），端点法在停指抖动下会误触发。
+  if (turnAnchorT > 0) {
+    const winBase = windowRef(samples, last, TURN_WINDOW_MS);
+    const anchorT = Math.max(turnAnchorT, winBase.t);
+    let from: SwipeSample | null = null;
     for (let i = 0; i < samples.length; i++) {
-      if (samples[i].t < ref.t) continue;
-      const p = forwardProjection(samples[i].x - ref.x, samples[i].y - ref.y, prevDir);
-      if (p > cornerProj) {
-        cornerProj = p;
-        corner = samples[i];
+      if (samples[i].t >= anchorT) {
+        from = samples[i];
+        break;
       }
     }
-    const turn = discretizeSwipe(corner.x, corner.y, last.x, last.y, threshold, prevDir);
-    if (turn !== Direction.NONE && isHorizontal(turn) !== isHorizontal(prevDir)) {
-      return turn;
+    if (from) {
+      const arc = perpAccum(samples, anchorT, prevDir);
+      const alongAbs = Math.abs(forwardProjection(last.x - from.x, last.y - from.y, prevDir));
+      if (arc.mag >= TURN_ACCUM_PX && arc.mag >= alongAbs * SWIPE_AXIS_DOMINANCE) return arc.dir;
     }
   }
-  if (dir !== Direction.NONE) return dir;
-  // 3) P13 慢拖维持 → 前向投影地板判定（批戊语义原样保留）
-  if (prevDir === Direction.NONE) return Direction.NONE;
+  // 4) 同轴（延续/反向调头）：保留 windowMs/threshold 与既有迟滞语义。
+  //    跨轴结果一律不采信：末采样相对窗口起点仍是旧轴主导（拐前那 90ms 的残留），
+  //    若放行会把刚拐出去的方向又拉回旧轴 → 正是"拐点多走 1 格"的表现。
+  const dir = discretizeSwipe(ref.x, ref.y, last.x, last.y, threshold, prevDir);
+  if (dir !== Direction.NONE && isHorizontal(dir) === isHorizontal(prevDir)) return dir;
+  // 5) P13 慢拖维持 → 前向投影地板判定（批戊语义原样保留）
   const proj = forwardProjection(last.x - ref.x, last.y - ref.y, prevDir);
   return proj >= CONTINUE_FLOOR_PX ? prevDir : Direction.NONE;
 }
 
+/** 末采样前 ms 毫秒内最近（含边界）的采样；窗内无点则取最早采样 */
+function windowRef(samples: readonly SwipeSample[], last: SwipeSample, ms: number): SwipeSample {
+  let ref = samples[0];
+  for (let i = samples.length - 1; i >= 0; i--) {
+    if (samples[i].t <= last.t - ms) {
+      ref = samples[i];
+      break;
+    }
+  }
+  return ref;
+}
+
 function isHorizontal(dir: Direction): boolean {
   return dir === Direction.LEFT || dir === Direction.RIGHT;
+}
+
+/** 位移向量在垂直于 dir 的轴上的有符号分量 (屏幕 y 向下口径：水平行走时 dy>0 → DOWN) */
+function perpComponent(dx: number, dy: number, dir: Direction): number {
+  return isHorizontal(dir) ? dy : dx;
+}
+
+/** 有符号垂直分量对应的方向 */
+function perpAxisDir(component: number, dir: Direction): Direction {
+  if (isHorizontal(dir)) return component >= 0 ? Direction.DOWN : Direction.UP;
+  return component >= 0 ? Direction.RIGHT : Direction.LEFT;
+}
+
+/**
+ * 末采样在 comp 轴上的**同号连续段**净位移（起点不早于 fromT）。
+ *
+ * 为什么不用端点差（窗口起点/拐点到末采样）：真人停在玻璃屏上时手指以 ±6~8 设计px
+ * 往复微抖，端点差一次往返就能量到 12~16px，正好撞满累计门限，被判成"起步/拐弯"；
+ * 一旦发出方向，prevDir 换轴后同一份噪声又立刻打满新轴的垂直判定，于是每帧翻一次
+ * 方向——这才是"手指在挪、角色乱走"的放大机制。往复信号的特征就是增量反号，而真人
+ * 拖动的分量全程同号，所以"从末采样往回取同号段"一刀切开两者：
+ *   - 抖动：段内在反号处即断 → 返回 0，不入门限；
+ *   - 拖动：段覆盖整条腿 → 与端点法同值，不增加延迟。
+ * |Δ| ≤ PERP_NOISE_PX 的增量按触屏量化噪声处理（不截断、也不定号）。
+ * 不足 2 个同向增量返回 0：单帧尖峰不是意图，真手指转向至少持续几帧。
+ */
+function axisRun(samples: readonly SwipeSample[], fromT: number, comp: (dx: number, dy: number) => number): number {
+  const last = samples[samples.length - 1];
+  let idx = samples.length - 1;
+  let sign = 0;
+  let deltas = 0;
+  while (idx >= 1 && samples[idx - 1].t >= fromT) {
+    const d = comp(samples[idx].x - samples[idx - 1].x, samples[idx].y - samples[idx - 1].y);
+    if (Math.abs(d) > PERP_NOISE_PX) {
+      if (sign === 0) sign = Math.sign(d);
+      else if (Math.sign(d) !== sign) break;
+      deltas++;
+    }
+    idx--;
+  }
+  if (deltas < 2) return 0;
+  return comp(last.x - samples[idx].x, last.y - samples[idx].y);
+}
+
+/** 垂直于 prevDir 轴的同号累计位移及其方向 */
+function perpAccum(samples: readonly SwipeSample[], fromT: number, prevDir: Direction): { mag: number; dir: Direction } {
+  const v = axisRun(samples, fromT, (dx, dy) => perpComponent(dx, dy, prevDir));
+  return { mag: Math.abs(v), dir: perpAxisDir(v, prevDir) };
 }
 
 /** 位移向量在 prevDir 轴上的前向投影 (屏幕 y 向下口径) */

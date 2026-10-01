@@ -1,0 +1,80 @@
+{
+  "task": "feel-1001 B 变向判据拆分：走/停用时间窗，换轴用『同号连续段累计位移』；并消灭停指抖动乱走",
+  "date": "2026-10-01",
+  "branch": "feature/feel-clear-1001",
+  "baseline_commit": "55da01e (A 放弹即时化)",
+  "protocol": {
+    "build_identity": {
+      "platform": "web-mobile",
+      "config": "./build-config.web-mobile.json",
+      "assets_main_index_sha256": "c37d9c2922560c07d9582fdb07437aee785c44313e861e041b14b242c394ea92",
+      "build_verdict": "output/feel-1001/builds/B-web-build.verdict.json (verdict=pass, cocosExitCode=36 按 R-08 以完成标记+产物新鲜度判定)",
+      "note": "构建时工作区仅含 HEAD(A) + B 的 InputManager/GameScene 改动，C/D 尚未落盘 → 本份证据可单独归因到 B"
+    },
+    "start_state": "存档未改动（未清 storage、未改数值）；每组 reload 后点 Btn_start 进入第一层战斗，起点格 3,9，hp=3",
+    "budget": "5 组手势 × 单轮，超时上限 420s；停止条件=组内采样完成或离开战斗(sm≠BATTLE)。实际 5/5 组均在 BATTLE 内跑完，hp 全程 3，无 aborted",
+    "channel": "CDP Input.dispatchTouchEvent 触摸注入（屏幕级，单指纯走位，taps=0 不触碰放弹按钮）；window.__scene 的 _currentDirection/_playerState 仅只读采样作被动时间线，未写任何状态、未用 CDP bot 自由策略、未改数值"
+  },
+  "unit": { "tsc": "noEmit 干净", "jest": "23 suites / 376 tests 全绿（含本阶段新增 13 项 feel1001-b-turn-accum）" },
+  "jev": {
+    "role": "协作判定与测试设计，不替代屏幕级验收",
+    "requests": "/tmp/feel1001/jev-plan-b.json（测试设计）+ /tmp/feel1001/jev-run-b2.json（本阶段收尾判定）",
+    "answers": {
+      "d2 屏幕级首要判据": "『慢速拖动就能起步并且拐弯不再变直走』conf=1.0 → 本轮 e2e 主判据",
+      "d1 宽弧残余处置": "『先收口现有判据，宽弧线残余交给格子层（在途步改目标格）』conf=0.97",
+      "q1 同号段门槛(≥2 帧)吞单帧甩动的代价": "『基本无感：16ms 远小于一次触摸反馈循环』0.70（0.28 认为需观察）",
+      "q2 斜拐/宽弧比旧版晚 33~83ms 的体验损害": "0.88（落在『轻微别扭』档）",
+      "q3 停指抖动乱走被消灭的改善幅度": "3.0 / conf=1.0（『决定性的改善，直接消灭一类投诉』）",
+      "q4 下一步": "『先收口屏幕级 e2e 判定，再按结论提交，然后进移动层吸收宽弧残余』conf=1.0",
+      "q5 陈述『拿不到真机触摸采样率前把≥2帧门槛当最终值写进设计文档=欠证收口』": "noul=0.67 → 门槛按【暂定】登记，待 #9 真机复测校准"
+    }
+  },
+  "criterion_changes": [
+    "起步（prevDir=NONE）：改为 200ms 窗内累计位移 ≥14 设计px（≈70px/s），取代旧『90ms 窗位移模 ≥20px』隐含的 222px/s 速度门限——这是『手指确实在挪、角色不动』的根因。",
+    "换轴：拐点重锚定（250ms 内沿旧轴推进最远的采样）后，垂直轴累计 ≥12 设计px 即换向；并以调用方维护的『上次发方向时刻』为因果锚点提前判弧线拐弯（Jev e6=0.78 允许）。",
+    "跨轴结果不再从 90ms 同轴窗口放行（旧版据此把刚拐出的方向拉回旧轴 = 拐点多走 1 格）。",
+    "全部位移量改走『同号连续段』口径：逐帧增量反号即截断、|Δ|≤2px 视为量化噪声、同向增量不足 2 个记为 0。端点差在手指停住微抖时一次往返就能凑满门限（±6~14 设计px / 33ms 即 12~28px），这正是旧版 RIGHT↔LEFT 每帧翻、中途版本还拐错方向的放大机制。"
+  ],
+  "offline_replay": {
+    "note": "以 60Hz 采样回放真实手势轨迹集，对比 HEAD 基线模块与当前判据（脚本 /tmp/feel1001/b-eval2.js、jitter-inplace.js；离线性对照，不算屏幕级证据）",
+    "turn_lag_vs_geometric_corner_ms": {
+      "直角快拐": "67 → 33",
+      "先快后慢L(600→200px/s)": "83 → 50",
+      "先快后慢L(500→150px/s)": "完全不拐 → 67",
+      "斜拐70px": "200 → 283",
+      "宽弧140px": "350 → 433",
+      "急转35px": "117 → 150",
+      "150px/s 慢速 L 形": "全程不拐 → 判出新轴"
+    },
+    "in_place_jitter_33ms": {
+      "HEAD": "±4/±6 干净；±8/±10/±12 每帧翻 RIGHT↔LEFT（7 次误换向/600ms）",
+      "B_端点差(中途版本)": "±6 起即误换轴，±8 起 DOWN↔UP 每帧翻",
+      "B_同号段(本次)": "±4/±6/±8/±10/±14 全部 0 次误换向、0 次反复起步，方向一次熄灭为 NONE"
+    }
+  },
+  "e2e": {
+    "steps": "output/feel-1001/steps-b-turn.json",
+    "log": "output/feel-1001/b-turn.console.log",
+    "shots": [
+      "b-turn-b1-慢速直拖150px每秒.png",
+      "b-turn-b2-慢速L形拐弯.png",
+      "b-turn-b3-先快后慢突然拐弯.png",
+      "b-turn-b4-弧线斜拐.png",
+      "b-turn-b5-停指后原地抖动8px.png"
+    ],
+    "results": {
+      "b1 慢速直拖 120设计px/800ms(≈150px/s)": "dir NONE→RIGHT，格位 3,9→4,9→5,9 ✅（旧口径同速全程 0 输出，见 offline 回放）",
+      "b2 慢速 L 形 右150px/600ms 再上150px/600ms": "RIGHT 后在 1802ms 判出 UP（段起点 1528ms，滞后 274ms 含注入通道开销），格位 5,9→5,8→5,7→5,6 ✅ 拐弯不再变直走",
+      "b3 先快后慢突然拐弯 右200px/400ms 再上40px/200ms": "987ms 起上拖，1221ms 判出 UP（滞后 234ms），格位 5,9→5,8 ✅",
+      "b4 弧线斜拐 右120 → 45°斜60 → 上120": "1327ms 判出 UP（斜段起点 957ms），随后 1624ms 有一次 RIGHT 回摆、1748ms 复归 UP；格位 5,9→5,8→5,7→5,6 全程纯竖直，未被回摆带走一格 ⚠️残余",
+      "b5 停指后原地 ±8 设计px 抖动 400ms": "stillDirs 5 采样全 NONE、jitterDirs 13 采样全 NONE，格位停在 5,9 ✅ 手指抖而角色不乱走"
+    },
+    "channel_caveat": "取证通道每 50ms 注入一个 move、且每次被动采样要一次 CDP evaluate 往返（实测把 800ms 的名义拖长拉到 ~2s），因此：① 时间线上的 ms 是墙钟时间，滞后数值偏保守；② 组内出现的 NONE→新方向 序列部分是采样间隙超过 SWIPE_STOP_MS(50ms) 造成的通道产物，真机 60~120Hz 触摸流下不会每帧断流。",
+    "residual": [
+      "宽弧/斜拐比旧版晚 33~83ms（Jev q2=0.88 轻微别扭），按 Jev d1=0.97 交给 #16 C 移动层（在途步允许改目标格）吸收，不在输入层继续加压。",
+      "b4 观察到一次拐后回摆 RIGHT（124ms，未产生格位副作用）——同样是 C 的靶子。",
+      "『同号连续段 ≥2 帧』门槛按 Jev q5=0.67 属【暂定】：待 #9 真机触摸采样率取证后校准，不得先写进设计文档当最终值。",
+      "微信端 / 真机 L5 复测留给 #18 E 收口（本轮只重建并验证了 web-mobile）。"
+    ]
+  }
+}

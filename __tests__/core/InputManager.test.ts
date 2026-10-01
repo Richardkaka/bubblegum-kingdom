@@ -146,8 +146,11 @@ describe('InputManager — 360° 手感修订 (2026-09-26: 模阈值+换轴迟�
 
   it('swipeDirectionFromSamples 透传 prevDir 做迟滞', () => {
     const t = 1000;
+    // 三点而非两点：feel-1001 B 起，位移按"同号连续段"计量（单帧尖峰不算起步），
+    // 净位移 (18,21)/50ms 与口径意图不变。
     const samples = [
       { x: 0, y: 0, t },
+      { x: 9, y: 10.5, t: t + 25 },
       { x: 18, y: 21, t: t + 50 },
     ];
     expect(swipeDirectionFromSamples(samples, t + 60, 90, 20, Direction.RIGHT)).toBe(Direction.RIGHT);
