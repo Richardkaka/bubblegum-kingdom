@@ -1,0 +1,22 @@
+[
+  { "action": "sleep", "ms": 2500 },
+  { "wait": "!!(window.__game && window.__scene && window.__game.ui)", "timeout": 30000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 1600 },
+  { "action": "twoFinger", "taps": 0, "sampleEvery": 3, "segments": [ { "uiDx": 280, "uiDy": 0, "ms": 600 } ], "jitterPx": 5, "jitterMs": 600 },
+  { "action": "eval", "label": "j5后格位", "expr": "window.__scene._playerState.gridCol+','+window.__scene._playerState.gridRow" },
+
+  { "action": "reload" },
+  { "wait": "!!(window.__game && window.__scene && window.__game.ui)", "timeout": 30000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 1600 },
+  { "action": "twoFinger", "taps": 0, "sampleEvery": 3, "segments": [ { "uiDx": 280, "uiDy": 0, "ms": 600 } ], "jitterPx": 10, "jitterMs": 600 },
+  { "action": "eval", "label": "j10后格位", "expr": "window.__scene._playerState.gridCol+','+window.__scene._playerState.gridRow" },
+
+  { "action": "reload" },
+  { "wait": "!!(window.__game && window.__scene && window.__game.ui)", "timeout": 30000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 1600 },
+  { "action": "twoFinger", "taps": 0, "sampleEvery": 3, "segments": [ { "uiDx": 280, "uiDy": 0, "ms": 600 } ], "jitterPx": 16, "jitterMs": 600 },
+  { "action": "eval", "label": "j16后格位", "expr": "window.__scene._playerState.gridCol+','+window.__scene._playerState.gridRow" }
+]

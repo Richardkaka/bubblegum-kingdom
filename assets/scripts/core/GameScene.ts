@@ -835,6 +835,8 @@ export class GameScene extends Component {
     this._lastEmittedDir = Direction.NONE;
     this._touchActive = false;
     this._activeTouchId = -1;
+    this._swipeBlockedId = -1;
+    this._btnPressed = false;
     this._swipeSamples.length = 0;
     this._setBattleControlsVisible(false);
   }
@@ -1213,13 +1215,32 @@ export class GameScene extends Component {
     this._bombButtonOpacity = btn.getComponent(UIOpacity);
     this._bombButtonGfx = g;
     this._bombBtnGfx2 = g;
-    btn.on(Node.EventType.TOUCH_START, () => { this._btnPressed = true; this._syncBombButtonState(); }, this);
+    btn.on(Node.EventType.TOUCH_START, (e: EventTouch) => {
+      this._btnPressed = true;
+      // 按钮指按 id 认领，避免用全局布尔位误伤行走主指（feel-0930 R1）。
+      const tid = e.getID() ?? -2;
+      this._swipeBlockedId = tid;
+      // 全局 Input 派发可能先于本节点派发，让按在按钮上的手指抢占了主指位；
+      // 此时必须把主指位交还（否则另一根手指拖动不进出方向=行走/拐弯失灵）。
+      if (this._activeTouchId === tid) {
+        this._touchActive = false;
+        this._activeTouchId = -1;
+        this._swipeSamples.length = 0;
+        this._emitDirectionIfChanged(Direction.NONE);
+      }
+      this._syncBombButtonState();
+    }, this);
     btn.on(Node.EventType.TOUCH_END, this._onBombButtonTap, this);
     btn.on(Node.EventType.TOUCH_CANCEL, () => { this._btnPressed = false; this._syncBombButtonState(); }, this);
   }
 
   private _btnPressed = false;
-  private _ignoreSwipe = false;
+  /**
+   * 起点落在放弹按钮上的手指 id：该指的移动不作为滑动输入。
+   * 用 id 而非全局布尔位——布尔位会把正在拖动的行走主指一并吞掉，
+   * 且放弹被丢弃时不复位（真机双指下表现为"点一次放弹，行走失灵"）。
+   */
+  private _swipeBlockedId = -1;
 
   private _syncBombButtonState(): void {
     if (this._bombBtnGfx2 === null) return;
@@ -1487,17 +1508,12 @@ export class GameScene extends Component {
     // 清层后仍须可放弹：去出口的路可能被可破坏墙封死（BUG-009）
     if (!this._ready || this._bombSystem === null || !this._battleActive) return;
     if (this._director?.ui?.isBlockingBattleInput()) return;
-    // G10：滑动进行中按按钮 → 放弹被丢弃（互斥此前只做了单向：按下后滑动被吞）
-    if (this._touchActive) {
-      this._syncBombButtonState();
-      console.log('[GameScene] bomb_tap_dropped_during_swipe');
-      return;
-    }
-    this._ignoreSwipe = true;
+    // 真机手感修订（feel-0930 R1）：放弹不再因"另一手指正在拖动行走"被丢弃。
+    // 放弹是全游戏唯一攻击手段，双指（一指走一指放）是触屏的基本操作形态；
+    // 旧 G10 双向互斥是为单指针鼠标通道设计的，在真机上等于禁用"边走边放"。
+    // 走位漂移由主指跟踪（_activeTouchId）防住，按钮指的滑动由 _swipeBlockedId 防住。
     this._tryPlaceBomb();
-    this._btnPressed = false;
     this._syncBombButtonState();
-    this._ignoreSwipe = false;
   };
 
   /** 尝试在玩家当前格放弹 — §3.5 流程 (支持放弹动作与第 04 帧精准生成炸弹实体) */
@@ -1818,13 +1834,17 @@ export class GameScene extends Component {
   private _onTouchStart(ev: EventTouch): void {
     if (this._director?.ui?.isBlockingBattleInput()) return;
     if (!this._battleActive) return;
-    if (this._btnPressed) {
-      this._ignoreSwipe = true;
+    const tid = ev.getID() ?? -2; // 平台 getID 类型为 number|null，统一兜底
+    if (tid === this._swipeBlockedId) return; // 已确认为按钮指（节点侧先派发时走这条）
+    if (this._btnPressed && tid !== this._activeTouchId) {
+      // 起点在放弹按钮上的指：只用于放弹，其移动不进滑动状态机；
+      // 关键是不再影响已经按住拖动的行走主指
+      this._swipeBlockedId = tid;
       return;
     }
     // G10：双指并发只认主指——第二指不接管滑动（旧版会被顶掉导致走位漂移）
-    const tid = ev.getID() ?? -2; // 平台 getID 类型为 number|null，统一兜底
-    if (this._touchActive && tid !== this._activeTouchId) return;
+    // 例外：主指位被按钮指误占时，按下即拖的手指直接接管滑动状态机
+    if (this._touchActive && this._activeTouchId !== this._swipeBlockedId && tid !== this._activeTouchId) return;
     const loc = ev.getUILocation();
     // UI 坐标 y 向上；采样约定屏幕 y 向下（单测同口径），此处换算防纵滑倒置
     this._swipeSamples.length = 0;
@@ -1834,20 +1854,30 @@ export class GameScene extends Component {
   }
 
   private _onTouchMove(ev: EventTouch): void {
-    if (this._ignoreSwipe) return;
-    if (!this._touchActive) return;
-    if ((ev.getID() ?? -2) !== this._activeTouchId) return; // G10：非主指移动不进滑动状态机
+    const tid = ev.getID() ?? -2;
+    if (tid === this._swipeBlockedId) return; // 按钮指的滑动不作为方向输入
+    if (this._activeTouchId === this._swipeBlockedId) {
+      // 主指位仍被已识别的按钮指占着 → 把滑动状态机交还给真正拖动的手指
+      this._touchActive = true;
+      this._activeTouchId = tid;
+      this._swipeSamples.length = 0;
+    } else if (!this._touchActive) {
+      return;
+    } else if (tid !== this._activeTouchId) {
+      return; // G10：主指有效时，非主指移动不进滑动状态机
+    }
     const loc = ev.getUILocation();
     this._swipeSamples.push({ x: loc.x, y: -loc.y, t: performance.now() });
     if (this._swipeSamples.length > 32) this._swipeSamples.shift();
   }
 
   private _onTouchEnd(ev: EventTouch): void {
+    const tid = ev.getID() ?? -2;
+    if (tid === this._swipeBlockedId) this._swipeBlockedId = -1;
     // G10：仅主指抬起才复位滑动态（第二指先抬不再打断滑动）
-    if (this._touchActive && (ev.getID() ?? -2) !== this._activeTouchId) return;
+    if (this._touchActive && tid !== this._activeTouchId) return;
     this._touchActive = false;
     this._activeTouchId = -1;
-    this._ignoreSwipe = false;
     this._swipeSamples.length = 0;
     this._emitDirectionIfChanged(Direction.NONE);
     // 注: 放弹按钮的点击由按钮自身的 Node.EventType.TOUCH_END 监听 (Cocos UI 节点 hit test)

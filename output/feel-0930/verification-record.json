@@ -1,0 +1,156 @@
+{
+  "task_title": "真机手感负向优化回退（放弹丢失/拐弯不灵/停不住）— R1/R2",
+  "timestamp": "2026-10-01T12:10:00+08:00",
+  "tool_used": "tsc 5.9.3 + jest（L1/L2）；CDP 双指 touch 探针 scripts/ui-check-cdp.mjs twoFinger（L4 浏览器通道）；真机 L5 待项目负责人",
+  "environment": {
+    "branch": "fix/feel-rollback-0930",
+    "commit": "7bf3f4d + 75b3c57 + 3114cf5（基线 5efca34）",
+    "deploy_target": "local",
+    "note": "本记录写在任务目录 output/feel-0930/ 而非 output/verification-record.json —— 根路径那份属于音频任务且在另一助手工作区内，覆盖会毁掉他的记录。harness 根门控按 output/ 顶层找产物，看不见任务子目录，这是 harness 的已知弱点（已在 00-phase0-understanding.md 登记）。"
+  },
+  "protocol_quadruple": {
+    "build_identity": "web 8301c4d5747ea021bba422352b90482340aa4dc08e450934f2cc3e611faed68b / wechat fbe702ec0d7d4b3e8b6cc9c789edfc421e28f61915e03b71d3f1303ea0fba87c（game.json 1dd04f42… 未变）；构建日志 output/feel-0930/builds/cocos-{web,wechat}-build.verdict.json 均 verdict=pass（Cocos 退出码 36 异常按 R-08 如实保留）；构建前旧产物与另一助手未提交日志的指纹见 output/feel-0930/prebuild-backup/MANIFEST.txt",
+    "start_save": "不适用（本任务是输入编排缺陷，不以通关为验收目标）",
+    "budget": "不适用",
+    "operation_channel": "L4=CDP Input.dispatchTouchEvent 多点触控注入（headless Chrome 154 + SwiftShader，375x667，serve build/web-mobile 于 8799，已核对 served sha==产物 sha）；被动观测用 ?e2e=1 只读 window.__scene._currentDirection/格位，不写内存、不改存档、不注入达成逻辑。L5=项目负责人真机（未执行）"
+  },
+  "records": [
+    {
+      "scenario": "L1 静态检查：改动后全仓类型检查",
+      "type": "unit",
+      "steps": [
+        "./node_modules/.bin/tsc --noEmit（主仓 TS 5.9.3，不用裸 npx 以免取到 TS 6.0.3 报 TS5101/TS5107）"
+      ],
+      "expected": "退出码 0，无诊断",
+      "actual": "退出码 0，无输出",
+      "status": "passed",
+      "evidence": {
+        "exit_code": 0
+      },
+      "notes": ""
+    },
+    {
+      "scenario": "L2 单元测试全量（含输入语义被锁死的 68 条用例）",
+      "type": "unit",
+      "steps": [
+        "npx jest __tests__/system/batchC-combo-semantics.test.ts __tests__/core/InputManager.test.ts __tests__/core/batchD-swipe-window.test.ts __tests__/core/turn-corner-anchor.test.ts",
+        "npx jest（全量）"
+      ],
+      "expected": "输入四套件全绿；全量套件不因删除 _ignoreSwipe/放弹丢弃分支而回归",
+      "actual": "四套件 70/70；全量 21 suites / 354 tests 全绿。G10 源码闸由 1 条拆成 4 条：主指跟踪、行走中放弹不被丢弃、按钮指按 id 隔离、按钮指误占主指位时交还",
+      "status": "passed",
+      "evidence": {
+        "exit_code": 0
+      },
+      "notes": "源码结构闸只锁结构，不证明手感；手感判定权在项目负责人手机（L5）。"
+    },
+    {
+      "scenario": "症状 A 真机复测：行走拖动中点放弹是否起爆、点过之后行走是否失灵",
+      "type": "e2e-device",
+      "steps": [
+        "npm run build:wechat（需决策人批准，见 blocker）",
+        "微信开发者工具真机调试，一指拖动行走、另一指点放弹按钮 ≥10 次",
+        "补测：先按住放弹按钮不放，再用第二指拖动行走"
+      ],
+      "expected": "每一次点放弹都起爆（console 出现 [GameScene] bomb placed）；点放弹期间与之后行走方向不被吞；按住按钮时第二指仍能行走/拐弯",
+      "actual": "未执行——本轮未重构建，旧产物不含 R1/R2",
+      "status": "skipped",
+      "evidence": {},
+      "notes": "修前存在性旁证（已由真机侧确认）：output/feel-0930/dropped-log-excerpt.txt —— 同一台真机上既有 bomb placed（去重 13 行）也有 bomb_tap_dropped_during_swipe（2 行），即「行走中点放弹经常放不出来」确实发生在真机，不是鼠标通道现象。OCR 通道只能证明存在性，不能算发生率（每帧重复整屏文本 + 实测丢帧 4 次）；项目负责人已明令后续禁止用截图 OCR 冒充日志通道。"
+    },
+    {
+      "scenario": "L4 变体1：行走拖动中另一指点放弹（R1 主判据）",
+      "type": "e2e-browser",
+      "steps": [
+        "tap Btn_start 进战斗",
+        "A 指 280+280 设计px/1200ms 连续拖动不抬手",
+        "B 指在拖动中段按周期 tap BombButton 两次",
+        "采样 _currentDirection 序列 + 计 console 的 bomb placed / 放弹失败行"
+      ],
+      "expected": "拖动不被吞（RIGHT 在放弹前后都出现）；至少 1 次 bomb placed；不再出现 bomb_tap_dropped_during_swipe",
+      "actual": "dirsSeen=[RIGHT,NONE,RIGHT]，cellsBefore 3,9 → cellsAfter 5,9（真的在走），bombPlaced=1，droppedDuringSwipe=0，hp 3→2（自伤，符合炸弹规则）",
+      "status": "passed",
+      "evidence": {
+        "log_file": "output/feel-0930/twofinger-b.console.log",
+        "screenshots": [
+          "output/feel-0930/twofinger-b-v1b-行走中点放弹-快拖.png"
+        ],
+        "exit_code": 0
+      },
+      "notes": "对照旧代码：_onBombButtonTap 在 _touchActive 时直接 return 并打 bomb_tap_dropped_during_swipe；该字符串在两份新产物中计数为 0。"
+    },
+    {
+      "scenario": "L4 变体2：按住放弹按钮不放，再用第二指拖动行走（R2 主判据）",
+      "type": "e2e-browser",
+      "steps": [
+        "B 指先 touchStart 落在 BombButton 并全程按住",
+        "A 指随后 touchStart 并 -280-280 设计px/1200ms 拖动",
+        "观察 _currentDirection 与格位"
+      ],
+      "expected": "A 指的拖动被识别为方向并产生行走（旧代码里 _ignoreSwipe 全局位会把 A 指 MOVE 整段吞掉）",
+      "actual": "dirsSeen=[LEFT]，cellsBefore 3,9 → cellsAfter 1,9（走了 2 格）",
+      "status": "passed",
+      "evidence": {
+        "log_file": "output/feel-0930/twofinger-b.console.log",
+        "screenshots": [
+          "output/feel-0930/twofinger-b-v2b-按住按钮再拖动-快拖.png"
+        ],
+        "exit_code": 0
+      },
+      "notes": "本变体里按钮抬起未产生 bomb placed（0 次，且无「放弹失败」行）→ CDP 侧按住-抬起的节点命中链没走通，属探针保真度问题，单独登记为未收口项，不当作游戏缺陷。"
+    },
+    {
+      "scenario": "L4 变体3：不抬手直角转弯（下→右 / 右→上）",
+      "type": "e2e-browser",
+      "steps": [
+        "A 指一段 280px/600ms 后紧接垂直段 280px/600ms，全程不抬手",
+        "同时 B 指点放弹"
+      ],
+      "expected": "方向序列出现两个轴（不回到旧轴），角色真的换向",
+      "actual": "下→右：dirsSeen=[DOWN,RIGHT]，3,9→5,10；右→上：dirsSeen=[RIGHT,UP]（含两次 UP），3,9→5,7；bombPlaced=1 + 一次「放弹失败: max_reached」（2 弹上限，正常规则）",
+      "status": "passed",
+      "evidence": {
+        "log_file": "output/feel-0930/twofinger-b.console.log",
+        "screenshots": [
+          "output/feel-0930/twofinger2-v3-无抬手直角转弯.png",
+          "output/feel-0930/twofinger-b-v3b-下转右直角-快拖.png"
+        ],
+        "exit_code": 0
+      },
+      "notes": "结论边界：明确的 90° 直角转弯在当前参数下工作正常 → C3（换轴迟滞 1.25）不背「直角拐不了」的锅；它可能背的是「斜向/缓弯拐不了」，那要另一组角度用例。"
+    },
+    {
+      "scenario": "L4 变体4/5：停指判停与微抖阈值（C4 假设证伪边界）",
+      "type": "e2e-browser",
+      "steps": [
+        "右拖 280px/600ms 后：A 仍按住但完全不发事件 400ms，逐 50ms 采样方向",
+        "再跑三组：按住期间每 30ms 注入 ±3/±5/±10/±16 设计px 微抖 600ms"
+      ],
+      "expected": "若 C4 假设成立（微抖让熄灭窗永不触发→继续走），应看到方向被维持或角色继续挪",
+      "actual": "不发事件：stillDirs 全 NONE（停指即停生效）；±3px 与 ±5px：jitterDirs 全 NONE，格位不再变化；±10px：方向在 UP/DOWN 间翻转 13/20 次并多走 1 格；±16px：UP/DOWN/LEFT/RIGHT 全出现，角色乱蹭",
+      "status": "passed",
+      "evidence": {
+        "log_file": "output/feel-0930/jitter.console.log",
+        "exit_code": 0,
+        "note": "该组 steps 未含 shot 动作，只有 console 日志与结构化探针输出"
+      },
+      "notes": "这条把 C4 的嫌疑压窄了：真实玻璃屏按住不动的抖动量级在个位数 px，而该区间内角色确实停住 → 「想停停不了」更可能来自格子锁的有界 +1 或抬手时序，而不是熄灭窗。副作用新发现：抖动 ≥10px 时 1.25 迟滞挡不住跨轴翻转，会表现为「走直线却左右蹭」。"
+    }
+  ],
+  "summary": {
+    "total": 7,
+    "passed": 6,
+    "failed": 0,
+    "skipped": 1,
+    "has_e2e_evidence": true
+  },
+  "blocker": {
+    "blocked_by": "awaiting:真机 L5 复测（项目负责人手机）",
+    "why": "浏览器通道能证输入模型与双指编排，不能证手感；手感判定权在真人。",
+    "next": "微信侧新产物已就绪（build/wechatgame，fbe702ec…），项目负责人在微信开发者工具重新真机调试即可复测本轮修复。",
+    "open_items": [
+      "变体2 的按钮抬起在 CDP 侧没触发放弹（探针保真度），真机上需确认「按住按钮连发」这一形态是否也能正常放弹"
+    ]
+  },
+  "exemption": null
+}

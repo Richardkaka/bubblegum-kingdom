@@ -1,0 +1,52 @@
+[
+  { "action": "sleep", "ms": 2500 },
+  { "wait": "!!(window.__game && window.__scene && window.__game.ui)", "timeout": 30000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 1600 },
+  { "action": "eval", "label": "C0开局", "expr": "JSON.stringify({sm:window.__game.smState(),cell:window.__scene._playerState.gridCol+','+window.__scene._playerState.gridRow,hp:window.__scene._playerState.hp})" },
+  { "action": "drag", "segments": [ { "uiDx": 280, "uiDy": 0, "ms": 700 } ] },
+  { "action": "eval", "label": "C0对照-既有单指drag", "expr": "JSON.stringify({cell:window.__scene._playerState.gridCol+','+window.__scene._playerState.gridRow,hp:window.__scene._playerState.hp})" },
+  { "action": "shot", "name": "c0-control-drag" },
+
+  { "action": "reload" },
+  { "wait": "!!(window.__game && window.__scene && window.__game.ui)", "timeout": 30000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 1600 },
+  { "action": "twoFinger", "taps": 0, "segments": [ { "uiDx": 280, "uiDy": 0, "ms": 700 } ] },
+  { "action": "shot", "name": "c1-twofinger-单指路径" },
+
+  { "action": "reload" },
+  { "wait": "!!(window.__game && window.__scene && window.__game.ui)", "timeout": 30000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 1600 },
+  { "action": "twoFinger", "taps": 2, "segments": [ { "uiDx": 280, "uiDy": 0, "ms": 1000 } ] },
+  { "action": "shot", "name": "v1-行走中点放弹" },
+
+  { "action": "reload" },
+  { "wait": "!!(window.__game && window.__scene && window.__game.ui)", "timeout": 30000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 1600 },
+  { "action": "twoFinger", "holdButton": true, "taps": 1, "segments": [ { "uiDx": -280, "uiDy": 0, "ms": 1000 } ] },
+  { "action": "shot", "name": "v2-按住按钮再拖动" },
+
+  { "action": "reload" },
+  { "wait": "!!(window.__game && window.__scene && window.__game.ui)", "timeout": 30000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 1600 },
+  { "action": "twoFinger", "taps": 0, "segments": [ { "uiDx": 280, "uiDy": 0, "ms": 700 }, { "uiDx": 0, "uiDy": -280, "ms": 700 } ] },
+  { "action": "shot", "name": "v3-无抬手直角转弯" },
+
+  { "action": "reload" },
+  { "wait": "!!(window.__game && window.__scene && window.__game.ui)", "timeout": 30000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 1600 },
+  { "action": "twoFinger", "taps": 0, "segments": [ { "uiDx": 280, "uiDy": 0, "ms": 700 } ], "stillMs": 400 },
+  { "action": "shot", "name": "v4-停指不发事件" },
+
+  { "action": "reload" },
+  { "wait": "!!(window.__game && window.__scene && window.__game.ui)", "timeout": 30000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 1600 },
+  { "action": "twoFinger", "taps": 0, "segments": [ { "uiDx": -280, "uiDy": 0, "ms": 700 } ], "jitterPx": 3, "jitterMs": 500 },
+  { "action": "shot", "name": "v5-停指持续微抖" }
+]
