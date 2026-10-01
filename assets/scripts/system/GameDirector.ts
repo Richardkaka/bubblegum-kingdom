@@ -50,13 +50,14 @@ const DEFAULT_LEVEL_CONFIG: LevelConfigFile = {
     ranged: { hp: 1, speed: 1.5, damage: 1 },
     boss: { hp: 8, speed: 2, damage: 2 },
   },
-  // 7×7 六层节奏：L1 教学，L2-L5 逐步引入追击/远程，L6 Boss。
+  // 兜底形状：与 enemy-level-config.json 遵循同两条规则（hpMult 全 1.0；机制解锁 4 层追击/5 层远程/6 层 Boss）。
+  // 7×7 格子更小，墙数按自身网格取，不套用 7×12 的绝对值。
   layers: [
     { layerIndex: 0, wallDensity: 0.2, breakableCount: 4, enemies: [{ kind: 'patrol', count: 1 }], hpMult: 1, speedMult: 0, damage: 1, isBossLayer: false },
     { layerIndex: 1, wallDensity: 0.24, breakableCount: 5, enemies: [{ kind: 'patrol', count: 2 }], hpMult: 1, speedMult: 1, damage: 1, isBossLayer: false },
-    { layerIndex: 2, wallDensity: 0.28, breakableCount: 6, enemies: [{ kind: 'patrol', count: 2 }, { kind: 'chase', count: 1 }], hpMult: 1.2, speedMult: 1, damage: 1, isBossLayer: false },
-    { layerIndex: 3, wallDensity: 0.3, breakableCount: 6, enemies: [{ kind: 'patrol', count: 2 }, { kind: 'chase', count: 1 }, { kind: 'ranged', count: 1 }], hpMult: 1.4, speedMult: 1.1, damage: 1, isBossLayer: false },
-    { layerIndex: 4, wallDensity: 0.32, breakableCount: 7, enemies: [{ kind: 'patrol', count: 2 }, { kind: 'chase', count: 1 }, { kind: 'ranged', count: 1 }], hpMult: 1.6, speedMult: 1.2, damage: 1, isBossLayer: false },
+    { layerIndex: 2, wallDensity: 0.28, breakableCount: 6, enemies: [{ kind: 'patrol', count: 3 }], hpMult: 1, speedMult: 1, damage: 1, isBossLayer: false },
+    { layerIndex: 3, wallDensity: 0.3, breakableCount: 6, enemies: [{ kind: 'patrol', count: 2 }, { kind: 'chase', count: 1 }], hpMult: 1, speedMult: 1.1, damage: 1, isBossLayer: false },
+    { layerIndex: 4, wallDensity: 0.32, breakableCount: 7, enemies: [{ kind: 'patrol', count: 2 }, { kind: 'chase', count: 1 }, { kind: 'ranged', count: 1 }], hpMult: 1, speedMult: 1.1, damage: 1, isBossLayer: false },
     { layerIndex: 5, wallDensity: 0.2, breakableCount: 4, enemies: [{ kind: 'boss', count: 1 }], hpMult: 1, speedMult: 1, damage: 2, isBossLayer: true },
   ],
 };

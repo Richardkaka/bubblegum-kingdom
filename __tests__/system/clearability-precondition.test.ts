@@ -91,31 +91,25 @@ describe('通关前置条件台账（clearability-d25）', () => {
     expect(detonationsByLayer()[0]).toBe(1);
   });
 
-  test('基准伤害下的逐层引爆负担 = 1/3/7/8/16/8，合计 43（串行下限）', () => {
-    expect(detonationsByLayer()).toEqual([1, 3, 7, 8, 16, 8]);
-    expect(detonationsByLayer().reduce((a, b) => a + b, 0)).toBe(43);
+  test('D25 基准伤害下的逐层引爆负担 = 1/2/3/5/7/8，合计 26（串行下限）', () => {
+    expect(detonationsByLayer()).toEqual([1, 2, 3, 5, 7, 8]);
+    expect(detonationsByLayer().reduce((a, b) => a + b, 0)).toBe(26);
   });
 
-  test('第 5 层的断层由 layers[4].hpMult 单独造成（1.2 使 16 弹，1.0 只需 9 弹）', () => {
-    expect(enemyCfg.layers[4].hpMult).toBe(1.2);
-    expect(detonationsByLayer()[4]).toBe(16);
-    const saved = enemyCfg.layers[4].hpMult;
-    enemyCfg.layers[4].hpMult = 1.0;
-    try {
-      expect(detonationsByLayer()[4]).toBe(9);
-    } finally {
-      enemyCfg.layers[4].hpMult = saved;
-    }
+  test('D25 逐层 hpMult 全为 1.0：难度只由机制种类与数量承担，不用血量乘区加压', () => {
+    // 旧口径第 5 层 1.2 曾把该层引爆从 7 抬到 16，属 19 号 §3「倍率只做微调」的偏离。
+    expect(enemyCfg.layers.map((l) => l.hpMult)).toEqual([1, 1, 1, 1, 1, 1]);
+    expect(detonationsByLayer()[4]).toBe(7);
   });
 
-  test('局内「爆炸伤害+1」把串行引爆从 43 降到 28，是最大单一杠杆', () => {
-    expect(detonationsByLayer(2).reduce((a, b) => a + b, 0)).toBe(28);
+  test('局内「爆炸伤害+1」把串行引爆从 26 降到 19，是最大单一杠杆', () => {
+    expect(detonationsByLayer(2).reduce((a, b) => a + b, 0)).toBe(19);
   });
 
   test('串行引爆的时间下限：maxBombs=1 时单发周期 = 引信 + 冷却', () => {
     const cycle = bombCfg.bomb.fuseTime + bombCfg.bomb.placeCooldown;
     expect(bombCfg.bomb.maxBombs).toBe(1);
-    expect(cycle * 43).toBeCloseTo(98.9, 1);
+    expect(cycle * 26).toBeCloseTo(59.8, 1);
   });
 
   test('跨局养成阶梯：最便宜首购 30 币，炸弹双满 780，四线全满 2215', () => {
@@ -133,12 +127,12 @@ describe('通关前置条件台账（clearability-d25）', () => {
     expect(Math.ceil(780 / shallow)).toBe(60);
   });
 
-  test('深局收益上界：满层全清（6 层 23 杀 + Boss + 剩余生命）= 224 币', () => {
+  test('深局收益上界：满层全清（6 层 16 杀 + Boss + 剩余生命）= 203 币', () => {
     const kills = enemyCfg.layers.reduce(
       (s, l) => s + l.enemies.reduce((a, e) => a + e.count, 0),
       0,
     );
-    expect(kills).toBe(23);
-    expect(settle({ layersCleared: 6, kills, runCoins: 20 }, true, 5).coins).toBe(224);
+    expect(kills).toBe(16);
+    expect(settle({ layersCleared: 6, kills, runCoins: 20 }, true, 5).coins).toBe(203);
   });
 });

@@ -1,0 +1,968 @@
+[
+ {
+  "tag": "A_base 旧曲线(20局)",
+  "profile": "novice",
+  "attempts": 20,
+  "firstClear": 1,
+  "firstResults": "1:clear@3.3s hp3->3 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:death@29.4s hp3->0 k2 left1 bombs9 掉血(触1/弹1/敌弹0)",
+  "reach": [
+   100,
+   100,
+   70,
+   0,
+   0,
+   0
+  ],
+  "fullClears": 0,
+  "layers": [
+   {
+    "L": 1,
+    "played": 20,
+    "deaths": 0,
+    "to": 0,
+    "t": 5.8,
+    "c": 0.3,
+    "b": 0.1,
+    "p": 0
+   },
+   {
+    "L": 2,
+    "played": 20,
+    "deaths": 6,
+    "to": 0,
+    "t": 24.9,
+    "c": 2.5,
+    "b": 0.7,
+    "p": 0
+   },
+   {
+    "L": 3,
+    "played": 14,
+    "deaths": 14,
+    "to": 0,
+    "t": 20,
+    "c": 6.6,
+    "b": 0.3,
+    "p": 0
+   }
+  ],
+  "seedSeries": "sim-curve",
+  "protocol": {
+   "channel": "headless-model（真实纯逻辑系统逐帧仿真 + 拟人节奏策略；非屏幕级证据）",
+   "tickHz": 60,
+   "attemptsPerProfile": 20,
+   "baseSeed": "sim-curve",
+   "layerTimeoutS": 240,
+   "levelConfigOverride": "/tmp/curve/A_base.json",
+   "numbersModified": false
+  }
+ },
+ {
+  "tag": "A_base 旧曲线(20局)",
+  "profile": "casual",
+  "attempts": 20,
+  "firstClear": 2,
+  "firstResults": "1:clear@3.9s hp3->3 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@39s hp3->1 k3 left0 bombs12 掉血(触2/弹0/敌弹0) 3:death@10.3s hp3->0 k0 left5 bombs3 掉血(触2/弹0/敌弹0)",
+  "reach": [
+   100,
+   100,
+   85,
+   20,
+   0,
+   0
+  ],
+  "fullClears": 0,
+  "layers": [
+   {
+    "L": 1,
+    "played": 20,
+    "deaths": 0,
+    "to": 0,
+    "t": 3.7,
+    "c": 0.1,
+    "b": 0,
+    "p": 0
+   },
+   {
+    "L": 2,
+    "played": 20,
+    "deaths": 2,
+    "to": 1,
+    "t": 35,
+    "c": 1.6,
+    "b": 0.5,
+    "p": 0
+   },
+   {
+    "L": 3,
+    "played": 17,
+    "deaths": 13,
+    "to": 0,
+    "t": 24.2,
+    "c": 6.1,
+    "b": 0.5,
+    "p": 0
+   },
+   {
+    "L": 4,
+    "played": 4,
+    "deaths": 4,
+    "to": 0,
+    "t": 22.1,
+    "c": 4.8,
+    "b": 0.5,
+    "p": 0.5
+   }
+  ],
+  "seedSeries": "sim-curve",
+  "protocol": {
+   "channel": "headless-model（真实纯逻辑系统逐帧仿真 + 拟人节奏策略；非屏幕级证据）",
+   "tickHz": 60,
+   "attemptsPerProfile": 20,
+   "baseSeed": "sim-curve",
+   "layerTimeoutS": 240,
+   "levelConfigOverride": "/tmp/curve/A_base.json",
+   "numbersModified": false
+  }
+ },
+ {
+  "tag": "A_base 旧曲线(20局)",
+  "profile": "expert",
+  "attempts": 20,
+  "firstClear": 1,
+  "firstResults": "1:clear@7.1s hp3->3 k1 left0 bombs2 掉血(触0/弹0/敌弹0) 2:timeout@240s hp3->1 k2 left1 bombs3 掉血(触2/弹0/敌弹0)",
+  "reach": [
+   100,
+   100,
+   95,
+   25,
+   5,
+   5
+  ],
+  "fullClears": 1,
+  "layers": [
+   {
+    "L": 1,
+    "played": 20,
+    "deaths": 0,
+    "to": 0,
+    "t": 5.1,
+    "c": 0,
+    "b": 0,
+    "p": 0
+   },
+   {
+    "L": 2,
+    "played": 20,
+    "deaths": 0,
+    "to": 1,
+    "t": 37.1,
+    "c": 1.1,
+    "b": 0.8,
+    "p": 0
+   },
+   {
+    "L": 3,
+    "played": 19,
+    "deaths": 12,
+    "to": 2,
+    "t": 47.1,
+    "c": 6.5,
+    "b": 0.2,
+    "p": 0
+   },
+   {
+    "L": 4,
+    "played": 5,
+    "deaths": 4,
+    "to": 0,
+    "t": 18.9,
+    "c": 5.8,
+    "b": 0.6,
+    "p": 0.2
+   },
+   {
+    "L": 5,
+    "played": 1,
+    "deaths": 0,
+    "to": 0,
+    "t": 39.5,
+    "c": 4,
+    "b": 0,
+    "p": 2
+   },
+   {
+    "L": 6,
+    "played": 1,
+    "deaths": 0,
+    "to": 0,
+    "t": 14.7,
+    "c": 3,
+    "b": 0,
+    "p": 0
+   }
+  ],
+  "seedSeries": "sim-curve",
+  "protocol": {
+   "channel": "headless-model（真实纯逻辑系统逐帧仿真 + 拟人节奏策略；非屏幕级证据）",
+   "tickHz": 60,
+   "attemptsPerProfile": 20,
+   "baseSeed": "sim-curve",
+   "layerTimeoutS": 240,
+   "levelConfigOverride": "/tmp/curve/A_base.json",
+   "numbersModified": false
+  }
+ },
+ {
+  "tag": "D25 新曲线(20局,sim-curve)",
+  "profile": "novice",
+  "attempts": 20,
+  "firstClear": 3,
+  "firstResults": "1:clear@3.3s hp3->3 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@19s hp3->2 k2 left0 bombs4 掉血(触0/弹1/敌弹0) 3:clear@19.9s hp3->1 k3 left0 bombs5 掉血(触3/弹0/敌弹0) 4:death@6.5s hp3->0 k0 left4 bombs3 掉血(触2/弹0/敌弹0)",
+  "reach": [
+   100,
+   100,
+   95,
+   80,
+   35,
+   0
+  ],
+  "fullClears": 0,
+  "layers": [
+   {
+    "L": 1,
+    "played": 20,
+    "deaths": 0,
+    "to": 0,
+    "t": 5.3,
+    "c": 0.3,
+    "b": 0,
+    "p": 0
+   },
+   {
+    "L": 2,
+    "played": 20,
+    "deaths": 1,
+    "to": 0,
+    "t": 14.4,
+    "c": 1.4,
+    "b": 0.1,
+    "p": 0
+   },
+   {
+    "L": 3,
+    "played": 19,
+    "deaths": 3,
+    "to": 0,
+    "t": 27.6,
+    "c": 2.9,
+    "b": 0.5,
+    "p": 0
+   },
+   {
+    "L": 4,
+    "played": 16,
+    "deaths": 9,
+    "to": 0,
+    "t": 23.8,
+    "c": 6.4,
+    "b": 0.4,
+    "p": 0
+   },
+   {
+    "L": 5,
+    "played": 7,
+    "deaths": 7,
+    "to": 0,
+    "t": 24.2,
+    "c": 8.9,
+    "b": 0.9,
+    "p": 0.3
+   }
+  ],
+  "seedSeries": "sim-curve",
+  "protocol": {
+   "channel": "headless-model（真实纯逻辑系统逐帧仿真 + 拟人节奏策略；非屏幕级证据）",
+   "tickHz": 60,
+   "attemptsPerProfile": 20,
+   "baseSeed": "sim-curve",
+   "layerTimeoutS": 240,
+   "levelConfigOverride": "/tmp/curve/Z_W_chaseRamp.json",
+   "numbersModified": false
+  }
+ },
+ {
+  "tag": "D25 新曲线(20局,sim-curve)",
+  "profile": "casual",
+  "attempts": 20,
+  "firstClear": 2,
+  "firstResults": "1:clear@3.9s hp3->3 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@17.7s hp3->2 k2 left0 bombs5 掉血(触1/弹0/敌弹0) 3:death@13.4s hp3->0 k1 left2 bombs4 掉血(触2/弹0/敌弹0)",
+  "reach": [
+   100,
+   100,
+   100,
+   80,
+   70,
+   50
+  ],
+  "fullClears": 5,
+  "layers": [
+   {
+    "L": 1,
+    "played": 20,
+    "deaths": 0,
+    "to": 0,
+    "t": 3.7,
+    "c": 0,
+    "b": 0,
+    "p": 0
+   },
+   {
+    "L": 2,
+    "played": 20,
+    "deaths": 0,
+    "to": 0,
+    "t": 16.9,
+    "c": 1.8,
+    "b": 0.5,
+    "p": 0
+   },
+   {
+    "L": 3,
+    "played": 20,
+    "deaths": 3,
+    "to": 1,
+    "t": 45.9,
+    "c": 1.9,
+    "b": 0.9,
+    "p": 0
+   },
+   {
+    "L": 4,
+    "played": 16,
+    "deaths": 2,
+    "to": 0,
+    "t": 28.2,
+    "c": 4.9,
+    "b": 0.9,
+    "p": 0
+   },
+   {
+    "L": 5,
+    "played": 14,
+    "deaths": 4,
+    "to": 0,
+    "t": 32,
+    "c": 6.4,
+    "b": 0.4,
+    "p": 0.7
+   },
+   {
+    "L": 6,
+    "played": 10,
+    "deaths": 5,
+    "to": 0,
+    "t": 17.4,
+    "c": 3.8,
+    "b": 0.7,
+    "p": 0
+   }
+  ],
+  "seedSeries": "sim-curve",
+  "protocol": {
+   "channel": "headless-model（真实纯逻辑系统逐帧仿真 + 拟人节奏策略；非屏幕级证据）",
+   "tickHz": 60,
+   "attemptsPerProfile": 20,
+   "baseSeed": "sim-curve",
+   "layerTimeoutS": 240,
+   "levelConfigOverride": "/tmp/curve/Z_W_chaseRamp.json",
+   "numbersModified": false
+  }
+ },
+ {
+  "tag": "D25 新曲线(20局,sim-curve)",
+  "profile": "expert",
+  "attempts": 20,
+  "firstClear": 3,
+  "firstResults": "1:clear@7.1s hp3->3 k1 left0 bombs2 掉血(触0/弹0/敌弹0) 2:clear@7.1s hp3->2 k2 left0 bombs2 掉血(触1/弹0/敌弹0) 3:clear@17.1s hp4->3 k3 left0 bombs5 掉血(触0/弹1/敌弹0) 4:death@26s hp4->0 k2 left2 bombs8 掉血(触3/弹0/敌弹0)",
+  "reach": [
+   100,
+   100,
+   100,
+   100,
+   40,
+   25
+  ],
+  "fullClears": 2,
+  "layers": [
+   {
+    "L": 1,
+    "played": 20,
+    "deaths": 0,
+    "to": 0,
+    "t": 5.2,
+    "c": 0.1,
+    "b": 0,
+    "p": 0
+   },
+   {
+    "L": 2,
+    "played": 20,
+    "deaths": 0,
+    "to": 0,
+    "t": 15.9,
+    "c": 0.5,
+    "b": 0.3,
+    "p": 0
+   },
+   {
+    "L": 3,
+    "played": 20,
+    "deaths": 0,
+    "to": 0,
+    "t": 24.9,
+    "c": 1.1,
+    "b": 0.5,
+    "p": 0
+   },
+   {
+    "L": 4,
+    "played": 20,
+    "deaths": 12,
+    "to": 0,
+    "t": 28.9,
+    "c": 6.2,
+    "b": 0.6,
+    "p": 0
+   },
+   {
+    "L": 5,
+    "played": 8,
+    "deaths": 3,
+    "to": 0,
+    "t": 26.3,
+    "c": 5.5,
+    "b": 0.5,
+    "p": 0.4
+   },
+   {
+    "L": 6,
+    "played": 5,
+    "deaths": 3,
+    "to": 0,
+    "t": 16.9,
+    "c": 3,
+    "b": 0.4,
+    "p": 0
+   }
+  ],
+  "seedSeries": "sim-curve",
+  "protocol": {
+   "channel": "headless-model（真实纯逻辑系统逐帧仿真 + 拟人节奏策略；非屏幕级证据）",
+   "tickHz": 60,
+   "attemptsPerProfile": 20,
+   "baseSeed": "sim-curve",
+   "layerTimeoutS": 240,
+   "levelConfigOverride": "/tmp/curve/Z_W_chaseRamp.json",
+   "numbersModified": false
+  }
+ },
+ {
+  "tag": "D25 新曲线(20局,sim-verify)",
+  "profile": "novice",
+  "attempts": 20,
+  "firstClear": 3,
+  "firstResults": "1:clear@3.1s hp3->3 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@18.7s hp3->2 k2 left0 bombs5 掉血(触1/弹0/敌弹0) 3:clear@25s hp3->1 k3 left0 bombs7 掉血(触1/弹1/敌弹0) 4:death@4.6s hp3->0 k0 left4 bombs2 掉血(触5/弹0/敌弹0)",
+  "reach": [
+   100,
+   100,
+   100,
+   70,
+   25,
+   0
+  ],
+  "fullClears": 0,
+  "layers": [
+   {
+    "L": 1,
+    "played": 20,
+    "deaths": 0,
+    "to": 0,
+    "t": 5,
+    "c": 0.7,
+    "b": 0.2,
+    "p": 0
+   },
+   {
+    "L": 2,
+    "played": 20,
+    "deaths": 0,
+    "to": 0,
+    "t": 19.1,
+    "c": 2.1,
+    "b": 0.4,
+    "p": 0
+   },
+   {
+    "L": 3,
+    "played": 20,
+    "deaths": 3,
+    "to": 3,
+    "t": 57,
+    "c": 2.4,
+    "b": 0.5,
+    "p": 0
+   },
+   {
+    "L": 4,
+    "played": 14,
+    "deaths": 8,
+    "to": 1,
+    "t": 38.3,
+    "c": 5.4,
+    "b": 0.7,
+    "p": 0
+   },
+   {
+    "L": 5,
+    "played": 5,
+    "deaths": 4,
+    "to": 1,
+    "t": 65.3,
+    "c": 5.2,
+    "b": 0.6,
+    "p": 0.6
+   }
+  ],
+  "seedSeries": "sim-verify",
+  "protocol": {
+   "channel": "headless-model（真实纯逻辑系统逐帧仿真 + 拟人节奏策略；非屏幕级证据）",
+   "tickHz": 60,
+   "attemptsPerProfile": 20,
+   "baseSeed": "sim-verify",
+   "layerTimeoutS": 240,
+   "levelConfigOverride": null,
+   "numbersModified": false
+  }
+ },
+ {
+  "tag": "D25 新曲线(20局,sim-verify)",
+  "profile": "casual",
+  "attempts": 20,
+  "firstClear": 2,
+  "firstResults": "1:clear@3.1s hp3->3 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@16.7s hp3->2 k2 left0 bombs5 掉血(触1/弹0/敌弹0) 3:death@26.1s hp3->0 k1 left2 bombs7 掉血(触1/弹0/敌弹0)",
+  "reach": [
+   100,
+   100,
+   100,
+   85,
+   40,
+   25
+  ],
+  "fullClears": 1,
+  "layers": [
+   {
+    "L": 1,
+    "played": 20,
+    "deaths": 0,
+    "to": 0,
+    "t": 4.3,
+    "c": 0.1,
+    "b": 0.1,
+    "p": 0
+   },
+   {
+    "L": 2,
+    "played": 20,
+    "deaths": 0,
+    "to": 0,
+    "t": 17.2,
+    "c": 1.6,
+    "b": 0.2,
+    "p": 0
+   },
+   {
+    "L": 3,
+    "played": 20,
+    "deaths": 3,
+    "to": 0,
+    "t": 24.2,
+    "c": 1.5,
+    "b": 0.6,
+    "p": 0
+   },
+   {
+    "L": 4,
+    "played": 17,
+    "deaths": 9,
+    "to": 0,
+    "t": 29.1,
+    "c": 6.4,
+    "b": 0.8,
+    "p": 0
+   },
+   {
+    "L": 5,
+    "played": 8,
+    "deaths": 3,
+    "to": 0,
+    "t": 31,
+    "c": 8.6,
+    "b": 0.6,
+    "p": 0.3
+   },
+   {
+    "L": 6,
+    "played": 5,
+    "deaths": 4,
+    "to": 0,
+    "t": 27.1,
+    "c": 3.6,
+    "b": 0.8,
+    "p": 0
+   }
+  ],
+  "seedSeries": "sim-verify",
+  "protocol": {
+   "channel": "headless-model（真实纯逻辑系统逐帧仿真 + 拟人节奏策略；非屏幕级证据）",
+   "tickHz": 60,
+   "attemptsPerProfile": 20,
+   "baseSeed": "sim-verify",
+   "layerTimeoutS": 240,
+   "levelConfigOverride": null,
+   "numbersModified": false
+  }
+ },
+ {
+  "tag": "D25 新曲线(20局,sim-verify)",
+  "profile": "expert",
+  "attempts": 20,
+  "firstClear": 3,
+  "firstResults": "1:clear@4.2s hp3->3 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@3.2s hp3->3 k2 left0 bombs1 掉血(触0/弹0/敌弹0) 3:clear@12.4s hp3->2 k3 left0 bombs4 掉血(触1/弹0/敌弹0) 4:death@24.8s hp3->0 k2 left2 bombs7 掉血(触3/弹0/敌弹0)",
+  "reach": [
+   100,
+   100,
+   100,
+   90,
+   65,
+   25
+  ],
+  "fullClears": 0,
+  "layers": [
+   {
+    "L": 1,
+    "played": 20,
+    "deaths": 0,
+    "to": 0,
+    "t": 4.3,
+    "c": 0.1,
+    "b": 0,
+    "p": 0
+   },
+   {
+    "L": 2,
+    "played": 20,
+    "deaths": 0,
+    "to": 0,
+    "t": 14.5,
+    "c": 0.6,
+    "b": 0.1,
+    "p": 0
+   },
+   {
+    "L": 3,
+    "played": 20,
+    "deaths": 2,
+    "to": 0,
+    "t": 25.2,
+    "c": 0.5,
+    "b": 0.8,
+    "p": 0
+   },
+   {
+    "L": 4,
+    "played": 18,
+    "deaths": 4,
+    "to": 1,
+    "t": 44.5,
+    "c": 3.7,
+    "b": 0.4,
+    "p": 0
+   },
+   {
+    "L": 5,
+    "played": 13,
+    "deaths": 7,
+    "to": 1,
+    "t": 41.3,
+    "c": 5.2,
+    "b": 0.8,
+    "p": 0.7
+   },
+   {
+    "L": 6,
+    "played": 5,
+    "deaths": 5,
+    "to": 0,
+    "t": 14.8,
+    "c": 4,
+    "b": 0.4,
+    "p": 0
+   }
+  ],
+  "seedSeries": "sim-verify",
+  "protocol": {
+   "channel": "headless-model（真实纯逻辑系统逐帧仿真 + 拟人节奏策略；非屏幕级证据）",
+   "tickHz": 60,
+   "attemptsPerProfile": 20,
+   "baseSeed": "sim-verify",
+   "layerTimeoutS": 240,
+   "levelConfigOverride": null,
+   "numbersModified": false
+  }
+ },
+ {
+  "tag": "A_base 旧曲线(20局,sim-verify)",
+  "profile": "novice",
+  "attempts": 20,
+  "firstClear": 1,
+  "firstResults": "1:clear@3.1s hp3->3 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:death@7.2s hp3->0 k1 left2 bombs3 掉血(触2/弹1/敌弹0)",
+  "reach": [
+   100,
+   100,
+   80,
+   20,
+   5,
+   0
+  ],
+  "fullClears": 0,
+  "layers": [
+   {
+    "L": 1,
+    "played": 20,
+    "deaths": 0,
+    "to": 0,
+    "t": 4.9,
+    "c": 0.3,
+    "b": 0.1,
+    "p": 0
+   },
+   {
+    "L": 2,
+    "played": 20,
+    "deaths": 4,
+    "to": 0,
+    "t": 30.7,
+    "c": 2.7,
+    "b": 0.6,
+    "p": 0
+   },
+   {
+    "L": 3,
+    "played": 16,
+    "deaths": 12,
+    "to": 0,
+    "t": 22.5,
+    "c": 6.1,
+    "b": 0.4,
+    "p": 0
+   },
+   {
+    "L": 4,
+    "played": 4,
+    "deaths": 3,
+    "to": 0,
+    "t": 20.5,
+    "c": 7.3,
+    "b": 0.3,
+    "p": 0.8
+   },
+   {
+    "L": 5,
+    "played": 1,
+    "deaths": 1,
+    "to": 0,
+    "t": 46.7,
+    "c": 4,
+    "b": 0,
+    "p": 2
+   }
+  ],
+  "seedSeries": "sim-verify",
+  "protocol": {
+   "channel": "headless-model（真实纯逻辑系统逐帧仿真 + 拟人节奏策略；非屏幕级证据）",
+   "tickHz": 60,
+   "attemptsPerProfile": 20,
+   "baseSeed": "sim-verify",
+   "layerTimeoutS": 240,
+   "levelConfigOverride": "/tmp/curve/A_base.json",
+   "numbersModified": false
+  }
+ },
+ {
+  "tag": "A_base 旧曲线(20局,sim-verify)",
+  "profile": "casual",
+  "attempts": 20,
+  "firstClear": 1,
+  "firstResults": "1:clear@3.1s hp3->3 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:timeout@240s hp3->1 k2 left1 bombs16 掉血(触2/弹0/敌弹0)",
+  "reach": [
+   100,
+   100,
+   80,
+   10,
+   5,
+   0
+  ],
+  "fullClears": 0,
+  "layers": [
+   {
+    "L": 1,
+    "played": 20,
+    "deaths": 0,
+    "to": 0,
+    "t": 4.5,
+    "c": 0.1,
+    "b": 0.2,
+    "p": 0
+   },
+   {
+    "L": 2,
+    "played": 20,
+    "deaths": 3,
+    "to": 1,
+    "t": 36.6,
+    "c": 2.1,
+    "b": 0.5,
+    "p": 0
+   },
+   {
+    "L": 3,
+    "played": 16,
+    "deaths": 14,
+    "to": 0,
+    "t": 19.9,
+    "c": 5.4,
+    "b": 0.5,
+    "p": 0
+   },
+   {
+    "L": 4,
+    "played": 2,
+    "deaths": 1,
+    "to": 0,
+    "t": 19.8,
+    "c": 11,
+    "b": 0,
+    "p": 1
+   },
+   {
+    "L": 5,
+    "played": 1,
+    "deaths": 1,
+    "to": 0,
+    "t": 31,
+    "c": 8,
+    "b": 1,
+    "p": 0
+   }
+  ],
+  "seedSeries": "sim-verify",
+  "protocol": {
+   "channel": "headless-model（真实纯逻辑系统逐帧仿真 + 拟人节奏策略；非屏幕级证据）",
+   "tickHz": 60,
+   "attemptsPerProfile": 20,
+   "baseSeed": "sim-verify",
+   "layerTimeoutS": 240,
+   "levelConfigOverride": "/tmp/curve/A_base.json",
+   "numbersModified": false
+  }
+ },
+ {
+  "tag": "A_base 旧曲线(20局,sim-verify)",
+  "profile": "expert",
+  "attempts": 20,
+  "firstClear": 3,
+  "firstResults": "1:clear@4.2s hp3->3 k1 left0 bombs1 掉血(触0/弹0/敌弹0) 2:clear@41.6s hp3->2 k3 left0 bombs12 掉血(触0/弹1/敌弹0) 3:clear@18.7s hp4->2 k5 left0 bombs6 掉血(触5/弹0/敌弹0) 4:death@7.4s hp4->0 k0 left6 bombs3 掉血(触4/弹0/敌弹0)",
+  "reach": [
+   100,
+   100,
+   95,
+   25,
+   10,
+   5
+  ],
+  "fullClears": 0,
+  "layers": [
+   {
+    "L": 1,
+    "played": 20,
+    "deaths": 0,
+    "to": 0,
+    "t": 3.9,
+    "c": 0,
+    "b": 0,
+    "p": 0
+   },
+   {
+    "L": 2,
+    "played": 20,
+    "deaths": 1,
+    "to": 0,
+    "t": 21.3,
+    "c": 1,
+    "b": 0.3,
+    "p": 0
+   },
+   {
+    "L": 3,
+    "played": 19,
+    "deaths": 13,
+    "to": 1,
+    "t": 39.3,
+    "c": 7.8,
+    "b": 0.2,
+    "p": 0
+   },
+   {
+    "L": 4,
+    "played": 5,
+    "deaths": 3,
+    "to": 0,
+    "t": 27.4,
+    "c": 5.2,
+    "b": 0.8,
+    "p": 0.4
+   },
+   {
+    "L": 5,
+    "played": 2,
+    "deaths": 1,
+    "to": 0,
+    "t": 35.1,
+    "c": 3,
+    "b": 1,
+    "p": 1.5
+   },
+   {
+    "L": 6,
+    "played": 1,
+    "deaths": 1,
+    "to": 0,
+    "t": 11,
+    "c": 0,
+    "b": 2,
+    "p": 0
+   }
+  ],
+  "seedSeries": "sim-verify",
+  "protocol": {
+   "channel": "headless-model（真实纯逻辑系统逐帧仿真 + 拟人节奏策略；非屏幕级证据）",
+   "tickHz": 60,
+   "attemptsPerProfile": 20,
+   "baseSeed": "sim-verify",
+   "layerTimeoutS": 240,
+   "levelConfigOverride": "/tmp/curve/A_base.json",
+   "numbersModified": false
+  }
+ }
+]

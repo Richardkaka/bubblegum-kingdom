@@ -44,10 +44,29 @@ describe('D23 — Boss 层敌人组成三处一致（配置/实现/默认配置�
     expect(bossLayer(DEFAULT_LEVEL_CONFIG as never).enemies).toEqual(bossLayer(levelConfig).enemies);
   });
 
-  test('非 Boss 层敌人组成不受本次调整影响（逐层数量不变）', () => {
+  test('非 Boss 层敌人组成逐层锁死（改动必须在决策台账留名）', () => {
+    // D25（2026-10-02）按「机制解锁顺序」重排：每层只多一种新机制，数量随层递增。
     const counts = levelConfig.layers
       .filter((l: { isBossLayer: boolean }) => !l.isBossLayer)
       .map((l: { enemies: Array<{ count: number }> }) => l.enemies.reduce((s, e) => s + e.count, 0));
-    expect(counts).toEqual([1, 3, 5, 6, 7]);
+    expect(counts).toEqual([1, 2, 3, 4, 5]);
+    const kinds = levelConfig.layers
+      .filter((l: { isBossLayer: boolean }) => !l.isBossLayer)
+      .map((l: { enemies: Array<{ kind: string }> }) => l.enemies.map((e) => e.kind).join('+'));
+    // 追人怪第 4 层才第一次出现，远程怪第 5 层才第一次出现
+    expect(kinds).toEqual(['patrol', 'patrol', 'patrol', 'patrol+chase', 'patrol+chase+ranged']);
+  });
+
+  test('D25 曲线规则同样锁住兜底默认表（防配置/兜底两套真理）', () => {
+    const ruleOf = (cfg: { layers: Array<{ hpMult: number; isBossLayer: boolean; enemies: Array<{ kind: string }> }> }) => ({
+      hpMult: cfg.layers.map((l) => l.hpMult),
+      kinds: cfg.layers.filter((l) => !l.isBossLayer).map((l) => l.enemies.map((e) => e.kind).join('+')),
+    });
+    const want = {
+      hpMult: [1, 1, 1, 1, 1, 1],
+      kinds: ['patrol', 'patrol', 'patrol', 'patrol+chase', 'patrol+chase+ranged'],
+    };
+    expect(ruleOf(levelConfig)).toEqual(want);
+    expect(ruleOf(DEFAULT_LEVEL_CONFIG as never)).toEqual(want);
   });
 });

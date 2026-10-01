@@ -1,36 +1,65 @@
 {
   "current_phase": "verification",
   "workflow": "lightweight",
-  "task_title": "真机手感负向优化回退（放弹丢失/拐弯不灵/停不住）",
-  "branch": "fix/feel-rollback-0930",
-  "started_at": "2026-09-30T12:48:00+08:00",
-  "updated_at": "2026-10-01T03:57:10+08:00",
+  "task_title": "关卡难度曲线合理化（降低通关门槛，先量后改）",
+  "branch": "feature/level-difficulty-curve",
+  "started_at": "2026-10-01T19:30:00+08:00",
+  "updated_at": "2026-10-02T01:40:00+08:00",
   "gates_passed": [
-    "selftest"
+    "phase0-understanding（难度现状量化 + 改动半径）",
+    "analysis-route（只动怪物侧：配置表 + 兜底表，玩家侧数值锁死不动）",
+    "implementation（曲线定案落地 + 被锁测试同步 + 新增仿真通道）",
+    "selftest（tsc 0 错；25 套 400 例全绿）",
+    "rebuild-both-platforms（web/wechat verdict=pass，Cocos 原始退出码 36 按记录保留）",
+    "screen-level-non-regression（真实 touch 放弹→爆炸覆盖 3,7→exit_ready，被动观测）"
   ],
   "gates_pending": [
-    "clearability-verdict (需真人屏幕级验收，agent 通道不能出结论)"
+    "clearability-verdict（需真人屏幕级复测第 1~4 层；仿真通道的「通过」只用于曲线形状比较，不出通关结论）"
   ],
+  "signoff_basis": "数值改动入库的人类确认由决策人在本任务中前置授权：「你直接来模拟真实操作，自己判断是否可玩啊，不要什么都要问我」＋「按你判断走，直到达成目标（人类玩家第一遍能过 1-2 层，且整体有上升曲线），最后给我总结」。push 仍需单独点头。",
+  "verdict": "曲线形状达标（仿真口径）：逐层引爆账 43→26，新手档第一遍通过层数 1→3、普通档 1~2→2，逐层阵亡率由「第 3 层断崖 87%」摊成 0/3/15/57/92 的坡，Boss 层仍致命（60%~80%）。未确认：六层全清（仿真 8/120，无真人样本）。挂账 N-1 真人复测、N-2 第 4/5 层挖墙耗时、N-3 wallDensity 死字段、N-5 微信侧未跑模拟器；N-4 兜底表两套真理已收口。",
   "artifacts": [
-    "output/feel-0930/00-phase0-understanding.md",
-    "output/feel-0930/jev-feel-triage.result.json",
-    "output/feel-0930/verification-record.json",
-    "output/00-phase0-understanding.md",
-    "output/analysis-route.md",
-    "output/clearability/HANDOFF.md",
-    "output/clearability/S4-realplay-evidence.md",
-    "output/clearability/jev-clearability-triage.request.json",
-    "output/clearability/jev-clearability-triage.result.json",
-    "output/clearability/jev-precondition.request.json",
-    "output/clearability/jev-precondition.result.json",
+    "assets/resources/config/enemy-level-config.json",
+    "assets/scripts/system/GameDirector.ts",
     "__tests__/system/clearability-precondition.test.ts",
+    "__tests__/system/boss-layer-composition.test.ts",
+    "__tests__/e2e/level-run-simulation.test.ts",
+    "__tests__/e2e/sim/agent.ts",
+    "__tests__/e2e/sim/session.ts",
+    "output/level-difficulty-curve/01-设计方案.md",
+    "output/level-difficulty-curve/02-测试方案.md",
+    "output/level-difficulty-curve/03-结论与定案.md",
+    "output/level-difficulty-curve/sim-digest-final.json",
+    "output/level-difficulty-curve/jev-final.raw.json",
+    "dev-docs/v1.0/04-产品决策台账.md",
     "dev-docs/v1.0/09-测试与验证记录.md",
-    "dev-docs/v1.0/12-遗留事项与交接.md"
+    "dev-docs/v1.0/12-遗留事项与交接.md",
+    "dev-docs/v1.0/19-核心玩法定义与设计规则书.md"
   ],
-  "blocked_by": "awaiting:真机 L5 复测（项目负责人手机；微信新产物 fbe702ec 已就绪）",
-  "next_action": "项目负责人真机双指复测三症状；按结果决定 C3（斜向/缓弯迟滞）与「抖动≥10px 跨轴翻转」新发现是否开工",
-  "task_type": "bug",
+  "blocked_by": "awaiting: 真人复测第 1~4 层（N-1）；是否 push 待决策人点头",
+  "next_action": "向决策人交书面总结并请求 5 分钟真人复测（新构建：业务 JS web 4fba968409d1a163 / 微信 3b7750d58b1abf6a）",
+  "task_type": "balance",
   "merged_task_history": [
+    {
+      "task_title": "真机手感负向优化回退（放弹丢失/拐弯不灵/停不住）→ feel-1001 A/B/C/D",
+      "branch": "feature/feel-clear-1001",
+      "started_at": "2026-09-30T12:48:00+08:00",
+      "updated_at": "2026-10-01T18:20:00+08:00",
+      "gates_passed": [
+        "selftest",
+        "human-retest-verdict"
+      ],
+      "verdict": "收口：A/B/D 保留、C 完全回退；决策人真人复测判定「目前手感最好的一版」并授权冻结为手感基线。产物 web 76fc3f17 / 微信 d0823101 已绑进 current/final-artifact.sha256（绑定记录 02 号 §二十二）。真机 L5 复测与采样率取证转挂账 H-1",
+      "artifacts": [
+        "output/feel-0930/verification-record.json",
+        "output/feel-1001/a-verification-record.json",
+        "output/feel-1001/b-verification-record.json",
+        "output/feel-1001/c-verification-record.json",
+        "output/feel-1001/d-verification-record.json",
+        "__tests__/core/feel1001-movement-continuity.test.ts"
+      ],
+      "task_type": "bug"
+    },
     {
       "task_title": "确保六层彻底通关（难度曲线难点收口）",
       "branch": "codex/clearability-d25",
@@ -41,13 +70,12 @@
         "analysis-route",
         "phase1"
       ],
-      "verdict": "未确认：合规通道下六层全清既未证实也未证伪（agent 单步往返 20-60 秒导致角色原地站立死亡，与难度无关）；assets 零改动保持不变",
-      "next_action": "组织真人零档屏幕操作验收；结论齐备后再回填 09 号与 19 号 §3",
+      "verdict": "未确认：合规通道下六层全清未达成（agent 单步往返 20-60 秒导致角色原地站立死亡，与难度无关）。真人侧口径：D24 后第 1-3 层通关、第 4 层未通关。本任务为该结论的直接后续",
       "task_type": "bug"
     }
   ],
   "roles_active": [
     "R0"
   ],
-  "integration_note": "2026-10-01 五线并入 main 时合并了手感线与通关线的任务状态：两任务各自的人类门均未过，新任务开工前须按 harness 重写本文件。"
+  "integration_note": "2026-10-01 手感线与交付线收口：main 已推送至 origin（1d6f29c），五条历史分支已删，codex/flow-evidence@50e07c3 按决策人授权原样保留为证据锚点（12 号台账 H-6）。遗留挂账 H-1~H-5 见 dev-docs/v1.0/12-遗留事项与交接.md。本任务（D25 曲线）在该基线之上，尚未推送。"
 }
