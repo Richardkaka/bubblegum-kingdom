@@ -253,3 +253,31 @@
 ## 二十、负责人微信与真机验证确认（2026-09-29）
 
 负责人确认微信侧运行和真机试玩已经验证，尚未提交微信审核，原因是难度仍需优化。此前整合摘要中“本轮微信验证未执行”更正为“取证助手未独立执行，负责人已验证”。来源为负责人确认，手机包指纹和分项测量记录没有独立采集；不据此宣称正常六层通关、性能达标或已通过微信审核。
+
+## 二十一、五线并入 main 与 10-01 重构建再绑定（2026-10-01）
+
+**集成**：按「底座 → 数值 → 手感 → 交付 → 通关」顺序并入，3 枚 `--no-ff` 合并提交，`main` 由 `a298b29` 前移到 `4b6e1e7`（领先 `origin/main` 53 个提交，**未推送**）。
+
+| 步 | 来源 | 提交数 | 结果 |
+|---|---|---|---|
+| 1 | `mimo/final-closure-20260929`（音频替换、Boss 只生成 1 个、存档结构闸门、关卡复现指纹） | 9 | FF |
+| 2 | `46325ec`（D24 怪物倍率） | 1 | FF |
+| 3 | `fix/feel-rollback-0930`（R1/R2 触摸编排、CDP 双指探针、BUG-035） | 5 | 干净合并 |
+| 4 | `codex/submission-closure`（双尺寸流程/Boss/性能取证与交付边界，含 `codex/flow-evidence@50e07c3` 同内容件） | 8 | 干净合并 |
+| 5 | `codex/clearability-d25`（通关前置条件测试、S4 真人屏幕操作取证） | 5 | 唯一冲突 `output/phase-state.json`，已按「保留手感线为在途任务 + 通关线记录并入 `merged_task_history`」解决，两侧信息无丢弃 |
+
+**集成树验证**：`tsc --noEmit` 退出码 0；jest **22 套件 / 363 例全绿**（§十九记的 21/351 已增长：新增 `clearability-precondition.test.ts` 与 G10/R1/R2 拆分闸）。工作树随后切到集成分支 `feature/feel-clear-1001`，切换后在真实工作区复跑同样两项，结果一致。
+
+**指纹再绑定**：10-01 11:42–11:43 双端重构建只改动两枚业务 JS，`current/final-artifact.sha256` 已就地更新：
+
+- `build/web-mobile/assets/main/index.js` `73948c0f…` → **`8301c4d5…`**
+- `build/wechatgame/assets/main/index.js` `9a0faaee…` → **`fbe702ec…`**
+- **其余 17 项逐条 `shasum -c` 复核未变**（12 个音频、`game.json 1dd04f42…`、`game.js 32a997ce…`、源配置 `enemy-level-config.json a3859c96…`、双端资源配置导入件 `2234b878…`）。
+
+**R-09 影响范围据此收窄**：作废的只是与业务 JS 相关的运行态证据（通关、难度实跑、最终产物绑定）；**数值侧未变**，故 D24 的倍率结论、音频与包体规模结论仍按其采集版本有效，不必重跑。手感线 L4 双指证据绑定 `8301c4d5`/`fbe702ec`。
+
+**产物完整性核对**：决策人 10-01 中午在微信开发者工具内重新编译过一次，核对结论为**无影响**——`find . -newermt "2026-10-01 12:00"` 在本仓返回空，`build/wechatgame` 顶层 mtime 仍为 `11:43:44`，未落 `project.private.config.json`，微信包 `assets/main/index.js` 实算仍是 `fbe702ec…`；反编译抽查确认包内含 `_swipeBlockedId` 认领/交还/复位与 `_btnPressed`，且 `bomb_tap_dropped` 字样归零（即 R1/R2 确已进入真机所用产物）。
+
+**工作区清退**：合并前脏件按「只留最终态」不入仓，10 件字节原件连同 SHA256 清单移到仓库外暂存区 `~/Documents/projects/.scratch/bubblegum-20261001/pre-merge-backup-src/`（其中 3 份是 D24 文档的早期草稿，提交版内容更全故采用提交版；草稿里对第 2 层全灭更保守的那句表述，其结论已由 BUG-035 两个真实缺陷 + L4 实测替代）；26 张无引用散图（11M）同放该暂存区并记入 `MANIFEST.txt`；删除 `dev-docs/_shots/`（HTML 派生渲染 3.2M，可重生成）、`output/feel-0930/` 未入库的重复轮次截图（2.3M，通过轮证据已入库）与 `rd-ocr-raw-frames.log`（392K 原始 OCR，结论已提炼入 `dropped-log-excerpt.txt`）、`prebuild-backup/` 内 4 份与 9-29 跟踪件字节重复的日志、2 个 `phase-state.json.bak-*`。入库范围已过 `scripts/sensitive-scan.sh`（R-11）通过。
+
+**真人进度口径未变**：D24 后第 1–3 层通关、第 4 层未通关（§二十）。本轮合并不改变该结论，也不宣称手感缺陷已在真机复验通过——L5 仍待决策人手机双指实玩。
