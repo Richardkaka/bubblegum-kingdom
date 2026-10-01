@@ -1,0 +1,12 @@
+[
+  { "action": "sleep", "ms": 2500 },
+  { "wait": "!!(window.__game && window.__scene && window.__game.ui)", "timeout": 30000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 1600 },
+  { "action": "twoFinger", "taps": 0, "sampleEvery": 8, "segments": [ { "uiDx": -300, "uiDy": 0, "ms": 700 } ] },
+  { "action": "eval", "label": "crC-预置位", "expr": "(() => { const p=window.__scene._playerState; return JSON.stringify({cell:p.gridCol+','+p.gridRow,px:p.pixelX,py:p.pixelY}); })()" },
+  { "action": "twoFinger", "taps": 2, "sampleEvery": 1,
+    "segments": [ { "uiDx": 320, "uiDy": 0, "ms": 1600 }, { "uiDx": 0, "uiDy": -230, "ms": 700 }, { "uiDx": -230, "uiDy": 0, "ms": 700 } ] },
+  { "action": "eval", "label": "crC-放弹后转圈末态", "expr": "(() => { const s=window.__scene,p=s._playerState,g=window.__game; const bm=[]; s._grid.cells.forEach((row,r)=>row.forEach((c,cc)=>{ if(c.hasBomb) bm.push(cc+','+r); })); return JSON.stringify({cell:p.gridCol+','+p.gridRow,px:p.pixelX,py:p.pixelY,bombs:bm,hp:p.hp,moving:p.isMoving,coins:g.runController.run.runCoins,sm:g.smState()}); })()" },
+  { "action": "shot", "name": "crC-拖动中途放弹后继续转圈" }
+]

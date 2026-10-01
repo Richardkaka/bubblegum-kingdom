@@ -1,0 +1,144 @@
+[
+  {
+    "action": "sleep",
+    "ms": 2500
+  },
+  {
+    "wait": "!!(window.__game && window.__scene && window.__game.ui)",
+    "timeout": 30000
+  },
+  {
+    "action": "tap",
+    "node": "Btn_start"
+  },
+  {
+    "action": "sleep",
+    "ms": 1600
+  },
+  {
+    "action": "eval",
+    "label": "cr-起点",
+    "expr": "(() => { const p=window.__scene._playerState,g=window.__game; return JSON.stringify({cell:p.gridCol+','+p.gridRow,hp:p.hp,coins:g.runController.run.runCoins,cs:window.__scene._grid.cellPixelSize}); })()"
+  },
+  {
+    "action": "twoFinger",
+    "taps": 0,
+    "sampleEvery": 8,
+    "segments": [
+      {
+        "uiDx": -300,
+        "uiDy": 0,
+        "ms": 700
+      }
+    ]
+  },
+  {
+    "action": "eval",
+    "label": "cr-A-预置位",
+    "expr": "(() => { const p=window.__scene._playerState; return JSON.stringify({cell:p.gridCol+','+p.gridRow}); })()"
+  },
+  {
+    "action": "twoFinger",
+    "taps": 0,
+    "sampleEvery": 1,
+    "segments": [
+      {
+        "uiDx": 320,
+        "uiDy": 0,
+        "ms": 900
+      },
+      {
+        "uiDx": 0,
+        "uiDy": -230,
+        "ms": 700
+      },
+      {
+        "uiDx": -230,
+        "uiDy": 0,
+        "ms": 700
+      },
+      {
+        "uiDx": 0,
+        "uiDy": 230,
+        "ms": 700
+      },
+      {
+        "uiDx": -230,
+        "uiDy": 0,
+        "ms": 700
+      }
+    ]
+  },
+  {
+    "action": "shot",
+    "name": "crA-转圈五段连续拖动"
+  },
+  {
+    "action": "eval",
+    "label": "cr-A-末态",
+    "expr": "(() => { const p=window.__scene._playerState,g=window.__game; return JSON.stringify({cell:p.gridCol+','+p.gridRow,px:p.pixelX,py:p.pixelY,hp:p.hp,coins:g.runController.run.runCoins,sm:g.smState()}); })()"
+  },
+  {
+    "action": "reload"
+  },
+  {
+    "wait": "!!(window.__game && window.__scene && window.__game.ui)",
+    "timeout": 30000
+  },
+  {
+    "action": "tap",
+    "node": "Btn_start"
+  },
+  {
+    "action": "sleep",
+    "ms": 1500
+  },
+  {
+    "action": "twoFinger",
+    "taps": 0,
+    "sampleEvery": 8,
+    "segments": [
+      {
+        "uiDx": -300,
+        "uiDy": 0,
+        "ms": 700
+      }
+    ]
+  },
+  {
+    "action": "eval",
+    "label": "cr-B-预置位",
+    "expr": "(() => { const p=window.__scene._playerState; return JSON.stringify({cell:p.gridCol+','+p.gridRow}); })()"
+  },
+  {
+    "action": "twoFinger",
+    "taps": 1,
+    "sampleEvery": 1,
+    "segments": [
+      {
+        "uiDx": 320,
+        "uiDy": 0,
+        "ms": 900
+      },
+      {
+        "uiDx": 0,
+        "uiDy": -230,
+        "ms": 700
+      },
+      {
+        "uiDx": -230,
+        "uiDy": 0,
+        "ms": 700
+      }
+    ]
+  },
+  {
+    "action": "eval",
+    "label": "cr-B-放弹后弹格与自身位置",
+    "expr": "(() => { const s=window.__scene,p=s._playerState,g=window.__game; const bm=[]; s._grid.cells.forEach((row,r)=>row.forEach((c,cc)=>{ if(c.hasBomb) bm.push(cc+','+r); })); return JSON.stringify({cell:p.gridCol+','+p.gridRow,px:p.pixelX,py:p.pixelY,bombs:bm,hp:p.hp,moving:p.isMoving,sm:g.smState()}); })()"
+  },
+  {
+    "action": "shot",
+    "name": "crB-转圈中放弹后继续走"
+  }
+]

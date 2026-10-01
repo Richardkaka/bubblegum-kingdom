@@ -292,6 +292,9 @@ async function twoFingerProbe(s) {
   let lastCell = before.cell;
   const blockTimeline = [];
   const stuckSamples = [];
+  const posTrack = [];
+  let lastPosAt = 0;
+  let lastPos = null;
   let lastBl = null;
   for (let gi = 0; gi < segs.length; gi++) {
     const g = segs[gi];
@@ -307,6 +310,13 @@ async function twoFingerProbe(s) {
       if (i % (s.sampleEvery || 2) === 0) {
         const q = JSON.parse(await snap());
         const el = Math.round(Date.now() - t0);
+        // 位置连续性取证：jump=相邻样本像素位移，dt=样本间隔；合法上限 = cs×4格/秒×dt/1000
+        if (q.cs > 0 && q.px >= 0) {
+          const jump = lastPos ? Math.round(Math.hypot(q.px - lastPos.px, q.py - lastPos.py) * 10) / 10 : 0;
+          posTrack.push({ ms: el, cell: q.cell, px: q.px, py: q.py, mv: q.mv, dt: lastPos ? el - lastPosAt : 0, jump: jump, cs: q.cs });
+          lastPos = { px: q.px, py: q.py };
+          lastPosAt = el;
+        }
         if (q.dir >= 0 && dirs[dirs.length - 1] !== DIR_NAME[q.dir]) {
           dirs.push(DIR_NAME[q.dir]);
           // 方向发出那一刻的现场：是否在途、本格已走比例（phase=0 表示刚落到格中心）
@@ -382,6 +392,7 @@ async function twoFingerProbe(s) {
     segMarks,
     blockTimeline,
     stuckSamples,
+    posTrack,
     stillDirs,
     jitterDirs,
     aborted,

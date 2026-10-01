@@ -52,10 +52,6 @@ export interface PlayerState {
   invincibleDuration: number;
   /** 放弹冷却剩余时间 (秒) — 0 表示可放弹 */
   bombCooldownRemaining: number;
-  /** feel-1001 C：在途期间连续读到的「垂直新轴」方向 (打断候选)，非连续即清零 */
-  turnHoldDir: Direction;
-  /** feel-1001 C：turnHoldDir 已连续成立的帧数 */
-  turnHoldFrames: number;
 }
 
 /** 玩家配置 (从 player-config.json 读；炸弹相关字段供局外成长/技能合并) */
@@ -86,13 +82,9 @@ export interface PlayerConfig {
 const ARRIVAL_DIST_SQ = 0.01;
 
 /**
- * feel-1001 C：在途步「半程放行」提前收尾的两个门槛
- * - FRAMES：新轴必须连读满这么多帧才算「真人真要拐」，单帧抖动/拐后回摆不打断在途步
- * - PROGRESS：本步已走过这个比例才允许收尾，方向跳变上限半格（全程随时打断会明显别扭）
- *   依据: output/feel-1001/jev-c-design.json（c1=O3 0.68 / c2 半格=别扭 1.33 / c6 连读 2 帧）
+ * 【红线】移动层不得制造位置不连续（feel-1001 C 的「半程放行」落位对齐在 102px 实格下每帧跳 0~51px，真人转圈可见瞬移，已回退）。
+ * 拐弯提速只准走：① 输入层更早判轴；② 在途步加速补完（位置连续）。见 output/feel-1001/jev-c-revert.raw.json
  */
-export const TURN_INTERRUPT_FRAMES = 2;
-export const TURN_INTERRUPT_PROGRESS = 0.5;
 
 /** tick 返回值: 新状态 + 副作用标记 */
 export interface TickResult {
@@ -124,8 +116,6 @@ export function createPlayerState(config: PlayerConfig): PlayerState {
     invincibleRemaining: 0,
     invincibleDuration: config.invincibleDuration,
     bombCooldownRemaining: 0,
-    turnHoldDir: Direction.NONE,
-    turnHoldFrames: 0,
   };
 }
 
@@ -191,66 +181,6 @@ function advanceInterpolation(
 }
 
 /**
- * feel-1001 C：在途步「半程放行」打断判定
- *
- * 真人拐弯是斜着弧过去的：输入层（B 轮）判出新轴时，人往往还差半格没走完旧轴那一步，
- * 旧实现「在途帧一律不接收新方向」会让旧轴必然多走一整格（实测滞后 283~433ms）。
- *
- * 口径（Jev output/feel-1001/jev-c-design.json）：
- *   过中线才放行（跳变上限半格）、新轴连读满 2 帧（滤掉抖动与拐后回摆）、
- *   新轴落点不可走（墙/弹）则不提前收尾——照常走完本格，D 的弹格语义不回归；
- *   放行时沿在途轴把本步补完到目标格中心（不是斜跳），并照常报到达，金币/出口结算才会触发。
- *
- * @returns 更新连读计数后的状态；interrupted=true 时状态已落位在目标格且 isMoving=false
- */
-function tryTurnInterrupt(
-  state: PlayerState,
-  direction: Direction,
-  grid: GridSystem,
-): { state: PlayerState; interrupted: boolean } {
-  const { colDelta: dc, rowDelta: dr } = import_directionDelta(direction);
-  const horizontal = state.targetCol !== state.gridCol; // 在途轴
-  const perpendicular = direction !== Direction.NONE && (horizontal ? dr !== 0 : dc !== 0);
-  const holdFrames = !perpendicular
-    ? 0
-    : state.turnHoldDir === direction ? state.turnHoldFrames + 1 : 1;
-  const counted: PlayerState = {
-    ...state,
-    turnHoldDir: perpendicular ? direction : Direction.NONE,
-    turnHoldFrames: holdFrames,
-  };
-  if (!perpendicular || holdFrames < TURN_INTERRUPT_FRAMES) return { state: counted, interrupted: false };
-
-  const landingCol = state.targetCol + dc;
-  const landingRow = state.targetRow + dr;
-  if (stepProgress(state, grid) <= TURN_INTERRUPT_PROGRESS) return { state: counted, interrupted: false };
-  if (!grid.isPassable(landingCol, landingRow)) return { state: counted, interrupted: false };
-
-  return {
-    state: {
-      ...counted,
-      pixelX: state.targetPixelX,
-      pixelY: state.targetPixelY,
-      gridCol: state.targetCol,
-      gridRow: state.targetRow,
-      isMoving: false,
-      turnHoldDir: Direction.NONE,
-      turnHoldFrames: 0,
-    },
-    interrupted: true,
-  };
-}
-
-/** 本步沿在途轴已走过的比例（0~1）；退化（无位移）视为走完 */
-function stepProgress(state: PlayerState, grid: GridSystem): number {
-  const from = grid.gridToPixelCenter(state.gridCol, state.gridRow);
-  const total = Math.abs(state.targetPixelX - from.x) + Math.abs(state.targetPixelY - from.y);
-  if (total <= 0) return 1;
-  const done = Math.abs(state.pixelX - from.x) + Math.abs(state.pixelY - from.y);
-  return done / total;
-}
-
-/**
  * 角色状态推进一帧 (纯函数)
  *
  * @param state 当前状态
@@ -287,13 +217,8 @@ export function tick(
       justArrivedInInterpolation = r.arrivedThisFrame;
       // 不 return,继续到 step 2
     } else {
-      // 还在插值中 → feel-1001 C：过半程且新轴连读成立才提前收尾，否则本帧不接收新方向
-      const t = tryTurnInterrupt(next, direction, grid);
-      if (!t.interrupted) {
-        return { state: t.state, arrivedNewCell: false };
-      }
-      next = t.state;
-      justArrivedInInterpolation = true;
+      // 还在插值中 → 本帧不接收新方向（旧轴走完本格才换轴；红线：不在这里制造位置跳变）
+      return { state: next, arrivedNewCell: false };
     }
   }
 
@@ -318,7 +243,7 @@ export function tick(
         };
         // 同帧推进一帧 (保持 4 格/秒)
         const r = advanceInterpolation(started, dt, grid);
-        // 本帧早先已落到新格（含 C 的提前收尾）→ 到达标记不能被起步覆盖，否则金币/出口结算丢失
+        // 本帧早先已落到新格 → 到达标记不能被"起步"覆盖，否则长按连续走时每格丢失到达，金币/出口结算不触发
         return { state: r.state, arrivedNewCell: r.arrivedThisFrame || justArrivedInInterpolation };
       }
     }
