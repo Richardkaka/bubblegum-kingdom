@@ -1,0 +1,5010 @@
+[
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "timeEnd",
+      "args": [
+        {
+          "type": "string",
+          "value": "Init Base: 1.549072265625 ms"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676454762.078,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 49938,
+            "columnNumber": 22
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "timeEnd",
+      "args": [
+        {
+          "type": "string",
+          "value": "Init Infrastructure: 6.817138671875 ms"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676454768.992,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 49978,
+            "columnNumber": 22
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "timeEnd",
+      "args": [
+        {
+          "type": "string",
+          "value": "Init SubSystem: 35.302001953125 ms"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676454810.235,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 50019,
+            "columnNumber": 22
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "Cocos Creator v3.8.8"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676454810.318,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "log",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 1142,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 50024,
+            "columnNumber": 12
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "Using custom pipeline: Builtin"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676454828.003,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "log",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 1142,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "setRenderPipeline",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 45187,
+            "columnNumber": 12
+          },
+          {
+            "functionName": "_setRenderPipeline",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 50239,
+            "columnNumber": 29
+          },
+          {
+            "functionName": "_setupRenderPipeline",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 50236,
+            "columnNumber": 22
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 50049,
+            "columnNumber": 26
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "timeEnd",
+      "args": [
+        {
+          "type": "string",
+          "value": "Init Project: 23.583984375 ms"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676454833.939,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 50057,
+            "columnNumber": 22
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "timeEnd",
+      "args": [
+        {
+          "type": "string",
+          "value": "LoadScene db://assets/scenes/main.scene: 16.72802734375 ms"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676456760.315,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47407,
+            "columnNumber": 22
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "timeEnd",
+      "args": [
+        {
+          "type": "string",
+          "value": "InitScene: 0.012939453125 ms"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676456760.417,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "runSceneImmediate",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47316,
+            "columnNumber": 20
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "timeEnd",
+      "args": [
+        {
+          "type": "string",
+          "value": "AttachPersist: 0.0009765625 ms"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676456760.429,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "runSceneImmediate",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47340,
+            "columnNumber": 20
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "timeEnd",
+      "args": [
+        {
+          "type": "string",
+          "value": "AutoRelease: 0.004150390625 ms"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676456760.444,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "runSceneImmediate",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47355,
+            "columnNumber": 22
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "timeEnd",
+      "args": [
+        {
+          "type": "string",
+          "value": "Destroy: 0.01611328125 ms"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676456760.455,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "runSceneImmediate",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47361,
+            "columnNumber": 20
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[GameScene] e2e hook enabled"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676456762.187,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "onLoad",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3525,
+            "columnNumber": 22
+          },
+          {
+            "functionName": "eval",
+            "scriptId": "20",
+            "url": "",
+            "lineNumber": 2,
+            "columnNumber": 64
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 45971,
+            "columnNumber": 12
+          },
+          {
+            "functionName": "invoke",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 45910,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "activateNode",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 46184,
+            "columnNumber": 26
+          },
+          {
+            "functionName": "_activate",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 38074,
+            "columnNumber": 43
+          },
+          {
+            "functionName": "runSceneImmediate",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47371,
+            "columnNumber": 16
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47415,
+            "columnNumber": 23
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 31945,
+            "columnNumber": 14
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 31852,
+            "columnNumber": 12
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 2838,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "handleRAF",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 2744,
+            "columnNumber": 21
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "timeEnd",
+      "args": [
+        {
+          "type": "string",
+          "value": "Activate: 2.028076171875 ms"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676456762.587,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "runSceneImmediate",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47373,
+            "columnNumber": 20
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "Success to load scene: db://assets/scenes/main.scene"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676456762.626,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "log",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 1142,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "logID",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 1307,
+            "columnNumber": 8
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 50185,
+            "columnNumber": 16
+          },
+          {
+            "functionName": "runSceneImmediate",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47380,
+            "columnNumber": 12
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47415,
+            "columnNumber": 23
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 31945,
+            "columnNumber": 14
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 31852,
+            "columnNumber": 12
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 2838,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "handleRAF",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 2744,
+            "columnNumber": 21
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[ExplosionEffect] 4帧爆炸火焰素材预加载成功"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676456780.238,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "log",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 1142,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "checkFinished",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 1852,
+            "columnNumber": 16
+          },
+          {
+            "functionName": "",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 1868,
+            "columnNumber": 16
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 31852,
+            "columnNumber": 12
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 2838,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "handleRAF",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 2744,
+            "columnNumber": 21
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[FlowUI] click start mode=menu"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676488809.799,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "_onHotspot",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2340,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "fire",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2221,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "emit",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 11815,
+            "columnNumber": 27
+          },
+          {
+            "functionName": "dispatchEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 27420,
+            "columnNumber": 32
+          },
+          {
+            "functionName": "dispatchEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 28249,
+            "columnNumber": 31
+          },
+          {
+            "functionName": "_handleTouchEnd",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 27732,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "_handleEventTouch",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 27681,
+            "columnNumber": 28
+          },
+          {
+            "functionName": "dispatchEventTouch",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 66056,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "dispatchEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 65978,
+            "columnNumber": 24
+          },
+          {
+            "functionName": "_emitEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40492,
+            "columnNumber": 30
+          },
+          {
+            "functionName": "_dispatchEventTouch",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40624,
+            "columnNumber": 17
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40516,
+            "columnNumber": 19
+          },
+          {
+            "functionName": "emit",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 11817,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "System.register.execute._proto._createCallback",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40337,
+            "columnNumber": 33
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676488811.563,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "_startRun",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2812,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "startNewRun",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2789,
+            "columnNumber": 22
+          },
+          {
+            "functionName": "onStartRun",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2654,
+            "columnNumber": 27
+          },
+          {
+            "functionName": "_onHotspot",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2341,
+            "columnNumber": 38
+          },
+          {
+            "functionName": "fire",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2221,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "emit",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 11815,
+            "columnNumber": 27
+          },
+          {
+            "functionName": "dispatchEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 27420,
+            "columnNumber": 32
+          },
+          {
+            "functionName": "dispatchEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 28249,
+            "columnNumber": 31
+          },
+          {
+            "functionName": "_handleTouchEnd",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 27732,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "_handleEventTouch",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 27681,
+            "columnNumber": 28
+          },
+          {
+            "functionName": "dispatchEventTouch",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 66056,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "dispatchEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 65978,
+            "columnNumber": 24
+          },
+          {
+            "functionName": "_emitEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40492,
+            "columnNumber": 30
+          },
+          {
+            "functionName": "_dispatchEventTouch",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40624,
+            "columnNumber": 17
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40516,
+            "columnNumber": 19
+          },
+          {
+            "functionName": "emit",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 11817,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "System.register.execute._proto._createCallback",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40337,
+            "columnNumber": 33
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[GameScene] layer loaded seed=20260929:L0:3992742657 enemies=1 pos=e_0_0@3,7 cell=102"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676488818.771,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "_onLevelLoaded",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3985,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "onLevelLoaded",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3485,
+            "columnNumber": 28
+          },
+          {
+            "functionName": "_startRun",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2815,
+            "columnNumber": 32
+          },
+          {
+            "functionName": "startNewRun",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2789,
+            "columnNumber": 22
+          },
+          {
+            "functionName": "onStartRun",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2654,
+            "columnNumber": 27
+          },
+          {
+            "functionName": "_onHotspot",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2341,
+            "columnNumber": 38
+          },
+          {
+            "functionName": "fire",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2221,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "emit",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 11815,
+            "columnNumber": 27
+          },
+          {
+            "functionName": "dispatchEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 27420,
+            "columnNumber": 32
+          },
+          {
+            "functionName": "dispatchEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 28249,
+            "columnNumber": 31
+          },
+          {
+            "functionName": "_handleTouchEnd",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 27732,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "_handleEventTouch",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 27681,
+            "columnNumber": 28
+          },
+          {
+            "functionName": "dispatchEventTouch",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 66056,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "dispatchEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 65978,
+            "columnNumber": 24
+          },
+          {
+            "functionName": "_emitEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40492,
+            "columnNumber": 30
+          },
+          {
+            "functionName": "_dispatchEventTouch",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40624,
+            "columnNumber": 17
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40516,
+            "columnNumber": 19
+          },
+          {
+            "functionName": "emit",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 11817,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "System.register.execute._proto._createCallback",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40337,
+            "columnNumber": 33
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[LevelRepro] {\"seed\":\"20260929\",\"layerIndex\":0,\"layerSeed\":3992742657,\"start\":[3,9],\"tiles\":\"2222222|2000102|2001102|2014012|2011002|2001012|2011002|2010002|2100002|2000002|2000002|2222222\",\"chests\":[[3,3]],\"enemies\":[{\"id\":\"e_0_0\",\"kind\":\"patrol\",\"col\":3,\"row\":7}],\"isBossLayer\":false,\"repaired\":false,\"repairNotes\":[]}"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676488818.881,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "_onLevelLoaded",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3990,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "onLevelLoaded",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3485,
+            "columnNumber": 28
+          },
+          {
+            "functionName": "_startRun",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2815,
+            "columnNumber": 32
+          },
+          {
+            "functionName": "startNewRun",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2789,
+            "columnNumber": 22
+          },
+          {
+            "functionName": "onStartRun",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2654,
+            "columnNumber": 27
+          },
+          {
+            "functionName": "_onHotspot",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2341,
+            "columnNumber": 38
+          },
+          {
+            "functionName": "fire",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2221,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "emit",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 11815,
+            "columnNumber": 27
+          },
+          {
+            "functionName": "dispatchEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 27420,
+            "columnNumber": 32
+          },
+          {
+            "functionName": "dispatchEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 28249,
+            "columnNumber": 31
+          },
+          {
+            "functionName": "_handleTouchEnd",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 27732,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "_handleEventTouch",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 27681,
+            "columnNumber": 28
+          },
+          {
+            "functionName": "dispatchEventTouch",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 66056,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "dispatchEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 65978,
+            "columnNumber": 24
+          },
+          {
+            "functionName": "_emitEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40492,
+            "columnNumber": 30
+          },
+          {
+            "functionName": "_dispatchEventTouch",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40624,
+            "columnNumber": 17
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40516,
+            "columnNumber": 19
+          },
+          {
+            "functionName": "emit",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 11817,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "System.register.execute._proto._createCallback",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40337,
+            "columnNumber": 33
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[Director] run_start id=run_1790676488810_21148 seed=20260929 layer=0 safe={\"top\":0,\"bottom\":0,\"left\":0,\"right\":0}"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676488819.157,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "_startRun",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2817,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "startNewRun",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2789,
+            "columnNumber": 22
+          },
+          {
+            "functionName": "onStartRun",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2654,
+            "columnNumber": 27
+          },
+          {
+            "functionName": "_onHotspot",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2341,
+            "columnNumber": 38
+          },
+          {
+            "functionName": "fire",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2221,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "emit",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 11815,
+            "columnNumber": 27
+          },
+          {
+            "functionName": "dispatchEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 27420,
+            "columnNumber": 32
+          },
+          {
+            "functionName": "dispatchEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 28249,
+            "columnNumber": 31
+          },
+          {
+            "functionName": "_handleTouchEnd",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 27732,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "_handleEventTouch",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 27681,
+            "columnNumber": 28
+          },
+          {
+            "functionName": "dispatchEventTouch",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 66056,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "dispatchEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 65978,
+            "columnNumber": 24
+          },
+          {
+            "functionName": "_emitEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40492,
+            "columnNumber": 30
+          },
+          {
+            "functionName": "_dispatchEventTouch",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40624,
+            "columnNumber": 17
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40516,
+            "columnNumber": 19
+          },
+          {
+            "functionName": "emit",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 11817,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "System.register.execute._proto._createCallback",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40337,
+            "columnNumber": 33
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[Audio] settings={\"bgmMuted\":false,\"sfxMuted\":false} log_n=0"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676488819.193,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "_startRun",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2818,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "startNewRun",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2789,
+            "columnNumber": 22
+          },
+          {
+            "functionName": "onStartRun",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2654,
+            "columnNumber": 27
+          },
+          {
+            "functionName": "_onHotspot",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2341,
+            "columnNumber": 38
+          },
+          {
+            "functionName": "fire",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2221,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "emit",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 11815,
+            "columnNumber": 27
+          },
+          {
+            "functionName": "dispatchEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 27420,
+            "columnNumber": 32
+          },
+          {
+            "functionName": "dispatchEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 28249,
+            "columnNumber": 31
+          },
+          {
+            "functionName": "_handleTouchEnd",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 27732,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "_handleEventTouch",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 27681,
+            "columnNumber": 28
+          },
+          {
+            "functionName": "dispatchEventTouch",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 66056,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "dispatchEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 65978,
+            "columnNumber": 24
+          },
+          {
+            "functionName": "_emitEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40492,
+            "columnNumber": 30
+          },
+          {
+            "functionName": "_dispatchEventTouch",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40624,
+            "columnNumber": 17
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40516,
+            "columnNumber": 19
+          },
+          {
+            "functionName": "emit",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 11817,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "System.register.execute._proto._createCallback",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40337,
+            "columnNumber": 33
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Log.entryAdded",
+    "params": {
+      "entry": {
+        "source": "network",
+        "level": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (File not found)",
+        "timestamp": 1790676489019.747,
+        "url": "http://127.0.0.1:8818/favicon.ico",
+        "networkRequestId": "48033.134"
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676489043.5,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "log",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 1142,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "onSingleDone",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7215,
+            "columnNumber": 16
+          },
+          {
+            "functionName": "",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7279,
+            "columnNumber": 14
+          },
+          {
+            "functionName": "",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7237,
+            "columnNumber": 16
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 31852,
+            "columnNumber": 12
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 2838,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "handleRAF",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 2744,
+            "columnNumber": 21
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[Director] layer_cleared hp=3 to=skill_pick settle="
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676520398.008,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "onBattleCleared",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2834,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2970,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 133
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[FlowUI] showSkillPick n=3"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676520399.433,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "showSkillPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2093,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "onBattleCleared",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2862,
+            "columnNumber": 56
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2970,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 133
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[Director] skill_pick=strawberry"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676520399.489,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "pickSkill",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2928,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2971,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 133
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[Director] build_stats range=3 dmg=1 bombs=1 fuse=2 hp=3"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676520399.801,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "applyRunBuildToHost",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3077,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "pickSkill",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2935,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2971,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 133
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[GameScene] layer loaded seed=20260929:L1:3975965038 enemies=3 pos=e_1_0@5,5 | e_1_1@3,6 | e_1_2@5,4 cell=102"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676520403.532,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "_onLevelLoaded",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3985,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "onLevelLoaded",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3485,
+            "columnNumber": 28
+          },
+          {
+            "functionName": "pickSkill",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2940,
+            "columnNumber": 32
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2971,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 133
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[LevelRepro] {\"seed\":\"20260929\",\"layerIndex\":1,\"layerSeed\":3975965038,\"start\":[3,9],\"tiles\":\"2222222|2011102|2011012|2011002|2110002|2111002|2010002|2111002|2000012|2000002|2000002|2222222\",\"chests\":[],\"enemies\":[{\"id\":\"e_1_0\",\"kind\":\"patrol\",\"col\":5,\"row\":5},{\"id\":\"e_1_1\",\"kind\":\"patrol\",\"col\":3,\"row\":6},{\"id\":\"e_1_2\",\"kind\":\"patrol\",\"col\":5,\"row\":4}],\"isBossLayer\":false,\"repaired\":false,\"repairNotes\":[]}"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676520403.592,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "_onLevelLoaded",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3990,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "onLevelLoaded",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3485,
+            "columnNumber": 28
+          },
+          {
+            "functionName": "pickSkill",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2940,
+            "columnNumber": 32
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2971,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 133
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[Director] layer_cleared hp=3 to=skill_pick settle="
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676520403.672,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "onBattleCleared",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2834,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2970,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 133
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[FlowUI] showSkillPick n=3"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676520404.214,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "showSkillPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2093,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "onBattleCleared",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2862,
+            "columnNumber": 56
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2970,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 133
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[Director] skill_pick=strawberry"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676520404.231,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "pickSkill",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2928,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2971,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 133
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[Director] build_stats range=4 dmg=1 bombs=1 fuse=2 hp=3"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676520404.403,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "applyRunBuildToHost",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3077,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "pickSkill",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2935,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2971,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 133
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[GameScene] layer loaded seed=20260929:L2:3959187419 enemies=5 pos=e_2_0@2,4 | e_2_1@5,4 | e_2_2@5,3 | e_2_3@2,7 | e_2_4@5,7 cell=102"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676520407.699,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "_onLevelLoaded",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3985,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "onLevelLoaded",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3485,
+            "columnNumber": 28
+          },
+          {
+            "functionName": "pickSkill",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2940,
+            "columnNumber": 32
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2971,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 133
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[LevelRepro] {\"seed\":\"20260929\",\"layerIndex\":2,\"layerSeed\":3959187419,\"start\":[3,9],\"tiles\":\"2222222|2111012|2011012|2111102|2001002|2001102|2111102|2100102|2000002|2000002|2000002|2222222\",\"chests\":[],\"enemies\":[{\"id\":\"e_2_0\",\"kind\":\"patrol\",\"col\":2,\"row\":4},{\"id\":\"e_2_1\",\"kind\":\"patrol\",\"col\":5,\"row\":4},{\"id\":\"e_2_2\",\"kind\":\"patrol\",\"col\":5,\"row\":3},{\"id\":\"e_2_3\",\"kind\":\"chase\",\"col\":2,\"row\":7},{\"id\":\"e_2_4\",\"kind\":\"chase\",\"col\":5,\"row\":7}],\"isBossLayer\":false,\"repaired\":false,\"repairNotes\":[]}"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676520407.734,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "_onLevelLoaded",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3990,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "onLevelLoaded",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3485,
+            "columnNumber": 28
+          },
+          {
+            "functionName": "pickSkill",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2940,
+            "columnNumber": 32
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2971,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 133
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[Director] layer_cleared hp=3 to=skill_pick settle="
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676520407.802,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "onBattleCleared",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2834,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2970,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 133
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[FlowUI] showSkillPick n=3"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676520408.26,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "showSkillPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2093,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "onBattleCleared",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2862,
+            "columnNumber": 56
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2970,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 133
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[Director] skill_pick=strawberry"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676520408.28,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "pickSkill",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2928,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2971,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 133
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[Director] build_stats range=5 dmg=1 bombs=1 fuse=2 hp=3"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676520408.416,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "applyRunBuildToHost",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3077,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "pickSkill",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2935,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2971,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 133
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[GameScene] layer loaded seed=20260929:L3:3942409800 enemies=6 pos=e_3_0@1,4 | e_3_1@3,2 | e_3_2@2,2 | e_3_3@1,3 | e_3_4@2,1 | e_3_5@4,6 cell=102"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676520411.623,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "_onLevelLoaded",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3985,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "onLevelLoaded",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3485,
+            "columnNumber": 28
+          },
+          {
+            "functionName": "pickSkill",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2940,
+            "columnNumber": 32
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2971,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 133
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[LevelRepro] {\"seed\":\"20260929\",\"layerIndex\":3,\"layerSeed\":3942409800,\"start\":[3,9],\"tiles\":\"2222222|2101112|2100102|2011002|2011012|2111102|2114012|2010012|2100012|2000002|2000002|2222222\",\"chests\":[[3,6]],\"enemies\":[{\"id\":\"e_3_0\",\"kind\":\"patrol\",\"col\":1,\"row\":4},{\"id\":\"e_3_1\",\"kind\":\"patrol\",\"col\":3,\"row\":2},{\"id\":\"e_3_2\",\"kind\":\"patrol\",\"col\":2,\"row\":2},{\"id\":\"e_3_3\",\"kind\":\"chase\",\"col\":1,\"row\":3},{\"id\":\"e_3_4\",\"kind\":\"chase\",\"col\":2,\"row\":1},{\"id\":\"e_3_5\",\"kind\":\"ranged\",\"col\":4,\"row\":6}],\"isBossLayer\":false,\"repaired\":false,\"repairNotes\":[]}"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676520411.661,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "_onLevelLoaded",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3990,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "onLevelLoaded",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3485,
+            "columnNumber": 28
+          },
+          {
+            "functionName": "pickSkill",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2940,
+            "columnNumber": 32
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2971,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 133
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[Director] layer_cleared hp=3 to=skill_pick settle="
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676520411.755,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "onBattleCleared",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2834,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2970,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 133
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[FlowUI] showSkillPick n=3"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676520412.231,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "showSkillPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2093,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "onBattleCleared",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2862,
+            "columnNumber": 56
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2970,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 133
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[Director] skill_pick=strawberry"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676520412.247,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "pickSkill",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2928,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2971,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 133
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[Director] build_stats range=5 dmg=1 bombs=1 fuse=2 hp=3"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676520412.346,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "applyRunBuildToHost",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3077,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "pickSkill",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2935,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2971,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 133
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[GameScene] layer loaded seed=20260929:L4:4059853133 enemies=7 pos=e_4_0@2,6 | e_4_1@3,5 | e_4_2@5,1 | e_4_3@1,7 | e_4_4@4,7 | e_4_5@4,6 | e_4_6@2,3 cell=102"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676520415.887,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "_onLevelLoaded",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3985,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "onLevelLoaded",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3485,
+            "columnNumber": 28
+          },
+          {
+            "functionName": "pickSkill",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2940,
+            "columnNumber": 32
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2971,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 133
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[LevelRepro] {\"seed\":\"20260929\",\"layerIndex\":4,\"layerSeed\":4059853133,\"start\":[3,9],\"tiles\":\"2222222|2111102|2121112|2101102|2110112|2120012|2101012|2010012|2100012|2000002|2000002|2222222\",\"chests\":[],\"enemies\":[{\"id\":\"e_4_0\",\"kind\":\"patrol\",\"col\":2,\"row\":6},{\"id\":\"e_4_1\",\"kind\":\"patrol\",\"col\":3,\"row\":5},{\"id\":\"e_4_2\",\"kind\":\"patrol\",\"col\":5,\"row\":1},{\"id\":\"e_4_3\",\"kind\":\"chase\",\"col\":1,\"row\":7},{\"id\":\"e_4_4\",\"kind\":\"chase\",\"col\":4,\"row\":7},{\"id\":\"e_4_5\",\"kind\":\"ranged\",\"col\":4,\"row\":6},{\"id\":\"e_4_6\",\"kind\":\"ranged\",\"col\":2,\"row\":3}],\"isBossLayer\":false,\"repaired\":false,\"repairNotes\":[]}"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676520415.931,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "_onLevelLoaded",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3990,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "onLevelLoaded",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3485,
+            "columnNumber": 28
+          },
+          {
+            "functionName": "pickSkill",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2940,
+            "columnNumber": 32
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2971,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "",
+            "scriptId": "33",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 133
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676520437.543,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "log",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 1142,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "onSingleDone",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7215,
+            "columnNumber": 16
+          },
+          {
+            "functionName": "",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7297,
+            "columnNumber": 14
+          },
+          {
+            "functionName": "",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7237,
+            "columnNumber": 16
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 31852,
+            "columnNumber": 12
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 2838,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "handleRAF",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 2744,
+            "columnNumber": 21
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[GameScene] bomb placed col=3 row=9"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676522509.232,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "doActualSpawn",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4710,
+            "columnNumber": 22
+          },
+          {
+            "functionName": "onSpawnBomb",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4719,
+            "columnNumber": 16
+          },
+          {
+            "functionName": "_triggerSpawnBomb",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7476,
+            "columnNumber": 14
+          },
+          {
+            "functionName": "_updateBombState",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7769,
+            "columnNumber": 19
+          },
+          {
+            "functionName": "updateVisualState",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7613,
+            "columnNumber": 17
+          },
+          {
+            "functionName": "_syncPlayerNode",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4372,
+            "columnNumber": 31
+          },
+          {
+            "functionName": "update",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3635,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "eval",
+            "scriptId": "14",
+            "url": "",
+            "lineNumber": 2,
+            "columnNumber": 64
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 45971,
+            "columnNumber": 12
+          },
+          {
+            "functionName": "invoke",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 45955,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "updatePhase",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 46079,
+            "columnNumber": 29
+          },
+          {
+            "functionName": "tick",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47509,
+            "columnNumber": 34
+          },
+          {
+            "functionName": "_updateCallback",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 50197,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "updateCallback",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47715,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47696,
+            "columnNumber": 22
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[GameScene] bomb placed col=3 row=9"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676525507.963,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "doActualSpawn",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4710,
+            "columnNumber": 22
+          },
+          {
+            "functionName": "onSpawnBomb",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4719,
+            "columnNumber": 16
+          },
+          {
+            "functionName": "_triggerSpawnBomb",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7476,
+            "columnNumber": 14
+          },
+          {
+            "functionName": "_updateBombState",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7769,
+            "columnNumber": 19
+          },
+          {
+            "functionName": "updateVisualState",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7613,
+            "columnNumber": 17
+          },
+          {
+            "functionName": "_syncPlayerNode",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4372,
+            "columnNumber": 31
+          },
+          {
+            "functionName": "update",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3635,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "eval",
+            "scriptId": "14",
+            "url": "",
+            "lineNumber": 2,
+            "columnNumber": 64
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 45971,
+            "columnNumber": 12
+          },
+          {
+            "functionName": "invoke",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 45955,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "updatePhase",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 46079,
+            "columnNumber": 29
+          },
+          {
+            "functionName": "tick",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47509,
+            "columnNumber": 34
+          },
+          {
+            "functionName": "_updateCallback",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 50197,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "updateCallback",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47715,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47696,
+            "columnNumber": 22
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[GameScene] bomb placed col=3 row=9"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676528508.014,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "doActualSpawn",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4710,
+            "columnNumber": 22
+          },
+          {
+            "functionName": "onSpawnBomb",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4719,
+            "columnNumber": 16
+          },
+          {
+            "functionName": "_triggerSpawnBomb",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7476,
+            "columnNumber": 14
+          },
+          {
+            "functionName": "_updateBombState",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7769,
+            "columnNumber": 19
+          },
+          {
+            "functionName": "updateVisualState",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7613,
+            "columnNumber": 17
+          },
+          {
+            "functionName": "_syncPlayerNode",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4372,
+            "columnNumber": 31
+          },
+          {
+            "functionName": "update",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3635,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "eval",
+            "scriptId": "14",
+            "url": "",
+            "lineNumber": 2,
+            "columnNumber": 64
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 45971,
+            "columnNumber": 12
+          },
+          {
+            "functionName": "invoke",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 45955,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "updatePhase",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 46079,
+            "columnNumber": 29
+          },
+          {
+            "functionName": "tick",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47509,
+            "columnNumber": 34
+          },
+          {
+            "functionName": "_updateCallback",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 50197,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "updateCallback",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47715,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47696,
+            "columnNumber": 22
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[GameScene] bomb placed col=3 row=9"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676531507.925,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "doActualSpawn",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4710,
+            "columnNumber": 22
+          },
+          {
+            "functionName": "onSpawnBomb",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4719,
+            "columnNumber": 16
+          },
+          {
+            "functionName": "_triggerSpawnBomb",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7476,
+            "columnNumber": 14
+          },
+          {
+            "functionName": "_updateBombState",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7769,
+            "columnNumber": 19
+          },
+          {
+            "functionName": "updateVisualState",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7613,
+            "columnNumber": 17
+          },
+          {
+            "functionName": "_syncPlayerNode",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4372,
+            "columnNumber": 31
+          },
+          {
+            "functionName": "update",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3635,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "eval",
+            "scriptId": "14",
+            "url": "",
+            "lineNumber": 2,
+            "columnNumber": 64
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 45971,
+            "columnNumber": 12
+          },
+          {
+            "functionName": "invoke",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 45955,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "updatePhase",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 46079,
+            "columnNumber": 29
+          },
+          {
+            "functionName": "tick",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47509,
+            "columnNumber": 34
+          },
+          {
+            "functionName": "_updateCallback",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 50197,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "updateCallback",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47715,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47696,
+            "columnNumber": 22
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[GameScene] bomb placed col=3 row=9"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676534507.922,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "doActualSpawn",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4710,
+            "columnNumber": 22
+          },
+          {
+            "functionName": "onSpawnBomb",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4719,
+            "columnNumber": 16
+          },
+          {
+            "functionName": "_triggerSpawnBomb",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7476,
+            "columnNumber": 14
+          },
+          {
+            "functionName": "_updateBombState",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7769,
+            "columnNumber": 19
+          },
+          {
+            "functionName": "updateVisualState",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7613,
+            "columnNumber": 17
+          },
+          {
+            "functionName": "_syncPlayerNode",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4372,
+            "columnNumber": 31
+          },
+          {
+            "functionName": "update",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3635,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "eval",
+            "scriptId": "14",
+            "url": "",
+            "lineNumber": 2,
+            "columnNumber": 64
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 45971,
+            "columnNumber": 12
+          },
+          {
+            "functionName": "invoke",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 45955,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "updatePhase",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 46079,
+            "columnNumber": 29
+          },
+          {
+            "functionName": "tick",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47509,
+            "columnNumber": 34
+          },
+          {
+            "functionName": "_updateCallback",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 50197,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "updateCallback",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47715,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47696,
+            "columnNumber": 22
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[GameScene] bomb placed col=3 row=9"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676537507.934,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "doActualSpawn",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4710,
+            "columnNumber": 22
+          },
+          {
+            "functionName": "onSpawnBomb",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4719,
+            "columnNumber": 16
+          },
+          {
+            "functionName": "_triggerSpawnBomb",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7476,
+            "columnNumber": 14
+          },
+          {
+            "functionName": "_updateBombState",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7769,
+            "columnNumber": 19
+          },
+          {
+            "functionName": "updateVisualState",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7613,
+            "columnNumber": 17
+          },
+          {
+            "functionName": "_syncPlayerNode",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4372,
+            "columnNumber": 31
+          },
+          {
+            "functionName": "update",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3635,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "eval",
+            "scriptId": "14",
+            "url": "",
+            "lineNumber": 2,
+            "columnNumber": 64
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 45971,
+            "columnNumber": 12
+          },
+          {
+            "functionName": "invoke",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 45955,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "updatePhase",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 46079,
+            "columnNumber": 29
+          },
+          {
+            "functionName": "tick",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47509,
+            "columnNumber": 34
+          },
+          {
+            "functionName": "_updateCallback",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 50197,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "updateCallback",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47715,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47696,
+            "columnNumber": 22
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[GameScene] bomb placed col=3 row=9"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676540507.842,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "doActualSpawn",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4710,
+            "columnNumber": 22
+          },
+          {
+            "functionName": "onSpawnBomb",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4719,
+            "columnNumber": 16
+          },
+          {
+            "functionName": "_triggerSpawnBomb",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7476,
+            "columnNumber": 14
+          },
+          {
+            "functionName": "_updateBombState",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7769,
+            "columnNumber": 19
+          },
+          {
+            "functionName": "updateVisualState",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7613,
+            "columnNumber": 17
+          },
+          {
+            "functionName": "_syncPlayerNode",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4372,
+            "columnNumber": 31
+          },
+          {
+            "functionName": "update",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3635,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "eval",
+            "scriptId": "14",
+            "url": "",
+            "lineNumber": 2,
+            "columnNumber": 64
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 45971,
+            "columnNumber": 12
+          },
+          {
+            "functionName": "invoke",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 45955,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "updatePhase",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 46079,
+            "columnNumber": 29
+          },
+          {
+            "functionName": "tick",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47509,
+            "columnNumber": 34
+          },
+          {
+            "functionName": "_updateCallback",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 50197,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "updateCallback",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47715,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47696,
+            "columnNumber": 22
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[GameScene] bomb placed col=3 row=9"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676543507.084,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "doActualSpawn",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4710,
+            "columnNumber": 22
+          },
+          {
+            "functionName": "onSpawnBomb",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4719,
+            "columnNumber": 16
+          },
+          {
+            "functionName": "_triggerSpawnBomb",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7476,
+            "columnNumber": 14
+          },
+          {
+            "functionName": "_updateBombState",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7769,
+            "columnNumber": 19
+          },
+          {
+            "functionName": "updateVisualState",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7613,
+            "columnNumber": 17
+          },
+          {
+            "functionName": "_syncPlayerNode",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4372,
+            "columnNumber": 31
+          },
+          {
+            "functionName": "update",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3635,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "eval",
+            "scriptId": "14",
+            "url": "",
+            "lineNumber": 2,
+            "columnNumber": 64
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 45971,
+            "columnNumber": 12
+          },
+          {
+            "functionName": "invoke",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 45955,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "updatePhase",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 46079,
+            "columnNumber": 29
+          },
+          {
+            "functionName": "tick",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47509,
+            "columnNumber": 34
+          },
+          {
+            "functionName": "_updateCallback",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 50197,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "updateCallback",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47715,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47696,
+            "columnNumber": 22
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[GameScene] bomb placed col=3 row=9"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676546507.687,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "doActualSpawn",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4710,
+            "columnNumber": 22
+          },
+          {
+            "functionName": "onSpawnBomb",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4719,
+            "columnNumber": 16
+          },
+          {
+            "functionName": "_triggerSpawnBomb",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7476,
+            "columnNumber": 14
+          },
+          {
+            "functionName": "_updateBombState",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7769,
+            "columnNumber": 19
+          },
+          {
+            "functionName": "updateVisualState",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7613,
+            "columnNumber": 17
+          },
+          {
+            "functionName": "_syncPlayerNode",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4372,
+            "columnNumber": 31
+          },
+          {
+            "functionName": "update",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3635,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "eval",
+            "scriptId": "14",
+            "url": "",
+            "lineNumber": 2,
+            "columnNumber": 64
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 45971,
+            "columnNumber": 12
+          },
+          {
+            "functionName": "invoke",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 45955,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "updatePhase",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 46079,
+            "columnNumber": 29
+          },
+          {
+            "functionName": "tick",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47509,
+            "columnNumber": 34
+          },
+          {
+            "functionName": "_updateCallback",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 50197,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "updateCallback",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47715,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47696,
+            "columnNumber": 22
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[GameScene] bomb placed col=3 row=9"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676549507.388,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "doActualSpawn",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4710,
+            "columnNumber": 22
+          },
+          {
+            "functionName": "onSpawnBomb",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4719,
+            "columnNumber": 16
+          },
+          {
+            "functionName": "_triggerSpawnBomb",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7476,
+            "columnNumber": 14
+          },
+          {
+            "functionName": "_updateBombState",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7769,
+            "columnNumber": 19
+          },
+          {
+            "functionName": "updateVisualState",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7613,
+            "columnNumber": 17
+          },
+          {
+            "functionName": "_syncPlayerNode",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 4372,
+            "columnNumber": 31
+          },
+          {
+            "functionName": "update",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3635,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "eval",
+            "scriptId": "14",
+            "url": "",
+            "lineNumber": 2,
+            "columnNumber": 64
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 45971,
+            "columnNumber": 12
+          },
+          {
+            "functionName": "invoke",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 45955,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "updatePhase",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 46079,
+            "columnNumber": 29
+          },
+          {
+            "functionName": "tick",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47509,
+            "columnNumber": 34
+          },
+          {
+            "functionName": "_updateCallback",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 50197,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "updateCallback",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47715,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 47696,
+            "columnNumber": 22
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[Director] layer_cleared hp=3 to=skill_pick settle="
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676552033.585,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "onBattleCleared",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2834,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2970,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "47",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 20
+          },
+          {
+            "functionName": "",
+            "scriptId": "47",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 198
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[FlowUI] showSkillPick n=3"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676552034.571,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "showSkillPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2093,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "onBattleCleared",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2862,
+            "columnNumber": 56
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2970,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "47",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 20
+          },
+          {
+            "functionName": "",
+            "scriptId": "47",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 198
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[Director] skill_pick=strawberry"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676552034.605,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "pickSkill",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2928,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2971,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "47",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 20
+          },
+          {
+            "functionName": "",
+            "scriptId": "47",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 198
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[Director] build_stats range=5 dmg=1 bombs=1 fuse=2 hp=3"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676552034.857,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "applyRunBuildToHost",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3077,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "pickSkill",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2935,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2971,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "47",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 20
+          },
+          {
+            "functionName": "",
+            "scriptId": "47",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 198
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[GameScene] layer loaded seed=20260929:L5:4043075514 enemies=1 pos=boss_5@3,2 cell=102"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676552038.283,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "_onLevelLoaded",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3985,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "onLevelLoaded",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3485,
+            "columnNumber": 28
+          },
+          {
+            "functionName": "pickSkill",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2940,
+            "columnNumber": 32
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2971,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "47",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 20
+          },
+          {
+            "functionName": "",
+            "scriptId": "47",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 198
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[LevelRepro] {\"seed\":\"20260929\",\"layerIndex\":5,\"layerSeed\":4043075514,\"start\":[3,9],\"tiles\":\"2222222|2000112|2000012|2000102|2100012|2021012|2001102|2100002|2000012|2000002|2000002|2222222\",\"chests\":[],\"enemies\":[{\"id\":\"boss_5\",\"kind\":\"boss\",\"col\":3,\"row\":2}],\"isBossLayer\":true,\"repaired\":false,\"repairNotes\":[]}"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676552038.347,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "_onLevelLoaded",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3990,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "onLevelLoaded",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3485,
+            "columnNumber": 28
+          },
+          {
+            "functionName": "pickSkill",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2940,
+            "columnNumber": 32
+          },
+          {
+            "functionName": "e2e_clearLayerAndPick",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2971,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "47",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 20
+          },
+          {
+            "functionName": "",
+            "scriptId": "47",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 198
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676552044.585,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "log",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 1142,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "onSingleDone",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7215,
+            "columnNumber": 16
+          },
+          {
+            "functionName": "",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7297,
+            "columnNumber": 14
+          },
+          {
+            "functionName": "",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 7237,
+            "columnNumber": 16
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 31852,
+            "columnNumber": 12
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 2838,
+            "columnNumber": 21
+          },
+          {
+            "functionName": "handleRAF",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 2744,
+            "columnNumber": 21
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[Director] player_died settle={\"coins\":68,\"breakdown\":{\"layerCoins\":50,\"pickupCoins\":0,\"killCoins\":18,\"bossCoins\":0,\"hpCoins\":0}}"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676583937.16,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "onPlayerDied",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2890,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "e2e_forceDeath",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2977,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "49",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 14
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[Director] audio_dump [{\"id\":\"sfx_explosion\",\"at\":1790676561057,\"skipped\":false},{\"id\":\"sfx_explosion\",\"at\":1790676563074,\"skipped\":false},{\"id\":\"sfx_explosion\",\"at\":1790676565091,\"skipped\":false},{\"id\":\"sfx_explosion\",\"at\":1790676567110,\"skipped\":false},{\"id\":\"sfx_explosion\",\"at\":1790676569109,\"skipped\":false},{\"id\":\"sfx_explosion\",\"at\":1790676571140,\"skipped\":false},{\"id\":\"sfx_explosion\",\"at\":1790676573124,\"skipped\":false},{\"id\":\"sfx_explosion\",\"at\":1790676575139,\"skipped\":false},{\"id\":\"sfx_explosion\",\"at\":1790676577140,\"skipped\":false},{\"id\":\"sfx_explosion\",\"at\":1790676579173,\"skipped\":false},{\"id\":\"sfx_explosion\",\"at\":1790676581190,\"skipped\":false},{\"id\":\"sfx_explosion\",\"at\":1790676581290,\"skipped\":false}]"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676583937.202,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "onPlayerDied",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2891,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "e2e_forceDeath",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2977,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "49",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 14
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[Director] settle_persisted coins 50 -> 118"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676583937.324,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "_persistSettlementOnce",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2904,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "onPlayerDied",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2892,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "e2e_forceDeath",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2977,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "49",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 14
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[FlowUI] showSettlement coins=68 mode=settle"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676583938.079,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "showSettlement",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2099,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "_showSettle",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3097,
+            "columnNumber": 56
+          },
+          {
+            "functionName": "onPlayerDied",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2893,
+            "columnNumber": 22
+          },
+          {
+            "functionName": "e2e_forceDeath",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2977,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "",
+            "scriptId": "49",
+            "url": "",
+            "lineNumber": 0,
+            "columnNumber": 14
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[FlowUI] click settle_ok mode=settle"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676615606.285,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "_onHotspot",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2340,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "fire",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2221,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "emit",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 11815,
+            "columnNumber": 27
+          },
+          {
+            "functionName": "dispatchEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 27420,
+            "columnNumber": 32
+          },
+          {
+            "functionName": "dispatchEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 28249,
+            "columnNumber": 31
+          },
+          {
+            "functionName": "_handleTouchEnd",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 27732,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "_handleEventTouch",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 27681,
+            "columnNumber": 28
+          },
+          {
+            "functionName": "dispatchEventTouch",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 66056,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "dispatchEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 65978,
+            "columnNumber": 24
+          },
+          {
+            "functionName": "_emitEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40492,
+            "columnNumber": 30
+          },
+          {
+            "functionName": "_dispatchEventTouch",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40624,
+            "columnNumber": 17
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40516,
+            "columnNumber": 19
+          },
+          {
+            "functionName": "emit",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 11817,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "System.register.execute._proto._createCallback",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40337,
+            "columnNumber": 33
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[Director] confirmSettle -> openMeta sm=META_SHOP"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676615606.428,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "confirmSettle",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3114,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "onSettleConfirm",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2663,
+            "columnNumber": 27
+          },
+          {
+            "functionName": "_onHotspot",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2341,
+            "columnNumber": 156
+          },
+          {
+            "functionName": "fire",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2221,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "emit",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 11815,
+            "columnNumber": 27
+          },
+          {
+            "functionName": "dispatchEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 27420,
+            "columnNumber": 32
+          },
+          {
+            "functionName": "dispatchEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 28249,
+            "columnNumber": 31
+          },
+          {
+            "functionName": "_handleTouchEnd",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 27732,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "_handleEventTouch",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 27681,
+            "columnNumber": 28
+          },
+          {
+            "functionName": "dispatchEventTouch",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 66056,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "dispatchEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 65978,
+            "columnNumber": 24
+          },
+          {
+            "functionName": "_emitEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40492,
+            "columnNumber": 30
+          },
+          {
+            "functionName": "_dispatchEventTouch",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40624,
+            "columnNumber": 17
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40516,
+            "columnNumber": 19
+          },
+          {
+            "functionName": "emit",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 11817,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "System.register.execute._proto._createCallback",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40337,
+            "columnNumber": 33
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [
+        {
+          "type": "string",
+          "value": "[FlowUI] showMeta coins=118 n=4"
+        }
+      ],
+      "executionContextId": 2,
+      "timestamp": 1790676615607.529,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "showMeta",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2106,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "openMeta",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2745,
+            "columnNumber": 56
+          },
+          {
+            "functionName": "confirmSettle",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 3115,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "onSettleConfirm",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2663,
+            "columnNumber": 27
+          },
+          {
+            "functionName": "_onHotspot",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2341,
+            "columnNumber": 156
+          },
+          {
+            "functionName": "fire",
+            "scriptId": "25",
+            "url": "http://127.0.0.1:8818/assets/main/index.js",
+            "lineNumber": 2221,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "emit",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 11815,
+            "columnNumber": 27
+          },
+          {
+            "functionName": "dispatchEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 27420,
+            "columnNumber": 32
+          },
+          {
+            "functionName": "dispatchEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 28249,
+            "columnNumber": 31
+          },
+          {
+            "functionName": "_handleTouchEnd",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 27732,
+            "columnNumber": 15
+          },
+          {
+            "functionName": "_handleEventTouch",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 27681,
+            "columnNumber": 28
+          },
+          {
+            "functionName": "dispatchEventTouch",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 66056,
+            "columnNumber": 40
+          },
+          {
+            "functionName": "dispatchEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 65978,
+            "columnNumber": 24
+          },
+          {
+            "functionName": "_emitEvent",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40492,
+            "columnNumber": 30
+          },
+          {
+            "functionName": "_dispatchEventTouch",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40624,
+            "columnNumber": 17
+          },
+          {
+            "functionName": "",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40516,
+            "columnNumber": 19
+          },
+          {
+            "functionName": "emit",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 11817,
+            "columnNumber": 18
+          },
+          {
+            "functionName": "System.register.execute._proto._createCallback",
+            "scriptId": "10",
+            "url": "http://127.0.0.1:8818/cocos-js/cc.js",
+            "lineNumber": 40337,
+            "columnNumber": 33
+          }
+        ]
+      }
+    }
+  }
+]

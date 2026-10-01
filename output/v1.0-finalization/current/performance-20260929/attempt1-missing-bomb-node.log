@@ -1,0 +1,13 @@
+{"size":"375x667","stage":"menu","assistance":[],"seconds":29.98119999998808,"frames":1800,"fps":60.00426934214492,"frameMsMedian":16.69999998807907,"frameMsP95":17.5,"frameMsP99":17.700000047683716,"framesOver33ms":0,"drawCallsMin":13,"drawCallsMean":13,"drawCallsMax":13,"states":["MENU"],"layers":[null],"aliveEnemyMin":0,"aliveEnemyMax":0,"jsHeapBytes":26503039,"visibility":"visible","configuredFrameRate":60,"canvas":{"width":750,"height":1334}}
+{"size":"375x667","stage":"battle-layer1","assistance":["keep player invincible during sampling; no stat/config file changes"],"seconds":29.982400000035764,"frames":1800,"fps":60.00186776234905,"frameMsMedian":16.69999998807907,"frameMsP95":17.600000023841858,"frameMsP99":18,"framesOver33ms":0,"drawCallsMin":95,"drawCallsMean":95.98055555555555,"drawCallsMax":96,"states":["BATTLE"],"layers":[0],"aliveEnemyMin":1,"aliveEnemyMax":1,"jsHeapBytes":89667348,"visibility":"visible","configuredFrameRate":60,"canvas":{"width":750,"height":1334}}
+file:///Users/momo/Documents/delivery/performance-20260929/measure.mjs:18
+ async function ev(expression){const r=await c.send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true},45000);if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value}
+                                                                                                                                                            ^
+
+Error: {"exceptionId":1,"text":"Uncaught","lineNumber":0,"columnNumber":182,"scriptId":"45","stackTrace":{"callFrames":[{"functionName":"","scriptId":"45","url":"","lineNumber":0,"columnNumber":188},{"functionName":"","scriptId":"45","url":"","lineNumber":0,"columnNumber":645}]},"exception":{"type":"object","subtype":"error","className":"Error","description":"Error: missing node\n    at <anonymous>:1:189\n    at <anonymous>:1:646","objectId":"4263884580236715991.2.2"}}
+    at ev (file:///Users/momo/Documents/delivery/performance-20260929/measure.mjs:18:157)
+    at async tap (file:///Users/momo/Documents/delivery/performance-20260929/measure.mjs:20:36)
+    at async measure (file:///Users/momo/Documents/delivery/performance-20260929/measure.mjs:25:35)
+    at async file:///Users/momo/Documents/delivery/performance-20260929/measure.mjs:35:213
+
+Node.js v22.23.1

@@ -1,0 +1,13 @@
+REUSE completed 375x667 menu
+REUSE completed 375x667 battle-layer1
+{"size":"375x667","stage":"battle-layer5-bombs","assistance":["assist jump to layer5 and keep player invincible; real touch bomb placement"],"seconds":29.98169999998808,"frames":1800,"fps":60.003268660573454,"frameMsMedian":16.69999998807907,"frameMsP95":17.5,"frameMsP99":17.69999998807907,"framesOver33ms":0,"drawCallsMin":97,"drawCallsMean":99.90277777777777,"drawCallsMax":104,"states":["BATTLE"],"layers":[4],"aliveEnemyMin":2,"aliveEnemyMax":7,"jsHeapBytes":61923908,"visibility":"visible","configuredFrameRate":60,"canvas":{"width":750,"height":1334}}
+{"size":"375x667","stage":"boss-phase2","assistance":["assist jump to Boss, keep player invincible, set half HP to trigger phase2"],"seconds":29.981400000035762,"frames":1800,"fps":60.00386906541569,"frameMsMedian":16.69999998807907,"frameMsP95":17.399999976158142,"frameMsP99":17.600000023841858,"framesOver33ms":0,"drawCallsMin":96,"drawCallsMean":96.95944444444444,"drawCallsMax":98,"states":["BATTLE"],"layers":[5],"aliveEnemyMin":1,"aliveEnemyMax":1,"jsHeapBytes":36671826,"visibility":"visible","configuredFrameRate":60,"canvas":{"width":750,"height":1334}}
+file:///Users/momo/Documents/delivery/performance-20260929/measure.mjs:20
+ async function until(expr){for(let n=0;n<100;n++){if(await ev(expr))return;await wait(300)}throw Error('state wait '+expr)}
+                                                                                                  ^
+
+Error: state wait window.__game.smState()==="SETTLEMENT"
+    at until (file:///Users/momo/Documents/delivery/performance-20260929/measure.mjs:20:99)
+    at async file:///Users/momo/Documents/delivery/performance-20260929/measure.mjs:39:105
+
+Node.js v24.15.0

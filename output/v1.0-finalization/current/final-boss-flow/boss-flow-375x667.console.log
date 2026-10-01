@@ -1,0 +1,94 @@
+[storage] cleared http://127.0.0.1:8806
+[console.timeEnd] Init Base: 4.0048828125 ms
+[console.timeEnd] Init Infrastructure: 26.39208984375 ms
+[console.timeEnd] Init SubSystem: 27.983154296875 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 24.69287109375 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 17.298095703125 ms
+[console.timeEnd] InitScene: 0.100830078125 ms
+[console.timeEnd] AttachPersist: 0.0009765625 ms
+[console.timeEnd] AutoRelease: 0.046875 ms
+[console.timeEnd] Destroy: 0.058837890625 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 4.56689453125 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[tap] Btn_start css=(187.5,328.3) world=[360,650] size=[360,88]
+[console.log] [GameScene] layer loaded seed=20260929:L0:3992742657 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"20260929","layerIndex":0,"layerSeed":3992742657,"start":[3,9],"tiles":"2222222|2000102|2001102|2014012|2011002|2001012|2011002|2010002|2100002|2000002|2000002|2222222","chests":[[3,3]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790674453363_280232 seed=20260929 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[eval] 00-before-assist="{\"sm\":\"BATTLE\",\"layer\":0,\"bossLayer\":false,\"saveCoins\":0}"
+[console.log] [Director] layer_cleared hp=3 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[console.log] [Director] skill_pick=strawberry
+[console.log] [Director] build_stats range=3 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=20260929:L1:3975965038 enemies=3 pos=e_1_0@5,5 | e_1_1@3,6 | e_1_2@5,4 cell=102
+[console.log] [LevelRepro] {"seed":"20260929","layerIndex":1,"layerSeed":3975965038,"start":[3,9],"tiles":"2222222|2011102|2011012|2011002|2110002|2111002|2010002|2111002|2000012|2000002|2000002|2222222","chests":[],"enemies":[{"id":"e_1_0","kind":"patrol","col":5,"row":5},{"id":"e_1_1","kind":"patrol","col":3,"row":6},{"id":"e_1_2","kind":"patrol","col":5,"row":4}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] layer_cleared hp=3 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[console.log] [Director] skill_pick=strawberry
+[console.log] [Director] build_stats range=4 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=20260929:L2:3959187419 enemies=5 pos=e_2_0@2,4 | e_2_1@5,4 | e_2_2@5,3 | e_2_3@2,7 | e_2_4@5,7 cell=102
+[console.log] [LevelRepro] {"seed":"20260929","layerIndex":2,"layerSeed":3959187419,"start":[3,9],"tiles":"2222222|2111012|2011012|2111102|2001002|2001102|2111102|2100102|2000002|2000002|2000002|2222222","chests":[],"enemies":[{"id":"e_2_0","kind":"patrol","col":2,"row":4},{"id":"e_2_1","kind":"patrol","col":5,"row":4},{"id":"e_2_2","kind":"patrol","col":5,"row":3},{"id":"e_2_3","kind":"chase","col":2,"row":7},{"id":"e_2_4","kind":"chase","col":5,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] layer_cleared hp=3 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[console.log] [Director] skill_pick=strawberry
+[console.log] [Director] build_stats range=5 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=20260929:L3:3942409800 enemies=6 pos=e_3_0@1,4 | e_3_1@3,2 | e_3_2@2,2 | e_3_3@1,3 | e_3_4@2,1 | e_3_5@4,6 cell=102
+[console.log] [LevelRepro] {"seed":"20260929","layerIndex":3,"layerSeed":3942409800,"start":[3,9],"tiles":"2222222|2101112|2100102|2011002|2011012|2111102|2114012|2010012|2100012|2000002|2000002|2222222","chests":[[3,6]],"enemies":[{"id":"e_3_0","kind":"patrol","col":1,"row":4},{"id":"e_3_1","kind":"patrol","col":3,"row":2},{"id":"e_3_2","kind":"patrol","col":2,"row":2},{"id":"e_3_3","kind":"chase","col":1,"row":3},{"id":"e_3_4","kind":"chase","col":2,"row":1},{"id":"e_3_5","kind":"ranged","col":4,"row":6}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] layer_cleared hp=3 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[console.log] [Director] skill_pick=strawberry
+[console.log] [Director] build_stats range=5 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=20260929:L4:4059853133 enemies=7 pos=e_4_0@2,6 | e_4_1@3,5 | e_4_2@5,1 | e_4_3@1,7 | e_4_4@4,7 | e_4_5@4,6 | e_4_6@2,3 cell=102
+[console.log] [LevelRepro] {"seed":"20260929","layerIndex":4,"layerSeed":4059853133,"start":[3,9],"tiles":"2222222|2111102|2121112|2101102|2110112|2120012|2101012|2010012|2100012|2000002|2000002|2222222","chests":[],"enemies":[{"id":"e_4_0","kind":"patrol","col":2,"row":6},{"id":"e_4_1","kind":"patrol","col":3,"row":5},{"id":"e_4_2","kind":"patrol","col":5,"row":1},{"id":"e_4_3","kind":"chase","col":1,"row":7},{"id":"e_4_4","kind":"chase","col":4,"row":7},{"id":"e_4_5","kind":"ranged","col":4,"row":6},{"id":"e_4_6","kind":"ranged","col":2,"row":3}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] layer_cleared hp=3 to=skill_pick settle=
+[console.log] [FlowUI] showSkillPick n=3
+[console.log] [Director] skill_pick=strawberry
+[console.log] [Director] build_stats range=5 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=20260929:L5:4043075514 enemies=1 pos=boss_5@3,2 cell=102
+[console.log] [LevelRepro] {"seed":"20260929","layerIndex":5,"layerSeed":4043075514,"start":[3,9],"tiles":"2222222|2000112|2000012|2000102|2100012|2021012|2001102|2100002|2000012|2000002|2000002|2222222","chests":[],"enemies":[{"id":"boss_5","kind":"boss","col":3,"row":2}],"isBossLayer":true,"repaired":false,"repairNotes":[]}
+[eval] ASSIST-jump-to-boss-layer="{\"note\":\"ASSIST：辅助跳层至 Boss 层，非真实六层推进\",\"sm\":\"BATTLE\",\"layer\":5,\"bossLayer\":true}"
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[http 404] http://127.0.0.1:8806/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[shot] output/v1.0-finalization/current/final-boss-flow/boss-flow-375x667-01-boss-phase1.png
+[eval] 02-boss-phase1-stats="{\"hp\":8,\"maxHp\":8,\"moveSpeed\":2,\"phase\":1,\"damage\":2}"
+[eval] ASSIST-half-boss-hp="{\"note\":\"ASSIST：直接把 Boss 血量置为半血阈值，触发本应由真实爆炸造成的阶段门\",\"hp\":4,\"maxHp\":8,\"phase\":1}"
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[eval] 03-phase2-assertion="{\"phase1\":{\"hp\":8,\"maxHp\":8,\"moveSpeed\":2,\"phase\":1,\"damage\":2},\"phase2\":{\"hp\":4,\"phase\":2,\"moveSpeed\":2.5},\"ratio\":1.25}"
+[shot] output/v1.0-finalization/current/final-boss-flow/boss-flow-375x667-02-boss-phase2.png
+[eval] ASSIST-kill-boss="{\"note\":\"ASSIST：Boss 血量归零非真实击杀，仅用于触发 Boss 层结算路径\",\"aliveLeft\":0}"
+[real] advanced null->5 sm=BATTLE
+[real] layer=5 sm=BATTLE player={"col":3,"row":9,"hp":3} enemies=0 exit=null
+[console.log] [GameScene] exit_ready col=1 row=8
+[real] layer=5 sm=BATTLE player={"col":3,"row":9,"hp":3} enemies=0 exit={"col":1,"row":8}
+[console.log] [GameScene] exit_entered
+[console.log] [Director] layer_cleared hp=3 to=settlement settle={"coins":125,"breakdown":{"layerCoins":60,"pickupCoins":0,"killCoins":0,"bossCoins":50,"hpCoins":15}}
+[console.log] [Director] settle_persisted coins 0 -> 125
+[console.log] [FlowUI] showSettlement coins=125 mode=settle
+[real] walked_to_exit sm=SETTLEMENT
+[real] layer=5 sm=SETTLEMENT player={"col":1,"row":8,"hp":3} enemies=0 exit=null
+[real] SETTLEMENT settle={"victory":true,"coins":125,"breakdown":{"layerCoins":60,"pickupCoins":0,"killCoins":0,"bossCoins":50,"hpCoins":15}}
+[real] final_settle layer=5
+[realRun] complete maxLayers=12
+[eval] 04-victory-settlement-assertion="{\"sm\":\"SETTLEMENT\",\"victory\":true,\"cleared\":true,\"coins\":125,\"breakdown\":{\"layerCoins\":60,\"pickupCoins\":0,\"killCoins\":0,\"bossCoins\":50,\"hpCoins\":15},\"saveCoinsBeforeAssist\":0,\"saveCoinsNow\":125}"
+[shot] output/v1.0-finalization/current/final-boss-flow/boss-flow-375x667-03-victory-settlement.png
+[console.log] [FlowUI] click settle_ok mode=settle
+[console.log] [Director] confirmSettle -> openMeta sm=META_SHOP
+[console.log] [FlowUI] showMeta coins=125 n=4
+[tap] Btn_settle_ok css=(187.5,411.6) world=[360,490] size=[520,80]
+[eval] 05-victory-earnings-persisted="{\"sm\":\"META_SHOP\",\"coins\":125,\"before\":0,\"meta\":{\"hpLevel\":0,\"speedLevel\":0,\"maxBombLevel\":0,\"rangeLevel\":0},\"recentRuns\":1}"
+[shot] output/v1.0-finalization/current/final-boss-flow/boss-flow-375x667-04-shop-after-victory.png

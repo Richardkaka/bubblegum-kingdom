@@ -1,0 +1,46 @@
+{
+  "sourceBaseline": "46325ec",
+  "playedWorkspaceBranch": "mimo/final-closure-20260929",
+  "playedWorkspaceHead": "5efca34",
+  "playedWorkspaceDirtyConfigMatchesBaseline": true,
+  "enemyConfigSha256": "a3859c96f045dd72d674461926349ce6a0544cedee603aa5f5a094ffcd6c465e",
+  "ownerConfirmedRebuildAndRealDevicePlay": true,
+  "runtimePackageFingerprintCaptured": false,
+  "clearedLayers": [
+    1,
+    2,
+    3
+  ],
+  "attemptedButNotClearedLayer": 4,
+  "settlementDisplay": {
+    "layerCoins": 30,
+    "pickupCoins": 1,
+    "killCoins": 27,
+    "bossCoins": 0,
+    "hpCoins": 0,
+    "totalCoins": 58
+  },
+  "metaPurchaseAndReloadEvidence": false,
+  "files": [
+    {
+      "originalFilename": "Screenshot_2026-09-29-17-21-00-10_e39d2c7de19156b0683cd93e8735f348.jpg",
+      "file": "01-skill-choice-172100.jpg",
+      "sha256": "ad826c521f43d3f01bf7fa606dd09d53e13475451c7eccba45eb89fc2336cc13"
+    },
+    {
+      "originalFilename": "Screenshot_2026-09-29-17-21-55-70_e39d2c7de19156b0683cd93e8735f348.jpg",
+      "file": "02-skill-choice-172155.jpg",
+      "sha256": "d4d1b1d9e2f2361832d2aa212dbd04df871741c830aa87de1c2dcb963e1173fa"
+    },
+    {
+      "originalFilename": "Screenshot_2026-09-29-17-22-40-30_e39d2c7de19156b0683cd93e8735f348.jpg",
+      "file": "03-layer4-172240.jpg",
+      "sha256": "7587e4ec844a32a07b80d3b41efac343016ac94a39a06ae59178518fe26796de"
+    },
+    {
+      "originalFilename": "Screenshot_2026-09-29-17-22-56-53_e39d2c7de19156b0683cd93e8735f348.jpg",
+      "file": "04-death-settlement-172256.jpg",
+      "sha256": "cebbeaf12c007a7545396ef2fa7a9e266e945f51fd3f1ff2dbd1f68680ef9ff9"
+    }
+  ]
+}

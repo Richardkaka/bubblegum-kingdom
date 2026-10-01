@@ -1,0 +1,103 @@
+[
+  {
+    "action": "sleep",
+    "ms": 2500
+  },
+  {
+    "wait": "!!(window.__scene && window.__game)",
+    "timeout": 30000
+  },
+  {
+    "wait": "window.__game.smState()==='MENU'",
+    "timeout": 30000
+  },
+  {
+    "action": "tap",
+    "node": "Btn_start"
+  },
+  {
+    "wait": "window.__game.smState()==='BATTLE'",
+    "timeout": 15000
+  },
+  {
+    "action": "eval",
+    "label": "00-before-assist",
+    "expr": "(() => {const g=window.__game;window.__coinsBefore=g.save.coins;return JSON.stringify({sm:g.smState(),layer:g.runController.run.layerIndex,bossLayer:!!g.runController.level.isBossLayer,saveCoins:g.save.coins});})()"
+  },
+  {
+    "action": "eval",
+    "label": "ASSIST-jump-to-boss-layer",
+    "expr": "(() => {const g=window.__game;if(g.runController.level.isBossLayer)throw Error('already boss layer');for(let i=0;i<5;i++){if(!g.e2e_clearLayerAndPick('strawberry'))throw Error('assist jump failed at '+i);}return JSON.stringify({note:'ASSIST：辅助跳层至 Boss 层，非真实六层推进',sm:g.smState(),layer:g.runController.run.layerIndex,bossLayer:!!g.runController.level.isBossLayer});})()"
+  },
+  {
+    "wait": "window.__scene._enemies.some(e=>e.kind==='boss'&&e.alive)",
+    "timeout": 20000
+  },
+  {
+    "action": "sleep",
+    "ms": 900
+  },
+  {
+    "action": "shot",
+    "name": "01-boss-phase1"
+  },
+  {
+    "action": "eval",
+    "label": "02-boss-phase1-stats",
+    "expr": "(() => {const b=window.__scene._enemies.find(e=>e.kind==='boss');window.__b1={hp:b.hp,maxHp:b.maxHp,moveSpeed:b.moveSpeed,phase:b.phase,damage:b.damage};return JSON.stringify(window.__b1);})()"
+  },
+  {
+    "action": "eval",
+    "label": "ASSIST-half-boss-hp",
+    "expr": "(() => {const n=window.__scene._enemies.map(e=>e.kind==='boss'?Object.assign({},e,{hp:Math.floor(e.maxHp*0.5)}):e);window.__scene._enemies=n;const b=n.find(e=>e.kind==='boss');return JSON.stringify({note:'ASSIST：直接把 Boss 血量置为半血阈值，触发本应由真实爆炸造成的阶段门',hp:b.hp,maxHp:b.maxHp,phase:b.phase});})()"
+  },
+  {
+    "action": "sleep",
+    "ms": 1200
+  },
+  {
+    "action": "eval",
+    "label": "03-phase2-assertion",
+    "expr": "(() => {const b=window.__scene._enemies.find(e=>e.kind==='boss');const p=window.__b1;if(!b)throw Error('Boss 已消失');if(b.phase!==2)throw Error('未进入二阶段 phase='+b.phase);const want=p.moveSpeed*1.25;if(Math.abs(b.moveSpeed-want)>0.0001)throw Error('二阶段速度倍率不符 '+b.moveSpeed+' vs '+want);return JSON.stringify({phase1:p,phase2:{hp:b.hp,phase:b.phase,moveSpeed:b.moveSpeed},ratio:+(b.moveSpeed/p.moveSpeed).toFixed(4)});})()"
+  },
+  {
+    "action": "shot",
+    "name": "02-boss-phase2"
+  },
+  {
+    "action": "eval",
+    "label": "ASSIST-kill-boss",
+    "expr": "(() => {const n=window.__scene._enemies.map(e=>e.kind==='boss'?Object.assign({},e,{hp:0,alive:false}):e);window.__scene._enemies=n;return JSON.stringify({note:'ASSIST：Boss 血量归零非真实击杀，仅用于触发 Boss 层结算路径',aliveLeft:n.filter(e=>e.alive).length});})()"
+  },
+  {
+    "action": "realRun",
+    "maxLayers": 12,
+    "timeoutMs": 90000
+  },
+  {
+    "action": "eval",
+    "label": "04-victory-settlement-assertion",
+    "expr": "(() => {const g=window.__game,rc=g.runController,s=rc.settlement;if(g.smState()!=='SETTLEMENT')throw Error('未停在结算页: '+g.smState());if(!s)throw Error('无结算数据');if(!(rc.run.cleared||s.breakdown.bossCoins>0))throw Error('非胜利结算');if(s.breakdown.bossCoins!==50)throw Error('Boss 奖励异常 bossCoins='+s.breakdown.bossCoins);return JSON.stringify({sm:g.smState(),victory:true,cleared:rc.run.cleared,layer:s.layer,coins:s.coins,breakdown:s.breakdown,saveCoinsBeforeAssist:window.__coinsBefore,saveCoinsNow:g.save.coins});})()"
+  },
+  {
+    "action": "shot",
+    "name": "03-victory-settlement"
+  },
+  {
+    "action": "tap",
+    "node": "Btn_settle_ok"
+  },
+  {
+    "wait": "window.__game.smState()==='META_SHOP'",
+    "timeout": 15000
+  },
+  {
+    "action": "eval",
+    "label": "05-victory-earnings-persisted",
+    "expr": "(() => {const g=window.__game;if(!(g.save.coins>window.__coinsBefore))throw Error('胜利收益未入档 coins='+g.save.coins+' before='+window.__coinsBefore);return JSON.stringify({sm:g.smState(),coins:g.save.coins,before:window.__coinsBefore,meta:g.save.meta,recentRuns:g.save.recentRuns.length});})()"
+  },
+  {
+    "action": "shot",
+    "name": "04-shop-after-victory"
+  }
+]

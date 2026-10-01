@@ -1,0 +1,107 @@
+[
+  {
+    "action": "sleep",
+    "ms": 2500
+  },
+  {
+    "wait": "!!(window.__scene && window.__game)",
+    "timeout": 30000
+  },
+  {
+    "action": "eval",
+    "label": "initial-state",
+    "expr": "JSON.stringify({coins:window.__game.save.coins,meta:window.__game.save.meta,sm:window.__game.smState()})"
+  },
+  {
+    "wait": "window.__game.smState()==='MENU'",
+    "timeout": 30000
+  },
+  {
+    "action": "shot",
+    "name": "01-menu"
+  },
+  {
+    "action": "tap",
+    "node": "Btn_start"
+  },
+  {
+    "action": "sleep",
+    "ms": 1000
+  },
+  {
+    "action": "shot",
+    "name": "02-battle"
+  },
+  {
+    "action": "realRun",
+    "maxLayers": 12,
+    "timeoutMs": 600000
+  },
+  {
+    "action": "eval",
+    "label": "death-settlement-and-earned-coins",
+    "expr": "(() => { const g=window.__game; if(g.smState()!=='META_SHOP'||g.save.coins<30)throw Error('真实收益不足或未进入商店'); window.__flowBefore=JSON.parse(JSON.stringify({coins:g.save.coins,meta:g.save.meta})); return JSON.stringify({sm:g.smState(),coins:g.save.coins,meta:g.save.meta,settlement:g.runController.settlement,events:g.analytics.list()});})()"
+  },
+  {
+    "action": "shot",
+    "name": "03-shop-before-buy"
+  },
+  {
+    "action": "metaBuy"
+  },
+  {
+    "action": "eval",
+    "label": "purchase-assertion",
+    "expr": "(() => {const g=window.__game,b=window.__flowBefore;if(!(g.save.coins<b.coins)||!(g.save.meta.hpLevel>b.meta.hpLevel))throw Error('购买未生效');window.__flowPurchased=JSON.parse(JSON.stringify({coins:g.save.coins,meta:g.save.meta}));return JSON.stringify({before:b,after:window.__flowPurchased,spent:g.analytics.list().filter(e=>e.type==='coin_spent')});})()"
+  },
+  {
+    "action": "shot",
+    "name": "04-shop-after-buy"
+  },
+  {
+    "action": "tap",
+    "node": "Btn_meta_back"
+  },
+  {
+    "action": "sleep",
+    "ms": 500
+  },
+  {
+    "action": "tap",
+    "node": "Btn_start"
+  },
+  {
+    "wait": "window.__game.smState()==='BATTLE' && !!window.__scene._playerState && window.__game.runController.run.layerIndex===0",
+    "timeout": 15000
+  },
+  {
+    "action": "eval",
+    "label": "restart-growth-and-reset",
+    "expr": "(() => {const g=window.__game,r=g.runController.run,p=window.__scene._playerState,b=window.__flowPurchased;if(g.smState()!=='BATTLE'||r.layerIndex!==0||r.runCoins!==0||p.maxHp!==3+b.meta.hpLevel||g.save.coins!==b.coins)throw Error('新局清零或成长继承失败');if(r.skills&&Object.keys(r.skills).length)throw Error('技能未清零');return JSON.stringify({sm:g.smState(),layer:r.layerIndex,runCoins:r.runCoins,hp:p.hp,maxHp:p.maxHp,skills:r.skills,coins:g.save.coins,meta:g.save.meta});})()"
+  },
+  {
+    "action": "shot",
+    "name": "05-restart"
+  },
+  {
+    "action": "eval",
+    "label": "save-before-reload",
+    "expr": "(() => {const g=window.__game,v={coins:g.save.coins,meta:g.save.meta};sessionStorage.setItem('flow-readback',JSON.stringify(v));return JSON.stringify(v);})()"
+  },
+  {
+    "action": "reload"
+  },
+  {
+    "wait": "!!(window.__scene && window.__game)",
+    "timeout": 30000
+  },
+  {
+    "action": "eval",
+    "label": "reload-persistence-assertion",
+    "expr": "(() => {const g=window.__game,b=JSON.parse(sessionStorage.getItem('flow-readback'));if(g.save.coins!==b.coins||JSON.stringify(g.save.meta)!==JSON.stringify(b.meta)||g.smState()!=='MENU')throw Error('刷新存档未保留');return JSON.stringify({sm:g.smState(),coins:g.save.coins,meta:g.save.meta,hasBackup:localStorage.getItem('bubblegum_save_v1.bak')!==null,recentRuns:g.save.recentRuns});})()"
+  },
+  {
+    "action": "shot",
+    "name": "06-after-reload"
+  }
+]
