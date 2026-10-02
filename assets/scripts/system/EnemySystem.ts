@@ -3,6 +3,7 @@
  */
 
 import { GridSystem, CellType } from '../core/GridSystem';
+import { enemyInkRect, inkOverlaps, playerInkRect } from '../core/HitGeometry';
 import { EnemyKind, EnemySpawn } from './LevelGenerator';
 import { Rng } from './Rng';
 
@@ -39,7 +40,7 @@ export interface EnemyTickContext {
   /** 玩家到站逻辑格（AI 寻路用，保持"目的地"语义） */
   playerCol: number;
   playerRow: number;
-  /** N-10：玩家画面像素中心，接触伤害按"画面中心所在格"判定 */
+  /** 玩家画面像素中心：接触伤害按"两张可见身体叠在一起"判定，寻路仍用上面的逻辑格 */
   playerPixelX: number;
   playerPixelY: number;
   dt: number;
@@ -295,14 +296,16 @@ export function tickEnemies(list: EnemyState[], ctx: EnemyTickContext): EnemyTic
       }
     }
 
-    // 接触伤害（同一格）
-    // N-10：两侧一律取"画面中心所在格"。怪物 pixelX 每帧推进而 col 只在到站那帧更新，
-    //       旧写法让玩家身体已经压到怪身上却不掉血（真人读作穿身）。
-    const eCell = ctx.grid.unitCell(e.pixelX, e.pixelY, e.col, e.row);
-    const pCell = ctx.grid.unitCell(ctx.playerPixelX, ctx.playerPixelY, ctx.playerCol, ctx.playerRow);
-    if (e.alive && eCell.col === pCell.col && eCell.row === pCell.row && e.touchCd <= 0) {
+    // 接触伤害：两张画出来的身体真的叠在一起才算被撞（不再看谁在哪一格）
+    // N-10 重做：旧写法取"画面中心所在格"，格子边界仍是判定理由 —— 决策人否决，改为可见墨迹相交。
+    if (e.alive && e.touchCd <= 0 &&
+      inkOverlaps(
+        enemyInkRect(e.pixelX, e.pixelY, e.kind, ctx.cellPixelSize),
+        playerInkRect(ctx.playerPixelX, ctx.playerPixelY, ctx.cellPixelSize),
+        ctx.cellPixelSize,
+      )) {
       e = { ...e, touchCd: 0.8 };
-      contactDamages.push({ enemyId: e.id, damage: e.damage, col: eCell.col, row: eCell.row });
+      contactDamages.push({ enemyId: e.id, damage: e.damage, col: e.col, row: e.row });
     }
 
     nextList[i] = e;

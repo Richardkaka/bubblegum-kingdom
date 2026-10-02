@@ -13,6 +13,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SEEDS = ['sim-curve', 'sim-verify', 'sim-p3', 'sim-p4']
 GROUPS = {
     'N10后(基线)': 'n10-post-{h}-{s}.json',
+    'D28落地(中心格)': 'l5-landed-{h}-{s}.json',
+    'N-10墨迹重做': 'ink-{h}-{s}.json',
     'L5墙16': 'l5cand-l5walls16-{h}-{s}.json',
     'L5速0.90': 'l5cand-l5speed090-{h}-{s}.json',
     'L5追1只': 'l5cand-l5chase1-{h}-{s}.json',

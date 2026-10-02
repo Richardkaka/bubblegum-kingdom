@@ -18,7 +18,8 @@
  *   - 步骤0 预清除: 从 grid.hasBomb 移除标记 + 从 bombs 数组预移除 (避免连锁查到自己)
  *   - 步骤1 计算范围: 十字形延伸,遇 SOLID_WALL 停,遇 BREAKABLE_WALL/TREASURE 加后停
  *   - 步骤2 处理格子: 销毁 BREAKABLE_WALL + 掉落判定 / 连锁其他炸弹 / 宝箱跳过 (v0.3 地图无)
- *   - 步骤3 处理玩家: 范围内任一格命中 → takeDamage (走 §2.5 自伤判定 + 无敌逻辑)
+ *   - 步骤3 处理玩家: 爆炸格中**有任意一团火的可见墨迹压到玩家的可见身体** → takeDamage
+ *                    （自伤减免 §2.5；判定用 HitGeometry，格子边界不作理由）
  *   - 步骤4 播放特效: 由 caller 监听 bomb:exploded 实例化 ExplosionEffect (本类不负责)
  *   - 步骤5 正式移除: 已在步骤0 完成
  *
@@ -33,6 +34,7 @@
  */
 
 import { GridSystem, CellType } from './GridSystem';
+import { flameInkRect, inkOverlaps, playerInkRect } from './HitGeometry';
 import { PlayerState, takeDamage } from './PlayerController';
 import type { SkillEffects } from '../system/SkillSystem';
 
@@ -503,11 +505,12 @@ export class BombSystem {
     let playerDamageApplied: BombTickResult['playerDamageApplied'] = null;
     let hitPlayer = false;
     let playerDamage = 0;
-    // N-10：玩家画面按 pixelX/pixelY 连续绘制，gridCol/gridRow 到站才更新。
-    //       用后者的话"人已站进火里不掉血、人还在原地却被打中"两头都会被判读作 bug。
-    const playerCell = grid.unitCell(player.pixelX, player.pixelY, player.gridCol, player.gridRow);
+    // N-10 重做：自伤的唯一理由＝火焰贴图上"看得见的那块墨迹"压到玩家贴图上"看得见的那块身体"。
+    //       格子边界不参与判定（决策人：按格子算的话格子画大就没法玩了）。
+    const cellPx = grid.cellPixelSize;
+    const playerBody = playerInkRect(player.pixelX, player.pixelY, cellPx);
     const playerInRange = rangeCells.some(
-      ({ col, row }) => col === playerCell.col && row === playerCell.row,
+      ({ col, row }) => inkOverlaps(flameInkRect(col, row, cellPx), playerBody, cellPx),
     );
     if (playerInRange && !(this._skills?.noSelfDamage && bomb.owner === 'player')) {
       // G3：自伤减免只对**玩家自己**的炸弹生效，敌人/Boss 弹照常伤害（否则 Boss 战失衡）
@@ -558,7 +561,7 @@ export class BombSystem {
             chainTriggered.push({ sourceCol: bomb.col, sourceRow: bomb.row, targetCol: sc.col, targetRow: sc.row });
           }
         }
-        if (!isC && sc.col === playerCell.col && sc.row === playerCell.row && !this._skills?.noSelfDamage) {
+        if (!isC && inkOverlaps(flameInkRect(sc.col, sc.row, cellPx), playerBody, cellPx) && !this._skills?.noSelfDamage) {
           sHit = true;
         }
         sDamaged.push({ col: sc.col, row: sc.row, effect: 'none' });

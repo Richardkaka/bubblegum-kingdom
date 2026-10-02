@@ -13,6 +13,10 @@ import * as path from 'path';
 jest.mock('cc', () => require('../helpers/cc-runtime-stub'), { virtual: true });
 
 import { DEFAULT_PLAYER_ANIM_CONFIG } from '../../assets/scripts/ui/PlayerVisual';
+import {
+  PLAYER_BODY_CELL_RATIO,
+  playerFootDropPx,
+} from '../../assets/scripts/core/HitGeometry';
 
 const SRC = fs.readFileSync(path.join(__dirname, '../../assets/scripts/ui/PlayerVisual.ts'), 'utf8');
 
@@ -64,22 +68,27 @@ describe('合并穷举 A19 — 病态配置值不导致除零/负尺寸/卡死',
     expect(anchor(0, 16)).toBe(0);
   });
 
-  test('groundYOffset 消费端有 ?? -20 默认（GameScene 同式复算，负有限值穿透不产生 NaN）', () => {
+  test('落地偏移由 HitGeometry 按格子导出；GameScene 的单格只从棋盘取，不写像素（E3）', () => {
     const scene = fs.readFileSync(path.join(__dirname, '../../assets/scripts/core/GameScene.ts'), 'utf8');
-    expect(scene).toMatch(/animCfg\?\.groundYOffset \?\? -20/);
-    const consume = (v: number | undefined) => (v ?? -20) + 0;
-    expect(Number.isFinite(consume(-99999))).toBe(true);
-    expect(Number.isFinite(consume(undefined))).toBe(true);
+    expect(scene).toMatch(/playerFootDropPx\(this\._grid\.cellPixelSize\)/);
+    // 场景里不允许出现写死的单格像素：构造棋盘用 grid-layout 的 CELL，其余一律读 this._grid.cellPixelSize
+    expect(scene.match(/cellPixelSize:\s*[\d.]+/g) ?? []).toEqual([]);
+    // 与 HitGeometry 同式复算：脚底＝格心下方半个身高
+    const footDrop = (cellPx: number) => (cellPx * PLAYER_BODY_CELL_RATIO) / 2;
+    expect(Number.isFinite(footDrop(-99999))).toBe(true);
+    expect(footDrop(102)).toBeCloseTo(playerFootDropPx(102), 9);
   });
 
-  test('仓库内 player-anim-config.json 无病态值（fps>0、settleDelay 正有限、groundYOffset 有限）', () => {
+  test('仓库内 player-anim-config.json 无病态值（fps>0、settleDelay 正有限、无绝对落地偏移）', () => {
     const p = path.join(__dirname, '../../assets/resources/config/player-anim-config.json');
     const raw = JSON.parse(fs.readFileSync(p, 'utf8'));
     const anim = raw.anim ?? {};
     expect((anim.fps ?? 8) > 0).toBe(true);
     const sd = anim.death?.settleDelayAfterVanish;
     expect(sd === undefined || (sd > 0 && Number.isFinite(sd))).toBe(true);
-    expect(anim.groundYOffset === undefined || Number.isFinite(anim.groundYOffset)).toBe(true);
+    // 人物尺寸/落地偏移一律按格子等比；配表再写死像素就是第二套真相
+    expect(anim.groundYOffset).toBeUndefined();
+    expect(anim.cellPixelSize).toBeUndefined();
     const rs = anim.renderScale;
     expect(rs === undefined || (rs > 0 && Number.isFinite(rs))).toBe(true);
   });

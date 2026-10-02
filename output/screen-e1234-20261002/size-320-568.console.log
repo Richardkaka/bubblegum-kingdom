@@ -1,0 +1,31 @@
+[console.timeEnd] Init Base: 5.474853515625 ms
+[console.timeEnd] Init Infrastructure: 27.9970703125 ms
+[console.timeEnd] Init SubSystem: 24.60498046875 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 79.464111328125 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 16.924072265625 ms
+[console.timeEnd] InitScene: 0.182861328125 ms
+[console.timeEnd] AttachPersist: 0.0029296875 ms
+[console.timeEnd] AutoRelease: 0.077880859375 ms
+[console.timeEnd] Destroy: 0.099853515625 ms
+[console.timeEnd] Activate: 8.1630859375 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[tap] Btn_start css=(160.0,279.6) world=[360,649] size=[360,88]
+[console.log] [GameScene] layer loaded seed=189081476:L0:2352196095 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"189081476","layerIndex":0,"layerSeed":2352196095,"start":[3,9],"tiles":"2222222|2100102|2021002|2100012|2001112|2121012|2010042|2000102|2000002|2000002|2000002|2222222","chests":[[5,6]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790941216309_225327 seed=189081476 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[http 404] http://127.0.0.1:8907/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[shot] output/screen-e1234-20261002/size-320-568-s00-start.png
+[walkHold] {"dir":"left","steps":9,"ms":360,"designPx":150}
+[shot] output/screen-e1234-20261002/size-320-568-s01-walked.png
+[console.log] [GameScene] bomb placed col=1 row=9
+[tap] BombButton css=(274.2,517.8) world=[617,113] size=[158,158]
+[console.log] [GameScene] explosion feedback n=6 src=1,9 cells=1,9|1,8|1,7|1,10|2,9|3,9
+[shot] output/screen-e1234-20261002/size-320-568-s02-after-blast.png

@@ -1,0 +1,46 @@
+[console.timeEnd] Init Base: 9.02001953125 ms
+[console.timeEnd] Init Infrastructure: 46.495849609375 ms
+[console.timeEnd] Init SubSystem: 36.1279296875 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 105.75 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 15.281982421875 ms
+[console.timeEnd] InitScene: 0.125 ms
+[console.timeEnd] AttachPersist: 0.001953125 ms
+[console.timeEnd] AutoRelease: 0.05810546875 ms
+[console.timeEnd] Destroy: 0.072021484375 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 6.007080078125 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=308598840:L0:811533706 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"308598840","layerIndex":0,"layerSeed":811533706,"start":[3,9],"tiles":"2222222|2000102|2111112|2011102|2100002|2020002|2000042|2100112|2000002|2000002|2000002|2222222","chests":[[5,6]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790932674761_972398 seed=308598840 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[eval] startRun="true"
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[eval] pose-0="{\"px\":357,\"py\":969,\"col\":3,\"row\":9,\"hp\":3,\"inv\":0}"
+[shot] output/level-difficulty-curve/screen-ink/ink2-idle.png
+[console.log] [GameScene] e2eBombAt 1,8
+[eval] blast-headside="place:true bomb=1,8 player=3,9 hp=3"
+[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[console.log] [GameScene] explosion feedback n=6 src=1,8 cells=1,8|1,7|1,9|1,10|2,8|3,8
+[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[shot] output/level-difficulty-curve/screen-ink/ink2-headside-blast.png
+[eval] after-headside="{\"hp\":2,\"cells\":\"1,8|1,7|1,9|1,10|2,8|3,8\"}"
+[console.log] [GameScene] e2eBombAt 1,10
+[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[eval] blast-footside="place:true bomb=1,10 player=3,9 hp=2"
+[console.log] [GameScene] explosion feedback n=5 src=1,10 cells=1,10|1,9|1,8|2,10|3,10
+[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[shot] output/level-difficulty-curve/screen-ink/ink2-footside-blast.png
+[eval] after-footside="{\"hp\":2,\"cells\":\"1,10|1,9|1,8|2,10|3,10\"}"

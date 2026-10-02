@@ -35,6 +35,16 @@ CANDIDATES = [
                     "d27-landed-strict-sim-p3.json", "d27-landed-strict-sim-p4.json",
                     "d27-landed-lenient-sim-curve.json", "d27-landed-lenient-sim-verify.json",
                     "d27-landed-lenient-sim-p3.json", "d27-landed-lenient-sim-p4.json"]),
+    ("D28 落地（第 5 层 16 面墙·画面中心格判定）",
+     ["l5-landed-strict-sim-curve.json", "l5-landed-strict-sim-verify.json",
+      "l5-landed-strict-sim-p3.json", "l5-landed-strict-sim-p4.json",
+      "l5-landed-lenient-sim-curve.json", "l5-landed-lenient-sim-verify.json",
+      "l5-landed-lenient-sim-p3.json", "l5-landed-lenient-sim-p4.json"]),
+    ("N-10 重做（同配置，判定改两张可见墨迹交叠）",
+     ["ink-strict-sim-curve.json", "ink-strict-sim-verify.json",
+      "ink-strict-sim-p3.json", "ink-strict-sim-p4.json",
+      "ink-lenient-sim-curve.json", "ink-lenient-sim-verify.json",
+      "ink-lenient-sim-p3.json", "ink-lenient-sim-p4.json"]),
 ]
 
 TIERS = ["novice", "casual", "expert"]

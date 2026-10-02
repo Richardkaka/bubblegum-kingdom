@@ -1,0 +1,42 @@
+[console.timeEnd] Init Base: 5.742919921875 ms
+[console.timeEnd] Init Infrastructure: 31.759033203125 ms
+[console.timeEnd] Init SubSystem: 32.290771484375 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 53.41796875 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 14.20703125 ms
+[console.timeEnd] InitScene: 0.140869140625 ms
+[console.timeEnd] AttachPersist: 0.0009765625 ms
+[console.timeEnd] AutoRelease: 0.054931640625 ms
+[console.timeEnd] Destroy: 0.072021484375 ms
+[console.timeEnd] Activate: 6.50390625 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=772555734:L0:3491109940 enemies=1 pos=e_0_0@3,7 cell=102
+[tap] Btn_start css=(187.5,328.3) world=[360,650] size=[360,88]
+[console.log] [LevelRepro] {"seed":"772555734","layerIndex":0,"layerSeed":3491109940,"start":[3,9],"tiles":"2222222|2001102|2021002|2400102|2101102|2000112|2110102|2010002|2000002|2000002|2000002|2222222","chests":[[1,3]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790938338304_224022 seed=772555734 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[http 404] http://127.0.0.1:8907/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[shot] output/screen-e1234-20261002/e1-e1-01-battle-before.png
+[key] ArrowUp {"code":"ArrowUp","keyCode":38}
+[key] ArrowDown {"code":"ArrowDown","keyCode":40}
+[key] ArrowLeft {"code":"ArrowLeft","keyCode":37}
+[key] ArrowRight {"code":"ArrowRight","keyCode":39}
+[key] Space {"code":"Space","keyCode":32}
+[key] Enter {"code":"Enter","keyCode":13}
+[key] KeyW {"code":"KeyW","keyCode":87}
+[key] KeyA {"code":"KeyA","keyCode":65}
+[key] KeyS {"code":"KeyS","keyCode":83}
+[key] KeyD {"code":"KeyD","keyCode":68}
+[key] ArrowUp {"code":"ArrowUp","keyCode":38}
+[shot] output/screen-e1234-20261002/e1-e1-02-after-keys.png
+[swipe] dx=0 dy=-170
+[shot] output/screen-e1234-20261002/e1-e1-03-after-touch-up.png
+[console.log] [GameScene] bomb placed col=3 row=9
+[tap] BombButton css=(321.4,608.1) world=[617,113] size=[158,158]
+[shot] output/screen-e1234-20261002/e1-e1-04-after-touch-bomb.png

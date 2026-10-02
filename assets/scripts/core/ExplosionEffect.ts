@@ -7,7 +7,9 @@
  * - 锚点居中: (0.5, 0.5), 以格子中心对齐 (与角色脚底锚点不同)
  * - 尺寸: 节点 setContentSize 匹配格子 cellPixelSize, Sprite.sizeMode=CUSTOM
  * - 移除旧版 sin 波红闪 (FLICKER_BASE/AMPLITUDE/FREQ), 纯靠动画帧本身明暗表现
- * - 碰撞/伤害仍由 BombSystem 的 damagedCells 决定, 与特效显示解耦
+ * - 伤害判定与本特效**同源**：核心规则＝"贴图画出来的墨迹压到身体才掉血"，
+ *   见 core/HitGeometry.ts（flameInkRect 取的正是这批贴图实测不透明包围盒的最大值，即 02 帧），
+ *   伤害用的格集合就是下面 spawn() 传入的 damagedCells —— 画几团火，就只可能在这几团火里掉血。
  */
 
 import {

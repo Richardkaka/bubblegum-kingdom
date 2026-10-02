@@ -1,0 +1,38 @@
+[
+  { "action": "sleep", "ms": 6000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 2500 },
+  { "action": "shot", "name": "a01-start" },
+
+  { "action": "walkHold", "dir": "up", "designPx": 220, "ms": 520, "everyMs": 130, "name": "b-walk-up" },
+  { "action": "shot", "name": "c01-after-up" },
+  { "action": "walkHold", "dir": "down", "designPx": 220, "ms": 520, "everyMs": 130, "name": "d-reverse-down" },
+  { "action": "shot", "name": "c02-after-down" },
+  { "action": "walkHold", "dir": "left", "designPx": 220, "ms": 520, "everyMs": 130, "name": "e-walk-left" },
+  { "action": "shot", "name": "c03-after-left" },
+
+  { "action": "walkHold", "dir": "up", "designPx": 200, "ms": 460 },
+  { "action": "shot", "name": "f01-facing-up-idle" },
+  { "action": "tap", "node": "BombButton" },
+  { "action": "shot", "name": "f02-bomb-t0" },
+  { "action": "sleep", "ms": 130 }, { "action": "shot", "name": "f03-bomb-t130" },
+  { "action": "sleep", "ms": 130 }, { "action": "shot", "name": "f04-bomb-t260" },
+  { "action": "sleep", "ms": 130 }, { "action": "shot", "name": "f05-bomb-t390" },
+  { "action": "sleep", "ms": 130 }, { "action": "shot", "name": "f06-bomb-t520" },
+
+  { "action": "sleep", "ms": 1200 },
+  { "action": "shot", "name": "g01-pre-blast" },
+  { "action": "sleep", "ms": 120 }, { "action": "shot", "name": "g02-blast" },
+  { "action": "sleep", "ms": 120 }, { "action": "shot", "name": "g03" },
+  { "action": "sleep", "ms": 120 }, { "action": "shot", "name": "g04" },
+  { "action": "sleep", "ms": 120 }, { "action": "shot", "name": "g05" },
+  { "action": "sleep", "ms": 500 }, { "action": "shot", "name": "g06-after" },
+
+  { "action": "tap", "node": "BombButton" },
+  { "action": "walkHold", "dir": "right", "designPx": 260, "ms": 620 },
+  { "action": "walkHold", "dir": "up", "designPx": 260, "ms": 620 },
+  { "action": "sleep", "ms": 500 },
+  { "action": "shot", "name": "h01-adjacent-blast" },
+  { "action": "sleep", "ms": 200 }, { "action": "shot", "name": "h02" },
+  { "action": "sleep", "ms": 600 }, { "action": "shot", "name": "h03-after" }
+]

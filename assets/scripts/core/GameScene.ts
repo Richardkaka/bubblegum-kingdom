@@ -87,9 +87,9 @@ import {
   EnemyState,
   createEnemyState,
   tickEnemies,
-  applyDamageToEnemy,
-  knockbackEnemy,
 } from '../system/EnemySystem';
+import { applyExplosionToEnemies } from '../system/ExplosionDamage';
+import { playerFootDropPx, playerInkRect } from './HitGeometry';
 import { SaveData } from '../system/SaveSystem';
 import { Rng } from '../system/Rng';
 import { CellType as CellTypeEnum } from './GridSystem';
@@ -109,7 +109,6 @@ import {
   DESIGN_H,
   HUD_H,
   CELL as VIS_CELL,
-  GRID_W as VIS_GRID_W,
   GRID_HALF as VIS_GRID_HALF,
   GRID_HALF_Y as VIS_GRID_HALF_Y,
   GRID_COLS as VIS_COLS,
@@ -128,8 +127,6 @@ import {
   paintHudFrame,
   paintHeart,
   paintBombIcon,
-  paintTile,
-  paintPlayer,
   paintEnemy,
   paintBomb,
   paintProjectile,
@@ -141,11 +138,8 @@ import {
 } from '../ui/VisualTheme';
 import { Label } from 'cc';
 
-// 兼容旧常量名（新逻辑一律用 VisualTheme）
-const TILE_PIXEL_SIZE = VIS_CELL;
-const GRID_PIXEL_SIZE = VIS_GRID_W;
-const GRID_HALF = VIS_GRID_HALF;
-const PLAYER_VISUAL_SIZE = Math.floor(VIS_CELL * 0.7);
+// E3：单格边长在场景里只有一个来源——this._grid.cellPixelSize（由 grid-layout 构造）。
+// 旧的 TILE_PIXEL_SIZE / GRID_PIXEL_SIZE / GRID_HALF 别名已删：同一尺寸两个名字会被读成两个真相。
 const BOMB_BUTTON_SIZE = VIS_BOMB_BTN;
 const BOMB_BUTTON_MARGIN = VIS_BOMB_MARGIN;
 /**
@@ -191,14 +185,16 @@ const DEFAULT_DROP_TABLE: DropTable = {
 export class GameScene extends Component {
 
   // ==================== 状态 ====================
-  private _grid: GridSystem = new GridSystem();
+  // 运行时几何只认 grid-layout 一处真相（E3）：字段初值也按运行时单格构造，
+  // 不允许出现 GridSystem 的夹具默认 48——它会在 onLoad 之前真的存在一帧错误几何
+  private _grid: GridSystem = new GridSystem({ width: VIS_COLS, height: VIS_ROWS, cellPixelSize: VIS_CELL });
   private _playerState: PlayerState = createPlayerState({
     baseHp: 3,
     moveSpeed: 4.0,
     invincibleDuration: 1.0,
     startCol: 3,
     startRow: 3,
-    cellPixelSize: 48,
+    cellPixelSize: VIS_CELL,
   });
   private _currentDirection: Direction = Direction.NONE;
 
@@ -310,7 +306,7 @@ export class GameScene extends Component {
         setDropTable: (d) => this._setDropTable(d),
         getBaseConfigs: () =>
           this._playerBaseCfg && this._bombBaseCfg
-            ? { player: { ...this._playerBaseCfg, cellPixelSize: TILE_PIXEL_SIZE }, bomb: this._bombBaseCfg }
+            ? { player: { ...this._playerBaseCfg, cellPixelSize: this._grid.cellPixelSize }, bomb: this._bombBaseCfg }
             : null,
       },
       W,
@@ -466,12 +462,13 @@ export class GameScene extends Component {
       grid: this._grid,
       playerCol: this._playerState.gridCol,
       playerRow: this._playerState.gridRow,
-      // N-10：接触伤害取画面中心所在格，AI 寻路仍用逻辑格（一次只改判定基准这一件事）
+      // N-10：接触判定用两张可见墨迹相交（像素位置＋cellPixelSize 一起交给 HitGeometry），
+      //       AI 寻路仍用逻辑格——格子只是排版，不再是受伤理由
       playerPixelX: this._playerState.pixelX,
       playerPixelY: this._playerState.pixelY,
       dt: safeDt,
       rng: this._enemyAiRng,
-      cellPixelSize: TILE_PIXEL_SIZE,
+      cellPixelSize: this._grid.cellPixelSize,
     });
     this._enemies = er.enemies;
     this._syncEnemyNodes();
@@ -552,50 +549,28 @@ export class GameScene extends Component {
     this._syncBombButtonState();
   }
 
-  /** 爆炸范围对敌人造成伤害 */
+  /** 爆炸范围对敌人造成伤害（结算规则与无头仿真共用 system/ExplosionDamage） */
   private _applyExplosionToEnemies(ex: import('./BombSystem').ExplosionResult): void {
-    // E07：仅玩家炸弹对敌结算；敌弹/Boss 弹不伤小怪、不误伤 Boss、kill 不计玩家
-    if (ex.owner !== 'player') return;
-    const hit = new Set(ex.damagedCells.map((c) => `${c.col}_${c.row}`));
-    hit.add(`${ex.sourceCol}_${ex.sourceRow}`);
-    // E09：对敌伤害取爆点炸弹快照，与玩家在不在爆区无关
-    const dmg = ex.bombDamage > 0 ? ex.bombDamage : this._bombConfig.baseDamage;
-    const fx = this._bombSystem?.skillEffects;
-    const next: EnemyState[] = [];
-    for (const e of this._enemies) {
-      if (!e.alive) continue;
-      // N-10：怪物按 pixelX/pixelY 连续绘制，命中基准必须取"画面中心所在格"，
-      //       用 e.col/e.row（到站才更新）会让火焰明明盖住身体却不掉血。
-      const cell = this._grid.unitCell(e.pixelX, e.pixelY, e.col, e.row);
-      if (!hit.has(`${cell.col}_${cell.row}`)) {
-        next.push(e);
-        continue;
-      }
-      const beforeHit = `${cell.col},${cell.row}`;
-      let damaged = applyDamageToEnemy(e, dmg);
-      // N-10：受击必须看得见。追人怪 hp=2 而 baseDamage=1，第一发命中若零反馈，
-      //       玩家读作"没打中"就会重复同一操作（真人已就此报过障）。
-      if (damaged.hp < e.hp) this._enemyFlashUntil.set(e.id, this._time + 0.12);
-      if (fx?.knockback) {
-        // 先尝试击退（即使即将死亡也记录命中格与爆炸源）
-        const moved = knockbackEnemy(damaged.alive ? damaged : { ...damaged, alive: true }, ex.sourceCol, ex.sourceRow, this._grid);
-        const afterKb = `${moved.col},${moved.row}`;
-        console.log(`[GameScene] knockback log ${e.id} hit=${beforeHit} src=${ex.sourceCol},${ex.sourceRow} after=${afterKb} alive=${damaged.alive}`);
-        if (damaged.alive) damaged = moved;
-      }
-      if (!damaged.alive) {
-        this._director?.onEnemyKilled();
-        gameEventBus.emit(EVT_ENEMY_KILLED, { enemyId: damaged.id });
-        const n = this._enemyNodes.get(damaged.id);
-        if (n) {
-          n.destroy();
-          this._enemyNodes.delete(damaged.id);
-        }
-      } else {
-        next.push(damaged);
+    const res = applyExplosionToEnemies(this._enemies, ex, {
+      cellPixelSize: this._grid.cellPixelSize,
+      // E09：对敌伤害取爆点炸弹快照，与玩家在不在爆区无关
+      damage: ex.bombDamage > 0 ? ex.bombDamage : this._bombConfig.baseDamage,
+      knockback: this._bombSystem?.skillEffects?.knockback === true,
+      grid: this._grid,
+    });
+    this._enemies = res.enemies;
+    // N-10：受击必须看得见。追人怪 hp=2 而 baseDamage=1，第一发命中若零反馈，
+    //       玩家读作"没打中"就会重复同一操作（真人已就此报过障）。
+    for (const e of res.damaged) this._enemyFlashUntil.set(e.id, this._time + 0.12);
+    for (const e of res.killed) {
+      this._director?.onEnemyKilled();
+      gameEventBus.emit(EVT_ENEMY_KILLED, { enemyId: e.id });
+      const n = this._enemyNodes.get(e.id);
+      if (n) {
+        n.destroy();
+        this._enemyNodes.delete(e.id);
       }
     }
-    this._enemies = next;
   }
 
   private _checkLayerProgress(): void {
@@ -626,18 +601,20 @@ export class GameScene extends Component {
     this._exitCell = { c: p.col, r: p.row };
     this._repaintTile(p.col, p.row);
     if (this._gridRoot) {
+      const cell = this._grid.cellPixelSize;
       const n = new Node('ExitMark');
       const t = n.addComponent(UITransform);
-      t.setContentSize(28, 28);
+      // E3：出口标记按单格等比（0.28 格）画，格子放大时标记跟着放大，不再写死 28/12
+      t.setContentSize(cell * 0.28, cell * 0.28);
       t.setAnchorPoint(0.5, 0.5);
       n.setPosition(
-        p.col * TILE_PIXEL_SIZE - GRID_HALF + TILE_PIXEL_SIZE / 2,
-        VIS_GRID_HALF_Y - (p.row * TILE_PIXEL_SIZE + TILE_PIXEL_SIZE / 2),
+        p.col * cell - VIS_GRID_HALF + cell / 2,
+        VIS_GRID_HALF_Y - (p.row * cell + cell / 2),
         2,
       );
       const g = n.addComponent(Graphics);
       g.fillColor = new Color(80, 220, 120, 255);
-      g.circle(0, 0, 12);
+      g.circle(0, 0, cell * 0.12);
       g.fill();
       this._gridRoot.addChild(n);
       this._exitPulseNode = n;
@@ -741,7 +718,8 @@ export class GameScene extends Component {
     this._projGfxMap.clear();
     this._projNodeMap.clear();
     this._clearEnemyNodes();
-    this._enemies = level.enemies.map((s) => createEnemyState(s, VIS_CELL));
+    const cell = this._grid.cellPixelSize;
+    this._enemies = level.enemies.map((s) => createEnemyState(s, cell));
 
     this._createGridNodes();
     this._createPlayerNode();
@@ -750,8 +728,8 @@ export class GameScene extends Component {
     this._createJoystickHint();
     this._createTutorial();
     const half = VIS_GRID_HALF;
-    const startPixelX = level.startCol * VIS_CELL + VIS_CELL / 2;
-    const startPixelY = level.startRow * VIS_CELL + VIS_CELL / 2;
+    const startPixelX = level.startCol * cell + cell / 2;
+    const startPixelY = level.startRow * cell + cell / 2;
     const maxHp = this._playerState.maxHp || 3;
     this._playerState = {
       ...this._playerState,
@@ -783,7 +761,7 @@ export class GameScene extends Component {
     this._battleActive = true;
     this._director?.ui?.hide();
     const epos = this._enemies.map((e) => `${e.id}@${e.col},${e.row}`).join(' | ');
-    console.log(`[GameScene] layer loaded seed=${this._levelSeedShown} enemies=${this._enemies.length} pos=${epos} cell=${VIS_CELL}`);
+    console.log(`[GameScene] layer loaded seed=${this._levelSeedShown} enemies=${this._enemies.length} pos=${epos} cell=${cell}`);
     // 关卡复现落盘：完整生成指纹（地图/宝箱/敌人/起点），不能只靠文档声称“支持 seed”
     const repro = buildLevelReproFingerprint(level);
     (this as unknown as { _lastLevelRepro?: unknown })._lastLevelRepro = repro;
@@ -900,12 +878,13 @@ export class GameScene extends Component {
 
   private _spawnEnemyNodes(): void {
     if (this._gridRoot === null) return;
+    const cell = this._grid.cellPixelSize;
     for (const e of this._enemies) {
       if (!e.alive) continue;
       const n = new Node(`Enemy_${e.id}`);
-      setNodeSize(n, VIS_CELL, VIS_CELL);
+      setNodeSize(n, cell, cell);
       const g = n.addComponent(Graphics);
-      paintEnemy(g, e.kind, 0, false);
+      paintEnemy(g, e.kind, 0, false, false, cell);
       this._gridRoot.addChild(n);
       this._enemyNodes.set(e.id, n);
       this._enemyGfx.set(e.id, g);
@@ -924,7 +903,7 @@ export class GameScene extends Component {
           const g = this._enemyGfx.get(e.id);
           if (g) {
             g.clear();
-            paintEnemy(g, e.kind, 0, true);
+            paintEnemy(g, e.kind, 0, true, false, this._grid.cellPixelSize);
           }
         }
         continue;
@@ -956,8 +935,9 @@ export class GameScene extends Component {
       'config/player-config',
       (json) => {
         const cfg = (json as PlayerConfigFile).player;
-        this._playerBaseCfg = cfg;
-        this._playerState = createPlayerState(cfg);
+        // E3：配表只有策划数值，单格边长是布局 ⇒ 由场景的棋盘补上，表里不再存像素
+        this._playerBaseCfg = { ...cfg, cellPixelSize: this._grid.cellPixelSize };
+        this._playerState = createPlayerState(this._playerBaseCfg);
       },
       () => {
         this._loadConfig(
@@ -1087,12 +1067,14 @@ export class GameScene extends Component {
     this._bgGfx = g;
   }
 
-  /** 创建 49 个 tile，棋盘 85% 屏宽 */
+  /** 创建整盘 tile：节点尺寸＝列数×行数×单格边长，中心紧贴 HUD 下沿 */
   private _createGridNodes(): void {
     if (this._gridRoot) this._gridRoot.destroy();
     this._tileNodes.clear();
     const gridRoot = new Node('GridRoot');
-    setNodeSize(gridRoot, VIS_GRID_W, VIS_GRID_W);
+    // E3：棋盘是 7×12，节点尺寸必须 W×H。旧代码写成 W×W（714×714），
+    //       内容高度比实际摆放范围小 5 格，任何按 contentSize 裁切/对齐的组件都会错位
+    setNodeSize(gridRoot, this._grid.width * this._grid.cellPixelSize, this._grid.height * this._grid.cellPixelSize);
     // 棋盘中心：紧贴 HUD 下沿展开，宽度 85% 屏宽
     const gridCy = themeGridCenterY();
     gridRoot.setPosition(0, gridCy, 0);
@@ -1110,11 +1092,12 @@ export class GameScene extends Component {
   }
 
   private _createOneTileNode(c: number, r: number, type: CellType): Node {
+    const cell = this._grid.cellPixelSize;
     const tileNode = new Node(`Tile_${c}_${r}`);
-    setNodeSize(tileNode, VIS_CELL, VIS_CELL);
+    setNodeSize(tileNode, cell, cell);
     // 网格根锚点 0.5，格子本地：左上原点
     tileNode.setPosition(
-      new Vec3(c * VIS_CELL - VIS_GRID_HALF + VIS_CELL / 2, VIS_GRID_HALF_Y - r * VIS_CELL - VIS_CELL / 2, 0),
+      new Vec3(c * cell - VIS_GRID_HALF + cell / 2, VIS_GRID_HALF_Y - r * cell - cell / 2, 0),
     );
     const gfx = tileNode.addComponent(Graphics);
     // paintTile 使用左下原点 rect(0,0) — 为中心锚点改为画在 -CELL/2
@@ -1124,32 +1107,39 @@ export class GameScene extends Component {
 
   private _paintTileCentered(gfx: Graphics, type: CellType, c: number, r: number): void {
     gfx.clear();
-    const w = VIS_CELL;
+    // E3：格内所有笔画按单格边长等比（下面这组比例就是原 102 格上的实测值），
+    //       改 grid-layout 的 CELL 后砖缝、宝箱、出口会跟着一起放大
+    const w = this._grid.cellPixelSize;
     const half = w / 2;
+    const pad = w * 0.0196;      // 原 2px：格与格之间的可见缝
+    const inner = w * 0.098;     // 原 10px：砖体内缩
+    const crack = w * 0.157;     // 原 16px：可破坏墙裂缝端点
+    const corner = w * 0.098;    // 原 10px：圆角
+    const innerCorner = w * 0.078;
     let fill = VC.floor;
     if (type === CellType.SOLID_WALL) fill = VC.solid;
     else if (type === CellType.BREAKABLE_WALL) fill = VC.breakable;
     else if ((c + r) % 2 === 0) fill = VC.floorAlt;
     gfx.fillColor = fill;
-    gfx.roundRect(-half + 2, -half + 2, w - 4, w - 4, 10);
+    gfx.roundRect(-half + pad, -half + pad, w - 2 * pad, w - 2 * pad, corner);
     gfx.fill();
     gfx.strokeColor = new Color(93, 58, 26, 70);
-    gfx.lineWidth = 2;
-    gfx.roundRect(-half + 2, -half + 2, w - 4, w - 4, 10);
+    gfx.lineWidth = w * 0.0196;
+    gfx.roundRect(-half + pad, -half + pad, w - 2 * pad, w - 2 * pad, corner);
     gfx.stroke();
     if (type === CellType.SOLID_WALL) {
       gfx.fillColor = VC.solidIn;
-      gfx.roundRect(-half + 10, -half + 10, w - 20, w - 20, 8);
+      gfx.roundRect(-half + inner, -half + inner, w - 2 * inner, w - 2 * inner, innerCorner);
       gfx.fill();
     } else if (type === CellType.BREAKABLE_WALL) {
       gfx.fillColor = VC.breakableIn;
-      gfx.roundRect(-half + 10, -half + 10, w - 20, w - 20, 8);
+      gfx.roundRect(-half + inner, -half + inner, w - 2 * inner, w - 2 * inner, innerCorner);
       gfx.fill();
       gfx.strokeColor = VC.stroke;
-      gfx.lineWidth = 2;
-      gfx.moveTo(-half + 16, half - 16);
+      gfx.lineWidth = w * 0.0196;
+      gfx.moveTo(-half + crack, half - crack);
       gfx.lineTo(0, 0);
-      gfx.lineTo(half - 16, -half + 16);
+      gfx.lineTo(half - crack, -half + crack);
       gfx.stroke();
     } else if (type === CellType.EXIT) {
       const pulse = 0.7 + 0.3 * Math.sin(this._time * 6);
@@ -1163,21 +1153,15 @@ export class GameScene extends Component {
       // N-11：宝箱格判定上不可通行 (GridSystem.isPassable)，画面上必须看得出来，
       //       否则玩家读作「明明没墙却走不进去」
       gfx.fillColor = new Color(139, 94, 60, 255);
-      gfx.roundRect(-26, -22, 52, 38, 6);
+      gfx.roundRect(-w * 0.255, -w * 0.216, w * 0.51, w * 0.373, w * 0.059);
       gfx.fill();
       gfx.fillColor = new Color(255, 213, 79, 255);
-      gfx.roundRect(-29, 12, 58, 14, 5);
+      gfx.roundRect(-w * 0.284, w * 0.118, w * 0.569, w * 0.137, w * 0.049);
       gfx.fill();
       gfx.fillColor = VC.cream;
-      gfx.circle(0, -4, 6);
+      gfx.circle(0, -w * 0.039, w * 0.059);
       gfx.fill();
     }
-  }
-
-  /** 按格子类型画矩形 + 描边（兼容旧调用） */
-  private _paintTile(gfx: Graphics, type: CellType): void {
-    gfx.clear();
-    this._paintTileCentered(gfx, type, 0, 0);
   }
 
   /** 重绘指定格子 (爆炸销毁可破坏墙后调用) */
@@ -1196,9 +1180,8 @@ export class GameScene extends Component {
     if (this._playerNode) this._playerNode.destroy();
     const node = new Node('Player');
     const visual = node.addComponent(PlayerVisual);
-    if (this._playerBaseCfg?.anim) {
-      visual.setConfig(this._playerBaseCfg.anim);
-    }
+    // 单格边长由场景几何决定（配表只管动画，不管尺寸），人物按格子等比绘制
+    visual.setConfig({ ...(this._playerBaseCfg?.anim ?? {}), cellPixelSize: this._grid.cellPixelSize });
     visual.loadFrames();
 
     if (this._gridRoot) this._gridRoot.addChild(node);
@@ -1209,12 +1192,12 @@ export class GameScene extends Component {
 
   private _syncPlayerNode(dt = 0): void {
     if (this._playerNode === null || this._gridRoot === null) return;
-    const animCfg = this._playerVisual?.getConfig();
-    const groundOffsetY = animCfg?.groundYOffset ?? -20;
+    // 脚底（渲染锚点）落在格子中心下方半个身高 —— 由 HitGeometry 与判定矩形同源导出
+    const footDrop = playerFootDropPx(this._grid.cellPixelSize);
     this._playerNode.setPosition(
       new Vec3(
         this._playerState.pixelX - VIS_GRID_HALF,
-        VIS_GRID_HALF_Y - this._playerState.pixelY + groundOffsetY,
+        VIS_GRID_HALF_Y - this._playerState.pixelY - footDrop,
         5,
       ),
     );
@@ -1489,6 +1472,8 @@ export class GameScene extends Component {
 
   /** 每帧重绘氛围：背景/HUD/教程脉冲/炸弹引信/敌人摇摆 */
   private _repaintAmbient(): void {
+    // E3：本帧所有格内绘制/摆位统一取棋盘自己的单格边长，不再各读各的常量
+    const cell = this._grid.cellPixelSize;
     this._bombHintPulse = Math.max(0, this._bombHintPulse - 0.008);
     if (this._tutorialNode?.active && this._tutorialLabel) {
       if (this._tutorialMode === 'bomb' && !this._tutorialBombDone) {
@@ -1507,7 +1492,7 @@ export class GameScene extends Component {
       this._enemySway.set(e.id, sway);
       const dying = this._enemyDying.has(e.id);
       gfx.clear();
-      paintEnemy(gfx, e.kind, sway, dying, (this._enemyFlashUntil.get(e.id) ?? 0) > this._time);
+      paintEnemy(gfx, e.kind, sway, dying, (this._enemyFlashUntil.get(e.id) ?? 0) > this._time, cell);
       const n = this._enemyNodes.get(e.id);
       if (n && this._gridRoot) {
         n.setPosition(e.pixelX - VIS_GRID_HALF, VIS_GRID_HALF_Y - e.pixelY, 4);
@@ -1519,14 +1504,13 @@ export class GameScene extends Component {
       const gfx = this._bombGfxMap.get(key);
       const n = this._bombNodeMap.get(key);
       if (n && this._gridRoot) {
-        const half = VIS_GRID_HALF;
-        n.setPosition(b.col * this._grid.cellPixelSize + this._grid.cellPixelSize / 2 - VIS_GRID_HALF,
-          VIS_GRID_HALF_Y - (b.row * this._grid.cellPixelSize + this._grid.cellPixelSize / 2), 6);
+        n.setPosition(b.col * cell + cell / 2 - VIS_GRID_HALF,
+          VIS_GRID_HALF_Y - (b.row * cell + cell / 2), 6);
       }
       if (gfx) {
         gfx.clear();
         const fuseT = 1 - Math.max(0, Math.min(1, b.fuseRemaining / (this._bombConfig.fuseTime || 2)));
-        paintBomb(gfx, fuseT);
+        paintBomb(gfx, fuseT, cell);
       }
     }
     // G1 苦味弹视觉：格间插值定位 + 脉冲
@@ -1534,14 +1518,13 @@ export class GameScene extends Component {
       const gfx = this._projGfxMap.get(p.id);
       const n = this._projNodeMap.get(p.id);
       if (n && this._gridRoot) {
-        const cell = this._grid.cellPixelSize;
         const px = (p.col + 0.5 + p.dirCol * p.progress) * cell - VIS_GRID_HALF;
         const py = VIS_GRID_HALF_Y - (p.row + 0.5 + p.dirRow * p.progress) * cell;
         n.setPosition(px, py, 7);
       }
       if (gfx) {
         gfx.clear();
-        paintProjectile(gfx, this._time);
+        paintProjectile(gfx, this._time, cell);
       }
     }
     this._syncPlayerNode();
@@ -1690,12 +1673,13 @@ export class GameScene extends Component {
     const key = `${col}_${row}`;
     if (this._bombMarkers.has(key)) return;
     const marker = new Node(`BombMarker_${col}_${row}`);
-    setNodeSize(marker, VIS_CELL, VIS_CELL);
-    const px = col * VIS_CELL + VIS_CELL / 2;
-    const py = row * VIS_CELL + VIS_CELL / 2;
+    const cell = this._grid.cellPixelSize;
+    setNodeSize(marker, cell, cell);
+    const px = col * cell + cell / 2;
+    const py = row * cell + cell / 2;
     marker.setPosition(px - VIS_GRID_HALF, VIS_GRID_HALF_Y - py, 6);
     const g = marker.addComponent(Graphics);
-    paintBomb(g, 0);
+    paintBomb(g, 0, cell);
     this._gridRoot.addChild(marker);
     this._bombMarkers.set(key, marker);
     this._bombNodeMap.set(key, marker);
@@ -1719,14 +1703,10 @@ export class GameScene extends Component {
   /** 推进弹体并结算命中；返回 true 表示玩家已死亡（调用方应中止本帧） */
   private _tickEnemyProjectiles(dt: number): boolean {
     if (this._enemyProjectiles.length === 0) return false;
-    // N-10：弹体命中基准＝玩家画面中心所在格（gridCol/gridRow 到站才更新，会晚一帧于看到的身体）
-    const pvc = this._grid.unitCell(
-      this._playerState.pixelX, this._playerState.pixelY,
-      this._playerState.gridCol, this._playerState.gridRow,
-    );
+    // 命中口径＝弹体的可见圆压到玩家的可见身体（HitGeometry），不再问"在第几格"
     const r = tickEnemyProjectiles(
       this._enemyProjectiles, dt, this._grid,
-      pvc.col, pvc.row,
+      playerInkRect(this._playerState.pixelX, this._playerState.pixelY, this._grid.cellPixelSize),
     );
     for (const item of r.removed) this._clearProjectileMarker(item.proj.id);
     for (const w of r.destroyedWalls) {
@@ -1755,9 +1735,10 @@ export class GameScene extends Component {
   private _createProjectileMarker(proj: EnemyProjectile): void {
     if (this._gridRoot === null) return;
     const n = new Node(`Projectile_${proj.id}`);
-    setNodeSize(n, VIS_CELL, VIS_CELL);
+    const cell = this._grid.cellPixelSize;
+    setNodeSize(n, cell, cell);
     const g = n.addComponent(Graphics);
-    paintProjectile(g, 0);
+    paintProjectile(g, 0, cell);
     this._gridRoot.addChild(n);
     this._projNodeMap.set(proj.id, n);
     this._projGfxMap.set(proj.id, g);
@@ -1850,7 +1831,8 @@ export class GameScene extends Component {
     if (g === null) return;
     // N-13：tile 的 Graphics 本地原点就是格心（_paintTileCentered 用 -half 起笔），
     //       旧代码按左上原点写 (CELL/2, CELL/2) ⇒ 标记画在格右上角，玩家读作隔壁格的掉落物
-    g.circle(0, 0, 10);
+    // E3：半径按单格等比（102 格上＝10px）
+    g.circle(0, 0, this._grid.cellPixelSize * 0.098);
     g.fillColor = kind === 'coin' ? new Color(255, 215, 0, 255) : new Color(140, 230, 140, 255);
     g.fill();
   }

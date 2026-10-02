@@ -74,7 +74,8 @@ export interface PlayerConfig {
     frameHeight?: number;
     footMarginBottom?: number;
     renderScale?: number;
-    groundYOffset?: number;
+    /** 缺省时由场景按运行时单格边长注入（人物按格子等比绘制） */
+    cellPixelSize?: number;
   };
 }
 

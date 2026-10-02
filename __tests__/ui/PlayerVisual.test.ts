@@ -300,8 +300,9 @@ describe('PlayerVisual — 放炸弹 (Bomb) 一次性动作（feel-1001 A：弹�
       'textures/player/male_bomb_04',
     ]);
     expect(DEFAULT_PLAYER_ANIM_CONFIG.bomb?.fps).toBe(8);
-    expect(DEFAULT_PLAYER_ANIM_CONFIG.bomb?.minDisplayFrames).toBe(1);
-    expect(DEFAULT_PLAYER_ANIM_CONFIG.bomb?.allowMoveInterruptAfterSpawn).toBe(true);
+    // E4-5：姿势一律播满 4 帧，"被行走截断"的两个开关已删（1 帧截断玩家读不出动作）
+    expect(DEFAULT_PLAYER_ANIM_CONFIG.bomb?.minDisplayFrames).toBeUndefined();
+    expect(DEFAULT_PLAYER_ANIM_CONFIG.bomb?.allowMoveInterruptAfterSpawn).toBeUndefined();
   });
 
   test('player-anim-config.json 的 bomb 段不再保留"动画第 04 帧才生成实体"旧门', () => {
@@ -309,9 +310,9 @@ describe('PlayerVisual — 放炸弹 (Bomb) 一次性动作（feel-1001 A：弹�
     const content = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
     expect(content.anim.bombFramePaths).toHaveLength(4);
     expect(content.anim.bomb.fps).toBe(8);
-    expect(content.anim.bomb.minDisplayFrames).toBe(1);
     expect(content.anim.bomb.spawnFrameIndex).toBeUndefined();
-    expect(content.anim.bomb.allowMoveInterruptAfterSpawn).toBe(true);
+    expect(content.anim.bomb.minDisplayFrames).toBeUndefined();
+    expect(content.anim.bomb.allowMoveInterruptAfterSpawn).toBeUndefined();
   });
 
   // GameScene/PlayerVisual 是 cc 编排组件，jest 不可实例化 → 源码闸锁定"放弹即时化"结果
@@ -319,7 +320,16 @@ describe('PlayerVisual — 放炸弹 (Bomb) 一次性动作（feel-1001 A：弹�
     expect(visualSrc).not.toMatch(/spawnFrameIndex/);
     expect(visualSrc).not.toMatch(/_triggerSpawnBomb/);
     expect(visualSrc).not.toMatch(/_bombSpawnTriggered/);
-    expect(visualSrc).toMatch(/this\._bombFrameIndex >= minDisplayFrames && isMoving && allowMoveInterrupt/);
+    // E4-5：行走不再截断姿势（截断分支已删）；背面朝向跳过姿势（无背面放弹素材）
+    expect(visualSrc).not.toMatch(/allowMoveInterrupt/);
+    expect(visualSrc).not.toMatch(/minDisplayFrames/);
+    const bombStart = visualSrc.indexOf('public playBombAction');
+    expect(visualSrc.slice(bombStart, bombStart + 900)).toMatch(/_facing === Direction\.UP/);
+    const bombTick = visualSrc.slice(
+      visualSrc.indexOf('private _updateBombState'),
+      visualSrc.indexOf('/**', visualSrc.indexOf('private _updateBombState')),
+    );
+    expect(bombTick).toMatch(/_bombFrameIndex >= this\._bombFrames\.length/);
     const start = sceneSrc.indexOf('private _tryPlaceBomb');
     const fn = sceneSrc.slice(start, sceneSrc.indexOf('\n  }', start));
     expect(fn).toContain('this._bombSystem.place(');

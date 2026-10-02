@@ -1,0 +1,27 @@
+[
+  { "action": "sleep", "ms": 6000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 2500 },
+  { "action": "shot", "name": "e1-01-battle-before" },
+
+  { "action": "key", "key": "ArrowUp", "settleMs": 450 },
+  { "action": "key", "key": "ArrowDown", "settleMs": 450 },
+  { "action": "key", "key": "ArrowLeft", "settleMs": 450 },
+  { "action": "key", "key": "ArrowRight", "settleMs": 450 },
+  { "action": "key", "key": "Space", "settleMs": 450 },
+  { "action": "key", "key": "Enter", "settleMs": 450 },
+  { "action": "key", "key": "KeyW", "settleMs": 450 },
+  { "action": "key", "key": "KeyA", "settleMs": 450 },
+  { "action": "key", "key": "KeyS", "settleMs": 450 },
+  { "action": "key", "key": "KeyD", "settleMs": 450 },
+  { "action": "key", "key": "ArrowUp", "settleMs": 1200 },
+  { "action": "shot", "name": "e1-02-after-keys" },
+
+  { "action": "swipe", "dx": 0, "dy": -170 },
+  { "action": "sleep", "ms": 900 },
+  { "action": "shot", "name": "e1-03-after-touch-up" },
+
+  { "action": "tap", "node": "BombButton" },
+  { "action": "sleep", "ms": 350 },
+  { "action": "shot", "name": "e1-04-after-touch-bomb" }
+]

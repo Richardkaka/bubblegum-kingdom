@@ -1,0 +1,11 @@
+[
+  { "action": "sleep", "ms": 6000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 2200 },
+  { "action": "shot", "name": "s00-start" },
+  { "action": "walkHold", "dir": "left", "designPx": 150, "ms": 360 },
+  { "action": "shot", "name": "s01-walked" },
+  { "action": "tap", "node": "BombButton" },
+  { "action": "sleep", "ms": 2400 },
+  { "action": "shot", "name": "s02-after-blast" }
+]

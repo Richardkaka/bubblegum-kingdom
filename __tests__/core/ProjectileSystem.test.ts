@@ -3,6 +3,9 @@
  * ProjectileSystem.test.ts — G1 苦味弹实体化行为单测
  * 覆盖：轴向选择、逐格推进、4 格射程耗尽、SOLID 阻挡、BREAKABLE 阻挡+击碎、
  * 命中玩家（单次）、越界移除。
+ *
+ * 命中口径（2026-10-02 重做）＝弹体的可见圆压到玩家的可见身体（HitGeometry），
+ * 所以本测用运行时单格 102（渲染层实际值），不用 GridSystem 的 48 夹具默认值。
  */
 
 import {
@@ -12,9 +15,12 @@ import {
   DEFAULT_PROJECTILE_CONFIG,
 } from '../../assets/scripts/core/ProjectileSystem';
 import { GridSystem, CellType } from '../../assets/scripts/core/GridSystem';
+import { playerInkRect, Rect } from '../../assets/scripts/core/HitGeometry';
+
+const CELL = 102;
 
 function openGrid(): GridSystem {
-  const g = new GridSystem();
+  const g = new GridSystem({ width: 7, height: 7, cellPixelSize: CELL });
   for (let r = 0; r < g.height; r++) {
     for (let c = 0; c < g.width; c++) {
       g.cells[r][c].type = CellType.EMPTY;
@@ -23,6 +29,11 @@ function openGrid(): GridSystem {
     }
   }
   return g;
+}
+
+/** 玩家站在某格格心时"画在屏幕上的身体" */
+function bodyAt(col: number, row: number): Rect {
+  return playerInkRect(col * CELL + CELL / 2, row * CELL + CELL / 2, CELL);
 }
 
 describe('G1 spawnEnemyProjectile 轴向', () => {
@@ -48,7 +59,7 @@ describe('G1 tickEnemyProjectiles 推进', () => {
   test('不足 1 格不越格：progress 累积、col/row 不变', () => {
     const grid = openGrid();
     const list: EnemyProjectile[] = [spawnEnemyProjectile(1, 5, 5, 5, 1)];
-    const r = tickEnemyProjectiles(list, 0.05, grid, 5, 5, cfg); // 0.3 格
+    const r = tickEnemyProjectiles(list, 0.05, grid, bodyAt(5, 5), cfg); // 0.3 格
     expect(r.removed).toHaveLength(0);
     expect(list[0].col).toBe(1);
     expect(list[0].traveled).toBe(0);
@@ -58,7 +69,7 @@ describe('G1 tickEnemyProjectiles 推进', () => {
   test('逐格推进：每跨过 1 格 traveled+1 且只结算一次', () => {
     const grid = openGrid();
     const list: EnemyProjectile[] = [spawnEnemyProjectile(1, 5, 5, 5, 1)];
-    tickEnemyProjectiles(list, 0.5, grid, 5, 5, cfg); // 3 格
+    tickEnemyProjectiles(list, 0.5, grid, bodyAt(5, 5), cfg); // 3 格
     expect(list[0].col).toBe(4);
     expect(list[0].traveled).toBe(3);
   });
@@ -66,7 +77,7 @@ describe('G1 tickEnemyProjectiles 推进', () => {
   test('飞满 4 格射程自行消亡', () => {
     const grid = openGrid();
     const list: EnemyProjectile[] = [spawnEnemyProjectile(1, 5, 6, 5, 1)];
-    const r = tickEnemyProjectiles(list, 1, grid, 6, 5, cfg); // 6 格 → 第 4 格处耗尽
+    const r = tickEnemyProjectiles(list, 1, grid, bodyAt(6, 5), cfg); // 6 格 → 第 4 格处耗尽
     expect(r.removed).toHaveLength(1);
     expect(r.removed[0].reason).toBe('range');
     expect(list).toHaveLength(0);
@@ -76,7 +87,7 @@ describe('G1 tickEnemyProjectiles 推进', () => {
     const grid = openGrid();
     grid.getCell(3, 5)!.type = CellType.SOLID_WALL;
     const list: EnemyProjectile[] = [spawnEnemyProjectile(1, 5, 6, 5, 1)];
-    const r = tickEnemyProjectiles(list, 0.5, grid, 6, 5, cfg); // 3 格 → 撞到 (3,5)
+    const r = tickEnemyProjectiles(list, 0.5, grid, bodyAt(6, 5), cfg); // 3 格 → 撞到 (3,5)
     expect(r.removed).toHaveLength(1);
     expect(r.removed[0].reason).toBe('solid');
     expect(grid.getCell(3, 5)!.type).toBe(CellType.SOLID_WALL);
@@ -90,7 +101,7 @@ describe('G1 tickEnemyProjectiles 推进', () => {
     wall.hasItem = true;
     wall.itemId = 'coin';
     const list: EnemyProjectile[] = [spawnEnemyProjectile(1, 5, 6, 5, 1)];
-    const r = tickEnemyProjectiles(list, 0.5, grid, 6, 5, cfg);
+    const r = tickEnemyProjectiles(list, 0.5, grid, bodyAt(6, 5), cfg);
     expect(r.removed).toHaveLength(1);
     expect(r.removed[0].reason).toBe('breakable');
     expect(r.destroyedWalls).toEqual([{ col: 3, row: 5 }]);
@@ -98,20 +109,28 @@ describe('G1 tickEnemyProjectiles 推进', () => {
     expect(wall.hasItem).toBe(false);
   });
 
-  test('进入玩家所在格命中一次并消亡', () => {
+  test('可见弹体压到可见身体 → 命中一次并消亡', () => {
     const grid = openGrid();
     const list: EnemyProjectile[] = [spawnEnemyProjectile(1, 5, 3, 5, 2)];
-    const r = tickEnemyProjectiles(list, 0.4, grid, 3, 5, cfg); // 2.4 格 → 第 2 格=玩家格
+    const r = tickEnemyProjectiles(list, 0.4, grid, bodyAt(3, 5), cfg); // 2.4 格 → 弹体已到玩家身上
     expect(r.playerHits).toEqual([2]);
     expect(r.removed).toHaveLength(1);
     expect(r.removed[0].reason).toBe('hit');
     expect(list).toHaveLength(0);
   });
 
+  test('弹体从身体旁边擦过（交叠不足 minContactPx）不误伤', () => {
+    const grid = openGrid();
+    // 玩家站在上一行：弹沿 row 5 飞，火球离他的身体还有一格多
+    const list: EnemyProjectile[] = [spawnEnemyProjectile(1, 5, 3, 4, 2)];
+    const r = tickEnemyProjectiles(list, 0.4, grid, bodyAt(3, 4), cfg);
+    expect(r.playerHits).toEqual([]);
+  });
+
   test('越界消亡', () => {
     const grid = openGrid();
     const list: EnemyProjectile[] = [spawnEnemyProjectile(grid.width - 2, 5, grid.width + 3, 5, 1)];
-    const r = tickEnemyProjectiles(list, 1, grid, -1, 5, cfg);
+    const r = tickEnemyProjectiles(list, 1, grid, bodyAt(0, 5), cfg);
     expect(r.removed).toHaveLength(1);
     expect(r.removed[0].reason).toBe('outside');
   });
@@ -122,7 +141,7 @@ describe('G1 tickEnemyProjectiles 推进', () => {
     const a = spawnEnemyProjectile(1, 2, 2, 2, 1); // 向右撞 (2,2)
     const b = spawnEnemyProjectile(1, 6, 2, 6, 1); // 空旷通道（默认网格 7×7 内）
     const list = [a, b];
-    const r = tickEnemyProjectiles(list, 1 / 6, grid, 5, 5, cfg); // 恰好 1 格
+    const r = tickEnemyProjectiles(list, 1 / 6, grid, bodyAt(5, 5), cfg); // 恰好 1 格
     expect(r.removed.map((x) => x.proj.id)).toEqual([a.id]);
     expect(list).toHaveLength(1);
     expect(list[0].id).toBe(b.id);

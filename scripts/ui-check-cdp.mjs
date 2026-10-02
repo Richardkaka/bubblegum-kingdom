@@ -168,6 +168,63 @@ async function tap(name, waitMs = 4000) {
   return p;
 }
 
+// 真实按键注入表：key → CDP 键盘事件字段（与浏览器键盘管线一致，非 JS 钩子）
+const KEY_DEF = {
+  ArrowUp: { key: 'ArrowUp', code: 'ArrowUp', keyCode: 38 },
+  ArrowDown: { key: 'ArrowDown', code: 'ArrowDown', keyCode: 40 },
+  ArrowLeft: { key: 'ArrowLeft', code: 'ArrowLeft', keyCode: 37 },
+  ArrowRight: { key: 'ArrowRight', code: 'ArrowRight', keyCode: 39 },
+  Space: { key: ' ', code: 'Space', keyCode: 32, text: ' ' },
+  Enter: { key: 'Enter', code: 'Enter', keyCode: 13, text: '\r' },
+  KeyW: { key: 'w', code: 'KeyW', keyCode: 87, text: 'w' },
+  KeyA: { key: 'a', code: 'KeyA', keyCode: 65, text: 'a' },
+  KeyS: { key: 's', code: 'KeyS', keyCode: 83, text: 's' },
+  KeyD: { key: 'd', code: 'KeyD', keyCode: 68, text: 'd' },
+};
+async function pressKey(name, holdMs = 60) {
+  const d = KEY_DEF[name];
+  if (!d) throw new Error(`未登记的按键: ${name}`);
+  const base = { key: d.key, code: d.code, windowsVirtualKeyCode: d.keyCode, nativeVirtualKeyCode: d.keyCode };
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', ...base, text: d.text });
+  await sleep(holdMs);
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', ...base });
+  return { code: d.code, keyCode: d.keyCode };
+}
+
+async function shotTo(name) {
+  const { data } = await send('Page.captureScreenshot', { format: 'png' });
+  fs.writeFileSync(`${a.out}-${name}.png`, Buffer.from(data, 'base64'));
+  logs.push(`[shot] ${a.out}-${name}.png`);
+}
+
+// 连按拖动行走（等价真人"按住往一个方向拖"），拖动过程中按固定节拍抓拍，
+// 用于看动画帧（朝向/受伤/放弹姿势）——只注入真实 touch 事件，不读游戏内状态。
+async function walkHold(s) {
+  const scale = 720 / +W;                       // 设计px → CSS px
+  const dirs = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  const d = dirs[s.dir];
+  if (!d) throw new Error(`walkHold 需要 dir=up/down/left/right，收到 ${s.dir}`);
+  const cx = +W / 2, cy = +H / 2;
+  const total = s.designPx || 300;
+  const stepMs = 40;
+  const steps = Math.max(2, Math.round((s.ms || 600) / stepMs));
+  const every = Math.max(1, Math.round((s.everyMs || 120) / stepMs));
+  await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: cx, y: cy }] });
+  await sleep(stepMs);
+  for (let i = 1; i <= steps; i++) {
+    const f = (total * i) / steps;
+    await send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ x: cx + (d[0] * f) / scale, y: cy + (d[1] * f) / scale }],
+    });
+    await sleep(stepMs);
+    if (s.name && i % every === 0) await shotTo(`${s.name}-${String(i).padStart(2, '0')}`);
+  }
+  if (s.holdEndMs) await sleep(s.holdEndMs);
+  await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  return { dir: s.dir, steps, ms: s.ms || 600, designPx: total };
+}
+
 async function swipeOnce(dx, dy) {
   // 方向输入挂在 Canvas 全局层，起触点取屏中心即可；
   // 绑 JoyHint 会在 freeze 窗口（死亡结算等）拿不到节点而崩
@@ -1110,7 +1167,12 @@ async function run() {
       }
     }
     if (s.action === 'sleep') await sleep(s.ms);
-    else if (s.action === 'tap') {
+    else if (s.action === 'key') {
+      // 键盘通道取证：CDP 真实按键事件（按键码走浏览器键盘管线），不做任何游戏内注入
+      const p = await pressKey(s.key, s.holdMs || 60);
+      logs.push(`[key] ${s.key} ${JSON.stringify(p)}`);
+      if (s.settleMs) await sleep(s.settleMs);
+    } else if (s.action === 'tap') {
       let p = null;
       try { p = await tap(s.node); }
       catch (e) { if (s.optional) { logs.push(`[tap] optional skip ${s.node}: ${e.message}`); p = null; } else throw e; }
@@ -1118,6 +1180,9 @@ async function run() {
     } else if (s.action === 'swipe') {
       await swipeOnce(s.dx, s.dy);
       logs.push(`[swipe] dx=${s.dx} dy=${s.dy}`);
+    } else if (s.action === 'walkHold') {
+      const r = await walkHold(s);
+      logs.push(`[walkHold] ${JSON.stringify(r)}`);
     } else if (s.action === 'drag') {
       await dragGesture(s.segments, s.endHoldMs || 0);
       logs.push(`[drag] ${JSON.stringify(s.segments)} endHoldMs=${s.endHoldMs || 0}`);

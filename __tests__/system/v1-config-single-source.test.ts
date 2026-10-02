@@ -26,6 +26,7 @@ import { Rng } from '../../assets/scripts/system/Rng';
 import { computeSettlement } from '../../assets/scripts/system/GameStateMachine';
 import { BombSystem, DropTable } from '../../assets/scripts/core/BombSystem';
 import { GridSystem, CellType } from '../../assets/scripts/core/GridSystem';
+import { CELL } from '../../assets/scripts/system/grid-layout';
 import { createPlayerState, PlayerConfig } from '../../assets/scripts/core/PlayerController';
 
 const CFG_DIR = path.join(__dirname, '../../assets/resources/config');
@@ -37,9 +38,14 @@ afterEach(() => {
 });
 
 describe('G4 一致性闸：配表 JSON == 代码回退默认值', () => {
-  test('player-config.json player 与 DEFAULT_PLAYER_BASE 逐字段相等', () => {
+  test('player-config.json player 与 DEFAULT_PLAYER_BASE 逐字段相等（布局字段除外）', () => {
     const json = readJson('player-config.json') as { player: Record<string, number> };
-    expect(json.player).toEqual({ ...DEFAULT_PLAYER_BASE });
+    // E3：单格边长是布局，不是策划数值 ⇒ 配表里不允许出现 cellPixelSize，代码侧一律取 grid-layout.CELL。
+    //       toEqual 会忽略值为 undefined 的键，所以这里把该键显式挖掉再比。
+    expect(json.player).toEqual({ ...DEFAULT_PLAYER_BASE, cellPixelSize: undefined });
+    expect('cellPixelSize' in json.player).toBe(false);
+    // 代码侧那个唯一的布局默认值必须就是 grid-layout 的运行时 CELL，不能是另一套像素
+    expect(DEFAULT_PLAYER_BASE.cellPixelSize).toBe(CELL);
   });
 
   test('bomb-config.json bomb 与 DEFAULT_BOMB_BASE 逐字段相等', () => {

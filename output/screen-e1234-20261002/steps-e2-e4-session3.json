@@ -1,0 +1,39 @@
+[
+  { "action": "sleep", "ms": 6000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 2500 },
+  { "action": "shot", "name": "p01-start" },
+
+  { "action": "walkHold", "dir": "left", "designPx": 200, "ms": 480, "everyMs": 120, "name": "q-walk-left" },
+  { "action": "shot", "name": "p02-after-left" },
+  { "action": "walkHold", "dir": "right", "designPx": 200, "ms": 480, "everyMs": 120, "name": "r-reverse-right" },
+  { "action": "shot", "name": "p03-after-right" },
+
+  { "action": "tap", "node": "BombButton" },
+  { "action": "shot", "name": "s01-bomb-under-feet" },
+  { "action": "sleep", "ms": 1750 }, { "action": "shot", "name": "s02-just-before" },
+  { "action": "sleep", "ms": 200 }, { "action": "shot", "name": "s03-blast" },
+  { "action": "sleep", "ms": 130 }, { "action": "shot", "name": "s04-hurt1" },
+  { "action": "sleep", "ms": 130 }, { "action": "shot", "name": "s05-hurt2" },
+  { "action": "sleep", "ms": 130 }, { "action": "shot", "name": "s06-hurt3" },
+  { "action": "sleep", "ms": 600 }, { "action": "shot", "name": "p04-after-own-blast" },
+
+  { "action": "tap", "node": "BombButton" },
+  { "action": "walkHold", "dir": "right", "designPx": 300, "ms": 620 },
+  { "action": "walkHold", "dir": "up", "designPx": 300, "ms": 620 },
+  { "action": "shot", "name": "t01-fled" },
+  { "action": "sleep", "ms": 500 }, { "action": "shot", "name": "t02-blast-adjacent" },
+  { "action": "sleep", "ms": 200 }, { "action": "shot", "name": "t03" },
+  { "action": "sleep", "ms": 700 }, { "action": "shot", "name": "p05-after-adjacent-blast" },
+
+  { "action": "walkHold", "dir": "up", "designPx": 140, "ms": 300 },
+  { "action": "shot", "name": "u01-facing-up-idle" },
+  { "action": "tap", "node": "BombButton" },
+  { "action": "shot", "name": "u02-back-bomb-t0" },
+  { "action": "sleep", "ms": 130 }, { "action": "shot", "name": "u03-back-bomb-t130" },
+  { "action": "sleep", "ms": 130 }, { "action": "shot", "name": "u04-back-bomb-t260" },
+  { "action": "sleep", "ms": 130 }, { "action": "shot", "name": "u05-back-bomb-t390" },
+  { "action": "sleep", "ms": 130 }, { "action": "shot", "name": "u06-back-bomb-t520" },
+  { "action": "walkHold", "dir": "left", "designPx": 300, "ms": 620 },
+  { "action": "sleep", "ms": 700 }, { "action": "shot", "name": "p06-end" }
+]

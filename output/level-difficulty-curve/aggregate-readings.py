@@ -46,6 +46,16 @@ SETS = {
                             "l5cand-l5chase1-strict-sim-p3.json", "l5cand-l5chase1-strict-sim-p4.json"],
     ("L5追1只", "lenient"): ["l5cand-l5chase1-lenient-sim-curve.json", "l5cand-l5chase1-lenient-sim-verify.json",
                              "l5cand-l5chase1-lenient-sim-p3.json", "l5cand-l5chase1-lenient-sim-p4.json"],
+    # N-10 重做：命中基准从"画面中心所在格"改为"两张可见墨迹交叠 ≥4px"（配置一字未动）
+    # 对照基线＝D28落地（同 16 面墙配置、仍是画面中心格判定），二者只差命中规则这一个变量
+    ("D28落地", "strict"): ["l5-landed-strict-sim-curve.json", "l5-landed-strict-sim-verify.json",
+                            "l5-landed-strict-sim-p3.json", "l5-landed-strict-sim-p4.json"],
+    ("D28落地", "lenient"): ["l5-landed-lenient-sim-curve.json", "l5-landed-lenient-sim-verify.json",
+                             "l5-landed-lenient-sim-p3.json", "l5-landed-lenient-sim-p4.json"],
+    ("N10墨迹", "strict"): ["ink-strict-sim-curve.json", "ink-strict-sim-verify.json",
+                            "ink-strict-sim-p3.json", "ink-strict-sim-p4.json"],
+    ("N10墨迹", "lenient"): ["ink-lenient-sim-curve.json", "ink-lenient-sim-verify.json",
+                             "ink-lenient-sim-p3.json", "ink-lenient-sim-p4.json"],
 }
 
 

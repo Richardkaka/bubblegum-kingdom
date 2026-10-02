@@ -1,0 +1,28 @@
+[
+  { "action": "sleep", "ms": 6000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 2500 },
+  { "action": "shot", "name": "p01-start" },
+
+  { "action": "walkHold", "dir": "left", "designPx": 200, "ms": 480 },
+  { "action": "shot", "name": "p02-at-left" },
+
+  { "action": "tap", "node": "BombButton" },
+  { "action": "walkHold", "dir": "right", "designPx": 300, "ms": 700 },
+  { "action": "shot", "name": "f00-fled" },
+  { "action": "sleep", "ms": 110 }, { "action": "shot", "name": "f01" },
+  { "action": "sleep", "ms": 110 }, { "action": "shot", "name": "f02" },
+  { "action": "sleep", "ms": 110 }, { "action": "shot", "name": "f03" },
+  { "action": "sleep", "ms": 110 }, { "action": "shot", "name": "f04" },
+  { "action": "sleep", "ms": 110 }, { "action": "shot", "name": "f05" },
+  { "action": "sleep", "ms": 110 }, { "action": "shot", "name": "f06" },
+  { "action": "sleep", "ms": 110 }, { "action": "shot", "name": "f07" },
+  { "action": "sleep", "ms": 110 }, { "action": "shot", "name": "f08" },
+  { "action": "sleep", "ms": 110 }, { "action": "shot", "name": "f09" },
+  { "action": "sleep", "ms": 110 }, { "action": "shot", "name": "f10" },
+  { "action": "sleep", "ms": 110 }, { "action": "shot", "name": "f11" },
+  { "action": "sleep", "ms": 110 }, { "action": "shot", "name": "f12" },
+  { "action": "sleep", "ms": 110 }, { "action": "shot", "name": "f13" },
+  { "action": "sleep", "ms": 110 }, { "action": "shot", "name": "f14" },
+  { "action": "sleep", "ms": 400 }, { "action": "shot", "name": "f15-after" }
+]

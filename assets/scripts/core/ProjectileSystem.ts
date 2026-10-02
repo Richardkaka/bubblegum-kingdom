@@ -5,11 +5,12 @@
  * - 发射时选定轴向（发射帧取玩家所在主方向），此后直线飞行
  * - 逐格推进（speed 格/秒），最多飞 maxRange=4 格
  * - SOLID_WALL 阻挡即消亡；BREAKABLE_WALL 阻挡 + 击碎该墙后消亡
- * - 进入玩家所在格 → 命中（伤害由 GameScene 走 takeDamage，复用无敌帧）
+ * - 弹体的可见圆压到玩家的可见身体 → 命中（伤害由 GameScene 走 takeDamage，复用无敌帧）
  * 纯逻辑模块，不依赖 cc；视觉由 GameScene 占位圈承载。
  */
 
 import { GridSystem, CellType } from './GridSystem';
+import { projectileHitsBody, Rect } from './HitGeometry';
 
 export interface ProjectileConfig {
   /** 推进速度（格/秒） */
@@ -81,23 +82,23 @@ export function spawnEnemyProjectile(
   };
 }
 
-/** 逐格推进一批弹体；就地修改 list（移除消亡弹体） */
+/**
+ * 逐格推进一批弹体；就地修改 list（移除消亡弹体）
+ *
+ * @param playerBody 玩家"画在屏幕上的身体"矩形（HitGeometry.playerInkRect）
+ */
 export function tickEnemyProjectiles(
   projectiles: EnemyProjectile[],
   dt: number,
   grid: GridSystem,
-  playerCol: number,
-  playerRow: number,
+  playerBody: Rect,
   config: ProjectileConfig = DEFAULT_PROJECTILE_CONFIG,
 ): ProjectileTickResult {
   const result: ProjectileTickResult = { removed: [], playerHits: [], destroyedWalls: [] };
   const cellPx = grid.cellPixelSize;
-  // N-10：弹体按 (col + 0.5 + dir×progress)×cell 连续绘制，命中却只在"整数格落点"结算，
-  //       于是画面上火球已经压过玩家身体、判定还认为它在上一格（真人读作穿身不掉血）。
-  const hitsPlayer = (px: number, py: number, fbC: number, fbR: number): boolean => {
-    const pc = grid.unitCell(px, py, fbC, fbR);
-    return pc.col === playerCol && pc.row === playerRow;
-  };
+  // N-10 重做：命中只看"画出来的弹体圆压在画出来的身体上"，格子边界不再是判定理由。
+  const hitsPlayer = (px: number, py: number): boolean =>
+    projectileHitsBody(px, py, cellPx, playerBody);
   const visualPixel = (p: EnemyProjectile) => ({
     x: (p.col + 0.5 + p.dirCol * p.progress) * cellPx,
     y: (p.row + 0.5 + p.dirRow * p.progress) * cellPx,
@@ -134,7 +135,7 @@ export function tickEnemyProjectiles(
       proj.row = nr;
       proj.traveled += 1;
       const vp = visualPixel(proj);
-      if (hitsPlayer(vp.x, vp.y, proj.col, proj.row)) {
+      if (hitsPlayer(vp.x, vp.y)) {
         result.playerHits.push(proj.damage);
         result.removed.push({ proj, reason: 'hit' });
         alive = false;
@@ -149,7 +150,7 @@ export function tickEnemyProjectiles(
     // 未到下一格落点也要按当前画面位置判定（弹速 6 格/秒 ⇒ 每帧最多推进 0.1 格）
     if (alive) {
       const vp = visualPixel(proj);
-      if (hitsPlayer(vp.x, vp.y, proj.col, proj.row)) {
+      if (hitsPlayer(vp.x, vp.y)) {
         result.playerHits.push(proj.damage);
         result.removed.push({ proj, reason: 'hit' });
       }

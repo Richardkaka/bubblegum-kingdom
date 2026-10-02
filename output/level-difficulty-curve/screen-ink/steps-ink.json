@@ -1,0 +1,33 @@
+[
+  { "action": "sleep", "ms": 2500 },
+  { "wait": "!!(window.__scene && window.__game)", "timeout": 40000 },
+  { "action": "eval", "label": "identity", "expr": "JSON.stringify({canvas:(()=>{const c=document.querySelector('canvas');const r=c.getBoundingClientRect();return {w:Math.round(r.width),h:Math.round(r.height),bufW:c.width,bufH:c.height,dpr:window.devicePixelRatio};})(),hp:window.__scene['_playerState']&&window.__scene['_playerState'].hp,sm:window.__game.smState()})" },
+  { "action": "eval", "label": "startRun", "expr": "(window.__game.smState()==='MENU' ? window.__game.startNewRun() : true) + ''" },
+  { "wait": "window.__game.smState()==='BATTLE'", "timeout": 40000 },
+  { "action": "sleep", "ms": 1800 },
+  { "action": "eval", "label": "pose-0", "expr": "JSON.stringify({px:Math.round(window.__scene['_playerState'].pixelX),py:Math.round(window.__scene['_playerState'].pixelY),col:window.__scene['_playerState'].gridCol,row:window.__scene['_playerState'].gridRow,hp:window.__scene['_playerState'].hp})" },
+  { "action": "shot", "name": "ink-idle" },
+
+  { "action": "eval", "label": "blast-above", "expr": "(()=>{const s=window.__scene['_playerState'];window.__scene.e2eLastExplosionCells.length=0;return 'place:'+window.__scene.e2eBombAt(s.gridCol,s.gridRow-1)+' bomb='+s.gridCol+','+(s.gridRow-1)+' player='+s.gridCol+','+s.gridRow+' hp='+s.hp;})()" },
+  { "wait": "window.__scene.e2eLastExplosionCells.length>0", "timeout": 9000 },
+  { "action": "shot", "name": "ink-above-blast" },
+  { "action": "eval", "label": "after-above", "expr": "JSON.stringify({hp:window.__scene['_playerState'].hp,cells:window.__scene.e2eLastExplosionCells.join('|')})" },
+  { "action": "sleep", "ms": 3200 },
+
+  { "action": "eval", "label": "blast-below", "expr": "(()=>{const s=window.__scene['_playerState'];window.__scene.e2eLastExplosionCells.length=0;return 'place:'+window.__scene.e2eBombAt(s.gridCol,s.gridRow+1)+' bomb='+s.gridCol+','+(s.gridRow+1)+' player='+s.gridCol+','+s.gridRow+' hp='+s.hp;})()" },
+  { "wait": "window.__scene.e2eLastExplosionCells.length>0", "timeout": 9000 },
+  { "action": "shot", "name": "ink-below-blast" },
+  { "action": "eval", "label": "after-below", "expr": "JSON.stringify({hp:window.__scene['_playerState'].hp,cells:window.__scene.e2eLastExplosionCells.join('|')})" },
+  { "action": "sleep", "ms": 3200 },
+
+  { "action": "eval", "label": "blast-right", "expr": "(()=>{const s=window.__scene['_playerState'];window.__scene.e2eLastExplosionCells.length=0;return 'place:'+window.__scene.e2eBombAt(s.gridCol+1,s.gridRow)+' bomb='+(s.gridCol+1)+','+s.gridRow+' player='+s.gridCol+','+s.gridRow+' hp='+s.hp;})()" },
+  { "wait": "window.__scene.e2eLastExplosionCells.length>0", "timeout": 9000 },
+  { "action": "shot", "name": "ink-right-blast" },
+  { "action": "eval", "label": "after-right", "expr": "JSON.stringify({hp:window.__scene['_playerState'].hp,cells:window.__scene.e2eLastExplosionCells.join('|')})" },
+  { "action": "sleep", "ms": 3200 },
+
+  { "action": "eval", "label": "blast-self", "expr": "(()=>{const s=window.__scene['_playerState'];window.__scene.e2eLastExplosionCells.length=0;return 'place:'+window.__scene.e2eBombAt(s.gridCol,s.gridRow)+' bomb='+s.gridCol+','+s.gridRow+' player='+s.gridCol+','+s.gridRow+' hp='+s.hp;})()" },
+  { "wait": "window.__scene.e2eLastExplosionCells.length>0", "timeout": 9000 },
+  { "action": "shot", "name": "ink-self-blast" },
+  { "action": "eval", "label": "after-self", "expr": "JSON.stringify({hp:window.__scene['_playerState'].hp,cells:window.__scene.e2eLastExplosionCells.join('|')})" }
+]

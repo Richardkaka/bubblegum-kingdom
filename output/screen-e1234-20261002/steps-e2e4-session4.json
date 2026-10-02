@@ -1,0 +1,43 @@
+[
+  { "action": "sleep", "ms": 6000 },
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 2500 },
+  { "action": "shot", "name": "p01-start" },
+
+  { "action": "walkHold", "dir": "left", "designPx": 200, "ms": 480 },
+  { "action": "shot", "name": "p02-at-left" },
+
+  { "action": "tap", "node": "BombButton" },
+  { "action": "shot", "name": "d01-bomb-placed" },
+  { "action": "walkHold", "dir": "right", "designPx": 300, "ms": 700 },
+  { "action": "walkHold", "dir": "right", "designPx": 300, "ms": 700 },
+  { "action": "shot", "name": "d02-fled" },
+  { "action": "sleep", "ms": 300 }, { "action": "shot", "name": "d03-pre-blast" },
+  { "action": "sleep", "ms": 350 }, { "action": "shot", "name": "d04-blast" },
+  { "action": "sleep", "ms": 200 }, { "action": "shot", "name": "d05-blast2" },
+  { "action": "sleep", "ms": 500 }, { "action": "shot", "name": "d06-after" },
+
+  { "action": "tap", "node": "BombButton" },
+  { "action": "sleep", "ms": 1900 }, { "action": "shot", "name": "h00-pre" },
+  { "action": "sleep", "ms": 250 }, { "action": "shot", "name": "h01-blast" },
+  { "action": "sleep", "ms": 200 }, { "action": "shot", "name": "h02" },
+  { "action": "sleep", "ms": 400 }, { "action": "shot", "name": "h03-settled" },
+
+  { "action": "tap", "node": "BombButton" },
+  { "action": "sleep", "ms": 2100 }, { "action": "shot", "name": "g01-blast" },
+  { "action": "sleep", "ms": 200 }, { "action": "shot", "name": "g02" },
+  { "action": "sleep", "ms": 400 }, { "action": "shot", "name": "g03-settled" },
+
+  { "action": "tap", "node": "BombButton" },
+  { "action": "sleep", "ms": 1900 }, { "action": "shot", "name": "k00-pre" },
+  { "action": "sleep", "ms": 200 }, { "action": "shot", "name": "k01-death-00" },
+  { "action": "sleep", "ms": 110 }, { "action": "shot", "name": "k02-death-01" },
+  { "action": "sleep", "ms": 110 }, { "action": "shot", "name": "k03-death-02" },
+  { "action": "sleep", "ms": 110 }, { "action": "shot", "name": "k04-death-03" },
+  { "action": "sleep", "ms": 110 }, { "action": "shot", "name": "k05-death-04" },
+  { "action": "sleep", "ms": 110 }, { "action": "shot", "name": "k06-death-05" },
+  { "action": "sleep", "ms": 110 }, { "action": "shot", "name": "k07-death-06" },
+  { "action": "sleep", "ms": 110 }, { "action": "shot", "name": "k08-death-07" },
+  { "action": "sleep", "ms": 110 }, { "action": "shot", "name": "k09-death-08" },
+  { "action": "sleep", "ms": 700 }, { "action": "shot", "name": "x-end" }
+]

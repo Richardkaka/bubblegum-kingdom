@@ -26,12 +26,12 @@ import {
 import { Direction } from '../../../assets/scripts/utils/direction';
 import { applyLevelToGrid, GeneratedLevel, spawnExit } from '../../../assets/scripts/system/LevelGenerator';
 import {
-  applyDamageToEnemy,
   createEnemyState,
   EnemyState,
-  knockbackEnemy,
   tickEnemies,
 } from '../../../assets/scripts/system/EnemySystem';
+import { applyExplosionToEnemies } from '../../../assets/scripts/system/ExplosionDamage';
+import { playerInkRect } from '../../../assets/scripts/core/HitGeometry';
 import { Rng } from '../../../assets/scripts/system/Rng';
 import { SkillEffects } from '../../../assets/scripts/system/SkillSystem';
 
@@ -190,12 +190,9 @@ export class Battle {
 
     // 3. 在飞弹体（不随清层暂停）
     if (this.projectiles.length) {
-      // N-10：命中基准＝玩家画面中心所在格（与 GameScene._tickEnemyProjectiles 同源）
-      const pvc = this.grid.unitCell(
-        this.player.pixelX, this.player.pixelY, this.player.gridCol, this.player.gridRow,
-      );
       const pr = tickEnemyProjectiles(
-        this.projectiles, dt, this.grid, pvc.col, pvc.row,
+        this.projectiles, dt, this.grid,
+        playerInkRect(this.player.pixelX, this.player.pixelY),
       );
       for (const damage of pr.playerHits) {
         if (!this.applyDamage(takeDamage(this.player, damage))) return 'dead';
@@ -225,7 +222,7 @@ export class Battle {
         this.hpLostToBomb += 1;
       }
     }
-    for (const ex of bt.explosions) this.applyExplosionToEnemies(ex);
+    for (const ex of bt.explosions) this.explodeOnEnemies(ex);
 
     // 6. 清层检查 + 出口生成
     if (!this.cleared && this.aliveEnemies().length === 0) {
@@ -276,32 +273,15 @@ export class Battle {
     this.bombsPlaced += 1;
   }
 
-  /** 镜像 GameScene._applyExplosionToEnemies（E07/E09） */
-  private applyExplosionToEnemies(ex: import('../../../assets/scripts/core/BombSystem').ExplosionResult): void {
-    if (ex.owner !== 'player') return;
-    const hit = new Set(ex.damagedCells.map((c) => `${c.col}_${c.row}`));
-    hit.add(`${ex.sourceCol}_${ex.sourceRow}`);
-    const dmg = ex.bombDamage > 0 ? ex.bombDamage : this.bombs.config.baseDamage;
-    const next: EnemyState[] = [];
-    for (const e of this.enemies) {
-      if (!e.alive) continue;
-      // N-10：镜像 GameScene——命中基准＝怪物画面中心所在格，不是到站逻辑格
-      const cell = this.grid.unitCell(e.pixelX, e.pixelY, e.col, e.row);
-      if (!hit.has(`${cell.col}_${cell.row}`)) {
-        next.push(e);
-        continue;
-      }
-      let damaged = applyDamageToEnemy(e, dmg);
-      if (this.skillFx?.knockback) {
-        const moved = knockbackEnemy(damaged, ex.sourceCol, ex.sourceRow, this.grid);
-        if (damaged.alive) damaged = moved;
-      }
-      if (!damaged.alive) {
-        this.hooks.onEnemyKilled(damaged);
-      } else {
-        next.push(damaged);
-      }
-    }
-    this.enemies = next;
+  /** 爆炸对敌结算：直接调用生产模块，仿真不再自带一份镜像（防规则漂移） */
+  private explodeOnEnemies(ex: import('../../../assets/scripts/core/BombSystem').ExplosionResult): void {
+    const res = applyExplosionToEnemies(this.enemies, ex, {
+      cellPixelSize: this.grid.cellPixelSize,
+      damage: ex.bombDamage > 0 ? ex.bombDamage : this.bombs.config.baseDamage,
+      knockback: this.skillFx?.knockback === true,
+      grid: this.grid,
+    });
+    this.enemies = res.enemies;
+    for (const e of res.killed) this.hooks.onEnemyKilled(e);
   }
 }

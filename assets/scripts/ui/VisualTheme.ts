@@ -4,7 +4,7 @@
  */
 
 import { Color, Graphics, Node, UITransform, Vec3, view } from 'cc';
-import { Direction } from '../utils/direction';
+import { enemyBodyRadii, projectileCoreRadius } from '../core/HitGeometry';
 import {
   DESIGN_W,
   DESIGN_H,
@@ -33,6 +33,12 @@ export {
 
 /** HUD 悬浮高度，半透明压在场上 */
 export const HUD_H = 88;
+/**
+ * E3 线宽比例：格内单位/物件的描边宽度按单格等比（102 格上正好是旧的 2 设计px，画面不变）。
+ * 写成比例而不是绝对像素，是为了"格子放大后描边跟着变粗"，不会出现 200 格的怪仍带着 2px 细线。
+ */
+export const OUTLINE_RATIO = 2 / CELL;
+export const FUSE_RATIO = 3 / CELL;
 export const BOMB_BTN = Math.round(DESIGN_W * 0.22);
 export const BOMB_BTN_MARGIN = 24;
 export const SAFE_BOTTOM = 22;
@@ -193,114 +199,17 @@ export function paintBombIcon(g: Graphics, x: number, y: number, r: number): voi
   g.fill();
 }
 
-export function paintTile(g: Graphics, col: number, row: number, type: number, time = 0): void {
-  // 在格子本地坐标原点=左下 (Cocos Graphics rect)
-  const x = 0;
-  const y = 0;
-  const w = CELL;
-  const h = CELL;
-  let fill = C.floor;
-  if (type === 2) fill = C.solid; // SOLID
-  else if (type === 1) fill = C.breakable;
-  else if (type === 3) fill = C.floor;
-  else if ((col + row) % 2 === 0) fill = C.floorAlt;
-
-  g.fillColor = fill;
-  g.roundRect(x + 2, y + 2, w - 4, h - 4, 10);
-  g.fill();
-  g.strokeColor = new Color(93, 58, 26, 60);
-  g.lineWidth = 2;
-  g.roundRect(x + 2, y + 2, w - 4, h - 4, 10);
-  g.stroke();
-
-  if (type === 2) {
-    g.fillColor = C.solidIn;
-    g.roundRect(x + 10, y + 10, w - 20, h - 28, 8);
-    g.fill();
-  } else if (type === 1) {
-    g.fillColor = C.breakableIn;
-    g.roundRect(x + 10, y + 10, w - 20, h - 20, 8);
-    g.fill();
-    g.strokeColor = C.stroke;
-    g.lineWidth = 2;
-    g.moveTo(x + 14, y + h - 14);
-    g.lineTo(x + w / 2, y + h / 2);
-    g.lineTo(x + w - 14, y + 14);
-    g.stroke();
-  } else if (type === 3) {
-    // 出口发光
-    const pulse = 0.7 + 0.3 * Math.sin(time * 6);
-    g.fillColor = new Color(C.exitGlow.r, C.exitGlow.g, C.exitGlow.b, Math.floor(180 * pulse));
-    g.circle(x + w / 2, y + h / 2, w * 0.32);
-    g.fill();
-    g.fillColor = C.cream;
-    g.circle(x + w / 2, y + h / 2, w * 0.18);
-    g.fill();
-  }
-}
-
-/** 泡泡糖小子：果冻身体 + 眼睛 + 腮红 + 帽子 */
-export function paintPlayer(g: Graphics, facing: Direction, breathe: number, hurtFlash: boolean): void {
-  const r = CELL * 0.28 * breathe;
-  const body = hurtFlash ? new Color(255, 80, 80, 255) : C.playerBody;
-  g.fillColor = body;
-  g.circle(0, 0, r);
-  g.fill();
-  g.strokeColor = C.stroke;
-  g.lineWidth = 2.5;
-  g.circle(0, 0, r);
-  g.stroke();
-  // 高光
-  g.fillColor = new Color(255, 255, 255, 90);
-  g.circle(-r * 0.28, r * 0.28, r * 0.22);
-  g.fill();
-  // 背带裤
-  g.fillColor = C.playerCloth;
-  g.roundRect(-r * 0.45, -r * 0.85, r * 0.9, r * 0.55, 6);
-  g.fill();
-  // 帽子
-  g.fillColor = C.eyeWhite;
-  g.roundRect(-r * 0.55, r * 0.45, r * 1.1, r * 0.35, 8);
-  g.fill();
-  g.strokeColor = C.stroke;
-  g.lineWidth = 1.5;
-  g.roundRect(-r * 0.55, r * 0.45, r * 1.1, r * 0.35, 8);
-  g.stroke();
-
-  // 眼睛（按朝向偏移）
-  let ex = 0;
-  let ey = 0.05;
-  if (facing === Direction.LEFT) ex = -r * 0.12;
-  if (facing === Direction.RIGHT) ex = r * 0.12;
-  if (facing === Direction.UP) ey = -r * 0.1;
-  const eyeR = r * 0.18;
-  g.fillColor = C.eyeWhite;
-  g.circle(-r * 0.22 + ex, ey * r + r * 0.12, eyeR);
-  g.fill();
-  g.circle(r * 0.22 + ex, ey * r + r * 0.12, eyeR);
-  g.fill();
-  g.fillColor = C.eyeBlack;
-  g.circle(-r * 0.22 + ex + r * 0.04, ey * r + r * 0.12, eyeR * 0.55);
-  g.fill();
-  g.circle(r * 0.22 + ex + r * 0.04, ey * r + r * 0.12, eyeR * 0.55);
-  g.fill();
-  // 腮红
-  g.fillColor = C.blush;
-  g.circle(-r * 0.48 + ex, -r * 0.08, r * 0.14);
-  g.fill();
-  g.circle(r * 0.48 + ex, -r * 0.08, r * 0.14);
-  g.fill();
-  // 微笑
-  g.strokeColor = C.stroke;
-  g.lineWidth = 2;
-  g.moveTo(-r * 0.12 + ex, -r * 0.28);
-  g.quadraticCurveTo(ex, -r * 0.42, r * 0.12 + ex, -r * 0.28);
-  g.stroke();
-}
-
-/** Q 版小怪 */
-export function paintEnemy(g: Graphics, kind: string, sway: number, dying: boolean, flash = false): void {
-  const r = CELL * (kind === 'boss' ? 0.34 : 0.26);
+/** Q 版小怪（cellPx＝单格边长，缺省用运行时 grid-layout 的值；与 HitGeometry.enemyBodyRadii 同源） */
+export function paintEnemy(
+  g: Graphics,
+  kind: string,
+  sway: number,
+  dying: boolean,
+  flash = false,
+  cellPx: number = CELL,
+): void {
+  // 身体半径与伤害判定共用同一份几何（HitGeometry.enemyBodyRadii），绘制一改判定立刻跟随
+  const { rx: r, ry } = enemyBodyRadii(kind, cellPx);
   const body =
     kind === 'chase' ? new Color(255, 120, 100, 255)
     : kind === 'ranged' ? new Color(170, 120, 220, 255)
@@ -311,11 +220,11 @@ export function paintEnemy(g: Graphics, kind: string, sway: number, dying: boole
   //       旧代码按直径写成 (2r, 1.7r) ⇒ 身体实画 106×90 且中心偏左下各 1/4 格，
   //       怪物的身体因此会"探进"邻格的火焰里，被读作"擦到却不死"。
   g.fillColor = flash ? new Color(255, 255, 255, 255) : body;
-  g.ellipse(0, 0, r * sc, r * 0.85 * sc);
+  g.ellipse(0, 0, r * sc, ry * sc);
   g.fill();
   g.strokeColor = C.stroke;
-  g.lineWidth = 2;
-  g.ellipse(0, 0, r * sc, r * 0.85 * sc);
+  g.lineWidth = cellPx * OUTLINE_RATIO;
+  g.ellipse(0, 0, r * sc, ry * sc);
   g.stroke();
   // 眼睛 + 摇摆
   const sx = Math.sin(sway) * r * 0.08;
@@ -330,15 +239,15 @@ export function paintEnemy(g: Graphics, kind: string, sway: number, dying: boole
   g.circle(r * 0.28 + sx, r * 0.12, r * 0.1);
   g.fill();
   g.strokeColor = C.stroke;
-  g.lineWidth = 2;
+  g.lineWidth = cellPx * OUTLINE_RATIO;
   g.moveTo(-r * 0.15 + sx, -r * 0.2);
   g.quadraticCurveTo(sx, -r * 0.35, r * 0.15 + sx, -r * 0.2);
   g.stroke();
 }
 
 /** 炸弹 + 引信火花（0→1 引信进度） */
-export function paintBomb(g: Graphics, fuseT: number): void {
-  const r = CELL * 0.22 * (1 + 0.08 * Math.sin(fuseT * Math.PI * 8));
+export function paintBomb(g: Graphics, fuseT: number, cellPx: number = CELL): void {
+  const r = cellPx * 0.22 * (1 + 0.08 * Math.sin(fuseT * Math.PI * 8));
   g.fillColor = C.bombBody;
   g.circle(0, 0, r);
   g.fill();
@@ -346,7 +255,7 @@ export function paintBomb(g: Graphics, fuseT: number): void {
   g.circle(-r * 0.3, r * 0.3, r * 0.2);
   g.fill();
   g.strokeColor = C.fuse;
-  g.lineWidth = 3;
+  g.lineWidth = cellPx * FUSE_RATIO;
   g.moveTo(0, r * 0.85);
   g.quadraticCurveTo(r * 0.7, r * 1.2, r * 0.4, r * 1.55);
   g.stroke();
@@ -362,14 +271,14 @@ export function paintBomb(g: Graphics, fuseT: number): void {
   }
 }
 
-/** G1 苦味弹占位：深色小圆 + 飞行脉冲（t=脉冲相位，秒） */
-export function paintProjectile(g: Graphics, t: number): void {
-  const r = CELL * 0.14 * (1 + 0.18 * Math.sin(t * 12));
+/** G1 苦味弹占位：深色小圆 + 飞行脉冲（t=脉冲相位，秒）；半径与 HitGeometry.projectileCoreRadius 同源 */
+export function paintProjectile(g: Graphics, t: number, cellPx: number = CELL): void {
+  const r = projectileCoreRadius(cellPx, 1 + 0.18 * Math.sin(t * 12));
   g.fillColor = new Color(70, 40, 60, 235);
   g.circle(0, 0, r);
   g.fill();
   g.strokeColor = new Color(155, 89, 182, 200);
-  g.lineWidth = 2;
+  g.lineWidth = cellPx * OUTLINE_RATIO;
   g.circle(0, 0, r * 1.45);
   g.stroke();
 }
@@ -389,7 +298,7 @@ export function paintBombButton(g: Graphics, pressed: boolean, cooling: boolean,
   g.lineWidth = 4;
   g.circle(0, 0, r);
   g.stroke();
-  paintBombIcon(g, 0, -4, r * 0.28);
+  paintBombIcon(g, 0, -r * 0.05, r * 0.28);
 }
 
 export function paintJoystickHint(g: Graphics): void {

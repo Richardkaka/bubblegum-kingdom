@@ -8,7 +8,7 @@
  * 4. 待机静止时支持自然节奏 (01/02 呼吸交替，每 3~5 秒触发 03 短暂眨眼) 与 8fps 循环模式
  * 5. 放炸弹时播放一次性 4 帧动作 (01取弹 -> 02持弹 -> 03下放 -> 04回位后撤)，并在进入 04 帧时触发炸弹实体生成
  * 6. 受击时播放一次性 3 帧动作 (01惊讶抬手 -> 02后仰踉跄 -> 03回稳恢复)，并在无敌期间配合 80ms 红白闪烁
- * 7. 尺寸与帧率完全参数化，不硬编码固定尺寸，保持原始像素无变形
+ * 7. 尺寸按单格边长 (cellPixelSize) 等比换算，与 HitGeometry 的玩家判定矩形同源；不硬编码绝对像素
  * 8. 支持左右朝向翻转
  */
 
@@ -28,6 +28,8 @@ import {
   log,
 } from 'cc';
 import { Direction } from '../utils/direction';
+import { CELL } from '../system/grid-layout';
+import { playerFrameSize } from '../core/HitGeometry';
 
 const { ccclass, property } = _decorator;
 
@@ -84,12 +86,8 @@ export interface IdleAnimConfig {
 
 /** 放炸弹动画配置接口 */
 export interface BombAnimConfig {
-  /** 播放帧率 (fps)，默认 8 (每帧 125ms) */
+  /** 播放帧率 (fps)，默认 8 (每帧 125ms, 4 帧总计 500ms) */
   fps?: number;
-  /** 被走路打断前最少要展示的帧数 (默认 1 = 至少亮 125ms)。feel-1001 A：弹体不再等动画 */
-  minDisplayFrames?: number;
-  /** 是否允许在放弹后被移动打断切入 walk (默认 true，提升操作手感) */
-  allowMoveInterruptAfterSpawn?: boolean;
 }
 
 /** 受击动画配置接口 */
@@ -120,8 +118,8 @@ export interface PlayerAnimConfig {
   frameWidth: number;
   /** 角色脚底在帧内距底边的像素距离，默认 8 */
   footMarginBottom: number;
-  /** 玩家节点相对格子中心的 Y 偏移 (像素)，默认 -20 */
-  groundYOffset?: number;
+  /** 单格边长 (像素)。人物绘制尺寸＝按此值等比换算，格子变化时自动适配 */
+  cellPixelSize: number;
   /** 渲染缩放，默认 1.0 (保持原始像素) */
   renderScale: number;
   /** 兜底静止帧索引 (当无 idle 素材时回退到 walk 序列帧，默认 1 收步帧) */
@@ -166,6 +164,7 @@ export const DEFAULT_PLAYER_ANIM_CONFIG: PlayerAnimConfig = {
   frameWidth: 128,
   frameHeight: 128,
   footMarginBottom: 8,
+  cellPixelSize: CELL,
   renderScale: 1.0,
   idleFrameIndex: 1, // 第 2 帧：male_walk_02（收步）作为备用
   framePaths: [
@@ -248,8 +247,6 @@ export const DEFAULT_PLAYER_ANIM_CONFIG: PlayerAnimConfig = {
   },
   bomb: {
     fps: 8,
-    minDisplayFrames: 1,
-    allowMoveInterruptAfterSpawn: true,
   },
   hurt: {
     fps: 8,
@@ -363,16 +360,18 @@ export class PlayerVisual extends Component {
   }
 
   /**
-   * 应用尺寸与脚底中心锚点
+   * 应用尺寸与脚底中心锚点。
+   * 绘制帧边长由 HitGeometry.playerFrameSize(cellPx) 给出 ⇒ 人物大小跟着格子走，
+   * 且"画多大"与"判定打中哪里"永远是同一个式子算出来的。
    */
   private _applyTransformSettings(): void {
     if (!this._transform) return;
-    const w = this._config.frameWidth;
     const h = this._config.frameHeight;
+    const size = playerFrameSize(this._config.cellPixelSize);
     // 锚点 X 居中 0.5；锚点 Y 为脚底距底边比例 (8 / 128 = 0.0625)
     const anchorX = 0.5;
     const anchorY = h > 0 ? this._config.footMarginBottom / h : 0;
-    this._transform.setContentSize(w, h);
+    this._transform.setContentSize(size, size);
     this._transform.setAnchorPoint(anchorX, anchorY);
     this.node.setScale(new Vec3(this._config.renderScale, this._config.renderScale, 1));
   }
@@ -737,18 +736,24 @@ export class PlayerVisual extends Component {
 
   /**
    * 切换至行走状态
+   *
+   * @param keepPhase 前/背面行走族互换时传入"当前族的帧序号与计时余量"。
+   *   人眼对行走循环的相位（第几步）敏感，两族都是 4 帧同速，换族只需换贴图、
+   *   不该回到 01 重来 —— 实测折返（DOWN→UP）回相位前是 F4→B1 的跳步闪帧。
    */
-  private _switchToWalk(facing: Direction): void {
+  private _switchToWalk(facing: Direction, keepPhase?: { index: number; timer: number }): void {
     this._currentClip = 'walk';
+    const keepIndex = keepPhase?.index ?? 0;
+    const keepTimer = keepPhase?.timer ?? 0;
     if (facing === Direction.UP && this._walkUpFrames.length > 0) {
-      this._walkUpSeqIndex = 0;
-      this._walkUpTimer = 0;
-      this._setSpriteFrame(this._walkUpFrames[0]);
+      this._walkUpSeqIndex = Math.max(0, Math.min(keepIndex, this._walkUpFrames.length - 1));
+      this._walkUpTimer = keepTimer;
+      this._setSpriteFrame(this._walkUpFrames[this._walkUpSeqIndex]);
     } else {
-      this._walkSeqIndex = 0;
-      this._walkTimer = 0;
+      this._walkSeqIndex = Math.max(0, Math.min(keepIndex, this._walkFrames.length - 1));
+      this._walkTimer = keepTimer;
       if (this._walkFrames.length > 0) {
-        this._setSpriteFrame(this._walkFrames[0]);
+        this._setSpriteFrame(this._walkFrames[this._walkSeqIndex]);
       }
     }
   }
@@ -775,12 +780,22 @@ export class PlayerVisual extends Component {
   /**
    * 启动放炸弹一次性动作（feel-1001 A：纯表现，弹体由 caller 当场生成，不再等动画帧）
    *
+   * E4-5 朝向门限：放弹姿势素材只有正面一套，向上走时角色背对镜头，插一套正面
+   * 动作会出现 500ms 的"背面身体做正面姿势"（实测 Jev：0.78 能察觉、0.64 判定
+   * 比"没动作"更糟）→ 背面直接不播姿势，行走照常。"这颗弹是我放的"仍由弹体落在
+   * 玩家自己脚下这一格来表达。
+   *
    * @param onComplete 4 帧播完后切回待机/移动时触发
-   * @returns 是否成功启动放弹动作（若当前已处于放弹或受击中返回 false）
+   * @returns 放弹是否未被动画占用（背面跳过与无素材都返回 true：不阻塞玩法）
    */
   public playBombAction(onComplete?: () => void): boolean {
     if (this._currentClip === 'bomb' || this._currentClip === 'hurt') {
       return false; // 防止重复重入
+    }
+
+    if (this._facing === Direction.UP) {
+      if (onComplete) onComplete();
+      return true;
     }
 
     this._currentClip = 'bomb';
@@ -948,11 +963,17 @@ export class PlayerVisual extends Component {
     } else if (this._currentClip === 'bomb') {
       this._updateBombState(isMoving, dt);
     } else if (this._isMoving) {
-      const switchedToWalk = previousClip !== 'walk' || !wasMoving;
-      const orientationChanged = (previousFacing === Direction.UP) !== (facing === Direction.UP);
+      const enteredWalk = previousClip !== 'walk' || !wasMoving;
+      const familyChanged = (previousFacing === Direction.UP) !== (facing === Direction.UP);
 
-      if (switchedToWalk || orientationChanged) {
+      if (enteredWalk) {
+        // 从待机/放弹/受击回到行走：步伐从头起，符合"重新迈步"
         this._switchToWalk(facing);
+      } else if (familyChanged) {
+        // 行走中途上下折返：只换贴图族、保留步伐相位
+        this._switchToWalk(facing, previousFacing === Direction.UP
+          ? { index: this._walkUpSeqIndex, timer: this._walkUpTimer }
+          : { index: this._walkSeqIndex, timer: this._walkTimer });
       } else if (this._facing === Direction.UP) {
         // 背面行走 4 帧循环推进 (8fps)
         if (this._walkUpFrames.length > 0) {
@@ -1084,6 +1105,11 @@ export class PlayerVisual extends Component {
 
   /**
    * 放炸弹逻辑推进
+   *
+   * E4-5：姿势一律播满 4 帧，不再因"角色正在行走"提前切回 walk —— 行走通道由
+   * GameScene 的移动状态机拥有，动画这边锁住或截断都只是表现层的代价。
+   * 实测（真实组件驱动 + Jev 复核）：截断到 1 帧（125ms）玩家读不出"做过动作"
+   * (one_frame_visible=0.25)，而姿势对"这颗弹是我放的"有归属价值 (0.76)。
    */
   private _updateBombState(isMoving: boolean, dt: number): void {
     if (this._bombFrames.length === 0) {
@@ -1094,16 +1120,6 @@ export class PlayerVisual extends Component {
 
     const bombFps = this._config.bomb?.fps ?? 8;
     const frameDuration = 1.0 / Math.max(1, bombFps);
-    const minDisplayFrames = this._config.bomb?.minDisplayFrames ?? 1;
-    const allowMoveInterrupt = this._config.bomb?.allowMoveInterruptAfterSpawn ?? true;
-
-    // feel-1001 A：弹体已在按下当帧生成，动画不再锁住行走 —— 展示满 minDisplayFrames 帧
-    // （默认 125ms，保证放弹动作看得见）后，角色一起步就切回 walk。
-    if (this._bombFrameIndex >= minDisplayFrames && isMoving && allowMoveInterrupt) {
-      this._finishBombAction();
-      this._switchToWalk(this._facing);
-      return;
-    }
 
     this._bombTimer += dt;
     if (this._bombTimer >= frameDuration) {

@@ -16,17 +16,19 @@ import { Rng } from '../system/Rng';
 import { PlayerConfig } from '../core/PlayerController';
 import { BombConfig, DropTable } from '../core/BombSystem';
 import { resolveRunConfigs } from '../system/MetaProgression';
+import { CELL } from './grid-layout';
 import { FlowUI, SkillChoiceView, SettleView, MetaOfferView } from '../ui/FlowUI';
 
-// G4 回退默认值：与 assets/resources/config/player-config.json / bomb-config.json 保持一致
-// （jest 一致性闸 v1-config-single-source 锁死，防两处漂移）
+// G4 回退默认值：与 assets/resources/config/player-config.json 保持一致
+// （jest 一致性闸 v1-config-single-source 锁死，防两处漂移）。
+// E3：cellPixelSize 是**布局**，不是策划数值 ⇒ 不进配表，一律取自 grid-layout，改格子只改那一处。
 export const DEFAULT_PLAYER_BASE: PlayerConfig = {
   baseHp: 3,
   moveSpeed: 4,
   invincibleDuration: 1,
   startCol: 3,
   startRow: 9,
-  cellPixelSize: 102,
+  cellPixelSize: CELL,
   maxBombs: 1,
   bombRange: 2,
   bombDamage: 1,

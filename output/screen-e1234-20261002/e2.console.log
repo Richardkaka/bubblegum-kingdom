@@ -1,0 +1,63 @@
+[console.timeEnd] Init Base: 5.462890625 ms
+[console.timeEnd] Init Infrastructure: 31.587158203125 ms
+[console.timeEnd] Init SubSystem: 25.671142578125 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 77.489013671875 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 18.8310546875 ms
+[console.timeEnd] InitScene: 0.18505859375 ms
+[console.timeEnd] AttachPersist: 0.001953125 ms
+[console.timeEnd] AutoRelease: 0.0849609375 ms
+[console.timeEnd] Destroy: 0.10693359375 ms
+[console.timeEnd] Activate: 7.342041015625 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[tap] Btn_start css=(187.5,328.3) world=[360,650] size=[360,88]
+[console.log] [GameScene] layer loaded seed=982802222:L0:3106213524 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"982802222","layerIndex":0,"layerSeed":3106213524,"start":[3,9],"tiles":"2222222|2000112|2120012|2011002|2041112|2020102|2010002|2100102|2000002|2000002|2000002|2222222","chests":[[2,4]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790939310170_182874 seed=982802222 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[http 404] http://127.0.0.1:8907/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[shot] output/screen-e1234-20261002/e2-a01-start.png
+[shot] output/screen-e1234-20261002/e2-b-walk-up-03.png
+[shot] output/screen-e1234-20261002/e2-b-walk-up-06.png
+[shot] output/screen-e1234-20261002/e2-b-walk-up-09.png
+[shot] output/screen-e1234-20261002/e2-b-walk-up-12.png
+[walkHold] {"dir":"up","steps":13,"ms":520,"designPx":220}
+[shot] output/screen-e1234-20261002/e2-c01-after-up.png
+[shot] output/screen-e1234-20261002/e2-d-reverse-down-03.png
+[shot] output/screen-e1234-20261002/e2-d-reverse-down-06.png
+[shot] output/screen-e1234-20261002/e2-d-reverse-down-09.png
+[shot] output/screen-e1234-20261002/e2-d-reverse-down-12.png
+[walkHold] {"dir":"down","steps":13,"ms":520,"designPx":220}
+[shot] output/screen-e1234-20261002/e2-c02-after-down.png
+[shot] output/screen-e1234-20261002/e2-e-walk-left-03.png
+[shot] output/screen-e1234-20261002/e2-e-walk-left-06.png
+[shot] output/screen-e1234-20261002/e2-e-walk-left-09.png
+[shot] output/screen-e1234-20261002/e2-e-walk-left-12.png
+[walkHold] {"dir":"left","steps":13,"ms":520,"designPx":220}
+[shot] output/screen-e1234-20261002/e2-c03-after-left.png
+[walkHold] {"dir":"up","steps":12,"ms":460,"designPx":200}
+[shot] output/screen-e1234-20261002/e2-f01-facing-up-idle.png
+[console.log] [GameScene] bomb placed col=1 row=8
+[tap] BombButton css=(321.4,608.1) world=[617,113] size=[158,158]
+[shot] output/screen-e1234-20261002/e2-f02-bomb-t0.png
+[shot] output/screen-e1234-20261002/e2-f03-bomb-t130.png
+[shot] output/screen-e1234-20261002/e2-f04-bomb-t260.png
+[shot] output/screen-e1234-20261002/e2-f05-bomb-t390.png
+[shot] output/screen-e1234-20261002/e2-f06-bomb-t520.png
+[shot] output/screen-e1234-20261002/e2-g01-pre-blast.png
+[shot] output/screen-e1234-20261002/e2-g02-blast.png
+[shot] output/screen-e1234-20261002/e2-g03.png
+[shot] output/screen-e1234-20261002/e2-g04.png
+[shot] output/screen-e1234-20261002/e2-g05.png
+[console.log] [Director] player_died settle={"coins":0,"breakdown":{"layerCoins":0,"pickupCoins":0,"killCoins":0,"bossCoins":0,"hpCoins":0}}
+[console.log] [Director] audio_dump [{"id":"bgm_battle","at":1790939310284,"skipped":false},{"id":"sfx_player_hurt","at":1790939313314,"skipped":false},{"id":"sfx_player_hurt","at":1790939314896,"skipped":false},{"id":"sfx_bomb_place","at":1790939318815,"skipped":false},{"id":"sfx_explosion","at":1790939320798,"skipped":false}]
+[console.log] [Director] settle_persisted coins 3 -> 3
+[console.log] [FlowUI] showSettlement coins=0 mode=settle
+[shot] output/screen-e1234-20261002/e2-g06-after.png
