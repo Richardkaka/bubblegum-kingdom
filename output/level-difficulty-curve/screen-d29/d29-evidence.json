@@ -1,0 +1,137 @@
+{
+ "version": "D28 进构建（未另起 D 号）",
+ "generatedAt": "2026-10-02T13:25:00+08:00",
+ "sourceConfig": {
+  "path": "assets/resources/config/enemy-level-config.json",
+  "sha16": "15ba3c2d75c1eccc",
+  "breakableCount_perLayer": [
+   14,
+   8,
+   14,
+   16,
+   16,
+   12
+  ]
+ },
+ "builds": {
+  "web-mobile": {
+   "businessJS": {
+    "path": "build/web-mobile/assets/main/index.js",
+    "sha16": "f06c8d50dce4b7cd",
+    "bytes": 418439
+   },
+   "packagedLevelConfig": {
+    "path": "build/web-mobile/assets/resources/import/78/7895f314-7902-47aa-bfff-c7b1f594da1a.json",
+    "sha16": "d6613f562e6c887b"
+   },
+   "verdict": {
+    "platform": "web-mobile",
+    "config": "./build-config.web-mobile.json",
+    "cocosExitCode": 36,
+    "completionMarkerFound": 1,
+    "allEntriesFresh": 1,
+    "requiredSymbol": "GameScene",
+    "symbolFound": 1,
+    "postBuildFixOk": 1,
+    "verdict": "pass",
+    "startedAt": "2026-10-02T05:15:52Z",
+    "endedAt": "2026-10-02T05:16:07Z",
+    "logFile": "output/v1.0/builds/cocos-web-build.log",
+    "entries": [
+     {
+      "entry": "index.html",
+      "status": "ok",
+      "bytes": 2095
+     },
+     {
+      "entry": "assets/main/index.js",
+      "status": "ok",
+      "bytes": 418439
+     }
+    ]
+   }
+  },
+  "wechatgame": {
+   "businessJS": {
+    "path": "build/wechatgame/assets/main/index.js",
+    "sha16": "e05b53bfd8e40a20",
+    "bytes": 161808
+   },
+   "packagedLevelConfig": {
+    "path": "build/wechatgame/assets/resources/import/78/7895f314-7902-47aa-bfff-c7b1f594da1a.json",
+    "sha16": "d6613f562e6c887b"
+   },
+   "verdict": {
+    "platform": "wechatgame",
+    "config": "./build-config.json",
+    "cocosExitCode": 36,
+    "completionMarkerFound": 1,
+    "allEntriesFresh": 1,
+    "requiredSymbol": "GameScene",
+    "symbolFound": 1,
+    "postBuildFixOk": 1,
+    "verdict": "pass",
+    "startedAt": "2026-10-02T05:16:07Z",
+    "endedAt": "2026-10-02T05:16:28Z",
+    "logFile": "output/v1.0/builds/cocos-wechat-build.log",
+    "entries": [
+     {
+      "entry": "game.json",
+      "status": "ok",
+      "bytes": 185
+     },
+     {
+      "entry": "game.js",
+      "status": "ok",
+      "bytes": 2522
+     },
+     {
+      "entry": "assets/main/index.js",
+      "status": "ok",
+      "bytes": 161808
+     }
+    ]
+   }
+  }
+ },
+ "identityCheck": "业务 JS 与 N-10 那版完全相同（web f06c8d50dce4b7cd／微信 e05b53bfd8e40a20）⇒ 本轮只换数值资源件；构建内关卡资源件 86c30d6dbaabc063 → d6613f562e6c887b",
+ "screenWeb": {
+  "url": "http://127.0.0.1:8907/?e2e=1（服务目录＝build/web-mobile，随重构建自动换新产物）",
+  "consoleErrors": 0,
+  "buildStats": "range=2 dmg=1 bombs=1 fuse=2 hp=3（玩家侧数值未变）",
+  "layerLoaded": "[GameScene] layer loaded seed=611608109:L0:91419777 enemies=1 pos=e_0_0@3,7 cell=102",
+  "onScreenTileCensus_L1": {
+   "breakable_1": 13,
+   "solid_2": 36,
+   "treasure_4": 1,
+   "empty_0": 34,
+   "chests": [
+    [
+     2,
+     6
+    ]
+   ],
+   "note": "第 1 层配置 14、实放 13＝宝箱吃掉一个候选格，与 wall-count-truth 不变量一致（屏幕级首次直读 [LevelRepro] 逐格串核对）"
+  },
+  "shots": [
+   "d29-passive-d29-L1-early.png",
+   "d29-passive-d29-L1-later.png"
+  ],
+  "visualFindings": [
+   "N-11 宝箱格在屏幕上是一口带箱盖与锁孔的箱子（此前画成普通地板）",
+   "N-10 怪物身体居中于格内、约占半格，未压到邻格"
+  ]
+ },
+ "screenWechat": {
+  "channel": "wechatide CLI（模拟器 iPhone 12/13，project＝build/wechatgame）",
+  "steps": "open_project_window(reuse) → simulator_refresh → simulator_screenshot → get_simulator_console",
+  "shot": "wechat-menu.jpg",
+  "menuRendered": "标题「泡泡糖王国／炸弹人 × 闯关拿技能」、金币 0、开始游戏／局外成长／音乐:开 全部渲染正常",
+  "consoleCaveat": "get_simulator_console 只回 2 条设备信息、无 error 类日志；但游戏自身 console.log 不出现在该通道 ⇒ 只能说「本通道未见报错」，不等于零错",
+  "knownLimit": "模拟器画布无法从菜单进入战斗（既往实测），且 automation_evaluate 拿不到 cc 对象 ⇒ 微信侧战斗级屏幕证据仍只能真机由决策人给（N-5 不完全闭合）"
+ },
+ "notClaimed": [
+  "第 5 关「地方变多了」尚无屏幕级证据：到第 5 层需要真人打过去，本会话未使用跳层/改值钩子，也未跑 CDP bot 自由策略",
+  "六层全清仍未确认；新曲线（含 D28）真人样本＝0"
+ ]
+}

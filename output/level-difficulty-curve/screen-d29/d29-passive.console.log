@@ -1,0 +1,25 @@
+[console.timeEnd] Init Base: 7.5439453125 ms
+[console.timeEnd] Init Infrastructure: 16.033935546875 ms
+[console.timeEnd] Init SubSystem: 27.55517578125 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 40.972900390625 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 17.426025390625 ms
+[console.timeEnd] InitScene: 0.181884765625 ms
+[console.timeEnd] AttachPersist: 0.002197265625 ms
+[console.timeEnd] AutoRelease: 0.0888671875 ms
+[console.timeEnd] Destroy: 0.112060546875 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 8.43994140625 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[console.log] [GameScene] layer loaded seed=611608109:L0:91419777 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"611608109","layerIndex":0,"layerSeed":91419777,"start":[3,9],"tiles":"2222222|2110012|2020102|2100012|2110102|2120002|2040112|2000102|2000002|2000002|2000002|2222222","chests":[[2,6]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790918308187_786415 seed=611608109 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[eval] startRun="true"
+[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[shot] output/level-difficulty-curve/screen-d29/d29-passive-d29-L1-early.png
+[shot] output/level-difficulty-curve/screen-d29/d29-passive-d29-L1-later.png

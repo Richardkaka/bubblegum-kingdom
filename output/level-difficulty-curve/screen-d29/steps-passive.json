@@ -1,0 +1,10 @@
+[
+  { "action": "sleep", "ms": 2500 },
+  { "wait": "!!(window.__scene && window.__game)", "timeout": 40000 },
+  { "action": "eval", "label": "startRun", "expr": "(window.__game.smState()===\"MENU\" ? window.__game.startNewRun() : true) + \"\"" },
+  { "wait": "window.__game.smState()===\"BATTLE\"", "timeout": 40000 },
+  { "action": "sleep", "ms": 2000 },
+  { "action": "shot", "name": "d29-L1-early" },
+  { "action": "sleep", "ms": 3500 },
+  { "action": "shot", "name": "d29-L1-later" }
+]
