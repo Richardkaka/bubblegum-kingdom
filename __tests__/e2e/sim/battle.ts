@@ -162,6 +162,9 @@ export class Battle {
         grid: this.grid,
         playerCol: this.player.gridCol,
         playerRow: this.player.gridRow,
+        // N-10：与 GameScene 同步——接触/命中判定按画面中心所在格，AI 仍用逻辑格
+        playerPixelX: this.player.pixelX,
+        playerPixelY: this.player.pixelY,
         dt,
         rng: this.aiRng,
         cellPixelSize: this.grid.cellPixelSize,
@@ -172,6 +175,7 @@ export class Battle {
         this.hpLostToContact += 1;
       }
       for (const pr of er.projectiles) {
+        // 瞄准目标仍用玩家逻辑格，与 GameScene.ts 的 spawnEnemyProjectile 调用一致
         this.projectiles.push(
           spawnEnemyProjectile(pr.col, pr.row, this.player.gridCol, this.player.gridRow, pr.damage),
         );
@@ -186,8 +190,12 @@ export class Battle {
 
     // 3. 在飞弹体（不随清层暂停）
     if (this.projectiles.length) {
+      // N-10：命中基准＝玩家画面中心所在格（与 GameScene._tickEnemyProjectiles 同源）
+      const pvc = this.grid.unitCell(
+        this.player.pixelX, this.player.pixelY, this.player.gridCol, this.player.gridRow,
+      );
       const pr = tickEnemyProjectiles(
-        this.projectiles, dt, this.grid, this.player.gridCol, this.player.gridRow,
+        this.projectiles, dt, this.grid, pvc.col, pvc.row,
       );
       for (const damage of pr.playerHits) {
         if (!this.applyDamage(takeDamage(this.player, damage))) return 'dead';
@@ -277,7 +285,9 @@ export class Battle {
     const next: EnemyState[] = [];
     for (const e of this.enemies) {
       if (!e.alive) continue;
-      if (!hit.has(`${e.col}_${e.row}`)) {
+      // N-10：镜像 GameScene——命中基准＝怪物画面中心所在格，不是到站逻辑格
+      const cell = this.grid.unitCell(e.pixelX, e.pixelY, e.col, e.row);
+      if (!hit.has(`${cell.col}_${cell.row}`)) {
         next.push(e);
         continue;
       }

@@ -299,7 +299,7 @@ export function paintPlayer(g: Graphics, facing: Direction, breathe: number, hur
 }
 
 /** Q 版小怪 */
-export function paintEnemy(g: Graphics, kind: string, sway: number, dying: boolean): void {
+export function paintEnemy(g: Graphics, kind: string, sway: number, dying: boolean, flash = false): void {
   const r = CELL * (kind === 'boss' ? 0.34 : 0.26);
   const body =
     kind === 'chase' ? new Color(255, 120, 100, 255)
@@ -307,12 +307,15 @@ export function paintEnemy(g: Graphics, kind: string, sway: number, dying: boole
     : kind === 'boss' ? new Color(200, 80, 60, 255)
     : C.enemyBody;
   const sc = dying ? 1.25 : 1;
-  g.fillColor = body;
-  g.ellipse(-r * sc, -r * sc, r * 2 * sc, r * 1.7 * sc);
+  // N-10：Cocos Graphics.ellipse(cx, cy, rx, ry) 后两项是**半径**（cc.d.ts:3262），
+  //       旧代码按直径写成 (2r, 1.7r) ⇒ 身体实画 106×90 且中心偏左下各 1/4 格，
+  //       怪物的身体因此会"探进"邻格的火焰里，被读作"擦到却不死"。
+  g.fillColor = flash ? new Color(255, 255, 255, 255) : body;
+  g.ellipse(0, 0, r * sc, r * 0.85 * sc);
   g.fill();
   g.strokeColor = C.stroke;
   g.lineWidth = 2;
-  g.ellipse(-r * sc, -r * sc, r * 2 * sc, r * 1.7 * sc);
+  g.ellipse(0, 0, r * sc, r * 0.85 * sc);
   g.stroke();
   // 眼睛 + 摇摆
   const sx = Math.sin(sway) * r * 0.08;

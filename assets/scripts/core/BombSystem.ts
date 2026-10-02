@@ -503,8 +503,11 @@ export class BombSystem {
     let playerDamageApplied: BombTickResult['playerDamageApplied'] = null;
     let hitPlayer = false;
     let playerDamage = 0;
+    // N-10：玩家画面按 pixelX/pixelY 连续绘制，gridCol/gridRow 到站才更新。
+    //       用后者的话"人已站进火里不掉血、人还在原地却被打中"两头都会被判读作 bug。
+    const playerCell = grid.unitCell(player.pixelX, player.pixelY, player.gridCol, player.gridRow);
     const playerInRange = rangeCells.some(
-      ({ col, row }) => col === player.gridCol && row === player.gridRow,
+      ({ col, row }) => col === playerCell.col && row === playerCell.row,
     );
     if (playerInRange && !(this._skills?.noSelfDamage && bomb.owner === 'player')) {
       // G3：自伤减免只对**玩家自己**的炸弹生效，敌人/Boss 弹照常伤害（否则 Boss 战失衡）
@@ -555,7 +558,7 @@ export class BombSystem {
             chainTriggered.push({ sourceCol: bomb.col, sourceRow: bomb.row, targetCol: sc.col, targetRow: sc.row });
           }
         }
-        if (!isC && sc.col === player.gridCol && sc.row === player.gridRow && !this._skills?.noSelfDamage) {
+        if (!isC && sc.col === playerCell.col && sc.row === playerCell.row && !this._skills?.noSelfDamage) {
           sHit = true;
         }
         sDamaged.push({ col: sc.col, row: sc.row, effect: 'none' });

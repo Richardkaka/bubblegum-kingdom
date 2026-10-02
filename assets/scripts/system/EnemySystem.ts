@@ -36,8 +36,12 @@ export interface EnemyState {
 
 export interface EnemyTickContext {
   grid: GridSystem;
+  /** 玩家到站逻辑格（AI 寻路用，保持"目的地"语义） */
   playerCol: number;
   playerRow: number;
+  /** N-10：玩家画面像素中心，接触伤害按"画面中心所在格"判定 */
+  playerPixelX: number;
+  playerPixelY: number;
   dt: number;
   rng: Rng;
   cellPixelSize: number;
@@ -292,9 +296,13 @@ export function tickEnemies(list: EnemyState[], ctx: EnemyTickContext): EnemyTic
     }
 
     // 接触伤害（同一格）
-    if (e.alive && e.col === ctx.playerCol && e.row === ctx.playerRow && e.touchCd <= 0) {
+    // N-10：两侧一律取"画面中心所在格"。怪物 pixelX 每帧推进而 col 只在到站那帧更新，
+    //       旧写法让玩家身体已经压到怪身上却不掉血（真人读作穿身）。
+    const eCell = ctx.grid.unitCell(e.pixelX, e.pixelY, e.col, e.row);
+    const pCell = ctx.grid.unitCell(ctx.playerPixelX, ctx.playerPixelY, ctx.playerCol, ctx.playerRow);
+    if (e.alive && eCell.col === pCell.col && eCell.row === pCell.row && e.touchCd <= 0) {
       e = { ...e, touchCd: 0.8 };
-      contactDamages.push({ enemyId: e.id, damage: e.damage, col: e.col, row: e.row });
+      contactDamages.push({ enemyId: e.id, damage: e.damage, col: eCell.col, row: eCell.row });
     }
 
     nextList[i] = e;

@@ -243,6 +243,8 @@ export class GameScene extends Component {
   private _enemies: EnemyState[] = [];
   private _enemyNodes = new Map<string, Node>();
   private _enemyGfx = new Map<string, Graphics>();
+  /** N-10：怪物受击闪白的截止时间戳（秒，场景内 _time 轴）。无受击表现时"打中 2 血怪"读作没打中 */
+  private _enemyFlashUntil = new Map<string, number>();
   private _levelSeedShown = '';
   /** G8：与关卡种子派生的世界随机源（掉落等），每层加载时重建 */
   private _worldRng: Rng | null = null;
@@ -464,6 +466,9 @@ export class GameScene extends Component {
       grid: this._grid,
       playerCol: this._playerState.gridCol,
       playerRow: this._playerState.gridRow,
+      // N-10：接触伤害取画面中心所在格，AI 寻路仍用逻辑格（一次只改判定基准这一件事）
+      playerPixelX: this._playerState.pixelX,
+      playerPixelY: this._playerState.pixelY,
       dt: safeDt,
       rng: this._enemyAiRng,
       cellPixelSize: TILE_PIXEL_SIZE,
@@ -559,12 +564,18 @@ export class GameScene extends Component {
     const next: EnemyState[] = [];
     for (const e of this._enemies) {
       if (!e.alive) continue;
-      if (!hit.has(`${e.col}_${e.row}`)) {
+      // N-10：怪物按 pixelX/pixelY 连续绘制，命中基准必须取"画面中心所在格"，
+      //       用 e.col/e.row（到站才更新）会让火焰明明盖住身体却不掉血。
+      const cell = this._grid.unitCell(e.pixelX, e.pixelY, e.col, e.row);
+      if (!hit.has(`${cell.col}_${cell.row}`)) {
         next.push(e);
         continue;
       }
-      const beforeHit = `${e.col},${e.row}`;
+      const beforeHit = `${cell.col},${cell.row}`;
       let damaged = applyDamageToEnemy(e, dmg);
+      // N-10：受击必须看得见。追人怪 hp=2 而 baseDamage=1，第一发命中若零反馈，
+      //       玩家读作"没打中"就会重复同一操作（真人已就此报过障）。
+      if (damaged.hp < e.hp) this._enemyFlashUntil.set(e.id, this._time + 0.12);
       if (fx?.knockback) {
         // 先尝试击退（即使即将死亡也记录命中格与爆炸源）
         const moved = knockbackEnemy(damaged.alive ? damaged : { ...damaged, alive: true }, ex.sourceCol, ex.sourceRow, this._grid);
@@ -928,6 +939,7 @@ export class GameScene extends Component {
     this._enemyGfx.clear();
     this._enemySway.clear();
     this._enemyDying.clear();
+    this._enemyFlashUntil.clear();
   }
 
   // ==================== 配表加载 ====================
@@ -1495,7 +1507,7 @@ export class GameScene extends Component {
       this._enemySway.set(e.id, sway);
       const dying = this._enemyDying.has(e.id);
       gfx.clear();
-      paintEnemy(gfx, e.kind, sway, dying);
+      paintEnemy(gfx, e.kind, sway, dying, (this._enemyFlashUntil.get(e.id) ?? 0) > this._time);
       const n = this._enemyNodes.get(e.id);
       if (n && this._gridRoot) {
         n.setPosition(e.pixelX - VIS_GRID_HALF, VIS_GRID_HALF_Y - e.pixelY, 4);
@@ -1707,9 +1719,14 @@ export class GameScene extends Component {
   /** 推进弹体并结算命中；返回 true 表示玩家已死亡（调用方应中止本帧） */
   private _tickEnemyProjectiles(dt: number): boolean {
     if (this._enemyProjectiles.length === 0) return false;
+    // N-10：弹体命中基准＝玩家画面中心所在格（gridCol/gridRow 到站才更新，会晚一帧于看到的身体）
+    const pvc = this._grid.unitCell(
+      this._playerState.pixelX, this._playerState.pixelY,
+      this._playerState.gridCol, this._playerState.gridRow,
+    );
     const r = tickEnemyProjectiles(
       this._enemyProjectiles, dt, this._grid,
-      this._playerState.gridCol, this._playerState.gridRow,
+      pvc.col, pvc.row,
     );
     for (const item of r.removed) this._clearProjectileMarker(item.proj.id);
     for (const w of r.destroyedWalls) {

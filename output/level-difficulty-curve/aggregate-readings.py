@@ -28,6 +28,11 @@ SETS = {
                              "d27-landed-strict-sim-p3.json", "d27-landed-strict-sim-p4.json"],
     ("D27-落地", "lenient"): ["d27-landed-lenient-sim-curve.json", "d27-landed-lenient-sim-verify.json",
                               "d27-landed-lenient-sim-p3.json", "d27-landed-lenient-sim-p4.json"],
+    # N-10 命中基准改画面格后重跑（同 4 种子 × 20 局 × 3 档，配置一字未动）
+    ("N10后", "strict"): ["n10-post-strict-sim-curve.json", "n10-post-strict-sim-verify.json",
+                          "n10-post-strict-sim-p3.json", "n10-post-strict-sim-p4.json"],
+    ("N10后", "lenient"): ["n10-post-lenient-sim-curve.json", "n10-post-lenient-sim-verify.json",
+                           "n10-post-lenient-sim-p3.json", "n10-post-lenient-sim-p4.json"],
 }
 
 

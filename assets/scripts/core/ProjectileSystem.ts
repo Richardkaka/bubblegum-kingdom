@@ -91,6 +91,17 @@ export function tickEnemyProjectiles(
   config: ProjectileConfig = DEFAULT_PROJECTILE_CONFIG,
 ): ProjectileTickResult {
   const result: ProjectileTickResult = { removed: [], playerHits: [], destroyedWalls: [] };
+  const cellPx = grid.cellPixelSize;
+  // N-10：弹体按 (col + 0.5 + dir×progress)×cell 连续绘制，命中却只在"整数格落点"结算，
+  //       于是画面上火球已经压过玩家身体、判定还认为它在上一格（真人读作穿身不掉血）。
+  const hitsPlayer = (px: number, py: number, fbC: number, fbR: number): boolean => {
+    const pc = grid.unitCell(px, py, fbC, fbR);
+    return pc.col === playerCol && pc.row === playerRow;
+  };
+  const visualPixel = (p: EnemyProjectile) => ({
+    x: (p.col + 0.5 + p.dirCol * p.progress) * cellPx,
+    y: (p.row + 0.5 + p.dirRow * p.progress) * cellPx,
+  });
   for (const proj of projectiles) {
     let alive = true;
     // 1e-9 容差：防浮点累加把 0.2*5=1.0000000000000002 类边界多算一步
@@ -122,7 +133,8 @@ export function tickEnemyProjectiles(
       proj.col = nc;
       proj.row = nr;
       proj.traveled += 1;
-      if (nc === playerCol && nr === playerRow) {
+      const vp = visualPixel(proj);
+      if (hitsPlayer(vp.x, vp.y, proj.col, proj.row)) {
         result.playerHits.push(proj.damage);
         result.removed.push({ proj, reason: 'hit' });
         alive = false;
@@ -132,6 +144,14 @@ export function tickEnemyProjectiles(
         result.removed.push({ proj, reason: 'range' });
         alive = false;
         break;
+      }
+    }
+    // 未到下一格落点也要按当前画面位置判定（弹速 6 格/秒 ⇒ 每帧最多推进 0.1 格）
+    if (alive) {
+      const vp = visualPixel(proj);
+      if (hitsPlayer(vp.x, vp.y, proj.col, proj.row)) {
+        result.playerHits.push(proj.damage);
+        result.removed.push({ proj, reason: 'hit' });
       }
     }
   }

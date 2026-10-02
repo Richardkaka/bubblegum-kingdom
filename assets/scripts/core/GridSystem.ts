@@ -128,6 +128,15 @@ export class GridSystem {
   }
 
   /**
+   * N-10：判定基准的唯一入口 —— 一个单位"画面中心此刻压在哪一格"。
+   * col/row 只在到站那一帧更新，画面按 pixelX/pixelY 连续绘制，
+   * 任何伤害/命中判定若用 col/row 就和玩家看到的不是同一个位置。
+   */
+  unitCell(pixelX: number, pixelY: number, fallbackCol: number, fallbackRow: number): { col: number; row: number } {
+    return this.pixelToGrid(pixelX, pixelY) ?? { col: fallbackCol, row: fallbackRow };
+  }
+
+  /**
    * 初始化 v0.2 固定地图:
    * 1. 全部清空
    * 2. 四周边框 = SOLID_WALL
