@@ -4,7 +4,7 @@
   "task_title": "关卡难度曲线合理化（降低通关门槛，先量后改）",
   "branch": "feature/level-difficulty-curve",
   "started_at": "2026-10-01T19:30:00+08:00",
-  "updated_at": "2026-10-02T11:38:00+08:00",
+  "updated_at": "2026-10-02T11:45:00+08:00",
   "gates_passed": [
     "phase0-understanding（难度现状量化 + 改动半径）",
     "analysis-route（只动怪物侧：配置表 + 兜底表，玩家侧数值锁死不动）",
@@ -21,7 +21,8 @@
     "selftest（2026-10-02 11:15 复跑）：tsc 0 错；27 套 408 例全绿（仿真入口 1 skip）——新增 `__tests__/e2e/sim/n10-mismatch-window.test.ts` 把画面/判定失配窗口量成可复算数字",
     "n10-hit-desync-diagnosed（真人报障「火花擦到怪物却不死」根因定位，**未改代码、未改数值**）：主因＝判定用到站逻辑格、画面用连续像素，怪物每步后半程失配（第 2/3 层 48.6% 时间、连续 233~250ms）；次因＝paintEnemy 的 ellipse 后两参按直径写错（Cocos 语义是半径）致身体画 106×90 且偏左下 1/4 格；玩家侧自伤/接触/火球同病。边界值提案＝命中基准改画面中心所在格（四处一次改齐）＋身体画正＋受击闪白；残留火 0.4s 是否算 bug 待决策人真人判别。代价＝仿真 `sim/battle.ts:274` 与 GameScene 同源，D25/D26/D27 全部曲线读数（引爆账 26、首遍 1/1/1/2）系带缺陷测得，修后须重跑对照并重取真人读数",
     "n11-invisible-chest-diagnosed（真人报障「第 5 层右边格子进不去、看着没墙」，随后他实测「我炸了下就可以访问了」证实）：`CellType.TREASURE` 在 GridSystem.ts:102-107 判为不可通行，但 `GameScene._paintTileCentered`（GameScene.ts:1110-1148）无该类型画法 ⇒ 画成普通地板。200 种子／层出现率＝100%/54%/56%/61%/60%/53%（第 1~6 层）。炸开→掉落的重绘闭环本来就在（BombSystem.ts:469-497），仿真手早已当墙 ⇒ 纯渲染遗漏、曲线读数不漂移。**未改代码**",
-    "n12-fatal-blast-no-flame-fixed-in-source（真人报障「没被炸到也没被碰到突然死亡，以前遇到过好多次」，他的猜测「系统炸了但界面没显示」**成立且更严重**）：`GameScene` 战斗帧里「致死→`_handlePlayerDied()`→`return`」排在 `_dispatchExplosion()`（火焰 `ExplosionEffect.spawn` 唯一调用点）之前 ⇒ 打死玩家的那一发爆炸在画面上从未出现，同帧的墙/宝箱重绘与炸弹占位清除一并丢失；墙钟兜底路径 `_forceExplodeBomb` 同形状。取证＝真实逐帧 `update()` 路径（dt=1/60、引信走满 2.0s、真配置）：修复前 hp=3→火焰调用 1 次覆盖 8 格、hp=1→死亡且火焰调用 **0 次**；修复后两条路径均 1 次且含玩家格。修法＝两处把死亡早退移到爆炸分发之后。**不改数值、不改命中判定 ⇒ 曲线读数不漂移**；当前交付构建不含此修复，须下次重构建才在真机生效"
+    "n12-fatal-blast-no-flame-fixed-in-source（真人报障「没被炸到也没被碰到突然死亡，以前遇到过好多次」，他的猜测「系统炸了但界面没显示」**成立且更严重**）：`GameScene` 战斗帧里「致死→`_handlePlayerDied()`→`return`」排在 `_dispatchExplosion()`（火焰 `ExplosionEffect.spawn` 唯一调用点）之前 ⇒ 打死玩家的那一发爆炸在画面上从未出现，同帧的墙/宝箱重绘与炸弹占位清除一并丢失；墙钟兜底路径 `_forceExplodeBomb` 同形状。取证＝真实逐帧 `update()` 路径（dt=1/60、引信走满 2.0s、真配置）：修复前 hp=3→火焰调用 1 次覆盖 8 格、hp=1→死亡且火焰调用 **0 次**；修复后两条路径均 1 次且含玩家格。修法＝两处把死亡早退移到爆炸分发之后。**不改数值、不改命中判定 ⇒ 曲线读数不漂移**；当前交付构建不含此修复，须下次重构建才在真机生效",
+    "n11-n13-render-coverage-fixed-in-source（同一次试玩挖出的两条纯渲染缺陷，与 N-12 一并修）：① `_paintTileCentered` 原只有 SOLID/BREAKABLE/EXIT 三分支，`TREASURE` 落进地板分支 ⇒ 隐形障碍；现补箱体(139,94,60)＋箱盖(255,213,79)＋锁孔居中画法。② `_paintDropIndicator` 用 `circle(TILE_PIXEL_SIZE/2, TILE_PIXEL_SIZE/2, 10)`，而 tile 的 Graphics 本地原点是格心 ⇒ 标记画在格右上角（N-13），改为 `circle(0,0,10)`。守卫＝`__tests__/e2e/sim/render-coverage-n11-n13.test.ts`：驱动真实绘制方法＋记录型 Graphics，断言 EMPTY 1 笔填充／TREASURE 4 笔且色序不同、三种不可通行格各有专属画法、掉落 circle 参数 (0,0,10)。**只动渲染，不动判定与数值 ⇒ 曲线读数零漂移；与 N-12 在同一次重构建后生效**"
   ],
   "gates_pending": [
     "clearability-verdict（需真人屏幕级复测第 1~4 层；仿真通道的「通过」只用于曲线形状比较，不出通关结论）"
@@ -74,9 +75,10 @@
     "__tests__/e2e/sim/n10-mismatch-window.test.ts",
     "__tests__/e2e/sim/n11-invisible-chest.test.ts",
     "__tests__/e2e/sim/n12-fatal-blast-no-flame.test.ts",
-    "assets/scripts/core/GameScene.ts"
+    "assets/scripts/core/GameScene.ts",
+    "__tests__/e2e/sim/render-coverage-n11-n13.test.ts"
   ],
-  "blocked_by": "awaiting: 真人复测第 1~4 层（N-1，按 D27 构建）；是否 push 待决策人点头；N-10 修复（代码层，会漂移曲线读数）待决策人点头，且他正在做 D27 真人复测，期间不重构建；N-12 已在源码修好（不改数值/不改判定 ⇒ 曲线不漂移），但**必须重构建才在真机生效**，同样排在他这局结束之后；N-11 宝箱画法与 N-13 掉落标记错位待修（两处都只动渲染，免费）",
+  "blocked_by": "awaiting: 真人复测第 1~4 层（N-1，按 D27 构建）；是否 push 待决策人点头；N-10 修复（代码层，会漂移曲线读数）待决策人点头，且他正在做 D27 真人复测，期间不重构建；N-11／N-12／N-13 已在源码修好（都只动渲染或帧内顺序，不改数值与命中判定 ⇒ 曲线不漂移），但**三条都要等下一次重构建才在真机生效**，同样排在他这局结束之后；重构建后须真人复验：被炸死时能看到那一下的火、宝箱格一眼可辨、掉落标记落在格心",
   "next_action": "向决策人交书面总结并请求 5 分钟真人复测（D27 构建：业务 JS web 4fba968409d1a163 / 微信 3b7750d58b1abf6a，源配置 ae50d329dcb4f4ba，构建内资源配置件 86c30d6dbaabc063，逐层墙数 14/8/14/16/24/12）；四个指纹已于 02:35 三方实读复核（工作树＝HEAD＝源配置指纹，双端构建内资源与业务 JS 均吻合），磁盘上的 build 就是 D27 无漂移，复测须在本地分支（远端 main 是 D24 那套数值）；复测前不再自驱第四轮数值改动",
   "task_type": "balance",
   "merged_task_history": [

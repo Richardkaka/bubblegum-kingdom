@@ -1147,6 +1147,18 @@ export class GameScene extends Component {
       gfx.fillColor = VC.cream;
       gfx.circle(0, 0, w * 0.16);
       gfx.fill();
+    } else if (type === CellType.TREASURE) {
+      // N-11：宝箱格判定上不可通行 (GridSystem.isPassable)，画面上必须看得出来，
+      //       否则玩家读作「明明没墙却走不进去」
+      gfx.fillColor = new Color(139, 94, 60, 255);
+      gfx.roundRect(-26, -22, 52, 38, 6);
+      gfx.fill();
+      gfx.fillColor = new Color(255, 213, 79, 255);
+      gfx.roundRect(-29, 12, 58, 14, 5);
+      gfx.fill();
+      gfx.fillColor = VC.cream;
+      gfx.circle(0, -4, 6);
+      gfx.fill();
     }
   }
 
@@ -1819,7 +1831,9 @@ export class GameScene extends Component {
     // 复用 tile 已有的 Graphics — 不能重复 addComponent
     const g = tileNode.getComponent(Graphics);
     if (g === null) return;
-    g.circle(TILE_PIXEL_SIZE / 2, TILE_PIXEL_SIZE / 2, 10);
+    // N-13：tile 的 Graphics 本地原点就是格心（_paintTileCentered 用 -half 起笔），
+    //       旧代码按左上原点写 (CELL/2, CELL/2) ⇒ 标记画在格右上角，玩家读作隔壁格的掉落物
+    g.circle(0, 0, 10);
     g.fillColor = kind === 'coin' ? new Color(255, 215, 0, 255) : new Color(140, 230, 140, 255);
     g.fill();
   }
