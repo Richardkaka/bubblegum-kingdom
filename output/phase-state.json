@@ -4,7 +4,7 @@
   "task_title": "关卡难度曲线合理化（降低通关门槛，先量后改）",
   "branch": "feature/level-difficulty-curve",
   "started_at": "2026-10-01T19:30:00+08:00",
-  "updated_at": "2026-10-02T13:40:00+08:00",
+  "updated_at": "2026-10-02T16:20:00+08:00",
   "gates_passed": [
     "phase0-understanding（难度现状量化 + 改动半径）",
     "analysis-route（只动怪物侧：配置表 + 兜底表，玩家侧数值锁死不动）",
@@ -29,11 +29,15 @@
     "d28-landed（真配置第 5 层 breakableCount 24→16，逐层墙数 14/8/14/16/16/12，源配置指纹 ae50d329dcb4f4ba→15ba3c2d75c1eccc；落地复现 8 批与注入候选 profiles 逐字节一致 8/8；改后水位实测可走格 32.5／开阔度 56.3%／跑程比 1.18／死路 0／修复 0/200；tsc 0 错、32 套 419 例／1 skip；**本轮刻意未重构建**，以免混进决策人手上那份 N-10 复验身份 ⇒ 磁盘构建里第 5 层仍是 24 面墙）",
     "test-invariant-strengthening（真实回归：墙数一改，n10-mismatch-window.test.ts 写死的「ranged lag＝0」转红（实测 48%）——根因是那句锁的是 seed×地图现场事实而非规则 ⇒ 改写为不变量④「静止帧（画面位置未动）两套坐标必须重合」，落地后六层静止帧脱钩帧＝0，守卫由此变强）",
     "d28-in-build-identity（13:3x 双端重构建：构建内资源件 86c30d6dbaabc063→d6613f562e6c887b 含 14/8/14/16/16/12；业务 JS 逐字节未变 web f06c8d50dce4b7cd／微信 e05b53bfd8e40a20 ⇒ 纯数值版本，与决策人那份 N-10 复验身份不冲突）",
-    "d29-screen-level-passive（web 端 console 0 错＋第 1 层逐格串实放可破坏墙 13／实体墙 36／宝箱 1＝「配置 14＝实放 13＋宝箱占格」首次在屏幕层对上 wall-count-truth 不变量；宝箱格画成箱子、怪物身体居中两条代其先看；微信模拟器菜单渲染正常，get_simulator_console 通道不含游戏 log ⇒ 只记「本通道未见报错」）"
+    "d29-screen-level-passive（web 端 console 0 错＋第 1 层逐格串实放可破坏墙 13／实体墙 36／宝箱 1＝「配置 14＝实放 13＋宝箱占格」首次在屏幕层对上 wall-count-truth 不变量；宝箱格画成箱子、怪物身体居中两条代其先看；微信模拟器菜单渲染正常，get_simulator_console 通道不含游戏 log ⇒ 只记「本通道未见报错」）",
+    "ink-hit-basis-redo（N-10 重做：决策人否决「按格子算」，命中基准改为中心格→**两张实际画在屏幕上的图相交**。唯一几何真相＝`assets/scripts/core/HitGeometry.ts`（火焰峰值帧实测留白／主角墨迹帧内比例／怪体椭圆半径／弹体半径全部由绘制侧导出，`MIN_CONTACT_RATIO=4/CELL` 为最小可见交叠门槛），爆炸对敌循环抽出为 `ExplosionDamage.ts` 供 GameScene 与仿真共用；PlayerVisual/GameScene 的绘制尺寸与落地偏移由 `playerFrameSize`／`playerFootDropPx` 导出，不再有绝对像素。中心格基准遗留的「身体压到邻格可见火却不掉血」4~7% 窗口在此结构上消除（`bodyInFlames` 遍历整个火团）；漂移复算（08 号文档，脚本从 8 个 json 直接复算）＝同配置同协议下 **6/6 档全部比中心格基准更难**（严格·新手第 5 层到达率 51.2%→15.0%，12 组全清合计 11→2）⇒ D28 已发布口径需按新基准重发，且决策人尚未做的第 5 关真人复测现在同时掺了「墙数」与「命中基准」两个变量",
+    "e1-e4-screen-level（表现层批次屏幕级取证，协议四元组见 `output/screen-e1234-20261002/README.md`：E1 11 次真实按键后墨迹盒逐像素不变、同会话触屏仍生效＋源码全仓无键盘接线；E2 人物画在 102 格内（静立 59.7×93.3 设计px）＋伤害正反配对（火压到 ❤3→2→1→0 并死在火十字里／火停在一空格之外 16 帧 ❤ 恒为 3）；E3 未重构建即跨 320/375/414 三档实测格宽 91/106/117px、人物占格比 0.56×0.89 恒定、三档自爆均受伤；E4 朝向＝最后一次移动方向、上下走无侧身帧、左右反转有 3/4 转身帧、受击必播、死亡先倒地再结算；放弹姿态被炸弹贴图遮挡挂账 N-17）",
+    "e5-closeout（tsc 0 错／jest 35 套 484 例全绿（含新增「assets/scripts 全仓无键盘接线」守卫与 hit-geometry／grid-size-single-source 两套）／sensitive-scan 通过／提交 d69673a 105 个显式路径 pathspec 入库、未 push）"
   ],
   "gates_pending": [
     "clearability-verdict（需真人屏幕级复测第 1~4 层；仿真通道的「通过」只用于曲线形状比较，不出通关结论）",
-    "d28-screen-level-l5-retest（构建已就绪 ⇒ 只差真人打到第 5 层给三问：还有没有「没处躲」、第 5 关比第 4 关难还是差不多、死法是被贴身秒掉还是耗到动不了；本会话未用跳层/改值钩子、未跑 CDP bot 自由策略，故第 5 层「地方变多了」至今无屏幕级证据）",
+    "d28-screen-level-l5-retest（构建已就绪 ⇒ 只差真人打到第 5 层给三问：还有没有「没处躲」、第 5 关比第 4 关难还是差不多、死法是被贴身秒掉还是耗到动不了；本会话未用跳层/改值钩子、未跑 CDP bot 自由策略，故第 5 层「地方变多了」至今无屏幕级证据。**注意：他这一趟同时验证 D28 墙数与 N-10 墨迹基准两个变量**，读数要按 08 号口径归因，不能整份记在墙数头上）",
+    "ink-basis-channel-readings（墨迹基准下的仿真对照已完成且结论为「6/6 档变难、全清 11→2」⇒ 该组数字可用于曲线形状比较，但**不得据此说人能通关或通不了**；真人样本仍为 0）",
     "wechat-battle-level-evidence（模拟器画布进不了战斗、automation_evaluate 拿不到 cc 对象 ⇒ 战斗级屏幕证据只能真机由决策人给，N-5 不完全闭合）"
   ],
   "signoff_basis": "数值改动入库的人类确认由决策人在本任务中前置授权：「你直接来模拟真实操作，自己判断是否可玩啊，不要什么都要问我」＋「按你判断走，直到达成目标（人类玩家第一遍能过 1-2 层，且整体有上升曲线），最后给我总结」。push 仍需单独点头。",
@@ -115,10 +119,26 @@
     "output/level-difficulty-curve/screen-d29/d29-passive.console.log",
     "output/level-difficulty-curve/screen-d29/d29-passive-d29-L1-early.png",
     "output/level-difficulty-curve/screen-d29/d29-passive-d29-L1-later.png",
-    "output/level-difficulty-curve/screen-d29/wechat-menu.jpg"
+    "output/level-difficulty-curve/screen-d29/wechat-menu.jpg",
+    "assets/scripts/core/HitGeometry.ts",
+    "assets/scripts/system/ExplosionDamage.ts",
+    "__tests__/core/hit-geometry.test.ts",
+    "__tests__/core/grid-size-single-source.test.ts",
+    "__tests__/ui/PlayerVisual.walk-turn.test.ts",
+    "output/level-difficulty-curve/08-N10墨迹重做后曲线漂移复算.md",
+    "output/level-difficulty-curve/ink-drift-table.txt",
+    "output/level-difficulty-curve/（ink 批原始读数：ink-{strict,lenient}-sim-{curve,verify,p3,p4}.json 共 8 个）",
+    "output/level-difficulty-curve/jev-e2-perception.py",
+    "output/level-difficulty-curve/jev-e3-scale-boundary.py",
+    "output/level-difficulty-curve/jev-e4-bomb-anim.py",
+    "output/screen-e1234-20261002/README.md",
+    "output/screen-e1234-20261002/player-cell.py",
+    "output/screen-e1234-20261002/steps-e2-session5.json",
+    "output/screen-e1234-20261002/steps-e2e4-session4.json",
+    "output/screen-e1234-20261002/steps-size.json"
   ],
-  "blocked_by": "awaiting: ① 真人复验（构建身份＝业务 JS web f06c8d50dce4b7cd／微信 e05b53bfd8e40a20 ＋ 构建内资源件 d6613f562e6c887b，即磁盘上的当前产物；这一版同时包含 N-10／N-11／N-12／N-13 四项代码修复与 D28 的第 5 层 16 面墙，两份复验可在同一构建上做，清单见 06 号 §7 与 07 号 §7）② 是否 push 待决策人点头（N-7）③ 残留窗口「身体压到邻格可见火却不掉血」（占移动帧 4~7%，Jev 0.92 认定是下一个报障点）是否放宽为「压到即算」待决策人拍板",
-  "next_action": "① 向决策人汇报：D28 已进双端构建且业务 JS 未变（他欠的 N-10/N-11/N-12/N-13 复验可直接在新构建上做，我已替他先看掉宝箱格可见与怪物身体居中两条）；漂移复算推翻他「影响不大」的前提（06 号 §4 为新基线）；屏幕级已把「配置值＝场上值」核对到第 1 层。② 只剩他一件事：在新构建上真人打到第 5 层给三问（07 号 §7 第 2 条）。③ 若仍报「没处躲」：下一条候选是第 5 层走廊形状（生成器侧，需另立改动半径评估），不是再降墙；若报「还是被追人怪秒掉」：候选＝追人怪 2→1，但要先解决它带来的 4/6 档曲线倒挂",
+  "blocked_by": "awaiting: ① 真人复验（当前磁盘构建身份＝业务 JS web b5bbbc0810a31528／微信 6b22f59e1557275c ＋ 构建内资源件 d6613f562e6c887b；这一版含 N-10/N-11/N-12/N-13 修复＋D28 第 5 层 16 面墙＋E1–E4 表现层批次＋墨迹命中基准，一次覆盖全部待复验项）② 是否 push 待决策人点头（N-7，本地领先 15 个提交）③ 第 5 关是否再还一笔难度债（新墨迹基准下第 5 层到达率比中心格基准再降一档；候选＝追人怪 2→1，但要先解决它的 4/6 档曲线倒挂）——属数值面，未动任何配置，须他点头 ④ 第 5 关真人复测两个变量混在一起（D28 墙数＋墨迹基准），他给读数时要按 08 号口径分开看",
+  "next_action": "① 已向决策人汇报 E1–E5 收口（提交 d69673a、未 push）与漂移复算结论；② 只剩他两件事：在新构建上真人打到第 5 层给三问（07 号 §7 第 2 条），以及是否授权 push（N-7）与是否按新基准再降第 5 层难度；③ 若他报「还是被追人怪秒掉」：候选＝追人怪 2→1（须先解决 4/6 档倒挂）；若报「放弹动作看不见」：N-17 已挂账（炸弹贴图盖住投弹姿态），按他反馈再决定是否改层序。",
   "task_type": "balance",
   "merged_task_history": [
     {
