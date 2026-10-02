@@ -515,27 +515,30 @@ export class GameScene extends Component {
     // 3. 炸弹系统 tick (引信 + 爆炸) — 必须用 safeDt, 不能用原始 dt
     const bombResult = this._bombSystem.tick(safeDt, this._grid, this._playerState);
     // 3. 应用玩家伤害 (爆炸内 takeDamage 返回的新状态)
-    if (bombResult.playerDamageApplied !== null) {
-      const dmg = bombResult.playerDamageApplied;
-      this._playerState = dmg.newPlayerState;
-      if (dmg.died) {
-        this._handlePlayerDied();
-        return;
-      }
-      if (dmg.didDmg) {
-        this._director?.onPlayerHurt();
-        this._playerVisual?.playHurtAction();
-        gameEventBus.emit(EVT_PLAYER_DAMAGED, {
-          damage: dmg.amount,
-          currentHp: dmg.newPlayerState.hp,
-        });
-      }
-    }
+    // N-12：伤害先落到状态，但死亡早退必须排在爆炸分发之后 ——
+    //       火焰十字/墙与宝箱重绘/炸弹占位清除的唯一调用点在 _dispatchExplosion，
+    //       先 return 会让"打死玩家的那一发"在画面上一帧都没出现过（真人读作无因猝死）。
+    const blastDamage = bombResult.playerDamageApplied;
+    if (blastDamage !== null) this._playerState = blastDamage.newPlayerState;
     // 4. 分发爆炸结果（含敌人伤害）
     for (const ex of bombResult.explosions) {
       this._applyExplosionToEnemies(ex);
       this._dispatchExplosion(ex);
       this.e2eLastExplosionCells = ex.damagedCells.map((d) => `${d.col},${d.row}`);
+    }
+    if (blastDamage !== null) {
+      if (blastDamage.died) {
+        this._handlePlayerDied();
+        return;
+      }
+      if (blastDamage.didDmg) {
+        this._director?.onPlayerHurt();
+        this._playerVisual?.playHurtAction();
+        gameEventBus.emit(EVT_PLAYER_DAMAGED, {
+          damage: blastDamage.amount,
+          currentHp: blastDamage.newPlayerState.hp,
+        });
+      }
     }
     this._syncEnemyNodes();
     this._checkLayerProgress();
@@ -1629,26 +1632,28 @@ export class GameScene extends Component {
     }
     target.fuseRemaining = Math.min(target.fuseRemaining, 1e-6);
     const r = this._bombSystem.tick(1e-4, this._grid, this._playerState);
-    if (r.playerDamageApplied) {
-      this._playerState = r.playerDamageApplied.newPlayerState;
-      if (r.playerDamageApplied.died) {
-        this._handlePlayerDied();
-        return;
-      }
-      if (r.playerDamageApplied.didDmg) {
-        this._director?.onPlayerHurt();
-        this._playerVisual?.playHurtAction();
-        gameEventBus.emit(EVT_PLAYER_DAMAGED, {
-          damage: r.playerDamageApplied.amount,
-          currentHp: this._playerState.hp,
-        });
-      }
-    }
+    const blastDamage = r.playerDamageApplied;
+    if (blastDamage) this._playerState = blastDamage.newPlayerState;
+    // N-12：与 update() 同一条纪律 —— 致死也先把爆炸画面分发出去，再走死亡早退
     for (const ex of r.explosions) {
       this._applyExplosionToEnemies(ex);
       this._dispatchExplosion(ex);
       this.e2eLastExplosionCells = ex.damagedCells.map((d) => `${d.col},${d.row}`);
       console.log(`[GameScene] explosion feedback n=${this.e2eLastExplosionCells.length} src=${ex.sourceCol},${ex.sourceRow} cells=${this.e2eLastExplosionCells.join('|')}`);
+    }
+    if (blastDamage) {
+      if (blastDamage.died) {
+        this._handlePlayerDied();
+        return;
+      }
+      if (blastDamage.didDmg) {
+        this._director?.onPlayerHurt();
+        this._playerVisual?.playHurtAction();
+        gameEventBus.emit(EVT_PLAYER_DAMAGED, {
+          damage: blastDamage.amount,
+          currentHp: this._playerState.hp,
+        });
+      }
     }
     this._syncEnemyNodes();
     this._checkLayerProgress();
