@@ -56,6 +56,20 @@ SETS = {
                             "ink-strict-sim-p3.json", "ink-strict-sim-p4.json"],
     ("N10墨迹", "lenient"): ["ink-lenient-sim-curve.json", "ink-lenient-sim-verify.json",
                              "ink-lenient-sim-p3.json", "ink-lenient-sim-p4.json"],
+    # D29：墨迹基准下重还第 5 层难度债（追人怪 2→1，单变量，SIM_LEVEL 注入候选）
+    ("L5追1只(墨迹候选)", "strict"): ["inkc-l5chase1-d28base-strict-sim-curve.json",
+                                      "inkc-l5chase1-d28base-strict-sim-verify.json",
+                                      "inkc-l5chase1-d28base-strict-sim-p3.json",
+                                      "inkc-l5chase1-d28base-strict-sim-p4.json"],
+    ("L5追1只(墨迹候选)", "lenient"): ["inkc-l5chase1-d28base-lenient-sim-curve.json",
+                                       "inkc-l5chase1-d28base-lenient-sim-verify.json",
+                                       "inkc-l5chase1-d28base-lenient-sim-p3.json",
+                                       "inkc-l5chase1-d28base-lenient-sim-p4.json"],
+    # 落地复现：不带 SIM_LEVEL、直接读改后的仓库配置重跑，读数必须与注入候选完全一致
+    ("L5追1只(已落地)", "strict"): ["inkland-strict-sim-curve.json", "inkland-strict-sim-verify.json",
+                                    "inkland-strict-sim-p3.json", "inkland-strict-sim-p4.json"],
+    ("L5追1只(已落地)", "lenient"): ["inkland-lenient-sim-curve.json", "inkland-lenient-sim-verify.json",
+                                     "inkland-lenient-sim-p3.json", "inkland-lenient-sim-p4.json"],
 }
 
 
