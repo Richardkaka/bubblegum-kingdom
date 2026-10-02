@@ -126,6 +126,9 @@ interface Probe {
   multiTouchPct: number;
   oobFrames: number;
   kindLagPct: Record<string, number>;
+  /** 不变量④：怪物画面位置没动的帧里，画面格必须等于到站格（静止却脱钩＝N-10 同族缺陷） */
+  staticFrames: number;
+  staticLagFrames: number;
 }
 
 function probeLayer(layer: number): Probe {
@@ -146,6 +149,9 @@ function probeLayer(layer: number): Probe {
   let maxRun = 0;
   const runMs: Record<string, number> = {};
   const perKind: Record<string, { n: number; lag: number }> = {};
+  const prevPixel: Record<string, { x: number; y: number }> = {};
+  let staticFrames = 0;
+  let staticLagFrames = 0;
 
   for (let t = 0; t < SECONDS / DT; t++) {
     const res = tickEnemies(enemies, {
@@ -174,7 +180,16 @@ function probeLayer(layer: number): Probe {
 
       const pk = (perKind[e.kind] = perKind[e.kind] || { n: 0, lag: 0 });
       pk.n += 1;
-      if (e.col !== basis.col || e.row !== basis.row) {
+      const lagging = e.col !== basis.col || e.row !== basis.row;
+      // 不变量④：这一帧画面位置没动＝怪物是静止的，静止的怪物两套格必须重合
+      const prev = prevPixel[e.id];
+      const moved = !!prev && (Math.abs(prev.x - e.pixelX) > 1e-9 || Math.abs(prev.y - e.pixelY) > 1e-9);
+      prevPixel[e.id] = { x: e.pixelX, y: e.pixelY };
+      if (prev) {
+        staticFrames += moved ? 0 : 1;
+        if (!moved && lagging) staticLagFrames += 1;
+      }
+      if (lagging) {
         logicLag += 1;
         pk.lag += 1;
         runMs[e.id] = (runMs[e.id] || 0) + DT * 1000;
@@ -197,6 +212,8 @@ function probeLayer(layer: number): Probe {
     multiTouchPct: (multiTouch / frames) * 100,
     oobFrames,
     kindLagPct,
+    staticFrames,
+    staticLagFrames,
   };
 }
 
@@ -217,7 +234,8 @@ test('N-10 修复后：判定格永远在可见火焰里，旧基准则会脱离
         `画面格≠到站格=${p.logicLagPct.toFixed(1)}%(最长 ${p.maxLagMs.toFixed(0)}ms) | ` +
         `判定格有可见火压身=${p.agreePct.toFixed(1)}% | ` +
         `旧到站格会脱离可见火=${p.logicMissPct.toFixed(1)}% | ` +
-        `身体压到两团火=${p.multiTouchPct.toFixed(1)}% | 画面越界帧=${p.oobFrames} | ${kinds}`,
+        `身体压到两团火=${p.multiTouchPct.toFixed(1)}% | 画面越界帧=${p.oobFrames} | ` +
+        `静止帧=${p.staticFrames} 其中脱钩=${p.staticLagFrames} | ${kinds}`,
     );
   }
 
@@ -245,6 +263,11 @@ test('N-10 修复后：判定格永远在可见火焰里，旧基准则会脱离
   expect(probes[0].multiTouchPct).toBeCloseTo(0, 6);
   for (const p of probes) expect(p.multiTouchPct).toBeLessThan(10);
 
-  // 远程怪站着输出，两套格始终重合
-  expect(probes[4].kindLagPct.ranged).toBeCloseTo(0, 6);
+  // 不变量④：静止的怪物两套格必须重合。
+  // 原先这里写的是「远程怪 lag＝0」，但 lag 是否为 0 取决于该 seed 下远程怪有没有走位
+  // （D28 把第 5 层墙 24→16 后它就走了），那是现场事实不是规则；规则是「没动就不许脱钩」。
+  for (const p of probes) {
+    expect(p.staticFrames).toBeGreaterThan(0);
+    expect(p.staticLagFrames).toBe(0);
+  }
 });

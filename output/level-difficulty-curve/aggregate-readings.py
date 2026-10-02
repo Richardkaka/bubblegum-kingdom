@@ -33,6 +33,19 @@ SETS = {
                           "n10-post-strict-sim-p3.json", "n10-post-strict-sim-p4.json"],
     ("N10后", "lenient"): ["n10-post-lenient-sim-curve.json", "n10-post-lenient-sim-verify.json",
                            "n10-post-lenient-sim-p3.json", "n10-post-lenient-sim-p4.json"],
+    # N-14 第 5 层候选（每条只改一个字段，用 SIM_LEVEL 注入，真配置未动）
+    ("L5墙16", "strict"): ["l5cand-l5walls16-strict-sim-curve.json", "l5cand-l5walls16-strict-sim-verify.json",
+                           "l5cand-l5walls16-strict-sim-p3.json", "l5cand-l5walls16-strict-sim-p4.json"],
+    ("L5墙16", "lenient"): ["l5cand-l5walls16-lenient-sim-curve.json", "l5cand-l5walls16-lenient-sim-verify.json",
+                            "l5cand-l5walls16-lenient-sim-p3.json", "l5cand-l5walls16-lenient-sim-p4.json"],
+    ("L5速0.90", "strict"): ["l5cand-l5speed090-strict-sim-curve.json", "l5cand-l5speed090-strict-sim-verify.json",
+                             "l5cand-l5speed090-strict-sim-p3.json", "l5cand-l5speed090-strict-sim-p4.json"],
+    ("L5速0.90", "lenient"): ["l5cand-l5speed090-lenient-sim-curve.json", "l5cand-l5speed090-lenient-sim-verify.json",
+                              "l5cand-l5speed090-lenient-sim-p3.json", "l5cand-l5speed090-lenient-sim-p4.json"],
+    ("L5追1只", "strict"): ["l5cand-l5chase1-strict-sim-curve.json", "l5cand-l5chase1-strict-sim-verify.json",
+                            "l5cand-l5chase1-strict-sim-p3.json", "l5cand-l5chase1-strict-sim-p4.json"],
+    ("L5追1只", "lenient"): ["l5cand-l5chase1-lenient-sim-curve.json", "l5cand-l5chase1-lenient-sim-verify.json",
+                             "l5cand-l5chase1-lenient-sim-p3.json", "l5cand-l5chase1-lenient-sim-p4.json"],
 }
 
 
