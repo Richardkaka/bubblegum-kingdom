@@ -61,7 +61,7 @@
       "breakableCount": 16,
       "enemies": [
         { "kind": "patrol", "count": 2 },
-        { "kind": "chase", "count": 2 },
+        { "kind": "chase", "count": 1 },
         { "kind": "ranged", "count": 1 }
       ],
       "hpMult": 1.0,

@@ -91,25 +91,26 @@ describe('通关前置条件台账（clearability-d25）', () => {
     expect(detonationsByLayer()[0]).toBe(1);
   });
 
-  test('D25 基准伤害下的逐层引爆负担 = 1/2/3/5/7/8，合计 26（串行下限）', () => {
-    expect(detonationsByLayer()).toEqual([1, 2, 3, 5, 7, 8]);
-    expect(detonationsByLayer().reduce((a, b) => a + b, 0)).toBe(26);
+  test('D29 基准伤害下的逐层引爆负担 = 1/2/3/5/5/8，合计 24（串行下限）', () => {
+    // D29（2026-10-02）第 5 层追人怪 2→1：该层引爆 7→5，全局串行下限 26→24。
+    expect(detonationsByLayer()).toEqual([1, 2, 3, 5, 5, 8]);
+    expect(detonationsByLayer().reduce((a, b) => a + b, 0)).toBe(24);
   });
 
   test('D25 逐层 hpMult 全为 1.0：难度只由机制种类与数量承担，不用血量乘区加压', () => {
     // 旧口径第 5 层 1.2 曾把该层引爆从 7 抬到 16，属 19 号 §3「倍率只做微调」的偏离。
     expect(enemyCfg.layers.map((l) => l.hpMult)).toEqual([1, 1, 1, 1, 1, 1]);
-    expect(detonationsByLayer()[4]).toBe(7);
+    expect(detonationsByLayer()[4]).toBe(5);
   });
 
-  test('局内「爆炸伤害+1」把串行引爆从 26 降到 19，是最大单一杠杆', () => {
-    expect(detonationsByLayer(2).reduce((a, b) => a + b, 0)).toBe(19);
+  test('局内「爆炸伤害+1」把串行引爆从 24 降到 18，是最大单一杠杆', () => {
+    expect(detonationsByLayer(2).reduce((a, b) => a + b, 0)).toBe(18);
   });
 
   test('串行引爆的时间下限：maxBombs=1 时单发周期 = 引信 + 冷却', () => {
     const cycle = bombCfg.bomb.fuseTime + bombCfg.bomb.placeCooldown;
     expect(bombCfg.bomb.maxBombs).toBe(1);
-    expect(cycle * 26).toBeCloseTo(59.8, 1);
+    expect(cycle * 24).toBeCloseTo(55.2, 1);
   });
 
   test('跨局养成阶梯：最便宜首购 30 币，炸弹双满 780，四线全满 2215', () => {
@@ -127,12 +128,12 @@ describe('通关前置条件台账（clearability-d25）', () => {
     expect(Math.ceil(780 / shallow)).toBe(60);
   });
 
-  test('深局收益上界：满层全清（6 层 16 杀 + Boss + 剩余生命）= 203 币', () => {
+  test('深局收益上界：满层全清（6 层 15 杀 + Boss + 剩余生命）= 200 币', () => {
     const kills = enemyCfg.layers.reduce(
       (s, l) => s + l.enemies.reduce((a, e) => a + e.count, 0),
       0,
     );
-    expect(kills).toBe(16);
-    expect(settle({ layersCleared: 6, kills, runCoins: 20 }, true, 5).coins).toBe(203);
+    expect(kills).toBe(15);
+    expect(settle({ layersCleared: 6, kills, runCoins: 20 }, true, 5).coins).toBe(200);
   });
 });

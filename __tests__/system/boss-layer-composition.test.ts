@@ -49,7 +49,7 @@ describe('D23 — Boss 层敌人组成三处一致（配置/实现/默认配置�
     const counts = levelConfig.layers
       .filter((l: { isBossLayer: boolean }) => !l.isBossLayer)
       .map((l: { enemies: Array<{ count: number }> }) => l.enemies.reduce((s, e) => s + e.count, 0));
-    expect(counts).toEqual([1, 2, 3, 4, 5]);
+    expect(counts).toEqual([1, 2, 3, 4, 4]);  // D29：第 5 层追人怪 2→1（还第 5 层难度债）
     const kinds = levelConfig.layers
       .filter((l: { isBossLayer: boolean }) => !l.isBossLayer)
       .map((l: { enemies: Array<{ kind: string }> }) => l.enemies.map((e) => e.kind).join('+'));
