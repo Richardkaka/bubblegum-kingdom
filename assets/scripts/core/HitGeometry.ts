@@ -98,6 +98,23 @@ export function playerInkRect(pixelX: number, pixelY: number, cellPx: number): R
   };
 }
 
+/**
+ * 巡逻怪（蘑菇仔）可见身体。贴图 128×128，walk 实体 bbox (32, 57, 96, 120)，高度 63。
+ * 身体高度占单格约 0.55（实体约 0.5 格，明显小于主角 0.92）。
+ */
+export const ENEMY_PATROL_BODY_CELL_RATIO = 0.55;
+const ENEMY_PATROL_INK_HEIGHT_FRACTION = (120 - 57) / 128; // 63 / 128
+
+/** 巡逻怪节点绘制帧边长（含四周透明留白），随单格等比自适应 */
+export function enemyPatrolFrameSize(cellPx: number): number {
+  return (cellPx * ENEMY_PATROL_BODY_CELL_RATIO) / ENEMY_PATROL_INK_HEIGHT_FRACTION;
+}
+
+/** 巡逻怪脚底（EnemyVisual 渲染锚点）相对中心向下伸出的像素偏移 */
+export function enemyPatrolFootDropPx(cellPx: number): number {
+  return (cellPx * ENEMY_PATROL_BODY_CELL_RATIO) / 2;
+}
+
 /** 怪物身体半径：与 VisualTheme.paintEnemy 画的椭圆同源 */
 export function enemyBodyRadii(kind: string, cellPx: number): { rx: number; ry: number } {
   const r = cellPx * (kind === 'boss' ? 0.34 : 0.26);

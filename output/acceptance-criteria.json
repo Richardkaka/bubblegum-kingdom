@@ -1,92 +1,51 @@
 {
-  "task_id": "TASK-MUSIC-SFX-001",
+  "task_id": "TASK-ENEMY-PATROL-MUSHROOM-001",
   "source": "bug-report",
-  "bug_report_quote": "游戏结束或者暂停的时候，那个烦人的背景音乐，像噪音一样的背景音乐一直在播。其次是游戏戏的时候的背景音乐也非常难听，像噪音一样。（决策人 2026-09-24 原始指令）",
+  "bug_report_quote": "巡逻怪蘑菇仔正式美术视觉接入（walk+death）——参考敌人视觉接入_蘑菇仔walk与death_开发提示词.md",
   "manual_repro_steps": [
-    "修复前基线见 output/music-repro-h1.json：boot 进入对局后强制死亡进结算、再进商店，audioState 始终 playing=true（音乐永不停）",
-    "战斗中连续点开始游戏（startNewRun×3），BGM 竞态收敛到 bgm_menu（错误曲目）"
+    "在未接入正式美术前，巡逻怪蘑菇仔为程序化 Graphics 绘制的占位图形（绿色圆形+面部特征），无任何行走帧动画与死亡动作，死亡时被立刻同步销毁（无动画表现）"
   ],
   "manual_verify_steps": [
-    "重建 web-mobile 并 ignoreCache 重载 http://127.0.0.1:8788/index.html?e2e=1&seed=musicrepro1",
-    "真实点击开始游戏进入 BATTLE，读取 __game.audioState()",
-    "e2e_forceDeath→SETTLEMENT、e2e_confirmSettle→META_SHOP，逐相位读 audioState",
-    "onBattleCleared→SKILL_PICK 读音量（duck），pickSkill 后读音量（unduck）",
-    "startNewRun×3 竞态后读 clip；emit EVENT_HIDE/EVENT_SHOW 读 playing",
-    "在菜单点「音乐：开/关」按钮，确认音乐停止/恢复且状态持久",
-    "死亡进结算：应听到死亡短乐句后切到菜单垫乐（不停音）"
+    "在浏览器或微信开发者工具运行游戏并进入包含巡逻怪（蘑菇仔）的关卡（如第1关）",
+    "观察巡逻怪移动时以 6fps 流畅循环播放 4 帧行走动画（patrol_walk_01 ~ 04），停下时定格在第 2 帧（patrol_walk_02，中立站立姿态）",
+    "脚底中心锚点 (0.5, 0.0625) 使蘑菇仔脚底稳固贴合地面，透视比例正常（身体宽度约为单元格的 0.55）",
+    "放置炸弹炸死蘑菇仔，观察按 80ms/150ms/160ms/70ms 顺畅播放 4 帧死亡动画（01中立站立 -> 02压缩变矮 -> 03成团离地4px -> 04全透明），播放完后节点安全销毁，不循环、不切回 walk，且期间不响应移动"
   ],
   "acceptance_assertions": [
     {
-      "key": "settlement.playing",
+      "key": "patrol_test.walk_frames_count",
+      "op": "==",
+      "value": 4
+    },
+    {
+      "key": "patrol_test.idle_frame",
+      "op": "==",
+      "value": "patrol_walk_02"
+    },
+    {
+      "key": "patrol_test.foot_baseline_aligned",
       "op": "==",
       "value": true
     },
     {
-      "key": "settlement.clip",
+      "key": "patrol_test.death_frames_count",
       "op": "==",
-      "value": "bgm_menu"
+      "value": 4
     },
     {
-      "key": "settlement.volume",
-      "op": "==",
-      "value": 0.25
-    },
-    {
-      "key": "meta_shop.clip",
-      "op": "==",
-      "value": "bgm_menu"
-    },
-    {
-      "key": "meta_shop.volume",
-      "op": "==",
-      "value": 0.25
-    },
-    {
-      "key": "skill_pick.playing",
+      "key": "patrol_test.death_sequence_completed",
       "op": "==",
       "value": true
     },
     {
-      "key": "skill_pick.volume",
+      "key": "patrol_test.death_total_duration_ms",
       "op": "==",
-      "value": 0.12
+      "value": 460
     },
     {
-      "key": "after_pick.volume",
-      "op": "==",
-      "value": 0.35
-    },
-    {
-      "key": "restart_race.clip",
-      "op": "==",
-      "value": "bgm_battle"
-    },
-    {
-      "key": "app_hide.playing",
-      "op": "==",
-      "value": false
-    },
-    {
-      "key": "app_show.playing",
-      "op": "==",
-      "value": true
-    },
-    {
-      "key": "mute_off.playing",
-      "op": "==",
-      "value": false
-    },
-    {
-      "key": "mute_on.playing",
+      "key": "patrol_test.non_patrol_enemies_unchanged",
       "op": "==",
       "value": true
     }
-  ],
-  "revision": {
-    "v1.1_at": "2026-09-24",
-    "by": "决策人",
-    "quote": "死一次进结算画面，或者在这个页面，也不一定就不能有声音……应该考虑正常游戏在这些页面是有声音还是没声音，而不应该因为声音不好听导致不喜欢就去掉。其次后面不是要做一个静音按钮吗。",
-    "jev_basis": "结算/商店持续BGM=主流（choice 0.96）；完全无声显异常（noul 0.65）",
-    "changes": "settlement 由 playing=false 改为 playing=true+bgm_menu；meta_shop 音量 0.15→0.25；新增静音开关断言"
-  }
+  ]
 }

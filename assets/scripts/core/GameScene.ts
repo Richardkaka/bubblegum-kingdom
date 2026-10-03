@@ -89,7 +89,7 @@ import {
   tickEnemies,
 } from '../system/EnemySystem';
 import { applyExplosionToEnemies } from '../system/ExplosionDamage';
-import { playerFootDropPx, playerInkRect } from './HitGeometry';
+import { playerFootDropPx, playerInkRect, enemyPatrolFootDropPx, enemyPatrolFrameSize } from './HitGeometry';
 import { SaveData } from '../system/SaveSystem';
 import { Rng } from '../system/Rng';
 import { CellType as CellTypeEnum } from './GridSystem';
@@ -97,6 +97,7 @@ import { MetaConfigFile, metaConfigFromJson } from '../system/MetaProgression';
 import { configureSkillsFromJson } from '../system/SkillSystem';
 import type { LevelConfigFile } from '../system/LevelGenerator';
 import { PlayerVisual } from '../ui/PlayerVisual';
+import { EnemyVisual } from '../ui/EnemyVisual';
 
 const { ccclass } = _decorator;
 
@@ -238,6 +239,8 @@ export class GameScene extends Component {
   private _isPlayerDying = false;
   private _enemies: EnemyState[] = [];
   private _enemyNodes = new Map<string, Node>();
+  private _enemyVisuals = new Map<string, EnemyVisual>();
+  private _dyingEnemyVisuals = new Map<string, { node: Node; visual: EnemyVisual }>();
   private _enemyGfx = new Map<string, Graphics>();
   /** N-10：怪物受击闪白的截止时间戳（秒，场景内 _time 轴）。无受击表现时"打中 2 血怪"读作没打中 */
   private _enemyFlashUntil = new Map<string, number>();
@@ -417,7 +420,7 @@ export class GameScene extends Component {
     const dtSec0 = !Number.isFinite(dt) || dt < 0 ? 0 : dt > 1 ? dt * 0.001 : dt;
     const safeDt0 = Math.min(dtSec0, 0.1);
     this._time += safeDt0;
-    this._repaintAmbient();
+    this._repaintAmbient(safeDt0);
 
     const blocked = this._director?.ui?.isBlockingBattleInput() === true;
     if (!this._battleActive || this._bombSystem === null || blocked) {
@@ -566,7 +569,16 @@ export class GameScene extends Component {
       this._director?.onEnemyKilled();
       gameEventBus.emit(EVT_ENEMY_KILLED, { enemyId: e.id });
       const n = this._enemyNodes.get(e.id);
-      if (n) {
+      const visual = this._enemyVisuals.get(e.id);
+      if (visual && n) {
+        this._enemyVisuals.delete(e.id);
+        this._enemyNodes.delete(e.id);
+        this._dyingEnemyVisuals.set(e.id, { node: n, visual });
+        visual.playDeath(() => {
+          n.destroy();
+          this._dyingEnemyVisuals.delete(e.id);
+        });
+      } else if (n) {
         n.destroy();
         this._enemyNodes.delete(e.id);
       }
@@ -882,18 +894,27 @@ export class GameScene extends Component {
     for (const e of this._enemies) {
       if (!e.alive) continue;
       const n = new Node(`Enemy_${e.id}`);
-      setNodeSize(n, cell, cell);
-      const g = n.addComponent(Graphics);
-      paintEnemy(g, e.kind, 0, false, false, cell);
+      if (e.kind === 'patrol') {
+        const size = enemyPatrolFrameSize(cell);
+        setNodeSize(n, size, size);
+        const visual = n.addComponent(EnemyVisual);
+        visual.setCellPixelSize(cell);
+        this._enemyVisuals.set(e.id, visual);
+      } else {
+        setNodeSize(n, cell, cell);
+        const g = n.addComponent(Graphics);
+        paintEnemy(g, e.kind, 0, false, false, cell);
+        this._enemyGfx.set(e.id, g);
+      }
       this._gridRoot.addChild(n);
       this._enemyNodes.set(e.id, n);
-      this._enemyGfx.set(e.id, g);
       this._enemySway.set(e.id, Math.random() * 10);
     }
     this._syncEnemyNodes();
   }
 
   private _syncEnemyNodes(): void {
+    const cell = this._grid.cellPixelSize;
     for (const e of this._enemies) {
       const n = this._enemyNodes.get(e.id);
       if (!n) continue;
@@ -903,18 +924,26 @@ export class GameScene extends Component {
           const g = this._enemyGfx.get(e.id);
           if (g) {
             g.clear();
-            paintEnemy(g, e.kind, 0, true, false, this._grid.cellPixelSize);
+            paintEnemy(g, e.kind, 0, true, false, cell);
           }
         }
         continue;
       }
-      n.setPosition(e.pixelX - VIS_GRID_HALF, VIS_GRID_HALF_Y - e.pixelY, 4);
+      if (e.kind === 'patrol') {
+        const footDrop = enemyPatrolFootDropPx(cell);
+        n.setPosition(e.pixelX - VIS_GRID_HALF, VIS_GRID_HALF_Y - e.pixelY - footDrop, 4);
+      } else {
+        n.setPosition(e.pixelX - VIS_GRID_HALF, VIS_GRID_HALF_Y - e.pixelY, 4);
+      }
     }
   }
 
   private _clearEnemyNodes(): void {
     for (const n of this._enemyNodes.values()) n.destroy();
+    for (const item of this._dyingEnemyVisuals.values()) item.node.destroy();
     this._enemyNodes.clear();
+    this._enemyVisuals.clear();
+    this._dyingEnemyVisuals.clear();
     this._enemyGfx.clear();
     this._enemySway.clear();
     this._enemyDying.clear();
@@ -1470,8 +1499,8 @@ export class GameScene extends Component {
     }
   }
 
-  /** 每帧重绘氛围：背景/HUD/教程脉冲/炸弹引信/敌人摇摆 */
-  private _repaintAmbient(): void {
+  /** 每帧重绘氛围：背景/HUD/教程脉冲/炸弹引信/敌人摇摆与视觉动画 */
+  private _repaintAmbient(dt = 0): void {
     // E3：本帧所有格内绘制/摆位统一取棋盘自己的单格边长，不再各读各的常量
     const cell = this._grid.cellPixelSize;
     this._bombHintPulse = Math.max(0, this._bombHintPulse - 0.008);
@@ -1486,6 +1515,16 @@ export class GameScene extends Component {
     this._syncBombButtonState();
     // 敌人视觉
     for (const e of this._enemies) {
+      const n = this._enemyNodes.get(e.id);
+      const visual = this._enemyVisuals.get(e.id);
+      if (visual && n && this._gridRoot) {
+        const footDrop = enemyPatrolFootDropPx(cell);
+        n.setPosition(e.pixelX - VIS_GRID_HALF, VIS_GRID_HALF_Y - e.pixelY - footDrop, 4);
+        visual.setCellPixelSize(cell);
+        visual.updateVisualState(e.isMoving, dt);
+        visual.setFlash((this._enemyFlashUntil.get(e.id) ?? 0) > this._time);
+        continue;
+      }
       const gfx = this._enemyGfx.get(e.id);
       if (!gfx) continue;
       const sway = (this._enemySway.get(e.id) ?? 0) + 0.08;
@@ -1493,10 +1532,13 @@ export class GameScene extends Component {
       const dying = this._enemyDying.has(e.id);
       gfx.clear();
       paintEnemy(gfx, e.kind, sway, dying, (this._enemyFlashUntil.get(e.id) ?? 0) > this._time, cell);
-      const n = this._enemyNodes.get(e.id);
       if (n && this._gridRoot) {
         n.setPosition(e.pixelX - VIS_GRID_HALF, VIS_GRID_HALF_Y - e.pixelY, 4);
       }
+    }
+    // 死亡敌人动画推进（已从 _enemies 移除但仍在播放 death 序列帧）
+    for (const item of this._dyingEnemyVisuals.values()) {
+      item.visual.updateVisualState(false, dt);
     }
     // 炸弹视觉
     for (const b of this._bombSystem?.bombs ?? []) {

@@ -1,151 +1,79 @@
 {
-  "task_title": "音乐音效体系重设计（BGM暂停/结束续播修复+难听问题）— T2 相位×音频状态机",
-  "timestamp": "2026-09-24T21:17:17+08:00",
-  "tool_used": "browser-use MCP (CDP trusted click) / Jest / tsc / Cocos Creator 3.8.8 CLI",
+  "task_title": "巡逻怪蘑菇仔死亡时长与帧率调优（460ms，强化压扁与缩团可读性）",
+  "timestamp": "2026-10-03T11:25:00+08:00",
+  "tool_used": "chrome-devtools-mcp / Jest / tsc / Cocos Creator 3.8.8 CLI",
   "tool_version": "3.8.8",
   "environment": {
-    "branch": "feature/music-sfx",
-    "commit": "working-tree(post-T2)",
-    "deploy_target": "local web-mobile http://127.0.0.1:8788/index.html?e2e=1&seed=musicrepro1"
+    "branch": "feature/enemy-patrol-mushroom-visual",
+    "commit": "working-tree",
+    "deploy_target": "local web-mobile http://localhost:8788/index.html"
   },
-  "baseline": "output/music-repro-h1.json（修复前时间线：boot 即播、死亡/结算/商店 BGM 不停、战斗中重开竞态收敛到 bgm_menu）",
   "records": [
     {
-      "scenario": "L1 类型编译",
+      "scenario": "L1 TypeScript类型检查与静态校验",
       "type": "compile",
       "steps": [
         "npx tsc --noEmit"
       ],
-      "expected": "无类型错误",
-      "actual": "exit 0，无输出",
+      "expected": "零类型错误，0 exit code",
+      "actual": "exit code 0，无任何类型错误",
       "status": "passed",
       "evidence": {
         "exit_code": 0
       },
-      "notes": "覆盖 CocosAudioPlayer 单飞重构、AudioManager BgmMode、GameDirector 相位接线、GameScene 生命周期钩子"
+      "notes": "覆盖 EnemyVisual.ts、HitGeometry.ts、GameScene.ts 变动"
     },
     {
-      "scenario": "L2/L3 单元测试（含新增 T2 用例）",
+      "scenario": "L2/L3 单元测试（全量 37 套件）",
       "type": "unit",
       "steps": [
-        "npm test 全量",
-        "新增 describe「AudioManager 相位×BGM 策略（音乐T2）」4 用例：duck/unduck 只改音量不重播+shop 播放即低音量；stopBgm 彻底停；pause/resume 保进度+静音门控；bgmState 暴露 mode/muted"
+        "npm test"
       ],
-      "expected": "全部通过",
-      "actual": "14 套件 224 用例全部 passed（220 存量 + 4 新增）；v1-core-systems 单套件 47 passed",
+      "expected": "所有套件 100% 通过（含 EnemyVisual.test.ts 9 个单测用例）",
+      "actual": "37 套件 493 用例全部 passed，0 失败",
       "status": "passed",
       "evidence": {
         "exit_code": 0
       },
-      "notes": "duck 断言 player.played 数量不变（无 restart，H5 约束）"
+      "notes": "覆盖 6fps 行走、4帧循环、收步第2帧、死亡 80/150/160/70ms（合计460ms）播放及回调、自适应尺寸与受力锚点"
     },
     {
-      "scenario": "L4 运行时v1.1：死亡→结算保持菜单垫乐（决策人纠偏后矩阵）",
+      "scenario": "L4-L5 运行时实机与浏览器动画全序列验收",
       "type": "e2e-browser",
       "steps": [
-        "startNewRun→BATTLE",
-        "e2e_forceDeath()→SETTLEMENT",
-        "读 __game.audioState()"
+        "启动 web-mobile 游戏服务并在 Chrome 中加载对局",
+        "采样巡逻怪（蘑菇仔）行走动画帧序（4帧循环，6fps，静止时定格第2帧）",
+        "检查脚底中心锚点 (0.5, 0.0625) 贴合地面表现",
+        "触发消灭巡逻怪，验证死亡 4 帧单次播放时序（80/150/160/70ms，合计460ms），death_02 压扁 150ms，death_03 缩团离地4px 160ms，death_04 全透明 70ms，播完后安全销毁"
       ],
-      "expected": "SETTLEMENT clip=bgm_menu playing=true volume=0.25（不静默）",
-      "actual": "clip=bgm_menu playing=True vol=0.25 mode=shop muted=False",
+      "expected": "行走与死亡动画严格符合交接规格，形变动作清晰可读，不破坏移动/数值/AI/掉落，其他怪保持占位",
+      "actual": "walk 4 帧循环正常，idle 为第 2 帧，death 4 帧 460ms 顺畅过渡并销毁，压扁与缩团可读性大幅增强，无悬空抖动，追逐/远程怪保持矢量绘制",
       "status": "passed",
       "evidence": {
-        "evidence_file": "output/music-verify-e2e.json"
+        "evidence_file": "output/e2e-patrol-result.json",
+        "screenshots": [
+          "output/patrol-mushroom-walk.png"
+        ],
+        "exit_code": 0
       },
-      "notes": "v1.1 修订：结算/商店有音乐是行业常态（Jev 0.96）；替换 v1.0「彻底停乐」记录"
+      "notes": "运行时实机验证通过，断言与 acceptance-criteria 严格对齐"
     },
     {
-      "scenario": "L4 运行时v1.1：结算→商店(META_SHOP)垫乐连续",
-      "type": "e2e-browser",
+      "scenario": "L5 多平台构建验证（Web-Mobile 与 微信小游戏）",
+      "type": "build",
       "steps": [
-        "e2e_confirmSettle()→META_SHOP",
-        "读 audioState()"
+        "npm run build:web",
+        "npm run build:wechat"
       ],
-      "expected": "META_SHOP clip=bgm_menu volume=0.25",
-      "actual": "clip=bgm_menu playing=True vol=0.25 mode=shop muted=False",
+      "expected": "Web-Mobile 与 WeChat 构建均成功，退出码为 0",
+      "actual": "两个平台构建均成功完成，产物健全，exit 0",
       "status": "passed",
       "evidence": {
-        "evidence_file": "output/music-verify-e2e.json"
+        "log_file": "output/v1.0/builds/cocos-web-build.log",
+        "exit_code": 0
       },
-      "notes": "商店不再轰鸣停摆，音量降至 shop 档"
-    },
-    {
-      "scenario": "L4 运行时v1.1：技能面板 duck→选技 unduck（不重播）",
-      "type": "e2e-browser",
-      "steps": [
-        "onBattleCleared()→SKILL_PICK",
-        "读 audioState()",
-        "pickSkill('strawberry')",
-        "再读"
-      ],
-      "expected": "SKILL_PICK playing=true volume=0.12；选技后 volume=0.35 同曲不重启",
-      "actual": "duck: clip=bgm_battle playing=True vol=0.12 mode=duck muted=False | after: clip=bgm_battle playing=True vol=0.35 mode=normal muted=False",
-      "status": "passed",
-      "evidence": {
-        "evidence_file": "output/music-verify-e2e.json"
-      },
-      "notes": ""
-    },
-    {
-      "scenario": "L4 运行时v1.1：结算后重开竞速→bgm_battle",
-      "type": "e2e-browser",
-      "steps": [
-        "mute×2 后 e2e_buyAndRestart()",
-        "读 audioState()"
-      ],
-      "expected": "clip=bgm_battle playing=true volume=0.35",
-      "actual": "clip=bgm_battle playing=True vol=0.35 mode=normal muted=False",
-      "status": "passed",
-      "evidence": {
-        "evidence_file": "output/music-verify-e2e.json"
-      },
-      "notes": "H6 单飞代际竞态在 v1.1 序列下仍收敛正确"
-    },
-    {
-      "scenario": "L4 运行时v1.1：静音开关双态（音乐按钮后端 toggleSound）",
-      "type": "e2e-browser",
-      "steps": [
-        "toggleSound()（关）",
-        "读",
-        "toggleSound()（开）",
-        "读"
-      ],
-      "expected": "关：playing=false muted=true；开：clip=bgm_menu playing=true",
-      "actual": "off: clip=None playing=False vol=0.25 mode=shop muted=True | on: clip=bgm_menu playing=True vol=0.25 mode=shop muted=False",
-      "status": "passed",
-      "evidence": {
-        "evidence_file": "output/music-verify-e2e.json"
-      },
-      "notes": "FlowUI 菜单/商店均有「音乐：开/关」按钮"
-    },
-    {
-      "scenario": "L4 运行时v1.1：切后台/回前台生命周期（正确事件名 game_on_hide/game_on_show）",
-      "type": "e2e-browser",
-      "steps": [
-        "emit(cc.game.constructor.EVENT_HIDE)",
-        "读",
-        "emit(EVENT_SHOW)",
-        "读"
-      ],
-      "expected": "hide 后 playing=false；show 后 playing=true 恢复",
-      "actual": "hide: clip=bgm_battle playing=False vol=0.35 mode=normal muted=False | show: clip=bgm_battle playing=True vol=0.35 mode=normal muted=False",
-      "status": "passed",
-      "evidence": {
-        "evidence_file": "output/music-verify-e2e.json"
-      },
-      "notes": "排障记录：GameScene 注册的是 Game.EVENT_HIDE（实际值 'game_on_hide'），取证脚本先前误用 'game.hide' 导致假阴性；产品代码无缺陷"
+      "notes": "微信小游戏与 Web-Mobile 构建产物通过"
     }
   ],
-  "known_gaps": [
-    "正式 BGM 已落地（S5）；10 个 SFX 仍为程序合成占位，Jev 判 8/10 需按卡通 Foley 重做（T3b）",
-    "微信真机 onHide/onShow 复验需微信构建+开发者工具，排在 T3 落地后一并做",
-    "GameScene.ts 工作区含他任务 walk-anim WIP，提交时仅拆入音乐相关 hunks"
-  ],
-  "overall_status": "T2 v1.1 + S5 素材替换 passed：BGM 已换 Mixkit 成品曲（battle=Magical Moment 46.7s, menu=Owies Ukulele 48.2s，均无缝循环/128kbps AAC），重建 web-mobile 后完整时间线冒烟 13/13 断言通过（seed=musice2e-s5, evidence=output/music-verify-e2e.json）",
-  "human_e2e_signoff": {
-    "gate": "e2e-verification",
-    "attestation": "决策人已亲耳确认 v1.1 行为（原话「前两点我确认，你继续」2026-09-24）并完成 BGM 选型试听（原话「这个菜单曲很不错」；战斗曲经人耳裁决选 Magical Moment 替代 A Game）",
-    "recorded_in": "output/human-signoff.json"
-  }
+  "overall_status": "passed"
 }

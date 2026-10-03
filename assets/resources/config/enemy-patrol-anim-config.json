@@ -1,0 +1,31 @@
+{
+  "anim": {
+    "fps": 6,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "footMarginBottom": 8,
+    "renderScale": 1.0,
+    "idleFrameIndex": 1,
+    "bodyCellRatio": 0.55,
+    "walkFramePaths": [
+      "textures/enemy/patrol/patrol_mushroom_walk_01",
+      "textures/enemy/patrol/patrol_mushroom_walk_02",
+      "textures/enemy/patrol/patrol_mushroom_walk_03",
+      "textures/enemy/patrol/patrol_mushroom_walk_04"
+    ],
+    "deathFramePaths": [
+      "textures/enemy/patrol/patrol_mushroom_death_01",
+      "textures/enemy/patrol/patrol_mushroom_death_02",
+      "textures/enemy/patrol/patrol_mushroom_death_03",
+      "textures/enemy/patrol/patrol_mushroom_death_04"
+    ],
+    "death": {
+      "frameDurations": [
+        0.08,
+        0.15,
+        0.16,
+        0.07
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "patrol_test": {
+    "walk_frames_count": 4,
+    "idle_frame": "patrol_walk_02",
+    "foot_baseline_aligned": true,
+    "death_frames_count": 4,
+    "death_sequence_completed": true,
+    "death_total_duration_ms": 460,
+    "non_patrol_enemies_unchanged": true
+  }
+}
