@@ -24,6 +24,7 @@ import {
   JsonAsset,
   error,
 } from 'cc';
+import { Direction } from '../utils/direction';
 import { CELL } from '../system/grid-layout';
 import { enemyPatrolFrameSize } from '../core/HitGeometry';
 
@@ -51,8 +52,12 @@ export interface EnemyAnimConfig {
   renderScale: number;
   /** 兜底静止帧索引 (默认 1 收步中立站姿) */
   idleFrameIndex: number;
-  /** 行走序列帧路径列表 */
+  /** 正面/朝下行走序列帧路径列表 */
   walkFramePaths: string[];
+  /** 背面/朝上行走序列帧路径列表 */
+  backWalkFramePaths?: string[];
+  /** 侧面/朝右行走序列帧路径列表 (朝左通过水平翻转 scaleX 镜像) */
+  sideWalkFramePaths?: string[];
   /** 死亡序列帧路径列表 */
   deathFramePaths: string[];
   /** 死亡特定配置 */
@@ -74,6 +79,18 @@ export const DEFAULT_ENEMY_PATROL_ANIM_CONFIG: EnemyAnimConfig = {
     'textures/enemy/patrol/patrol_mushroom_walk_03',
     'textures/enemy/patrol/patrol_mushroom_walk_04',
   ],
+  backWalkFramePaths: [
+    'textures/enemy/patrol/patrol_mushroom_back_walk_01',
+    'textures/enemy/patrol/patrol_mushroom_back_walk_02',
+    'textures/enemy/patrol/patrol_mushroom_back_walk_03',
+    'textures/enemy/patrol/patrol_mushroom_back_walk_04',
+  ],
+  sideWalkFramePaths: [
+    'textures/enemy/patrol/patrol_mushroom_side_walk_01',
+    'textures/enemy/patrol/patrol_mushroom_side_walk_02',
+    'textures/enemy/patrol/patrol_mushroom_side_walk_03',
+    'textures/enemy/patrol/patrol_mushroom_side_walk_04',
+  ],
   deathFramePaths: [
     'textures/enemy/patrol/patrol_mushroom_death_01',
     'textures/enemy/patrol/patrol_mushroom_death_02',
@@ -90,7 +107,14 @@ export class EnemyVisual extends Component {
   private _config: EnemyAnimConfig = { ...DEFAULT_ENEMY_PATROL_ANIM_CONFIG };
 
   private _walkFrames: SpriteFrame[] = [];
+  private _walkDownFrames: SpriteFrame[] = [];
+  private _walkUpFrames: SpriteFrame[] = [];
+  private _walkSideFrames: SpriteFrame[] = [];
   private _deathFrames: SpriteFrame[] = [];
+
+  // 朝向与水平朝向记忆
+  private _facing: Direction = Direction.DOWN;
+  private _lastFacingH: Direction = Direction.RIGHT;
 
   private _sprite: Sprite | null = null;
   private _transform: UITransform | null = null;
@@ -138,6 +162,9 @@ export class EnemyVisual extends Component {
   onDestroy(): void {
     this._onDeathComplete = null;
     this._walkFrames = [];
+    this._walkDownFrames = [];
+    this._walkUpFrames = [];
+    this._walkSideFrames = [];
     this._deathFrames = [];
   }
 
@@ -153,7 +180,25 @@ export class EnemyVisual extends Component {
     const anchorY = h > 0 ? this._config.footMarginBottom / h : 0;
     this._transform.setContentSize(size, size);
     this._transform.setAnchorPoint(anchorX, anchorY);
-    this.node.setScale(new Vec3(this._config.renderScale, this._config.renderScale, 1));
+    this._applyScaleForFacing();
+  }
+
+  /**
+   * 按朝向应用缩放（朝左水平镜像）
+   */
+  private _applyScaleForFacing(): void {
+    const scaleBase = this._config.renderScale;
+    let scaleX = scaleBase;
+    if (this._facing === Direction.LEFT) {
+      scaleX = -scaleBase;
+    } else if (this._facing === Direction.RIGHT) {
+      scaleX = scaleBase;
+    } else if (this._facing === Direction.UP || this._facing === Direction.DOWN) {
+      scaleX = scaleBase;
+    } else {
+      scaleX = this._lastFacingH === Direction.LEFT ? -scaleBase : scaleBase;
+    }
+    this.node.setScale(new Vec3(scaleX, scaleBase, 1));
   }
 
   /**
@@ -183,12 +228,44 @@ export class EnemyVisual extends Component {
   /**
    * 注入已加载的帧（单元测试或预加载使用）
    */
-  public setFrames(walkFrames: SpriteFrame[], deathFrames: SpriteFrame[]): void {
-    this._walkFrames = [...walkFrames];
+  public setFrames(
+    walkFrames: SpriteFrame[],
+    deathFrames: SpriteFrame[],
+    backWalkFrames?: SpriteFrame[],
+    sideWalkFrames?: SpriteFrame[],
+  ): void {
+    this._walkDownFrames = [...walkFrames];
+    this._walkFrames = this._walkDownFrames;
     this._deathFrames = [...deathFrames];
+    if (backWalkFrames) this._walkUpFrames = [...backWalkFrames];
+    if (sideWalkFrames) this._walkSideFrames = [...sideWalkFrames];
     this._isLoaded = true;
-    if (this._state === 'idle' && this._walkFrames.length > this._config.idleFrameIndex) {
-      this._applyFrame(this._walkFrames[this._config.idleFrameIndex]);
+    if (this._state === 'idle') {
+      this._applyIdleFrame();
+    }
+  }
+
+  /**
+   * 获取当前朝向对应的行走帧列表
+   */
+  private _getCurrentWalkFrames(): SpriteFrame[] {
+    if (this._facing === Direction.UP && this._walkUpFrames.length > 0) {
+      return this._walkUpFrames;
+    }
+    if ((this._facing === Direction.LEFT || this._facing === Direction.RIGHT) && this._walkSideFrames.length > 0) {
+      return this._walkSideFrames;
+    }
+    return this._walkDownFrames.length > 0 ? this._walkDownFrames : this._walkFrames;
+  }
+
+  /**
+   * 应用当前朝向对应的收步中性定格帧
+   */
+  private _applyIdleFrame(): void {
+    const frames = this._getCurrentWalkFrames();
+    const idx = this._config.idleFrameIndex;
+    if (frames.length > idx && frames[idx]) {
+      this._applyFrame(frames[idx]);
     }
   }
 
@@ -197,10 +274,18 @@ export class EnemyVisual extends Component {
    */
   private _loadFrames(): void {
     const walkPaths = this._config.walkFramePaths;
+    const backPaths = this._config.backWalkFramePaths || [];
+    const sidePaths = this._config.sideWalkFramePaths || [];
     const deathPaths = this._config.deathFramePaths;
 
     let loadedWalk = 0;
     const walkFrames: SpriteFrame[] = new Array(walkPaths.length);
+
+    let loadedBack = 0;
+    const backFrames: SpriteFrame[] = new Array(backPaths.length);
+
+    let loadedSide = 0;
+    const sideFrames: SpriteFrame[] = new Array(sidePaths.length);
 
     let loadedDeath = 0;
     const deathFrames: SpriteFrame[] = new Array(deathPaths.length);
@@ -238,12 +323,38 @@ export class EnemyVisual extends Component {
         if (sf) walkFrames[idx] = sf;
         loadedWalk++;
         if (loadedWalk === walkPaths.length) {
-          this._walkFrames = walkFrames.filter(Boolean);
-          if (this._state === 'idle' || this._state === 'walk') {
-            const initialIdx = this._state === 'idle' ? this._config.idleFrameIndex : 0;
-            if (this._walkFrames[initialIdx]) {
-              this._applyFrame(this._walkFrames[initialIdx]);
-            }
+          this._walkDownFrames = walkFrames.filter(Boolean);
+          this._walkFrames = this._walkDownFrames;
+          if (this._state === 'idle') {
+            this._applyIdleFrame();
+          }
+        }
+      });
+    });
+
+    backPaths.forEach((path, idx) => {
+      loadSingleFrame(path, (sf) => {
+        if (!this.isValid) return;
+        if (sf) backFrames[idx] = sf;
+        loadedBack++;
+        if (loadedBack === backPaths.length) {
+          this._walkUpFrames = backFrames.filter(Boolean);
+          if (this._state === 'idle' && this._facing === Direction.UP) {
+            this._applyIdleFrame();
+          }
+        }
+      });
+    });
+
+    sidePaths.forEach((path, idx) => {
+      loadSingleFrame(path, (sf) => {
+        if (!this.isValid) return;
+        if (sf) sideFrames[idx] = sf;
+        loadedSide++;
+        if (loadedSide === sidePaths.length) {
+          this._walkSideFrames = sideFrames.filter(Boolean);
+          if (this._state === 'idle' && (this._facing === Direction.LEFT || this._facing === Direction.RIGHT)) {
+            this._applyIdleFrame();
           }
         }
       });
@@ -271,8 +382,9 @@ export class EnemyVisual extends Component {
    * 每帧更新视觉状态
    * @param isMoving 敌人是否正在移动
    * @param dt 帧间隔（秒）
+   * @param direction 移动朝向（Direction.NONE 表示停止移动，保持最后朝向）
    */
-  public updateVisualState(isMoving: boolean, dt: number): void {
+  public updateVisualState(isMoving: boolean, dt: number, direction: Direction = Direction.NONE): void {
     if (this._state === 'dead') return;
 
     if (this._state === 'dying') {
@@ -280,35 +392,53 @@ export class EnemyVisual extends Component {
       return;
     }
 
+    const previousFacing = this._facing;
+    if (direction !== Direction.NONE) {
+      this._facing = direction;
+      if (direction === Direction.LEFT) {
+        this._lastFacingH = Direction.LEFT;
+      } else if (direction === Direction.RIGHT) {
+        this._lastFacingH = Direction.RIGHT;
+      }
+    }
+
+    this._applyScaleForFacing();
+
     if (isMoving) {
-      if (this._state !== 'walk') {
+      const facingChanged = previousFacing !== this._facing;
+      if (this._state !== 'walk' || facingChanged) {
         this._state = 'walk';
-        this._walkTimer = 0;
+        if (this._state !== 'walk') {
+          this._walkTimer = 0;
+        }
+        const frames = this._getCurrentWalkFrames();
+        if (frames.length > this._walkIndex && frames[this._walkIndex]) {
+          this._applyFrame(frames[this._walkIndex]);
+        }
       }
       this._updateWalkState(dt);
     } else {
-      if (this._state !== 'idle') {
+      if (this._state !== 'idle' || previousFacing !== this._facing) {
         this._state = 'idle';
         this._walkIndex = this._config.idleFrameIndex;
-        if (this._walkFrames[this._walkIndex]) {
-          this._applyFrame(this._walkFrames[this._walkIndex]);
-        }
+        this._applyIdleFrame();
       }
     }
   }
 
   private _updateWalkState(dt: number): void {
-    if (this._walkFrames.length === 0) return;
+    const frames = this._getCurrentWalkFrames();
+    if (frames.length === 0) return;
     const frameDuration = 1 / Math.max(1, this._config.fps);
     this._walkTimer += dt;
 
     if (this._walkTimer >= frameDuration) {
       const step = Math.floor(this._walkTimer / frameDuration);
       this._walkTimer %= frameDuration;
-      this._walkIndex = (this._walkIndex + step) % this._walkFrames.length;
+      this._walkIndex = (this._walkIndex + step) % frames.length;
       this._currentFrameIndex = this._walkIndex;
-      if (this._walkFrames[this._walkIndex]) {
-        this._applyFrame(this._walkFrames[this._walkIndex]);
+      if (frames[this._walkIndex]) {
+        this._applyFrame(frames[this._walkIndex]);
       }
     }
   }
@@ -339,6 +469,7 @@ export class EnemyVisual extends Component {
 
   /**
    * 触发死亡动画（一次性播放，不循环，播完回调销毁）
+   * 死亡统一复用正面 death，重置 scaleX 为正向，避免向左移动被打死时死亡帧被水平镜像
    * @param onComplete 动画播完后的销毁/回收回调
    */
   public playDeath(onComplete?: () => void): void {
@@ -349,6 +480,10 @@ export class EnemyVisual extends Component {
     this._deathTimer = 0;
     this._currentFrameIndex = 0;
     this._onDeathComplete = onComplete ?? null;
+
+    // 重置 scaleX 为正向
+    const scaleBase = this._config.renderScale;
+    this.node.setScale(new Vec3(scaleBase, scaleBase, 1));
 
     if (this._deathFrames[0]) {
       this._applyFrame(this._deathFrames[0]);
@@ -377,5 +512,13 @@ export class EnemyVisual extends Component {
 
   public isDead(): boolean {
     return this._state === 'dead';
+  }
+
+  public getFacing(): Direction {
+    return this._facing;
+  }
+
+  public getLastFacingH(): Direction {
+    return this._lastFacingH;
   }
 }

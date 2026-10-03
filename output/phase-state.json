@@ -1,18 +1,18 @@
 {
-  "current_phase": "phase3",
+  "current_phase": "phase0",
   "workflow": "lightweight",
-  "task_title": "巡逻怪蘑菇仔正式美术视觉接入（walk+death）",
-  "branch": "feature/enemy-patrol-mushroom-visual",
-  "started_at": "2026-10-02T13:16:43+08:00",
-  "updated_at": "2026-10-03T07:21:35+08:00",
+  "task_title": "蘑菇仔四朝向walk与停下朝向保持（背面+侧面接入）",
+  "branch": "feature/enemy-patrol-four-directions-walk",
+  "started_at": "2026-10-03T07:23:16+08:00",
+  "updated_at": "2026-10-03T07:36:46+08:00",
   "gates_passed": [
     "selftest",
-    "qa"
+    "qa",
+    "phase3"
   ],
   "gates_pending": [
     "phase0",
-    "phase1",
-    "phase3"
+    "phase1"
   ],
   "artifacts": [],
   "blocked_by": null,

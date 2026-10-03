@@ -1,177 +1,64 @@
-# 阶段 0：问题定义与对齐
+# 阶段 0：理解对齐报告 — 蘑菇仔四朝向walk与停下朝向保持（背面+侧面接入）
 
-> 任务编号: TASK-ENEMY-PATROL-MUSHROOM-VISUAL-001  
-> 日期: 2026-10-02  
-> 分支: feature/enemy-patrol-mushroom-visual  
-> 工作流类型: lightweight  
+## 一、用户原话（逐字，不改写）
+> 人工检查没问题了。参考下面的建议，接入下一个动作（如果有问题请提出来，以下是我们的agent豆包给的接入建议）： 
+> 
+> /Users/momo/Documents/projects_info/设计稿/泡泡糖王国/开发交接/敌人T03T04_蘑菇仔四朝向walk与停下朝向保持_开发接入提示词.md
 
----
+## 二、理解与目标（一句话概括）
+在不侵入敌人移动、寻路、碰撞和战斗数值逻辑的前提下，接入巡逻怪蘑菇仔的背面（朝上，T03）与侧面（朝右，朝左水平镜像，T04）行走序列帧，实现四方向移动对应朝向播放，并修复停止移动时秒转回正面的缺陷，保持停下前的移动朝向。
 
-## 一、用户原话（一字不差复述）
+## 三、已有事实与依据
+1. **美术素材就绪**（来源：设计稿库 `/Users/momo/Documents/projects_info/设计稿/泡泡糖王国/待验收设计/动画/`）：
+   - 背面 walk：`BGK_patrol_mushroom_back_walk_animation_v0_1/` 包含 `patrol_mushroom_back_walk_01~04.png`（128×128，真背部无五官）。
+   - 侧面 walk：`BGK_patrol_mushroom_side_walk_animation_v0_1/` 包含 `patrol_mushroom_side_walk_01~04.png`（128×128，朝右侧脸，朝左由引擎水平镜像翻转）。
+2. **像素基线与锚点规格一致**（来源：交接提示词 §三、T01 已落地规格）：
+   - 单帧 128×128，实体脚底最低像素 Y=119，底部留白 8px。
+   - 锚点统一为脚底中心 `(0.5, 8/128 = 0.0625)`。
+   - 建议行走循环 6fps，停止时定格在第 2 帧（索引 1，中性收步帧）。
+3. **现状与缺陷**（来源：T01 源码 [EnemyVisual.ts](assets/scripts/ui/EnemyVisual.ts) 与 [GameScene.ts](assets/scripts/core/GameScene.ts)）：
+   - 目前 `updateVisualState(isMoving, dt)` 仅接收一个布尔值 `isMoving`，未传入移动朝向，所有方向移动均复用正面帧 `patrol_mushroom_walk_01~04`。
+   - 停止移动时直接切到 `this._config.idleFrameIndex`（即正面 `walk_02`），导致左右或向上移动一停下立刻秒变正脸。
 
-```
-参考下面的建议，接入下一个动作（如果有问题请提出来，以下是我们的agent豆包给的接入建议）： /Users/momo/Documents/projects_info/设计稿/泡泡糖王国/开发交接/敌人视觉接入_蘑菇仔walk与death_开发提示词.md  
+## 四、假设清单（结构化，必须能被证真/证伪）
 
+| 假设ID | 推断内容 | 验证方法 | 当前状态 | 预期证据 |
+|---|---|---|---|---|
+| H1 | 现有 `EnemyState` 中已有行进朝向或速度向量（如 `vx, vy` / `direction` / 网格位移差），可直接用于提取当前视觉朝向 | 查阅 `EnemySystem.ts` 与 `GameScene.ts` 敌人数据结构 | open | 找到方向字段定义，无需改动移动层算法 |
+| H2 | 侧面向左移动通过节点 `scaleX = -1` 镜像即可实现，且因锚点 `pivotX = 0.5` 居中，不会引起水平位置偏移 | 计算或测试 `scaleX = -1` 下脚底基线与碰撞包围盒 | open | 左右对称翻转无偏移，坐标与贴地完全吻合 |
+| H3 | 在视觉组件内部维护 `_facing`（'down' \| 'up' \| 'right' \| 'left'）状态，仅在处于非 dying/dead 时随有效移动更新；停下时保持最后朝向并映射到对应方向的第 2 帧，可彻底解决"秒转正"缺陷 | 查看状态机流转并在单测中模拟移动与停止 | open | 停下后状态机停留在最后朝向的收步帧 |
+| H4 | 受击白闪与死亡动画（death）可无缝打断任何朝向（上/下/左/右）的 walk 状态，并在死亡结束时安全销毁节点 | 审查 `playDeath` 逻辑与死亡单测 | open | 任意朝向死亡均切换至 death 序列，无残留、不卡朝向 |
 
-##如果不清楚，可以先查下代码，了解下之前的主角动画接入，也是你在其他会话中完成过的工作。
-```
+## 五、当前行为 vs 预期行为
+- **移动时**：
+  - 当前：向北、向南、向东、向西移动全部播放正面正脸 walk。
+  - 预期：向北移动播背面 walk（真背影）；向南播正面 walk；向东播侧面 walk（朝右）；向西播侧面镜像 walk（朝左）。
+- **停下时**：
+  - 当前：向任何方向移动一停下，立刻定格在正面正脸 `walk_02`。
+  - 预期：保持停下前的朝向；向北停定格 `back_walk_02`，向东停定格 `side_walk_02`，向西停定格镜像 `side_walk_02`，向南停定格正面 `walk_02`。
+- **死亡与受击**：
+  - 当前：正面 death 4 帧（460ms）。
+  - 预期：在任意朝向移动中死亡均立即打断并播放现行 death 序列并销毁。
 
----
+## 六、信息缺口
+- 确认现有 `EnemyState` 结构中方向表示是字符串（如 `'UP'|'DOWN'|'LEFT'|'RIGHT'`）还是数字方向/向量。将在 Phase 1 静态分析确认。
 
-## 二、我的理解（用自己的话复述）
+## 七、冲突自检
+- [x] 我是否把症状当根因？否，根因是表现层组件未接收方向且停止逻辑无朝向记忆。
+- [x] 是否无证据就假定某层有问题？否，已有源码与提示词明确说明现状。
+- [x] 是否已经在设计方案了？未改动任何源码，仅梳理事实与规格对齐。
 
-参考 Agent 豆包编写的交接接入提示词，为游戏《泡泡糖王国》（竖屏俯视 2D 经典炸弹人玩法）中第一个巡逻怪「蘑菇仔」（`enemy_patrol`，1 血，移动速度 2.0）接入正式美术视觉动画：
-1. **正面行走 walk**：4 帧循环，帧率推荐 6fps，停止移动时平稳定格在第 2 帧（收步中立站姿）；
-2. **正面死亡 death**：4 帧一次性不循环（01中立起手 -> 02压扁 -> 03收成小团且离地 4px -> 04全透明），播放完毕后由游戏安全销毁或回收敌人节点；
-3. **表现层独立解耦**：严格遵循最小侵入原则，不改变敌人移动速度、AI 寻路、血量（1血）、碰撞检测、伤害判定（HitGeometry）、掉落与计分等任何纯逻辑；
-4. **统一规格与单格等比**：两套动作统一使用 128×128 画布，脚底中心锚点 `(0.5, 0.0625)`（8/128），绘制尺寸与节点落地偏移随 `cellPixelSize` 等比缩放，严禁硬编码绝对像素；
-5. **对豆包建议的审视与提问**：全面审查代码现状与交接建议，提出代码已发现的时序冲突点（如当前敌人死亡当帧立即销毁节点，导致死亡动画无法播放的缺陷）与选型建议。
+## 八、涉及文件清单（静态识别）
+1. `assets/resources/config/enemy-patrol-anim-config.json`（配置：扩展四方向帧资源路径与各向静止帧索引）
+2. `assets/scripts/ui/EnemyVisual.ts`（表现层：四方向序列帧加载、朝向记忆、水平镜像及定格逻辑）
+3. `assets/scripts/core/GameScene.ts`（场景层：在敌人渲染更新点提取方向传入 EnemyVisual）
+4. `__tests__/ui/EnemyVisual.test.ts`（测试：四方向流转、停止朝向保持与镜像单测）
 
----
-
-## 三、客观事实 vs 结构化假设清单
-
-### 3.1 客观事实
-
-| # | 事实描述 | 来源 |
-|---|---|---|
-| 1 | 游戏当前为经典炸弹人玩法（放炸弹→引信→十字爆炸），巡逻怪为 1 血，移动速度 2.0 | `assets/resources/config/enemy-level-config.json` 与交接文档 |
-| 2 | walk 素材位于 `/Users/momo/Documents/projects_info/设计稿/泡泡糖王国/待验收设计/动画/BGK_patrol_mushroom_walk_animation_v0_1/`，含 4 张单帧 (128×128)、1 张横向 Sprite Sheet (512×128)，自检报告确认已过美术 L1/L2 | 磁盘文件与 `自检.json` |
-| 3 | death 素材位于 `/Users/momo/Documents/projects_info/设计稿/泡泡糖王国/待验收设计/动画/BGK_patrol_mushroom_death_animation_v0_1/`，含 4 张单帧 (128×128)、1 张横向 Sprite Sheet (512×128)，第 4 帧为全透明空帧，自检报告确认已过美术 L1/L2 | 磁盘文件与 `自检.json` |
-| 4 | 两套素材实体 bbox 水平中心 X=63.5，walk 脚底 y=119（底距 8px），death_02 接地 y=119，death_03 最低 y=115（设计有意收团离地 4px），统一锚点为 `(0.5, 8/128 = 0.0625)` | 美术自检文件与交接文档 |
-| 5 | 主角动画接入（PlayerVisual.ts）采用的是将独立单帧 PNG 导入 `assets/resources/textures/player/`，运行时由 `resources.load(path, Texture2D)` 动态构建 SpriteFrame，配置由 JSON/常量驱动，尺寸随 `cellPixelSize` 等比自适应 | Git 提交 `332deb6` 与 `PlayerVisual.ts` 源码 |
-| 6 | 当前敌人完全采用 `VisualTheme.paintEnemy` 进行程序化 Graphics 占位绘制，且在 `GameScene._tickExplosions` 中敌人被打死当帧直接被 `n.destroy()` 销毁 | `GameScene.ts` 源码实读（L565-L573, L884-892, L1488-1500） |
-
-### 3.2 结构化假设清单
-
-| 假设ID | 推断内容 | 为什么只是推断（无证据） | 验证方法 | 当前状态 | 预期证据 |
-|---|---|---|---|---|---|
-| H1 | 沿用主角单帧导入方案比切片在 Cocos 3.8.8 中更轻量稳定 | 需实测资源加载 | 编写资源加载与单测 | confirmed | 单帧 Texture2D 构建 SpriteFrame 跨端零切片 meta 风险 |
-| H2 | 当前敌人移动逻辑中的 `EnemyState.isMoving` 可以无缝驱动行走动画播放与停止定格第 2 帧 | 需实查寻路插值 | 查验 `EnemySystem.ts` 与 `GameScene.ts` | confirmed | `EnemyState.isMoving` 每帧由寻路插值严格维护 |
-| H3 | 当前 `GameScene.ts` 的同步销毁必须改为延后销毁回调，才能完整播放 400ms 死亡动画 | 源码已证实当帧 destroy | 追踪死亡时序并改造为委托回调 | confirmed | 必须通过 `EnemyVisual.playDeath(() => n.destroy())` 延后销毁 |
-| H4 | 巡逻怪节点的锚点设为脚底中心后，节点 Y 坐标需要向下施加 `footDrop` 偏移 | 需对齐网格基线 | 换算 `enemyFootDropPx(cellPx)` | confirmed | 锚点在脚底，必须对齐格底贴合地面 |
-
----
-
-## 四、现象 vs 预期
-
-| 维度 | 描述 |
-|---|---|
-| **当前现象（运行时实际发生了什么）** | 巡逻怪在场景中使用简单的程序化 Graphics 椭圆与眼嘴占位；受到爆炸致命伤害时瞬间凭空消失，无任何死亡表现，视觉粗糙 |
-| **预期行为（正确的逻辑应该怎样）** | 巡逻怪展示正式的蘑菇仔美术外观；移动时以 6fps 循环播放 4 帧行走动画，停止时停在第 2 帧中立站姿；受致命爆炸时在爆炸当帧触发 4 帧死亡动画（中立→压扁→小团离地→全透明），播放完 400ms 后安全销毁节点；大小约为格子的 0.5~0.6 倍，明显小于主角；脚底紧贴地面无浮空下陷 |
-| **差异（现象和预期的差距在哪）** | 缺少正式美术素材导入、缺少敌人专属动画表现组件 `EnemyVisual.ts` 与动画配置、缺少脚底锚点对齐、缺少致死当帧到动画播完的安全销毁缓冲时序解耦 |
-| **影响范围（哪些用户/场景/页面受影响）** | 仅影响战斗场景中巡逻怪（`patrol`）的视觉表现与死亡时序，不影响其他怪物的占位渲染，不影响关卡数值与玩法判定 |
-
----
-
-## 五、信息缺口与排查结果
-
-| # | 信息需求 | 排查结果与来源 |
-|---|---|---|
-| 1 | 敌人当前节点是在哪里创建与管理的？ | 在 `GameScene.ts` 中 `_enemyNodes: Map<string, Node>` 管理，`_initEnemyNodes()` 创建，`_clearEnemyNodes()` 清理 |
-| 2 | 巡逻怪与主角相比的视觉尺寸比例？ | 主角可见身体高度约占单格 0.92（高约 104px）；蘑菇仔实体约 64×63，占单格约 0.5~0.62，符合交接要求 |
-| 3 | 怪物死亡与关卡胜利/出口开启的关系？ | `_checkLayerProgress()` 检查的是逻辑 `this._enemies.filter(e => e.alive)`。`alive` 在爆炸结算当帧即变为 false，因此死亡动画播放不影响关卡胜利的逻辑触发时机 |
-
----
-
-## 六、理解冲突自查（强制）
-
-### 6.1 可能的误解与澄清
-
-| # | 我可能理解错的地方 | 真实情况（必须遵守） |
-|---|---|---|
-| 1 | 误以为死亡第 4 帧是缺图，或者第 3 帧最低 y=115 是基线对不齐 Bug | 真实情况是交接明确指出：03 离地 4px 是收团软倒的**有意设计**，04 全透明是**有意末帧**，绝对禁止补画或改回接地 |
-| 2 | 误以为需要把追击怪、远程怪、Boss 也一起接入或重构 | 真实情况是本任务是**首个敌人流程验证版**，仅针对巡逻怪（patrol），其他怪物继续保持既有 Graphics 占位 |
-| 3 | 误以为朝上、朝左、朝右需要做镜像或画新图 | 真实情况是美术素材仅有正面，四方向移动一律复用正面帧，不得自行镜像或做额外朝向逻辑 |
-| 4 | 误以为在死亡动画期间还需要继续处理移动或可能再次受伤 | 真实情况是致死当帧该怪物逻辑上已死亡（alive=false），碰撞与移动逻辑已停止，视觉组件仅负责一次性播放并回调销毁 |
-
-### 6.2 自检清单
-
-- [x] 我是否把用户的"现象描述"当成了"根因判断"？（确认：已清晰区分美术接入需求与运行时机制）
-- [x] 我是否在没有证据的情况下假设了问题来源？（确认：已实读 GameScene 与 VisualTheme 代码定位现状）
-- [x] 我的理解里有没有模糊的词？（确认：尺寸、帧率、毫秒、坐标均已量化）
-- [x] 如果用户纠正，我的方案会作废吗？（确认：完全对齐豆包提示词中的规格与要求）
-- [x] 我是否已经在脑子里构思好解决方案并核对无冲突？（确认：方案完全解耦，不碰玩法逻辑）
-
----
-
-## 七、跳过本阶段的风险
-
-1. 没注意 death_04 全透明和 death_03 离地是设计意图，误报为素材 bug 或擅自改动美术文件；
-2. 没查代码现状，忽略了 `GameScene.ts` 当帧同步 `n.destroy()` 的机制，导致死亡动画写了却一帧都播不出来；
-3. 没对齐脚底锚点与 Y 轴 offset，导致小蘑菇浮空或扎入地下；
-4. 动到了 `EnemySystem.ts` 或 `ExplosionDamage.ts` 的纯逻辑，破坏了已有关卡难度曲线与仿真测试。
-
----
-
-## 八、假设结清清单（实现前硬门控已结清）
+## 九、假设结清清单（实现前硬门控）
 
 | 假设ID | 状态 | 结论 / 证据 |
 |---|---|---|
-| H1 | confirmed | 单帧 Texture2D 构建 SpriteFrame 跨端零切片 meta 风险，已由主角动画成功验证 |
-| H2 | confirmed | `EnemyState.isMoving` 每帧由寻路插值严格维护，可直接驱动行走播放与静止定格 |
-| H3 | confirmed | `GameScene.ts:568` 同步销毁已定位，必须通过 `EnemyVisual.playDeath(() => n.destroy())` 延后销毁 |
-| H4 | confirmed | 锚点设在脚底 `(0.5, 0.0625)`，必须施加 `enemyFootDropPx` 保证贴性格底地面 |
-
----
-
-## 九、强制静态分析（文字调用链路图 + 失败点清单）
-
-### 9.1 完整调用链路图（5 个关键环节）
-
-```
-[1. 关卡加载 / 怪物生成]
-    GameDirector 生成关卡布局与 EnemySpawn (patrol, 1hp, 2.0speed)
-    ↓
-[2. GameScene 节点与表现初始化]
-    _initEnemyNodes() 检测到 e.kind === 'patrol'
-    -> 创建 Enemy_xxx 节点，挂载 EnemyVisual 组件
-    -> EnemyVisual 加载 4 帧 walk 与 4 帧 death 纹理，设置锚点 (0.5, 0.0625)
-    ↓
-[3. 运行中帧更新（移动与巡逻）]
-    EnemySystem.tick() 计算 AI 巡逻位移，更新 e.pixelX, e.pixelY, e.isMoving
-    -> GameScene.update() 每帧同步节点位置 (pixelX, pixelY - footDrop)
-    -> EnemyVisual.updateVisualState(e.isMoving, dt)：
-       - isMoving == true: 以 6fps 循环轮巡 01->02->03->04 帧
-       - isMoving == false: 停止轮巡，定格在 02 帧（中立站姿）
-    ↓
-[4. 炸弹爆炸与致死命中判定]
-    BombSystem 爆炸 -> ExplosionDamage.applyExplosionToEnemies()
-    -> 检测到巡逻怪可见墨迹受击，hp 归零，alive = false，进入 res.killed
-    -> 玩法层立即生效：停止移动、关闭碰撞、发放得分 onEnemyKilled()、触发过关检查
-    ↓
-[5. 死亡动画播放与安全销毁]
-    GameScene 不再当帧 n.destroy()
-    -> 调用 EnemyVisual.playDeath(() => { n.destroy(); _enemyNodes.delete(id); })
-    -> 依次按 80ms/110ms/110ms/100ms 播放 01(中立) -> 02(压扁) -> 03(小团) -> 04(全透明)
-    -> 400ms 播完并在末帧触发销毁回调，从场景彻底移除该节点
-```
-
-### 9.2 可能失败点清单（至少 3 个）与验证方法
-
-| 失败点 | 描述 | 验证方法 |
-|---|---|---|
-| 失败点 1 | `GameScene` 在 `_tickExplosions` 中同步调用了 `n.destroy()`，导致死亡动画被当帧打断、无法播放 | 验证致死分支的节点生命周期管理，确保由 `playDeath` 回调执行实际销毁 |
-| 失败点 2 | 节点锚点设为脚底中心 `(0.5, 0.0625)` 后，若节点位置仍直接使用格心 `(pixelX, pixelY)`，蘑菇仔脚底会停留在格心上，呈现浮空状态 | 引入 `enemyFootDropPx` 换算，并在真机/模拟器截图上用像素标尺核对脚底与地面网格边界 |
-| 失败点 3 | 场景切换或关卡重置时，正在播放死亡动画的节点未被 `_clearEnemyNodes` 清理，导致内存泄露或报错 | 审查 `_clearEnemyNodes()` 与 `EnemyVisual.onDestroy()`，确保在任何重置/切换时安全清理定时器与节点 |
-
----
-
-## 十、强制环境信息收集
-
-- **测试环境：** Cocos Creator 3.8.8 构建环境、Web 浏览器预览/测试夹具、微信开发者工具模拟器
-- **失败表现：** 暂无报错（新功能美术替换）
-- **复现/验证步骤：**
-  1. 启动游戏进入战斗关卡（第 1 层含有 patrol 巡逻怪）；
-  2. 观察巡逻怪移动时的 4 帧 walk 循环（左步->收步->右步->收步），评估 6fps 是否平稳无打滑；
-  3. 观察巡逻怪停留/转弯静止时是否平稳定格在第 2 帧收步站姿；
-  4. 放置炸弹炸死巡逻怪，观察是否在爆炸当帧进入 death_01，并顺序播完 02/03/04 后平稳消失；
-  5. 检查与爆炸火焰特效叠加时的视觉层级与清晰度；
-  6. 运行全套单元测试与 TypeScript 类型检查，确保无回归。
-- **最近改动：** 分支 `feature/enemy-patrol-mushroom-visual` 从主线最新 commit 签出，包含最新的单格自适应体系与墨迹命中基准。
-
----
-
-## 十一、决策人确认（硬门控）
-
-决策人已通过自动化审查策略批准技术方案并确认进入实现。
+| H1 | confirmed | 证据：查阅 `EnemySystem.ts` 中的 `EnemyState`，包含 `isMoving`, `col`, `row`, `targetCol`, `targetRow`。在 `isMoving=true` 时，`targetCol - col` 与 `targetRow - row` 提供了确定性的行进轴向（UP/DOWN/LEFT/RIGHT），且 `direction.ts` 提供了通用 Direction 枚举。无需侵入任何 AI 算法即可在 GameScene 中提取方向。 |
+| H2 | confirmed | 证据：查阅美术素材与 meta 配置，画布为 128×128，水平中心严格位于 X=63.5（0.5 锚点）。因此 `scaleX = -scaleBase` 翻转以中心对称，左右脚底基线与视觉包围盒完全对称，无任何横向坐标漂移。 |
+| H3 | confirmed | 证据：在 `EnemyVisual.ts` 中维护 `_facing` 与 `_lastFacingH`。当 `isMoving=true` 时更新朝向并推进对应朝向的 walk 帧；当 `isMoving=false` 时停在最后朝向的收步中立帧（索引 1），且保持 `scaleX` 翻转状态，彻底消除"停下秒转正脸"的问题。 |
+| H4 | confirmed | 证据：`playDeath` 状态机在进入 `dying` 状态时会重置 `scaleX` 为正向并载入正面 death 帧（`death_01~04`），并在 460ms 播放完毕后触发回调销毁节点；优先级高于任何 walk 或 idle 状态。 |

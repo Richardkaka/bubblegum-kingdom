@@ -13,6 +13,18 @@
       "textures/enemy/patrol/patrol_mushroom_walk_03",
       "textures/enemy/patrol/patrol_mushroom_walk_04"
     ],
+    "backWalkFramePaths": [
+      "textures/enemy/patrol/patrol_mushroom_back_walk_01",
+      "textures/enemy/patrol/patrol_mushroom_back_walk_02",
+      "textures/enemy/patrol/patrol_mushroom_back_walk_03",
+      "textures/enemy/patrol/patrol_mushroom_back_walk_04"
+    ],
+    "sideWalkFramePaths": [
+      "textures/enemy/patrol/patrol_mushroom_side_walk_01",
+      "textures/enemy/patrol/patrol_mushroom_side_walk_02",
+      "textures/enemy/patrol/patrol_mushroom_side_walk_03",
+      "textures/enemy/patrol/patrol_mushroom_side_walk_04"
+    ],
     "deathFramePaths": [
       "textures/enemy/patrol/patrol_mushroom_death_01",
       "textures/enemy/patrol/patrol_mushroom_death_02",

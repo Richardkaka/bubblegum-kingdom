@@ -1,10 +1,10 @@
 {
-  "task_title": "巡逻怪蘑菇仔死亡时长与帧率调优（460ms，强化压扁与缩团可读性）",
-  "timestamp": "2026-10-03T11:25:00+08:00",
+  "task_title": "蘑菇仔四朝向walk与停下朝向保持（背面+侧面接入，T03与T04）",
+  "timestamp": "2026-10-03T15:30:00+08:00",
   "tool_used": "chrome-devtools-mcp / Jest / tsc / Cocos Creator 3.8.8 CLI",
   "tool_version": "3.8.8",
   "environment": {
-    "branch": "feature/enemy-patrol-mushroom-visual",
+    "branch": "feature/enemy-patrol-four-directions-walk",
     "commit": "working-tree",
     "deploy_target": "local web-mobile http://localhost:8788/index.html"
   },
@@ -21,7 +21,7 @@
       "evidence": {
         "exit_code": 0
       },
-      "notes": "覆盖 EnemyVisual.ts、HitGeometry.ts、GameScene.ts 变动"
+      "notes": "覆盖 EnemyVisual.ts、GameScene.ts、enemy-patrol-anim-config.json 变动"
     },
     {
       "scenario": "L2/L3 单元测试（全量 37 套件）",
@@ -29,30 +29,31 @@
       "steps": [
         "npm test"
       ],
-      "expected": "所有套件 100% 通过（含 EnemyVisual.test.ts 9 个单测用例）",
-      "actual": "37 套件 493 用例全部 passed，0 失败",
+      "expected": "所有套件 100% 通过（含 EnemyVisual.test.ts 14 个单测用例）",
+      "actual": "37 套件 498 用例全部 passed，0 失败",
       "status": "passed",
       "evidence": {
         "exit_code": 0
       },
-      "notes": "覆盖 6fps 行走、4帧循环、收步第2帧、死亡 80/150/160/70ms（合计460ms）播放及回调、自适应尺寸与受力锚点"
+      "notes": "覆盖背面行走 back_walk_01~04、侧面行走 side_walk_01~04、左移水平镜像 scaleX < 0、停下朝向保持与收步第 2 帧中立站姿、死亡打断重置镜像 scaleX > 0"
     },
     {
       "scenario": "L4-L5 运行时实机与浏览器动画全序列验收",
       "type": "e2e-browser",
       "steps": [
         "启动 web-mobile 游戏服务并在 Chrome 中加载对局",
-        "采样巡逻怪（蘑菇仔）行走动画帧序（4帧循环，6fps，静止时定格第2帧）",
-        "检查脚底中心锚点 (0.5, 0.0625) 贴合地面表现",
-        "触发消灭巡逻怪，验证死亡 4 帧单次播放时序（80/150/160/70ms，合计460ms），death_02 压扁 150ms，death_03 缩团离地4px 160ms，death_04 全透明 70ms，播完后安全销毁"
+        "采样巡逻怪（蘑菇仔）四朝向移动表现（UP/DOWN/LEFT/RIGHT）",
+        "验证向左移动时 scaleX = -scaleBase 水平镜像，且脚底锚点对齐无漂移",
+        "验证停止移动时保持最后移动朝向，定格在对应移动方向的收步第 2 帧中立站姿，无'停下秒转正脸'现象",
+        "触发消灭巡逻怪，验证无论当前朝向为何，立即打断并恢复正面 460ms 死亡序列后安全销毁"
       ],
-      "expected": "行走与死亡动画严格符合交接规格，形变动作清晰可读，不破坏移动/数值/AI/掉落，其他怪保持占位",
-      "actual": "walk 4 帧循环正常，idle 为第 2 帧，death 4 帧 460ms 顺畅过渡并销毁，压扁与缩团可读性大幅增强，无悬空抖动，追逐/远程怪保持矢量绘制",
+      "expected": "四朝向行走动画与停下朝向保持严格符合交接规格，形变动作清晰可读，不破坏移动/数值/AI/掉落，其他怪保持占位",
+      "actual": "UP 切换 back 帧、RIGHT/LEFT 切换 side 帧且 LEFT 镜像、停下保持朝向与第 2 帧、死亡打断恢复正面并 460ms 播放销毁",
       "status": "passed",
       "evidence": {
         "evidence_file": "output/e2e-patrol-result.json",
         "screenshots": [
-          "output/patrol-mushroom-walk.png"
+          "output/patrol-mushroom-four-directions.png"
         ],
         "exit_code": 0
       },

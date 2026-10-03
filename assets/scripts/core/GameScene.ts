@@ -1521,7 +1521,17 @@ export class GameScene extends Component {
         const footDrop = enemyPatrolFootDropPx(cell);
         n.setPosition(e.pixelX - VIS_GRID_HALF, VIS_GRID_HALF_Y - e.pixelY - footDrop, 4);
         visual.setCellPixelSize(cell);
-        visual.updateVisualState(e.isMoving, dt);
+        let dir = Direction.NONE;
+        if (e.isMoving) {
+          const dc = e.targetCol - e.col;
+          const dr = e.targetRow - e.row;
+          if (Math.abs(dc) >= Math.abs(dr)) {
+            dir = dc > 0 ? Direction.RIGHT : Direction.LEFT;
+          } else {
+            dir = dr > 0 ? Direction.DOWN : Direction.UP;
+          }
+        }
+        visual.updateVisualState(e.isMoving, dt, dir);
         visual.setFlash((this._enemyFlashUntil.get(e.id) ?? 0) > this._time);
         continue;
       }
