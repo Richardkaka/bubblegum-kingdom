@@ -1,80 +1,79 @@
 {
-  "task_title": "蘑菇仔四朝向walk与停下朝向保持（背面+侧面接入，T03与T04）",
-  "timestamp": "2026-10-03T15:30:00+08:00",
+  "task_title": "\u8fdc\u7a0b\u602a\uff08\u8461\u8404 ranged\uff09walk\u4e09\u671d\u5411\u4e0e\u4fa7\u9762\u653b\u51fbsideAttack\u63a5\u5165",
+  "timestamp": "2026-10-04T03:00:00+08:00",
   "tool_used": "chrome-devtools-mcp / Jest / tsc / Cocos Creator 3.8.8 CLI",
   "tool_version": "3.8.8",
   "environment": {
-    "branch": "feature/enemy-patrol-four-directions-walk",
+    "branch": "feature/enemy-ranged-grape-walk-side-attack",
     "commit": "working-tree",
     "deploy_target": "local web-mobile http://localhost:8788/index.html"
   },
   "records": [
     {
-      "scenario": "L1 TypeScript类型检查与静态校验",
+      "scenario": "L1 TypeScript\u7c7b\u578b\u68c0\u67e5\u4e0e\u9759\u6001\u6821\u9a8c",
       "type": "compile",
       "steps": [
         "npx tsc --noEmit"
       ],
-      "expected": "零类型错误，0 exit code",
-      "actual": "exit code 0，无任何类型错误",
+      "expected": "\u96f6\u7c7b\u578b\u9519\u8bef\uff0c0 exit code",
+      "actual": "exit code 0\uff0c\u65e0\u4efb\u4f55\u7c7b\u578b\u9519\u8bef",
       "status": "passed",
       "evidence": {
         "exit_code": 0
       },
-      "notes": "覆盖 EnemyVisual.ts、GameScene.ts、enemy-patrol-anim-config.json 变动"
+      "notes": "\u8986\u76d6 EnemyVisual.ts\u3001GameScene.ts\u3001enemy-ranged-anim-config.json \u53d8\u52a8\u53ca EnemyAttackAnimConfig \u63a5\u53e3"
     },
     {
-      "scenario": "L2/L3 单元测试（全量 37 套件）",
+      "scenario": "L2/L3 \u5355\u5143\u6d4b\u8bd5\uff08\u5168\u91cf 36 \u5957\u4ef6\uff09",
       "type": "unit",
       "steps": [
         "npm test"
       ],
-      "expected": "所有套件 100% 通过（含 EnemyVisual.test.ts 14 个单测用例）",
-      "actual": "37 套件 498 用例全部 passed，0 失败",
+      "expected": "\u6240\u6709\u5957\u4ef6 100% \u901a\u8fc7\uff08\u542b EnemyVisual.test.ts 35 \u4e2a\u5355\u6d4b\u7528\u4f8b\uff09",
+      "actual": "36 \u5957\u4ef6 518 \u7528\u4f8b\u5168\u90e8 passed\uff0c0 \u5931\u8d25",
       "status": "passed",
       "evidence": {
         "exit_code": 0
       },
-      "notes": "覆盖背面行走 back_walk_01~04、侧面行走 side_walk_01~04、左移水平镜像 scaleX < 0、停下朝向保持与收步第 2 帧中立站姿、死亡打断重置镜像 scaleX > 0"
+      "notes": "\u8986\u76d6\u8461\u8404 walk 3 \u671d\u5411 5fps \u64ad\u653e\u3001\u5de6\u79fb scaleX < 0 \u955c\u50cf\u3001\u505c\u4e0b\u4fdd\u6301\u671d\u5411\u5b9a\u683c walk_02\u3001\u65e0 idle \u914d\u7f6e\u4e0d\u547c\u5438\u7728\u773c\u3001sideAttack 4 \u5e27 430ms \u64ad\u653e\u4e0e 03 \u5e27\u53d1\u5c04\u7269\u751f\u6210\u56de\u8c03"
     },
     {
-      "scenario": "L4-L5 运行时实机与浏览器动画全序列验收",
+      "scenario": "L4-L5 \u8fd0\u884c\u65f6\u5b9e\u673a\u4e0e\u6d4f\u89c8\u5668\u5168\u8868\u73b0\u9a8c\u6536",
       "type": "e2e-browser",
       "steps": [
-        "启动 web-mobile 游戏服务并在 Chrome 中加载对局",
-        "采样巡逻怪（蘑菇仔）四朝向移动表现（UP/DOWN/LEFT/RIGHT）",
-        "验证向左移动时 scaleX = -scaleBase 水平镜像，且脚底锚点对齐无漂移",
-        "验证停止移动时保持最后移动朝向，定格在对应移动方向的收步第 2 帧中立站姿，无'停下秒转正脸'现象",
-        "触发消灭巡逻怪，验证无论当前朝向为何，立即打断并恢复正面 460ms 死亡序列后安全销毁"
+        "\u542f\u52a8 web-mobile \u6e38\u620f\u670d\u52a1\u5e76\u5728 Chrome \u4e2d\u52a0\u8f7d\u5bf9\u5c40",
+        "\u91c7\u6837\u8fdc\u7a0b\u602a\uff08\u8461\u8404 ranged\uff09\u79fb\u52a8\u8868\u73b0\uff08UP/DOWN/LEFT/RIGHT\uff09\u4e0e\u505c\u4e0b\u5b9a\u683c walk_02",
+        "\u91c7\u6837\u4fa7\u9762\u653b\u51fb\uff08\u671d\u53f3\uff094 \u5e27\u63a8\u8fdb\u4e0e\u7b2c 03 \u5e27\u55b7\u5c04\u6c14\u6d41\u5f39\u4f53\u751f\u6210",
+        "\u91c7\u6837\u4fa7\u9762\u653b\u51fb\uff08\u671d\u5de6\uff09scaleX < 0 \u955c\u50cf\u4e0e\u7b2c 03 \u5e27\u53d1\u5c04"
       ],
-      "expected": "四朝向行走动画与停下朝向保持严格符合交接规格，形变动作清晰可读，不破坏移动/数值/AI/掉落，其他怪保持占位",
-      "actual": "UP 切换 back 帧、RIGHT/LEFT 切换 side 帧且 LEFT 镜像、停下保持朝向与第 2 帧、死亡打断恢复正面并 460ms 播放销毁",
+      "expected": "\u8461\u8404\u4e09\u671d\u5411\u884c\u8d70\u3001\u505c\u4e0b\u5b9a\u683c\u3001\u4fa7\u9762\u653b\u51fb\u65f6\u5e8f\u4e0e\u6c34\u5e73\u955c\u50cf\u4e25\u683c\u7b26\u5408\u4ea4\u63a5\u89c4\u683c",
+      "actual": "\u4e09\u671d\u5411\u884c\u8d70\u5faa\u73af\u6b63\u5e38\uff0c\u5de6\u5411\u955c\u50cf\u6b63\u5e38\uff0c\u505c\u4e0b\u5b9a\u683c walk_02 \u4fdd\u6301\u671d\u5411\uff0c\u4fa7\u9762\u653b\u51fb\u6b63\u5e38\u64ad\u653e\u5e76\u4e8e\u7b2c 03 \u5e27\u89e6\u53d1\u5f39\u4f53\u751f\u6210",
       "status": "passed",
       "evidence": {
-        "evidence_file": "output/e2e-patrol-result.json",
+        "evidence_file": "output/e2e-ranged-result.json",
         "screenshots": [
-          "output/patrol-mushroom-four-directions.png"
+          "output/ranged-grape-walk-side-attack.png",
+          "output/ranged-grape-side-attack-frame03.png",
+          "output/ranged-grape-side-attack-left-mirrored.png"
         ],
         "exit_code": 0
       },
-      "notes": "运行时实机验证通过，断言与 acceptance-criteria 严格对齐"
+      "notes": "\u8fd0\u884c\u65f6\u5b9e\u673a\u9a8c\u8bc1\u901a\u8fc7\uff0c\u65ad\u8a00\u4e0e acceptance-criteria \u4e25\u683c\u5bf9\u9f50"
     },
     {
-      "scenario": "L5 多平台构建验证（Web-Mobile 与 微信小游戏）",
+      "scenario": "L4 \u53cc\u5e73\u53f0\u5de5\u7a0b\u6784\u5efa\u9a8c\u8bc1\uff08Web + \u5fae\u4fe1\u5c0f\u6e38\u620f\uff09",
       "type": "build",
       "steps": [
         "npm run build:web",
         "npm run build:wechat"
       ],
-      "expected": "Web-Mobile 与 WeChat 构建均成功，退出码为 0",
-      "actual": "两个平台构建均成功完成，产物健全，exit 0",
+      "expected": "\u53cc\u5e73\u53f0\u6784\u5efa\u6210\u529f\uff0c\u5173\u952e\u4ea7\u7269\u5b8c\u6574\u751f\u6210",
+      "actual": "web-mobile \u4e0e wechatgame \u5747\u901a\u8fc7 cocos-build.sh \u6784\u5efa\u6821\u9a8c",
       "status": "passed",
       "evidence": {
-        "log_file": "output/v1.0/builds/cocos-web-build.log",
         "exit_code": 0
       },
-      "notes": "微信小游戏与 Web-Mobile 构建产物通过"
+      "notes": "\u5305\u542b 16 \u5f20 ranged \u5e27\u7eb9\u7406\u53ca\u52a8\u753b\u914d\u7f6e\u7684\u5b8c\u6574\u6253\u5305\u4ea7\u7269\u6821\u9a8c"
     }
-  ],
-  "overall_status": "passed"
+  ]
 }

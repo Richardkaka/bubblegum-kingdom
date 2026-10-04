@@ -1,63 +1,73 @@
 {
-  "task_id": "TASK-ENEMY-PATROL-MUSHROOM-FOUR-DIR-002",
+  "task_id": "TASK-ENEMY-RANGED-GRAPE-WALK-SIDE-ATTACK-001",
   "source": "bug-report",
-  "bug_report_quote": "敌人T03T04_蘑菇仔四朝向walk与停下朝向保持——参考敌人T03T04_蘑菇仔四朝向walk与停下朝向保持_开发接入提示词.md",
+  "bug_report_quote": "BGK剩余敌人美术接入总清单与提示词_给antigravity.md",
   "manual_repro_steps": [
-    "在接入前，巡逻怪只有正面行走帧，向左/向右/向上移动时均播放正面行走动画，且停下时瞬间切回正面，导致'停下秒转正脸'的视觉瑕疵"
+    "在接入前，远程怪（葡萄 ranged）使用紫色圆形 Graphics 矢量占位绘制，无 128x128 像素动画，无三朝向行走，无侧面攻击动画"
   ],
   "manual_verify_steps": [
-    "在浏览器或微信小游戏运行游戏，进入包含巡逻怪（蘑菇仔）的关卡",
-    "观察巡逻怪向上移动（UP）时播放背面行走动画序列（patrol_mushroom_back_walk_01~04）",
-    "观察巡逻怪向右移动（RIGHT）时播放侧面行走动画序列（patrol_mushroom_side_walk_01~04），scaleX 保持正常正向",
-    "观察巡逻怪向左移动（LEFT）时播放侧面行走动画序列，且节点水平镜像（scaleX = -scaleBase）",
-    "观察巡逻怪在任何方向停止移动时，保持当前朝向不归位（定格在对应移动方向的收步第 2 帧中立站姿），无'停下秒转正脸'现象",
-    "巡逻怪在任何朝向（包括向左镜像或背面）受到致命伤害时，立即打断并恢复正脸播放 460ms 正面死亡序列后安全销毁"
+    "在浏览器或微信小游戏运行游戏，进入包含远程怪（葡萄 ranged）的关卡",
+    "观察葡萄移动时，根据移动方向正确播放三朝向 walk（下/正面，上/真背部，右/侧面，左/侧面水平镜像 scaleX < 0），5fps 循环且步幅匹配 1.5 格/秒",
+    "观察葡萄停止移动后，保持最后移动朝向定格在对应 walk_02（索引 1），不秒转正脸，不播独立 idle",
+    "当葡萄朝左或朝右射击投射物时，触发 4 帧 sideAttack 动作（约 430ms），在第 03 帧（索引 2）同步生成弹体发射",
+    "攻击期间葡萄锁定原地，播完恢复 walk/idle 状态；朝上或朝下射击时直接生成弹体不报错"
   ],
   "acceptance_assertions": [
     {
-      "key": "patrol_test.walk_frames_count",
+      "key": "ranged_test.walk_frames_count",
       "op": "==",
       "value": 4
     },
     {
-      "key": "patrol_test.back_walk_frames_count",
+      "key": "ranged_test.back_walk_frames_count",
       "op": "==",
       "value": 4
     },
     {
-      "key": "patrol_test.side_walk_frames_count",
+      "key": "ranged_test.side_walk_frames_count",
       "op": "==",
       "value": 4
     },
     {
-      "key": "patrol_test.death_frames_count",
+      "key": "ranged_test.side_attack_frames_count",
       "op": "==",
       "value": 4
     },
     {
-      "key": "patrol_test.left_walk_mirrored",
+      "key": "ranged_test.fps",
+      "op": "==",
+      "value": 5
+    },
+    {
+      "key": "ranged_test.side_attack_duration_ms",
+      "op": "==",
+      "value": 430
+    },
+    {
+      "key": "ranged_test.left_walk_mirrored",
       "op": "==",
       "value": true
     },
     {
-      "key": "patrol_test.stop_facing_preserved",
+      "key": "ranged_test.stop_facing_preserved",
       "op": "==",
       "value": true
     },
     {
-      "key": "patrol_test.death_reset_scale",
+      "key": "ranged_test.no_idle_fallback_walk02",
       "op": "==",
       "value": true
     },
     {
-      "key": "patrol_test.death_total_duration_ms",
+      "key": "ranged_test.projectile_spawn_frame_index",
       "op": "==",
-      "value": 460
+      "value": 2
     },
     {
-      "key": "patrol_test.non_patrol_enemies_unchanged",
+      "key": "ranged_test.attack_lock_movement",
       "op": "==",
       "value": true
     }
   ]
 }
+

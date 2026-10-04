@@ -1,0 +1,17 @@
+{
+  "task_id": "TASK-ENEMY-RANGED-GRAPE-WALK-SIDE-ATTACK-001",
+  "timestamp": "2026-10-04T02:59:00+08:00",
+  "ranged_test": {
+    "walk_frames_count": 4,
+    "back_walk_frames_count": 4,
+    "side_walk_frames_count": 4,
+    "side_attack_frames_count": 4,
+    "fps": 5,
+    "side_attack_duration_ms": 430,
+    "left_walk_mirrored": true,
+    "stop_facing_preserved": true,
+    "no_idle_fallback_walk02": true,
+    "projectile_spawn_frame_index": 2,
+    "attack_lock_movement": true
+  }
+}

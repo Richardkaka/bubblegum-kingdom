@@ -496,9 +496,20 @@ export class GameScene extends Component {
         this._playerState.gridCol, this._playerState.gridRow,
         pr.damage,
       );
-      this._enemyProjectiles.push(proj);
-      this._createProjectileMarker(proj);
-      this.e2eProjectileSpawned += 1;
+      const visual = pr.ownerEnemyId ? this._enemyVisuals.get(pr.ownerEnemyId) : null;
+      if (visual && visual.hasSideAttack() && proj.dirCol !== 0) {
+        // 侧面攻击动画：水平方向发射时播放 4 帧 sideAttack，在第 03 帧同步生成弹体
+        const attackDir = proj.dirCol > 0 ? Direction.RIGHT : Direction.LEFT;
+        visual.playAttack(attackDir, () => {
+          this._enemyProjectiles.push(proj);
+          this._createProjectileMarker(proj);
+          this.e2eProjectileSpawned += 1;
+        });
+      } else {
+        this._enemyProjectiles.push(proj);
+        this._createProjectileMarker(proj);
+        this.e2eProjectileSpawned += 1;
+      }
     }
     // Q-EN-02：Boss 逻辑炸弹入场
     if (this._bombSystem) {
@@ -564,7 +575,13 @@ export class GameScene extends Component {
     this._enemies = res.enemies;
     // N-10：受击必须看得见。追人怪 hp=2 而 baseDamage=1，第一发命中若零反馈，
     //       玩家读作"没打中"就会重复同一操作（真人已就此报过障）。
-    for (const e of res.damaged) this._enemyFlashUntil.set(e.id, this._time + 0.12);
+    for (const e of res.damaged) {
+      this._enemyFlashUntil.set(e.id, this._time + 0.12);
+      const visual = this._enemyVisuals.get(e.id);
+      if (visual) {
+        visual.playHurt();
+      }
+    }
     for (const e of res.killed) {
       this._director?.onEnemyKilled();
       gameEventBus.emit(EVT_ENEMY_KILLED, { enemyId: e.id });
@@ -894,10 +911,11 @@ export class GameScene extends Component {
     for (const e of this._enemies) {
       if (!e.alive) continue;
       const n = new Node(`Enemy_${e.id}`);
-      if (e.kind === 'patrol') {
+      if (e.kind === 'patrol' || e.kind === 'chase' || e.kind === 'ranged') {
         const size = enemyPatrolFrameSize(cell);
         setNodeSize(n, size, size);
         const visual = n.addComponent(EnemyVisual);
+        visual.init(e.kind);
         visual.setCellPixelSize(cell);
         this._enemyVisuals.set(e.id, visual);
       } else {
@@ -929,7 +947,7 @@ export class GameScene extends Component {
         }
         continue;
       }
-      if (e.kind === 'patrol') {
+      if (e.kind === 'patrol' || e.kind === 'chase' || e.kind === 'ranged') {
         const footDrop = enemyPatrolFootDropPx(cell);
         n.setPosition(e.pixelX - VIS_GRID_HALF, VIS_GRID_HALF_Y - e.pixelY - footDrop, 4);
       } else {
@@ -1519,10 +1537,15 @@ export class GameScene extends Component {
       const visual = this._enemyVisuals.get(e.id);
       if (visual && n && this._gridRoot) {
         const footDrop = enemyPatrolFootDropPx(cell);
-        n.setPosition(e.pixelX - VIS_GRID_HALF, VIS_GRID_HALF_Y - e.pixelY - footDrop, 4);
+        if (visual.isAttacking()) {
+          // 攻击期间原地锁定
+          n.setPosition(e.col * cell + cell / 2 - VIS_GRID_HALF, VIS_GRID_HALF_Y - (e.row * cell + cell / 2) - footDrop, 4);
+        } else {
+          n.setPosition(e.pixelX - VIS_GRID_HALF, VIS_GRID_HALF_Y - e.pixelY - footDrop, 4);
+        }
         visual.setCellPixelSize(cell);
         let dir = Direction.NONE;
-        if (e.isMoving) {
+        if (e.isMoving && !visual.isAttacking()) {
           const dc = e.targetCol - e.col;
           const dr = e.targetRow - e.row;
           if (Math.abs(dc) >= Math.abs(dr)) {
@@ -1531,7 +1554,7 @@ export class GameScene extends Component {
             dir = dr > 0 ? Direction.DOWN : Direction.UP;
           }
         }
-        visual.updateVisualState(e.isMoving, dt, dir);
+        visual.updateVisualState(e.isMoving && !visual.isAttacking(), dt, dir);
         visual.setFlash((this._enemyFlashUntil.get(e.id) ?? 0) > this._time);
         continue;
       }

@@ -30,10 +30,38 @@ import { enemyPatrolFrameSize } from '../core/HitGeometry';
 
 const { ccclass, property } = _decorator;
 
+/** 攻击动画特定配置接口 */
+export interface EnemyAttackAnimConfig {
+  /** 各帧持续时间 (秒)，顺序对应 01(100ms) / 02(150ms) / 03(80ms) / 04(100ms) */
+  frameDurations?: number[];
+  /** 弹体/发射物生成发生的帧索引（0-based，葡萄为 2 即第 03 帧） */
+  projectileSpawnFrameIndex?: number;
+}
+
+/** 受击动画特定配置接口 */
+export interface EnemyHurtAnimConfig {
+  /** 各帧持续时间 (秒)，顺序对应 01(60ms) / 02(160ms) / 03(80ms) */
+  frameDurations?: number[];
+}
+
 /** 死亡动画特定配置接口 */
 export interface EnemyDeathAnimConfig {
   /** 各帧持续时间 (秒)，顺序对应 01(80ms) / 02(150ms) / 03(160ms) / 04(70ms) */
   frameDurations?: number[];
+}
+
+/** 待机动画特定配置接口 */
+export interface EnemyIdleAnimConfig {
+  /** 呼吸动画帧率 (fps)，默认 1.5 */
+  breathFps?: number;
+  /** 最小眨眼间隔 (秒)，默认 2.5 */
+  blinkIntervalMin?: number;
+  /** 最大眨眼间隔 (秒)，默认 5.0 */
+  blinkIntervalMax?: number;
+  /** 闭眼持续时间 (秒)，默认 0.10 (100ms) */
+  blinkDuration?: number;
+  /** 闭眼帧在帧序列中的索引，默认 4 (第 5 帧) */
+  blinkFrameIndex?: number;
 }
 
 /** 敌人动画总配置接口 */
@@ -58,11 +86,113 @@ export interface EnemyAnimConfig {
   backWalkFramePaths?: string[];
   /** 侧面/朝右行走序列帧路径列表 (朝左通过水平翻转 scaleX 镜像) */
   sideWalkFramePaths?: string[];
+  /** 侧面攻击序列帧路径列表 (4 帧一次性) */
+  sideAttackFramePaths?: string[];
+  /** 侧面攻击特定配置 */
+  sideAttack?: EnemyAttackAnimConfig;
+  /** 正面待机序列帧路径列表 (5 帧，01~04 呼吸，05 眨眼) */
+  idleFramePaths?: string[];
+  /** 背面待机序列帧路径列表 (4 帧，01~04 呼吸，无眨眼) */
+  backIdleFramePaths?: string[];
+  /** 侧面待机序列帧路径列表 (5 帧，01~04 呼吸，05 眨眼) */
+  sideIdleFramePaths?: string[];
+  /** 待机特定配置 */
+  idle?: EnemyIdleAnimConfig;
+  /** 受击序列帧路径列表 (3 帧一次性) */
+  hurtFramePaths?: string[];
+  /** 受击特定配置 */
+  hurt?: EnemyHurtAnimConfig;
   /** 死亡序列帧路径列表 */
   deathFramePaths: string[];
   /** 死亡特定配置 */
   death?: EnemyDeathAnimConfig;
 }
+
+/** 默认远程怪（葡萄）动画配置 */
+export const DEFAULT_ENEMY_RANGED_ANIM_CONFIG: EnemyAnimConfig = {
+  fps: 5,
+  frameWidth: 128,
+  frameHeight: 128,
+  footMarginBottom: 8,
+  cellPixelSize: CELL,
+  renderScale: 1.0,
+  idleFrameIndex: 1, // 收步中立站姿兜底 (ranged_grape_walk_02)
+  walkFramePaths: [
+    'textures/enemy/ranged/ranged_grape_walk_01',
+    'textures/enemy/ranged/ranged_grape_walk_02',
+    'textures/enemy/ranged/ranged_grape_walk_03',
+    'textures/enemy/ranged/ranged_grape_walk_04',
+  ],
+  backWalkFramePaths: [
+    'textures/enemy/ranged/ranged_grape_back_walk_01',
+    'textures/enemy/ranged/ranged_grape_back_walk_02',
+    'textures/enemy/ranged/ranged_grape_back_walk_03',
+    'textures/enemy/ranged/ranged_grape_back_walk_04',
+  ],
+  sideWalkFramePaths: [
+    'textures/enemy/ranged/ranged_grape_side_walk_01',
+    'textures/enemy/ranged/ranged_grape_side_walk_02',
+    'textures/enemy/ranged/ranged_grape_side_walk_03',
+    'textures/enemy/ranged/ranged_grape_side_walk_04',
+  ],
+  sideAttackFramePaths: [
+    'textures/enemy/ranged/ranged_grape_side_attack_01',
+    'textures/enemy/ranged/ranged_grape_side_attack_02',
+    'textures/enemy/ranged/ranged_grape_side_attack_03',
+    'textures/enemy/ranged/ranged_grape_side_attack_04',
+  ],
+  sideAttack: {
+    frameDurations: [0.10, 0.15, 0.08, 0.10], // 合计 430ms
+    projectileSpawnFrameIndex: 2, // 第 03 帧（索引 2）生成弹体
+  },
+  deathFramePaths: [],
+};
+
+/** 默认追击怪（刺莓）动画配置 */
+export const DEFAULT_ENEMY_CHASE_ANIM_CONFIG: EnemyAnimConfig = {
+  fps: 8,
+  frameWidth: 128,
+  frameHeight: 128,
+  footMarginBottom: 8,
+  cellPixelSize: CELL,
+  renderScale: 1.0,
+  idleFrameIndex: 1, // 收步中立站姿兜底 (chase_strawberry_walk_02)
+  walkFramePaths: [
+    'textures/enemy/chase/chase_strawberry_walk_01',
+    'textures/enemy/chase/chase_strawberry_walk_02',
+    'textures/enemy/chase/chase_strawberry_walk_03',
+    'textures/enemy/chase/chase_strawberry_walk_04',
+  ],
+  backWalkFramePaths: [
+    'textures/enemy/chase/chase_strawberry_back_walk_01',
+    'textures/enemy/chase/chase_strawberry_back_walk_02',
+    'textures/enemy/chase/chase_strawberry_back_walk_03',
+    'textures/enemy/chase/chase_strawberry_back_walk_04',
+  ],
+  sideWalkFramePaths: [
+    'textures/enemy/chase/chase_strawberry_side_walk_01',
+    'textures/enemy/chase/chase_strawberry_side_walk_02',
+    'textures/enemy/chase/chase_strawberry_side_walk_03',
+    'textures/enemy/chase/chase_strawberry_side_walk_04',
+  ],
+  hurtFramePaths: [
+    'textures/enemy/chase/chase_strawberry_hurt_01',
+    'textures/enemy/chase/chase_strawberry_hurt_02',
+    'textures/enemy/chase/chase_strawberry_hurt_03',
+  ],
+  hurt: {
+    frameDurations: [0.06, 0.16, 0.08], // 合计 300ms
+  },
+  deathFramePaths: [
+    'textures/enemy/chase/chase_strawberry_death_01',
+    'textures/enemy/chase/chase_strawberry_death_02',
+    'textures/enemy/chase/chase_strawberry_death_03',
+    'textures/enemy/chase/chase_strawberry_death_04',
+  ],
+  death: {
+    frameDurations: [0.08, 0.15, 0.16, 0.07], // 合计 400ms (足额播放至 04 全透空帧)
+  },
+};
 
 /** 默认巡逻怪动画配置 */
 export const DEFAULT_ENEMY_PATROL_ANIM_CONFIG: EnemyAnimConfig = {
@@ -72,7 +202,7 @@ export const DEFAULT_ENEMY_PATROL_ANIM_CONFIG: EnemyAnimConfig = {
   footMarginBottom: 8,
   cellPixelSize: CELL,
   renderScale: 1.0,
-  idleFrameIndex: 1, // 第 2 帧：patrol_mushroom_walk_02（收步中立站姿）
+  idleFrameIndex: 1, // 第 2 帧：patrol_mushroom_walk_02（收步中立站姿兜底）
   walkFramePaths: [
     'textures/enemy/patrol/patrol_mushroom_walk_01',
     'textures/enemy/patrol/patrol_mushroom_walk_02',
@@ -91,6 +221,33 @@ export const DEFAULT_ENEMY_PATROL_ANIM_CONFIG: EnemyAnimConfig = {
     'textures/enemy/patrol/patrol_mushroom_side_walk_03',
     'textures/enemy/patrol/patrol_mushroom_side_walk_04',
   ],
+  idleFramePaths: [
+    'textures/enemy/patrol/patrol_mushroom_idle_01',
+    'textures/enemy/patrol/patrol_mushroom_idle_02',
+    'textures/enemy/patrol/patrol_mushroom_idle_03',
+    'textures/enemy/patrol/patrol_mushroom_idle_04',
+    'textures/enemy/patrol/patrol_mushroom_idle_05',
+  ],
+  backIdleFramePaths: [
+    'textures/enemy/patrol/patrol_mushroom_back_idle_01',
+    'textures/enemy/patrol/patrol_mushroom_back_idle_02',
+    'textures/enemy/patrol/patrol_mushroom_back_idle_03',
+    'textures/enemy/patrol/patrol_mushroom_back_idle_04',
+  ],
+  sideIdleFramePaths: [
+    'textures/enemy/patrol/patrol_mushroom_side_idle_01',
+    'textures/enemy/patrol/patrol_mushroom_side_idle_02',
+    'textures/enemy/patrol/patrol_mushroom_side_idle_03',
+    'textures/enemy/patrol/patrol_mushroom_side_idle_04',
+    'textures/enemy/patrol/patrol_mushroom_side_idle_05',
+  ],
+  idle: {
+    breathFps: 1.5,
+    blinkIntervalMin: 2.5,
+    blinkIntervalMax: 5.0,
+    blinkDuration: 0.10,
+    blinkFrameIndex: 4,
+  },
   deathFramePaths: [
     'textures/enemy/patrol/patrol_mushroom_death_01',
     'textures/enemy/patrol/patrol_mushroom_death_02',
@@ -105,11 +262,20 @@ export const DEFAULT_ENEMY_PATROL_ANIM_CONFIG: EnemyAnimConfig = {
 @ccclass('EnemyVisual')
 export class EnemyVisual extends Component {
   private _config: EnemyAnimConfig = { ...DEFAULT_ENEMY_PATROL_ANIM_CONFIG };
+  private _kind = 'patrol';
+  private _configLoadId = 0;
 
   private _walkFrames: SpriteFrame[] = [];
   private _walkDownFrames: SpriteFrame[] = [];
   private _walkUpFrames: SpriteFrame[] = [];
   private _walkSideFrames: SpriteFrame[] = [];
+
+  private _idleDownFrames: SpriteFrame[] = [];
+  private _idleUpFrames: SpriteFrame[] = [];
+  private _idleSideFrames: SpriteFrame[] = [];
+
+  private _hurtFrames: SpriteFrame[] = [];
+  private _sideAttackFrames: SpriteFrame[] = [];
   private _deathFrames: SpriteFrame[] = [];
 
   // 朝向与水平朝向记忆
@@ -119,13 +285,32 @@ export class EnemyVisual extends Component {
   private _sprite: Sprite | null = null;
   private _transform: UITransform | null = null;
 
-  // 状态机: idle(静止) | walk(行走循环) | dying(死亡播放中) | dead(死亡结束)
-  private _state: 'idle' | 'walk' | 'dying' | 'dead' = 'idle';
+  // 状态机: idle(待机呼吸/独立眨眼/无idle定格) | walk(行走循环) | hurt(受击播放中) | attack(侧面攻击播放中) | dying(死亡播放中) | dead(死亡结束)
+  private _state: 'idle' | 'walk' | 'hurt' | 'attack' | 'dying' | 'dead' = 'idle';
   private _currentFrameIndex = 0;
 
   // 行走计时器
   private _walkTimer = 0;
   private _walkIndex = 0;
+
+  // 待机呼吸与独立眨眼计时器
+  private _idleBreathTimer = 0;
+  private _idleBreathIndex = 0; // 0..3 对应 01~04 呼吸相位
+  private _isBlinking = false;
+  private _blinkTimer = 0;
+  private _nextBlinkCountdown = 0;
+
+  // 侧面攻击计时器与回调
+  private _attackTimer = 0;
+  private _attackIndex = 0;
+  private _projectileSpawned = false;
+  private _onSpawnProjectile: (() => void) | null = null;
+  private _onAttackComplete: (() => void) | null = null;
+
+  // 受击计时器
+  private _hurtTimer = 0;
+  private _hurtIndex = 0;
+  private _onHurtComplete: (() => void) | null = null;
 
   // 死亡计时器
   private _deathTimer = 0;
@@ -133,6 +318,23 @@ export class EnemyVisual extends Component {
   private _onDeathComplete: (() => void) | null = null;
 
   private _isLoaded = false;
+
+  /**
+   * 初始化敌人种类并载入对应配置
+   * @param kind 'patrol' | 'chase' | 'ranged' 等
+   */
+  public init(kind: string = 'patrol'): void {
+    this._kind = kind;
+    if (kind === 'chase') {
+      this._config = { ...DEFAULT_ENEMY_CHASE_ANIM_CONFIG };
+    } else if (kind === 'ranged') {
+      this._config = { ...DEFAULT_ENEMY_RANGED_ANIM_CONFIG };
+    } else {
+      this._config = { ...DEFAULT_ENEMY_PATROL_ANIM_CONFIG };
+    }
+    this._applyTransformSettings();
+    this._loadConfigAndFrames();
+  }
 
   onLoad(): void {
     this._transform = this.node.getComponent(UITransform);
@@ -147,24 +349,39 @@ export class EnemyVisual extends Component {
     }
     this._sprite.sizeMode = Sprite.SizeMode.CUSTOM;
 
-    // 尝试读取独立动画配置文件
-    resources.load('config/enemy-patrol-anim-config', JsonAsset, (err, asset) => {
-      if (!this.isValid) return;
+    // 随机化初始眨眼倒计时（实现多怪实例错峰眨眼）
+    this._nextBlinkCountdown = this._getRandomBlinkInterval();
+
+    this._loadConfigAndFrames();
+  }
+
+  private _loadConfigAndFrames(): void {
+    const loadId = ++this._configLoadId;
+    const configPath = `config/enemy-${this._kind}-anim-config`;
+    resources.load(configPath, JsonAsset, (err, asset) => {
+      if (!this.isValid || loadId !== this._configLoadId) return;
       const parsed = asset?.json as { anim?: EnemyAnimConfig } | undefined;
       if (!err && parsed?.anim) {
         this.setConfig(parsed.anim);
       }
+      this._loadFrames();
     });
-
-    this._loadFrames();
   }
 
   onDestroy(): void {
     this._onDeathComplete = null;
+    this._onHurtComplete = null;
+    this._onSpawnProjectile = null;
+    this._onAttackComplete = null;
     this._walkFrames = [];
     this._walkDownFrames = [];
     this._walkUpFrames = [];
     this._walkSideFrames = [];
+    this._sideAttackFrames = [];
+    this._idleDownFrames = [];
+    this._idleUpFrames = [];
+    this._idleSideFrames = [];
+    this._hurtFrames = [];
     this._deathFrames = [];
   }
 
@@ -208,9 +425,21 @@ export class EnemyVisual extends Component {
     this._config = {
       ...this._config,
       ...newConfig,
+      idle: {
+        ...this._config.idle,
+        ...newConfig.idle,
+      },
       death: {
         ...this._config.death,
         ...newConfig.death,
+      },
+      hurt: {
+        ...this._config.hurt,
+        ...newConfig.hurt,
+      },
+      sideAttack: {
+        ...this._config.sideAttack,
+        ...newConfig.sideAttack,
       },
     };
     this._applyTransformSettings();
@@ -233,12 +462,22 @@ export class EnemyVisual extends Component {
     deathFrames: SpriteFrame[],
     backWalkFrames?: SpriteFrame[],
     sideWalkFrames?: SpriteFrame[],
+    idleFrames?: SpriteFrame[],
+    backIdleFrames?: SpriteFrame[],
+    sideIdleFrames?: SpriteFrame[],
+    hurtFrames?: SpriteFrame[],
+    sideAttackFrames?: SpriteFrame[],
   ): void {
     this._walkDownFrames = [...walkFrames];
     this._walkFrames = this._walkDownFrames;
     this._deathFrames = [...deathFrames];
     if (backWalkFrames) this._walkUpFrames = [...backWalkFrames];
     if (sideWalkFrames) this._walkSideFrames = [...sideWalkFrames];
+    if (idleFrames) this._idleDownFrames = [...idleFrames];
+    if (backIdleFrames) this._idleUpFrames = [...backIdleFrames];
+    if (sideIdleFrames) this._idleSideFrames = [...sideIdleFrames];
+    if (hurtFrames) this._hurtFrames = [...hurtFrames];
+    if (sideAttackFrames) this._sideAttackFrames = [...sideAttackFrames];
     this._isLoaded = true;
     if (this._state === 'idle') {
       this._applyIdleFrame();
@@ -259,14 +498,42 @@ export class EnemyVisual extends Component {
   }
 
   /**
-   * 应用当前朝向对应的收步中性定格帧
+   * 获取当前朝向对应的待机帧列表
+   */
+  private _getCurrentIdleFrames(): SpriteFrame[] {
+    if (this._facing === Direction.UP && this._idleUpFrames.length > 0) {
+      return this._idleUpFrames;
+    }
+    if ((this._facing === Direction.LEFT || this._facing === Direction.RIGHT) && this._idleSideFrames.length > 0) {
+      return this._idleSideFrames;
+    }
+    return this._idleDownFrames;
+  }
+
+  /**
+   * 应用当前朝向对应的静止平稳帧
    */
   private _applyIdleFrame(): void {
+    const idleFrames = this._getCurrentIdleFrames();
+    if (idleFrames.length > 0 && idleFrames[0]) {
+      this._applyFrame(idleFrames[0]);
+      return;
+    }
+    // 兜底回退：未配置 idle 帧时，使用对应朝向 walk 的收步第 2 帧
     const frames = this._getCurrentWalkFrames();
     const idx = this._config.idleFrameIndex;
     if (frames.length > idx && frames[idx]) {
       this._applyFrame(frames[idx]);
     }
+  }
+
+  /**
+   * 获取独立的随机眨眼间隔（2.5 ~ 5.0 秒）
+   */
+  private _getRandomBlinkInterval(): number {
+    const min = this._config.idle?.blinkIntervalMin ?? 2.5;
+    const max = Math.max(min, this._config.idle?.blinkIntervalMax ?? 5.0);
+    return min + Math.random() * (max - min);
   }
 
   /**
@@ -276,6 +543,9 @@ export class EnemyVisual extends Component {
     const walkPaths = this._config.walkFramePaths;
     const backPaths = this._config.backWalkFramePaths || [];
     const sidePaths = this._config.sideWalkFramePaths || [];
+    const idlePaths = this._config.idleFramePaths || [];
+    const backIdlePaths = this._config.backIdleFramePaths || [];
+    const sideIdlePaths = this._config.sideIdleFramePaths || [];
     const deathPaths = this._config.deathFramePaths;
 
     let loadedWalk = 0;
@@ -286,6 +556,15 @@ export class EnemyVisual extends Component {
 
     let loadedSide = 0;
     const sideFrames: SpriteFrame[] = new Array(sidePaths.length);
+
+    let loadedIdle = 0;
+    const idleFrames: SpriteFrame[] = new Array(idlePaths.length);
+
+    let loadedBackIdle = 0;
+    const backIdleFrames: SpriteFrame[] = new Array(backIdlePaths.length);
+
+    let loadedSideIdle = 0;
+    const sideIdleFrames: SpriteFrame[] = new Array(sideIdlePaths.length);
 
     let loadedDeath = 0;
     const deathFrames: SpriteFrame[] = new Array(deathPaths.length);
@@ -325,7 +604,7 @@ export class EnemyVisual extends Component {
         if (loadedWalk === walkPaths.length) {
           this._walkDownFrames = walkFrames.filter(Boolean);
           this._walkFrames = this._walkDownFrames;
-          if (this._state === 'idle') {
+          if (this._state === 'idle' && this._idleDownFrames.length === 0) {
             this._applyIdleFrame();
           }
         }
@@ -339,7 +618,7 @@ export class EnemyVisual extends Component {
         loadedBack++;
         if (loadedBack === backPaths.length) {
           this._walkUpFrames = backFrames.filter(Boolean);
-          if (this._state === 'idle' && this._facing === Direction.UP) {
+          if (this._state === 'idle' && this._facing === Direction.UP && this._idleUpFrames.length === 0) {
             this._applyIdleFrame();
           }
         }
@@ -353,6 +632,48 @@ export class EnemyVisual extends Component {
         loadedSide++;
         if (loadedSide === sidePaths.length) {
           this._walkSideFrames = sideFrames.filter(Boolean);
+          if (this._state === 'idle' && (this._facing === Direction.LEFT || this._facing === Direction.RIGHT) && this._idleSideFrames.length === 0) {
+            this._applyIdleFrame();
+          }
+        }
+      });
+    });
+
+    idlePaths.forEach((path, idx) => {
+      loadSingleFrame(path, (sf) => {
+        if (!this.isValid) return;
+        if (sf) idleFrames[idx] = sf;
+        loadedIdle++;
+        if (loadedIdle === idlePaths.length) {
+          this._idleDownFrames = idleFrames.filter(Boolean);
+          if (this._state === 'idle' && this._facing === Direction.DOWN) {
+            this._applyIdleFrame();
+          }
+        }
+      });
+    });
+
+    backIdlePaths.forEach((path, idx) => {
+      loadSingleFrame(path, (sf) => {
+        if (!this.isValid) return;
+        if (sf) backIdleFrames[idx] = sf;
+        loadedBackIdle++;
+        if (loadedBackIdle === backIdlePaths.length) {
+          this._idleUpFrames = backIdleFrames.filter(Boolean);
+          if (this._state === 'idle' && this._facing === Direction.UP) {
+            this._applyIdleFrame();
+          }
+        }
+      });
+    });
+
+    sideIdlePaths.forEach((path, idx) => {
+      loadSingleFrame(path, (sf) => {
+        if (!this.isValid) return;
+        if (sf) sideIdleFrames[idx] = sf;
+        loadedSideIdle++;
+        if (loadedSideIdle === sideIdlePaths.length) {
+          this._idleSideFrames = sideIdleFrames.filter(Boolean);
           if (this._state === 'idle' && (this._facing === Direction.LEFT || this._facing === Direction.RIGHT)) {
             this._applyIdleFrame();
           }
@@ -360,17 +681,49 @@ export class EnemyVisual extends Component {
       });
     });
 
-    deathPaths.forEach((path, idx) => {
+    const hurtPaths = this._config.hurtFramePaths || [];
+    let loadedHurt = 0;
+    const hurtFrames: SpriteFrame[] = new Array(hurtPaths.length);
+    hurtPaths.forEach((path, idx) => {
       loadSingleFrame(path, (sf) => {
         if (!this.isValid) return;
-        if (sf) deathFrames[idx] = sf;
-        loadedDeath++;
-        if (loadedDeath === deathPaths.length) {
-          this._deathFrames = deathFrames.filter(Boolean);
-          this._isLoaded = true;
+        if (sf) hurtFrames[idx] = sf;
+        loadedHurt++;
+        if (loadedHurt === hurtPaths.length) {
+          this._hurtFrames = hurtFrames.filter(Boolean);
         }
       });
     });
+
+    const sideAttackPaths = this._config.sideAttackFramePaths || [];
+    let loadedSideAttack = 0;
+    const sideAttackFrames: SpriteFrame[] = new Array(sideAttackPaths.length);
+    sideAttackPaths.forEach((path, idx) => {
+      loadSingleFrame(path, (sf) => {
+        if (!this.isValid) return;
+        if (sf) sideAttackFrames[idx] = sf;
+        loadedSideAttack++;
+        if (loadedSideAttack === sideAttackPaths.length) {
+          this._sideAttackFrames = sideAttackFrames.filter(Boolean);
+        }
+      });
+    });
+
+    if (deathPaths.length === 0) {
+      this._isLoaded = true;
+    } else {
+      deathPaths.forEach((path, idx) => {
+        loadSingleFrame(path, (sf) => {
+          if (!this.isValid) return;
+          if (sf) deathFrames[idx] = sf;
+          loadedDeath++;
+          if (loadedDeath === deathPaths.length) {
+            this._deathFrames = deathFrames.filter(Boolean);
+            this._isLoaded = true;
+          }
+        });
+      });
+    }
   }
 
   private _applyFrame(sf: SpriteFrame): void {
@@ -392,6 +745,16 @@ export class EnemyVisual extends Component {
       return;
     }
 
+    if (this._state === 'hurt') {
+      this._updateHurtState(dt, isMoving);
+      return;
+    }
+
+    if (this._state === 'attack') {
+      this._updateAttackState(dt);
+      return;
+    }
+
     const previousFacing = this._facing;
     if (direction !== Direction.NONE) {
       this._facing = direction;
@@ -407,9 +770,13 @@ export class EnemyVisual extends Component {
     if (isMoving) {
       const facingChanged = previousFacing !== this._facing;
       if (this._state !== 'walk' || facingChanged) {
+        const enteringWalk = this._state !== 'walk';
         this._state = 'walk';
-        if (this._state !== 'walk') {
+        this._isBlinking = false;
+        this._blinkTimer = 0;
+        if (enteringWalk) {
           this._walkTimer = 0;
+          this._walkIndex = 0;
         }
         const frames = this._getCurrentWalkFrames();
         if (frames.length > this._walkIndex && frames[this._walkIndex]) {
@@ -421,8 +788,82 @@ export class EnemyVisual extends Component {
       if (this._state !== 'idle' || previousFacing !== this._facing) {
         this._state = 'idle';
         this._walkIndex = this._config.idleFrameIndex;
+        this._idleBreathIndex = 0;
+        this._idleBreathTimer = 0;
+        this._isBlinking = false;
+        this._blinkTimer = 0;
+        this._nextBlinkCountdown = this._getRandomBlinkInterval();
         this._applyIdleFrame();
       }
+      this._updateIdleState(dt);
+    }
+  }
+
+  /**
+   * 待机状态逻辑推进 (1.5fps 呼吸 01~04 循环 + 独立随机眨眼 05 插入)
+   */
+  private _updateIdleState(dt: number): void {
+    const idleFrames = this._getCurrentIdleFrames();
+    if (idleFrames.length === 0) {
+      this._applyIdleFrame();
+      return;
+    }
+
+    const isBack = this._facing === Direction.UP;
+    const blinkIdx = this._config.idle?.blinkFrameIndex ?? 4;
+    const hasBlink = !isBack && idleFrames.length > blinkIdx && idleFrames[blinkIdx] != null;
+    const blinkDuration = this._config.idle?.blinkDuration ?? 0.10;
+
+    // 1. 若当前处于独立闭眼状态（仅限正面和侧面）
+    if (this._isBlinking) {
+      this._blinkTimer += dt;
+      if (this._blinkTimer >= blinkDuration) {
+        this._isBlinking = false;
+        this._blinkTimer = 0;
+        this._nextBlinkCountdown = this._getRandomBlinkInterval();
+        // 闭眼结束，切回平稳帧 01 (索引 0)
+        if (idleFrames[0]) {
+          this._applyFrame(idleFrames[0]);
+        }
+      } else {
+        if (idleFrames[blinkIdx]) {
+          this._applyFrame(idleFrames[blinkIdx]);
+        }
+      }
+      return;
+    }
+
+    // 2. 呼吸循环推进 (01 -> 02 -> 03 -> 04 -> 01)
+    const breathFps = this._config.idle?.breathFps ?? 1.5;
+    const breathFrameDuration = 1 / Math.max(0.1, breathFps);
+    // 呼吸相位总数：有眨眼帧时为 4 (01~04)，无眨眼帧时为实际长度
+    const breathPhaseCount = Math.min(4, hasBlink ? blinkIdx : idleFrames.length);
+
+    this._idleBreathTimer += dt;
+    this._nextBlinkCountdown -= dt;
+
+    const calmAtTickStart = this._idleBreathIndex === 0;
+
+    if (this._idleBreathTimer >= breathFrameDuration) {
+      const step = Math.floor(this._idleBreathTimer / breathFrameDuration);
+      this._idleBreathTimer %= breathFrameDuration;
+      this._idleBreathIndex = (this._idleBreathIndex + step) % breathPhaseCount;
+    }
+
+    // 3. 眨眼切入检查：
+    // 条件：有眨眼帧(非背面) + tick开始前为平稳帧01 + 当前仍为平稳帧01 + 倒计时归零
+    if (hasBlink && calmAtTickStart && this._idleBreathIndex === 0 && this._nextBlinkCountdown <= 0) {
+      this._isBlinking = true;
+      this._blinkTimer = 0;
+      if (idleFrames[blinkIdx]) {
+        this._applyFrame(idleFrames[blinkIdx]);
+      }
+      return;
+    }
+
+    // 正常显示当前呼吸帧
+    if (idleFrames[this._idleBreathIndex]) {
+      this._applyFrame(idleFrames[this._idleBreathIndex]);
     }
   }
 
@@ -440,6 +881,191 @@ export class EnemyVisual extends Component {
       if (frames[this._walkIndex]) {
         this._applyFrame(frames[this._walkIndex]);
       }
+    }
+  }
+
+  private _updateHurtState(dt: number, isMoving: boolean): void {
+    if (this._hurtFrames.length === 0) {
+      this._finishHurt(isMoving);
+      return;
+    }
+
+    const durations = this._config.hurt?.frameDurations ?? [0.06, 0.16, 0.08];
+    const curDuration = durations[this._hurtIndex] ?? 0.08;
+
+    this._hurtTimer += dt;
+    if (this._hurtTimer >= curDuration) {
+      this._hurtTimer -= curDuration;
+      this._hurtIndex++;
+      if (this._hurtIndex >= this._hurtFrames.length) {
+        // 3 帧播完，结束 hurt 状态并恢复
+        this._finishHurt(isMoving);
+        return;
+      }
+      this._currentFrameIndex = this._hurtIndex;
+      if (this._hurtFrames[this._hurtIndex]) {
+        this._applyFrame(this._hurtFrames[this._hurtIndex]);
+      }
+    }
+  }
+
+  private _finishHurt(isMoving: boolean): void {
+    const cb = this._onHurtComplete;
+    this._onHurtComplete = null;
+    if (isMoving) {
+      this._state = 'walk';
+      this._walkTimer = 0;
+      this._walkIndex = 0;
+      const frames = this._getCurrentWalkFrames();
+      if (frames[0]) {
+        this._applyFrame(frames[0]);
+      }
+    } else {
+      this._state = 'idle';
+      this._walkIndex = this._config.idleFrameIndex;
+      this._idleBreathIndex = 0;
+      this._idleBreathTimer = 0;
+      this._isBlinking = false;
+      this._blinkTimer = 0;
+      this._nextBlinkCountdown = this._getRandomBlinkInterval();
+      this._applyIdleFrame();
+    }
+    cb?.();
+  }
+
+  /**
+   * 侧面攻击状态推进
+   */
+  private _updateAttackState(dt: number): void {
+    if (this._sideAttackFrames.length === 0) {
+      this._finishAttack();
+      return;
+    }
+
+    const durations = this._config.sideAttack?.frameDurations ?? [0.10, 0.15, 0.08, 0.10];
+    const spawnIndex = this._config.sideAttack?.projectileSpawnFrameIndex ?? 2;
+
+    // 检查初始帧是否已在或超过发射帧
+    if (!this._projectileSpawned && this._attackIndex >= spawnIndex) {
+      this._projectileSpawned = true;
+      this._onSpawnProjectile?.();
+      this._onSpawnProjectile = null;
+    }
+
+    this._attackTimer += dt;
+    while (this._attackIndex < this._sideAttackFrames.length) {
+      const curDur = durations[this._attackIndex] ?? 0.10;
+      if (this._attackTimer < curDur) break;
+      this._attackTimer -= curDur;
+      this._attackIndex++;
+
+      if (!this._projectileSpawned && this._attackIndex >= spawnIndex) {
+        this._projectileSpawned = true;
+        this._onSpawnProjectile?.();
+        this._onSpawnProjectile = null;
+      }
+    }
+
+    if (this._attackIndex >= this._sideAttackFrames.length) {
+      // 4 帧播完，结束 attack 状态并恢复
+      this._finishAttack();
+      return;
+    }
+
+    this._currentFrameIndex = this._attackIndex;
+    if (this._sideAttackFrames[this._attackIndex]) {
+      this._applyFrame(this._sideAttackFrames[this._attackIndex]);
+    }
+  }
+
+  private _finishAttack(): void {
+    if (!this._projectileSpawned) {
+      this._projectileSpawned = true;
+      this._onSpawnProjectile?.();
+      this._onSpawnProjectile = null;
+    }
+    const cb = this._onAttackComplete;
+    this._onAttackComplete = null;
+    this._state = 'idle';
+    this._walkIndex = this._config.idleFrameIndex;
+    this._idleBreathIndex = 0;
+    this._idleBreathTimer = 0;
+    this._isBlinking = false;
+    this._blinkTimer = 0;
+    this._nextBlinkCountdown = this._getRandomBlinkInterval();
+    this._applyIdleFrame();
+    cb?.();
+  }
+
+  /**
+   * 触发侧面攻击动画（一次性播放，不循环，播完切回 idle）
+   * @param direction 攻击朝向（LEFT 或 RIGHT）
+   * @param onSpawnProjectile 推进到第 03 帧（索引 2）时的发射回调
+   * @param onComplete 动画播完后的回调
+   */
+  public playAttack(
+    direction: Direction = Direction.RIGHT,
+    onSpawnProjectile?: () => void,
+    onComplete?: () => void,
+  ): void {
+    if (this._state === 'dying' || this._state === 'dead') return;
+    if (this._sideAttackFrames.length === 0) {
+      onSpawnProjectile?.();
+      onComplete?.();
+      return;
+    }
+
+    this._state = 'attack';
+    this._isBlinking = false;
+    this._blinkTimer = 0;
+    this._attackIndex = 0;
+    this._attackTimer = 0;
+    this._currentFrameIndex = 0;
+    this._projectileSpawned = false;
+    this._onSpawnProjectile = onSpawnProjectile ?? null;
+    this._onAttackComplete = onComplete ?? null;
+
+    if (direction === Direction.LEFT || direction === Direction.RIGHT) {
+      this._facing = direction;
+      this._lastFacingH = direction;
+    }
+    this._applyScaleForFacing();
+
+    if (this._sideAttackFrames[0]) {
+      this._applyFrame(this._sideAttackFrames[0]);
+    }
+  }
+
+  /**
+   * 触发受击动画（一次性播放，不循环，播完恢复 walk/idle）
+   * 任意朝向被命中立即打断当前动作，切到正面 hurt 播放（中招瞬间转为正脸）
+   * 如果当前处于 dying 或 dead 状态，则忽略（死亡状态优先级最高且不可被打断）
+   * @param onComplete 动画播完后的恢复回调
+   */
+  public playHurt(onComplete?: () => void): void {
+    if (this._state === 'dying' || this._state === 'dead') return;
+    if (this._hurtFrames.length === 0) {
+      onComplete?.();
+      return;
+    }
+
+    this._state = 'hurt';
+    this._isBlinking = false;
+    this._blinkTimer = 0;
+    this._hurtIndex = 0;
+    this._hurtTimer = 0;
+    this._currentFrameIndex = 0;
+    this._onHurtComplete = onComplete ?? null;
+    this._onSpawnProjectile = null;
+    this._onAttackComplete = null;
+
+    // 受击切回正面正向 scaleX
+    this._facing = Direction.DOWN;
+    const scaleBase = this._config.renderScale;
+    this.node.setScale(new Vec3(scaleBase, scaleBase, 1));
+
+    if (this._hurtFrames.length > 0 && this._hurtFrames[0]) {
+      this._applyFrame(this._hurtFrames[0]);
     }
   }
 
@@ -470,18 +1096,33 @@ export class EnemyVisual extends Component {
   /**
    * 触发死亡动画（一次性播放，不循环，播完回调销毁）
    * 死亡统一复用正面 death，重置 scaleX 为正向，避免向左移动被打死时死亡帧被水平镜像
+   * 死亡优先级最高，立即打断 walk、idle、attack 以及 hurt
    * @param onComplete 动画播完后的销毁/回收回调
    */
   public playDeath(onComplete?: () => void): void {
     if (this._state === 'dying' || this._state === 'dead') return;
 
     this._state = 'dying';
+    this._isBlinking = false;
+    this._blinkTimer = 0;
     this._deathIndex = 0;
     this._deathTimer = 0;
     this._currentFrameIndex = 0;
     this._onDeathComplete = onComplete ?? null;
+    this._onHurtComplete = null;
+    this._onSpawnProjectile = null;
+    this._onAttackComplete = null;
 
-    // 重置 scaleX 为正向
+    if (this._deathFrames.length === 0) {
+      this._state = 'dead';
+      const cb = this._onDeathComplete;
+      this._onDeathComplete = null;
+      cb?.();
+      return;
+    }
+
+    // 重置朝向为正面，scaleX 为正向
+    this._facing = Direction.DOWN;
     const scaleBase = this._config.renderScale;
     this.node.setScale(new Vec3(scaleBase, scaleBase, 1));
 
@@ -498,12 +1139,32 @@ export class EnemyVisual extends Component {
     this._sprite.color = flash ? new Color(255, 255, 255, 255) : Color.WHITE;
   }
 
-  public getCurrentState(): 'idle' | 'walk' | 'dying' | 'dead' {
+  public getCurrentState(): 'idle' | 'walk' | 'hurt' | 'attack' | 'dying' | 'dead' {
     return this._state;
   }
 
   public getCurrentFrameIndex(): number {
     return this._currentFrameIndex;
+  }
+
+  public isAttacking(): boolean {
+    return this._state === 'attack';
+  }
+
+  public hasSideAttack(): boolean {
+    return this._sideAttackFrames.length > 0 || (this._config.sideAttackFramePaths?.length ?? 0) > 0;
+  }
+
+  public getAttackIndex(): number {
+    return this._attackIndex;
+  }
+
+  public isHurt(): boolean {
+    return this._state === 'hurt';
+  }
+
+  public getHurtIndex(): number {
+    return this._hurtIndex;
   }
 
   public isDying(): boolean {
@@ -520,5 +1181,21 @@ export class EnemyVisual extends Component {
 
   public getLastFacingH(): Direction {
     return this._lastFacingH;
+  }
+
+  public isBlinking(): boolean {
+    return this._isBlinking;
+  }
+
+  public getIdleBreathIndex(): number {
+    return this._idleBreathIndex;
+  }
+
+  public getNextBlinkCountdown(): number {
+    return this._nextBlinkCountdown;
+  }
+
+  public setNextBlinkCountdown(cd: number): void {
+    this._nextBlinkCountdown = cd;
   }
 }

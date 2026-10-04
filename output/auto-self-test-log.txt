@@ -1,0 +1,28 @@
+=== Auto Self Test Log: TASK-ENEMY-RANGED-GRAPE-WALK-SIDE-ATTACK-001 ===
+Date: 2026-10-04T03:00:00+08:00
+Branch: feature/enemy-ranged-grape-walk-side-attack
+
+1. TypeScript Static Check:
+Command: npx tsc --noEmit
+Result: Exit Code 0 (No errors)
+
+2. Unit Test Suite:
+Command: npm test
+Result: 36 passed, 518 passed, 0 failed
+
+3. Web Build:
+Command: npm run build:web
+Result: Success, artifacts verified
+
+4. WeChat Minigame Build:
+Command: npm run build:wechat
+Result: Success, artifacts verified
+
+5. Browser Runtime & Screenshot Verification:
+URL: http://localhost:8788/index.html?e2e=1
+Screenshots:
+- output/ranged-grape-walk-side-attack.png (On-grid standing/walking at 5fps)
+- output/ranged-grape-side-attack-frame03.png (Side attack frame 03 nozzle puff & projectile trigger)
+- output/ranged-grape-side-attack-left-mirrored.png (Side attack left with horizontal scaleX < 0)
+
+ALL CRITERIA PASSED.

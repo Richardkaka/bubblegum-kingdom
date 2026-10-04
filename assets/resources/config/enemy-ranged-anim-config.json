@@ -1,0 +1,44 @@
+{
+  "anim": {
+    "fps": 5,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "footMarginBottom": 8,
+    "renderScale": 1,
+    "idleFrameIndex": 1,
+    "bodyCellRatio": 0.55,
+    "walkFramePaths": [
+      "textures/enemy/ranged/ranged_grape_walk_01",
+      "textures/enemy/ranged/ranged_grape_walk_02",
+      "textures/enemy/ranged/ranged_grape_walk_03",
+      "textures/enemy/ranged/ranged_grape_walk_04"
+    ],
+    "backWalkFramePaths": [
+      "textures/enemy/ranged/ranged_grape_back_walk_01",
+      "textures/enemy/ranged/ranged_grape_back_walk_02",
+      "textures/enemy/ranged/ranged_grape_back_walk_03",
+      "textures/enemy/ranged/ranged_grape_back_walk_04"
+    ],
+    "sideWalkFramePaths": [
+      "textures/enemy/ranged/ranged_grape_side_walk_01",
+      "textures/enemy/ranged/ranged_grape_side_walk_02",
+      "textures/enemy/ranged/ranged_grape_side_walk_03",
+      "textures/enemy/ranged/ranged_grape_side_walk_04"
+    ],
+    "sideAttackFramePaths": [
+      "textures/enemy/ranged/ranged_grape_side_attack_01",
+      "textures/enemy/ranged/ranged_grape_side_attack_02",
+      "textures/enemy/ranged/ranged_grape_side_attack_03",
+      "textures/enemy/ranged/ranged_grape_side_attack_04"
+    ],
+    "sideAttack": {
+      "frameDurations": [
+        0.1,
+        0.15,
+        0.08,
+        0.1
+      ],
+      "projectileSpawnFrameIndex": 2
+    }
+  }
+}

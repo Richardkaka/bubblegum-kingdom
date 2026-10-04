@@ -1,7 +1,7 @@
 # 阶段 0.5：分析路线共识
 
-> 任务编号: TASK-ENEMY-PATROL-4DIR-WALK-001  
-> 日期: 2026-10-03  
+> 任务编号: TASK-ENEMY-RANGED-GRAPE-WALK-SIDE-ATTACK-001  
+> 日期: 2026-10-04  
 > 关联阶段0报告: output/00-phase0-understanding.md  
 
 ---
@@ -9,10 +9,10 @@
 ## 一、问题类别初判
 
 - [ ] Bug（缺陷/异常）
-- [x] 需求 / 优化（四朝向行走补齐 + 停下保持朝向修复）
+- [x] 需求 / 优化（远程葡萄怪 ranged：三朝向 walk + 侧面攻击 sideAttack 接入）
 - [ ] 疑问（需先澄清）
 
-AI 初判: 需求与体验优化。为蘑菇仔补齐背面（朝上）与侧面（朝右+朝左镜像）walk 序列帧，并在表现层增加朝向记忆，修复停下时脸秒转回正面的现状。
+AI 初判: 需求与体验增强。为远程怪（葡萄 ranged）接入正面、背面、侧面（朝左镜像）walk，停下时保持朝向定格 walk_02（本期无 idle，不播呼吸/眨眼），并在朝向为 LEFT/RIGHT 发射投射物时触发 4 帧 sideAttack 动作，第 03 帧（索引 2）同步发射子弹，攻击完毕平滑恢复 walk/idle。
 
 ---
 
@@ -20,10 +20,10 @@ AI 初判: 需求与体验优化。为蘑菇仔补齐背面（朝上）与侧面
 
 | # | 推荐路线 | 推荐理由（为何适合本题） |
 |---|---|---|
-| 1 | R-B 历史经验优先 | [PlayerVisual.ts](assets/scripts/ui/PlayerVisual.ts) 已经完整实现了四方向帧映射、朝向记忆（`facing`）以及通过 `scaleX = -1` 进行左侧镜像的成熟模式，且已通过实测验证零偏移。EnemyVisual 可直接借鉴该经验。 |
-| 2 | R-A 业务流+数据流影响面分析 | 梳理 GameScene 对巡逻怪行进方向的检测（如根据 `e.vx, e.vy` 或位移向量判断方向），在表现层同步时向 EnemyVisual 传入方向，同时确保不破坏死亡动画优先级和其它怪物的占位绘制。 |
+| 1 | R-A 表现层多 kind 配置化演进 | 在已有 `EnemyVisual` 机制上无缝支持 `kind === 'ranged'`，加载 `enemy-ranged-anim-config.json`，扩展 `sideAttack` 帧序列与一次性 `attack` 状态及投射物生成回调。 |
+| 2 | R-B 历史经验与规范对齐 | 复用脚底中心锚点 `(0.5, 0.0625)`、trimType none、Cocos 资源加载管道及方向控制与水平镜像规范，纯视觉表现驱动，绝不破坏核心玩法与寻路。 |
 
-AI 推荐: **R-B + R-A**（先借鉴 PlayerVisual 的成熟朝向与镜像方案，再梳理 GameScene 的朝向数据流）。
+AI 推荐: **R-A + R-B**。
 
 ---
 
@@ -31,21 +31,25 @@ AI 推荐: **R-B + R-A**（先借鉴 PlayerVisual 的成熟朝向与镜像方案
 
 | # | 不建议的路线 | 为何不适合本题 |
 |---|---|---|
-| 1 | R-D 复现优先 | 本次属于视觉扩展与朝向表现增强，无需提前构造复杂 Bug 复现。 |
-| 2 | R-E 架构重构 | 寻路与 AI 决策层非常稳定，严禁重构敌人 AI 或底层数据结构，必须坚持最小侵入。 |
+| 1 | R-D 重构射击逻辑 | 本次仅为视觉接入与射击时机的动画帧对齐，严禁重构 2s 冷却与现有射击网格逻辑。 |
+| 2 | R-E 接入未完成素材 | 葡萄正面/背面攻击、苦味弹、死亡素材尚未完成，严禁提前接入不完整资产。 |
 
 ---
 
 ## 四、决策人确认
 
-决策人通过审查策略确认采用 R-B + R-A 路线。
+决策人通过审查策略确认采用 R-A + R-B 路线。
 
 ---
 
 ## 五、共识结果
 
-- 最终采用路线: R-B 历史经验优先 + R-A 业务流与数据流分析
+- 最终采用路线: R-A 表现层多 kind 配置化演进 + R-B 历史经验与规范对齐
 - 执行顺序: 
-  1. 借鉴 PlayerVisual 规范导入 back 与 side 素材，配置化扩展四方向序列
-  2. 在 EnemyVisual 内部实现四方向选择、朝向记忆与 scaleX 镜像
-  3. 在 GameScene 中提取巡逻怪运动朝向并传入 EnemyVisual，停下时保持朝向
+  1. 拷贝 ranged 待验收素材（16 帧）到工程并配置 `(0.5, 0.0625)` 脚底中心锚点 `.meta` 与 `library/` 资产注册
+  2. 新增 `enemy-ranged-anim-config.json`（walk 三朝向 5fps，sideAttack 4 帧约 430ms，03 帧触发投射）
+  3. 升级 `EnemyVisual.ts`：支持 ranged 配置回退与加载、新增 `attack` 状态机与发射物同步回调
+  4. 升级 `GameScene.ts`：支持 ranged 实体绑定 EnemyVisual，并在水平射击时触发 sideAttack
+  5. 编写完整单元测试，验证 ranged 的 walk、朝向保持、水平镜像、sideAttack 帧流与回调
+  6. 自动化构建与实机验证
+
