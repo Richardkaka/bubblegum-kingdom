@@ -138,6 +138,7 @@ import {
   breatheScale,
 } from '../ui/VisualTheme';
 import { Label } from 'cc';
+import { ProjectileVisual } from '../ui/ProjectileVisual';
 
 // E3：单格边长在场景里只有一个来源——this._grid.cellPixelSize（由 grid-layout 构造）。
 // 旧的 TILE_PIXEL_SIZE / GRID_PIXEL_SIZE / GRID_HALF 别名已删：同一尺寸两个名字会被读成两个真相。
@@ -265,6 +266,8 @@ export class GameScene extends Component {
   private _enemyProjectiles: EnemyProjectile[] = [];
   private _projGfxMap = new Map<number, Graphics>();
   private _projNodeMap = new Map<number, Node>();
+  private _projVisualMap = new Map<number, ProjectileVisual>();
+  private _hitProjectileVisuals: ProjectileVisual[] = [];
   private _bombBtnGfx2: Graphics | null = null;
   private _joyNode: Node | null = null;
   private _joyGfx: Graphics | null = null;
@@ -497,12 +500,17 @@ export class GameScene extends Component {
         pr.damage,
       );
       const visual = pr.ownerEnemyId ? this._enemyVisuals.get(pr.ownerEnemyId) : null;
-      if (visual && visual.hasSideAttack() && proj.dirCol !== 0) {
-        // 侧面攻击动画：水平方向发射时播放 4 帧 sideAttack，在第 03 帧同步生成弹体
-        const attackDir = proj.dirCol > 0 ? Direction.RIGHT : Direction.LEFT;
+      let attackDir = Direction.RIGHT;
+      if (proj.dirCol > 0) attackDir = Direction.RIGHT;
+      else if (proj.dirCol < 0) attackDir = Direction.LEFT;
+      else if (proj.dirRow > 0) attackDir = Direction.DOWN;
+      else if (proj.dirRow < 0) attackDir = Direction.UP;
+
+      if (visual && visual.hasAttack(attackDir)) {
+        // 四朝向攻击动画：在第 03 帧（索引 2）同步生成弹体，管口定位
         visual.playAttack(attackDir, () => {
           this._enemyProjectiles.push(proj);
-          this._createProjectileMarker(proj);
+          this._createProjectileMarker(proj, visual, attackDir);
           this.e2eProjectileSpawned += 1;
         });
       } else {
@@ -746,6 +754,11 @@ export class GameScene extends Component {
     this._enemyProjectiles = [];
     this._projGfxMap.clear();
     this._projNodeMap.clear();
+    for (const pv of this._hitProjectileVisuals) {
+      if (pv.node?.isValid) pv.node.destroy();
+    }
+    this._hitProjectileVisuals = [];
+    this._projVisualMap.clear();
     this._clearEnemyNodes();
     const cell = this._grid.cellPixelSize;
     this._enemies = level.enemies.map((s) => createEnemyState(s, cell));
@@ -900,6 +913,11 @@ export class GameScene extends Component {
     this._enemyProjectiles = [];
     this._projGfxMap.clear();
     this._projNodeMap.clear();
+    for (const pv of this._hitProjectileVisuals) {
+      if (pv.node?.isValid) pv.node.destroy();
+    }
+    this._hitProjectileVisuals = [];
+    this._projVisualMap.clear();
     this._enemies = [];
     this._clearEnemyNodes();
     this._bombSystem = null;
@@ -1588,15 +1606,15 @@ export class GameScene extends Component {
         paintBomb(gfx, fuseT, cell);
       }
     }
-    // G1 苦味弹视觉：格间插值定位 + 脉冲
+    // G1 苦味弹视觉：格间插值定位
     for (const p of this._enemyProjectiles) {
-      const gfx = this._projGfxMap.get(p.id);
       const n = this._projNodeMap.get(p.id);
       if (n && this._gridRoot) {
         const px = (p.col + 0.5 + p.dirCol * p.progress) * cell - VIS_GRID_HALF;
         const py = VIS_GRID_HALF_Y - (p.row + 0.5 + p.dirRow * p.progress) * cell;
         n.setPosition(px, py, 7);
       }
+      const gfx = this._projGfxMap.get(p.id);
       if (gfx) {
         gfx.clear();
         paintProjectile(gfx, this._time, cell);
@@ -1806,24 +1824,57 @@ export class GameScene extends Component {
     return false;
   }
 
-  /** 创建苦味弹占位圈（格内飞行的深色小圆） */
-  private _createProjectileMarker(proj: EnemyProjectile): void {
+  /** 创建苦味弹视觉节点（挂载 ProjectileVisual，若不可用降级回退 Graphics） */
+  private _createProjectileMarker(proj: EnemyProjectile, shooterVisual?: EnemyVisual, attackDir?: Direction): void {
     if (this._gridRoot === null) return;
     const n = new Node(`Projectile_${proj.id}`);
+    const pv = n.addComponent(ProjectileVisual);
     const cell = this._grid.cellPixelSize;
-    setNodeSize(n, cell, cell);
-    const g = n.addComponent(Graphics);
-    paintProjectile(g, 0, cell);
+    if (pv) {
+      pv.init(cell);
+      pv.playFlight();
+      this._projVisualMap.set(proj.id, pv);
+    } else {
+      setNodeSize(n, cell, cell);
+      const g = n.addComponent(Graphics);
+      if (g) {
+        paintProjectile(g, 0, cell);
+        this._projGfxMap.set(proj.id, g);
+      }
+    }
+
+    if (shooterVisual && attackDir !== undefined) {
+      const offset = shooterVisual.getMuzzleOffset(attackDir);
+      const pos = shooterVisual.node.position;
+      n.setPosition(pos.x + offset.dx, pos.y + offset.dy, 7);
+    } else {
+      const px = (proj.col + 0.5) * cell - VIS_GRID_HALF;
+      const py = VIS_GRID_HALF_Y - (proj.row + 0.5) * cell;
+      n.setPosition(px, py, 7);
+    }
+
     this._gridRoot.addChild(n);
     this._projNodeMap.set(proj.id, n);
-    this._projGfxMap.set(proj.id, g);
   }
 
   private _clearProjectileMarker(id: number): void {
     const n = this._projNodeMap.get(id);
-    if (n?.isValid) n.destroy();
+    const pv = this._projVisualMap.get(id);
     this._projNodeMap.delete(id);
+    this._projVisualMap.delete(id);
     this._projGfxMap.delete(id);
+
+    if (pv && n?.isValid) {
+      // 命中爆裂态：脱离逻辑列表，独立把 3 帧 hit (约 200ms) 播完后再销毁节点
+      this._hitProjectileVisuals.push(pv);
+      pv.playHit(() => {
+        const idx = this._hitProjectileVisuals.indexOf(pv);
+        if (idx >= 0) this._hitProjectileVisuals.splice(idx, 1);
+        if (n.isValid) n.destroy();
+      });
+    } else if (n?.isValid) {
+      n.destroy();
+    }
   }
 
   // ==================== 爆炸结果分发 ====================

@@ -1,79 +1,81 @@
 {
-  "task_title": "\u8fdc\u7a0b\u602a\uff08\u8461\u8404 ranged\uff09walk\u4e09\u671d\u5411\u4e0e\u4fa7\u9762\u653b\u51fbsideAttack\u63a5\u5165",
-  "timestamp": "2026-10-04T03:00:00+08:00",
+  "task_title": "远程怪（葡萄 ranged）正面背面攻击、苦味弹与死亡动画接入闭环",
+  "timestamp": "2026-10-04T21:40:00+08:00",
   "tool_used": "chrome-devtools-mcp / Jest / tsc / Cocos Creator 3.8.8 CLI",
   "tool_version": "3.8.8",
   "environment": {
-    "branch": "feature/enemy-ranged-grape-walk-side-attack",
+    "branch": "feature/enemy-ranged-grape-front-back-projectile-death",
     "commit": "working-tree",
-    "deploy_target": "local web-mobile http://localhost:8788/index.html"
+    "deploy_target": "local web-mobile http://localhost:8791/index.html"
   },
   "records": [
     {
-      "scenario": "L1 TypeScript\u7c7b\u578b\u68c0\u67e5\u4e0e\u9759\u6001\u6821\u9a8c",
+      "scenario": "L1 TypeScript类型检查与静态校验",
       "type": "compile",
       "steps": [
         "npx tsc --noEmit"
       ],
-      "expected": "\u96f6\u7c7b\u578b\u9519\u8bef\uff0c0 exit code",
-      "actual": "exit code 0\uff0c\u65e0\u4efb\u4f55\u7c7b\u578b\u9519\u8bef",
+      "expected": "零类型错误，0 exit code",
+      "actual": "exit code 0，无任何类型错误",
       "status": "passed",
       "evidence": {
         "exit_code": 0
       },
-      "notes": "\u8986\u76d6 EnemyVisual.ts\u3001GameScene.ts\u3001enemy-ranged-anim-config.json \u53d8\u52a8\u53ca EnemyAttackAnimConfig \u63a5\u53e3"
+      "notes": "覆盖 EnemyVisual.ts、ProjectileVisual.ts、GameScene.ts 及各配表类型"
     },
     {
-      "scenario": "L2/L3 \u5355\u5143\u6d4b\u8bd5\uff08\u5168\u91cf 36 \u5957\u4ef6\uff09",
+      "scenario": "L2/L3 单元测试（全量 37 套件）",
       "type": "unit",
       "steps": [
         "npm test"
       ],
-      "expected": "\u6240\u6709\u5957\u4ef6 100% \u901a\u8fc7\uff08\u542b EnemyVisual.test.ts 35 \u4e2a\u5355\u6d4b\u7528\u4f8b\uff09",
-      "actual": "36 \u5957\u4ef6 518 \u7528\u4f8b\u5168\u90e8 passed\uff0c0 \u5931\u8d25",
+      "expected": "所有套件 100% 通过（含 EnemyVisual.test.ts 39 个单测用例与 ProjectileVisual.test.ts 4 个用例）",
+      "actual": "37 套件 526 用例全部 passed，0 失败",
       "status": "passed",
       "evidence": {
         "exit_code": 0
       },
-      "notes": "\u8986\u76d6\u8461\u8404 walk 3 \u671d\u5411 5fps \u64ad\u653e\u3001\u5de6\u79fb scaleX < 0 \u955c\u50cf\u3001\u505c\u4e0b\u4fdd\u6301\u671d\u5411\u5b9a\u683c walk_02\u3001\u65e0 idle \u914d\u7f6e\u4e0d\u547c\u5438\u7728\u773c\u3001sideAttack 4 \u5e27 430ms \u64ad\u653e\u4e0e 03 \u5e27\u53d1\u5c04\u7269\u751f\u6210\u56de\u8c03"
+      "notes": "覆盖正面/背面/侧面攻击帧推进与管口定位、苦味弹 flight 8fps 循环、hit 200ms 爆裂生命周期、死亡 400ms 与 scaleX=1 重置"
     },
     {
-      "scenario": "L4-L5 \u8fd0\u884c\u65f6\u5b9e\u673a\u4e0e\u6d4f\u89c8\u5668\u5168\u8868\u73b0\u9a8c\u6536",
+      "scenario": "L4-L5 运行时实机与浏览器全表现验收",
       "type": "e2e-browser",
       "steps": [
-        "\u542f\u52a8 web-mobile \u6e38\u620f\u670d\u52a1\u5e76\u5728 Chrome \u4e2d\u52a0\u8f7d\u5bf9\u5c40",
-        "\u91c7\u6837\u8fdc\u7a0b\u602a\uff08\u8461\u8404 ranged\uff09\u79fb\u52a8\u8868\u73b0\uff08UP/DOWN/LEFT/RIGHT\uff09\u4e0e\u505c\u4e0b\u5b9a\u683c walk_02",
-        "\u91c7\u6837\u4fa7\u9762\u653b\u51fb\uff08\u671d\u53f3\uff094 \u5e27\u63a8\u8fdb\u4e0e\u7b2c 03 \u5e27\u55b7\u5c04\u6c14\u6d41\u5f39\u4f53\u751f\u6210",
-        "\u91c7\u6837\u4fa7\u9762\u653b\u51fb\uff08\u671d\u5de6\uff09scaleX < 0 \u955c\u50cf\u4e0e\u7b2c 03 \u5e27\u53d1\u5c04"
+        "启动 web-mobile 游戏服务并在 Chrome 中加载对局",
+        "采样葡萄正面（DOWN）攻击 4 帧与管口 (103, 105) 苦味弹发射",
+        "采样葡萄背面（UP）攻击 4 帧（纯背部无五官）与管口 (44, 64) 苦味弹发射",
+        "采样苦味弹飞行两帧 8fps 循环与命中 3 帧 200ms 爆裂",
+        "采样葡萄死亡 4 帧 400ms（末帧全透明）与 scaleX=1 清空镜像"
       ],
-      "expected": "\u8461\u8404\u4e09\u671d\u5411\u884c\u8d70\u3001\u505c\u4e0b\u5b9a\u683c\u3001\u4fa7\u9762\u653b\u51fb\u65f6\u5e8f\u4e0e\u6c34\u5e73\u955c\u50cf\u4e25\u683c\u7b26\u5408\u4ea4\u63a5\u89c4\u683c",
-      "actual": "\u4e09\u671d\u5411\u884c\u8d70\u5faa\u73af\u6b63\u5e38\uff0c\u5de6\u5411\u955c\u50cf\u6b63\u5e38\uff0c\u505c\u4e0b\u5b9a\u683c walk_02 \u4fdd\u6301\u671d\u5411\uff0c\u4fa7\u9762\u653b\u51fb\u6b63\u5e38\u64ad\u653e\u5e76\u4e8e\u7b2c 03 \u5e27\u89e6\u53d1\u5f39\u4f53\u751f\u6210",
+      "expected": "葡萄正面/背面攻击管口对齐，苦味弹飞行不翻转且命中爆裂完整播放，死亡平滑融化并销毁",
+      "actual": "正面与背面管口精确对齐，苦味弹苦脸正对屏幕并在命中后播放 3 帧爆裂后销毁，死亡重置 scaleX=1 并播完融化消失",
       "status": "passed",
       "evidence": {
         "evidence_file": "output/e2e-ranged-result.json",
         "screenshots": [
-          "output/ranged-grape-walk-side-attack.png",
-          "output/ranged-grape-side-attack-frame03.png",
-          "output/ranged-grape-side-attack-left-mirrored.png"
+          "output/ranged-grape-front-attack-projectile.png",
+          "output/ranged-grape-back-attack-projectile.png",
+          "output/projectile-bitter-hit-burst.png",
+          "output/ranged-grape-death-squash.png"
         ],
         "exit_code": 0
       },
-      "notes": "\u8fd0\u884c\u65f6\u5b9e\u673a\u9a8c\u8bc1\u901a\u8fc7\uff0c\u65ad\u8a00\u4e0e acceptance-criteria \u4e25\u683c\u5bf9\u9f50"
+      "notes": "运行时实机验证通过，断言与 acceptance-criteria 严格对齐"
     },
     {
-      "scenario": "L4 \u53cc\u5e73\u53f0\u5de5\u7a0b\u6784\u5efa\u9a8c\u8bc1\uff08Web + \u5fae\u4fe1\u5c0f\u6e38\u620f\uff09",
+      "scenario": "L4 双平台工程构建验证（Web + 微信小游戏）",
       "type": "build",
       "steps": [
         "npm run build:web",
         "npm run build:wechat"
       ],
-      "expected": "\u53cc\u5e73\u53f0\u6784\u5efa\u6210\u529f\uff0c\u5173\u952e\u4ea7\u7269\u5b8c\u6574\u751f\u6210",
-      "actual": "web-mobile \u4e0e wechatgame \u5747\u901a\u8fc7 cocos-build.sh \u6784\u5efa\u6821\u9a8c",
+      "expected": "双平台构建成功，关键产物完整生成",
+      "actual": "web-mobile 与 wechatgame 均通过 cocos-build.sh 构建校验",
       "status": "passed",
       "evidence": {
         "exit_code": 0
       },
-      "notes": "\u5305\u542b 16 \u5f20 ranged \u5e27\u7eb9\u7406\u53ca\u52a8\u753b\u914d\u7f6e\u7684\u5b8c\u6574\u6253\u5305\u4ea7\u7269\u6821\u9a8c"
+      "notes": "包含葡萄全套 28 张帧纹理与苦味弹 5 张纹理及动画配置的完整打包产物校验"
     }
   ]
 }

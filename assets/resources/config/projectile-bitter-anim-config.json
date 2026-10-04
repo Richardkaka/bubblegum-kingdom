@@ -1,0 +1,32 @@
+{
+  "anim": {
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "anchorX": 0.5,
+    "anchorY": 0.5,
+    "flightFramePaths": [
+      "textures/projectile/projectile_bitter/projectile_bitter_flight_01",
+      "textures/projectile/projectile_bitter/projectile_bitter_flight_02"
+    ],
+    "flight": {
+      "frameDurations": [
+        0.125,
+        0.125
+      ],
+      "loop": true
+    },
+    "hitFramePaths": [
+      "textures/projectile/projectile_bitter/projectile_bitter_hit_01",
+      "textures/projectile/projectile_bitter/projectile_bitter_hit_02",
+      "textures/projectile/projectile_bitter/projectile_bitter_hit_03"
+    ],
+    "hit": {
+      "frameDurations": [
+        0.05,
+        0.08,
+        0.07
+      ],
+      "loop": false
+    }
+  }
+}

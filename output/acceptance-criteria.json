@@ -1,16 +1,16 @@
 {
-  "task_id": "TASK-ENEMY-RANGED-GRAPE-WALK-SIDE-ATTACK-001",
+  "task_id": "TASK-ENEMY-RANGED-GRAPE-ALL-ACTIONS-001",
   "source": "bug-report",
-  "bug_report_quote": "BGK剩余敌人美术接入总清单与提示词_给antigravity.md",
+  "bug_report_quote": "敌人ranged葡萄_正面背面攻击苦味弹死亡_开发接入提示词.md / BGK剩余敌人美术接入总清单与提示词_给antigravity.md",
   "manual_repro_steps": [
-    "在接入前，远程怪（葡萄 ranged）使用紫色圆形 Graphics 矢量占位绘制，无 128x128 像素动画，无三朝向行走，无侧面攻击动画"
+    "在接入前，远程怪（葡萄 ranged）正面与背面攻击缺少独立动画与管口定位，苦味弹使用 Graphics 矢量绘制而非 48x48 像素帧，死亡缺失 4 帧动画"
   ],
   "manual_verify_steps": [
     "在浏览器或微信小游戏运行游戏，进入包含远程怪（葡萄 ranged）的关卡",
-    "观察葡萄移动时，根据移动方向正确播放三朝向 walk（下/正面，上/真背部，右/侧面，左/侧面水平镜像 scaleX < 0），5fps 循环且步幅匹配 1.5 格/秒",
-    "观察葡萄停止移动后，保持最后移动朝向定格在对应 walk_02（索引 1），不秒转正脸，不播独立 idle",
-    "当葡萄朝左或朝右射击投射物时，触发 4 帧 sideAttack 动作（约 430ms），在第 03 帧（索引 2）同步生成弹体发射",
-    "攻击期间葡萄锁定原地，播完恢复 walk/idle 状态；朝上或朝下射击时直接生成弹体不报错"
+    "观察葡萄向下（正面）攻击时，播放 4 帧 frontAttack 动作，第 03 帧于管口 (103, 105) 发射苦味弹",
+    "观察葡萄向上（背面）攻击时，播放 4 帧 backAttack 动作（纯背部无五官），第 03 帧于管口 (44, 64) 发射苦味弹",
+    "观察苦味弹飞行态为 8fps 两帧循环（苦脸正对屏幕不旋转翻转），命中时播放 3 帧（200ms）爆裂碎屑飞散后销毁",
+    "观察葡萄死亡时播放 4 帧 death 动作（400ms，第 04 帧全透明），清空水平镜像重置 scaleX=1，播完销毁节点"
   ],
   "acceptance_assertions": [
     {
@@ -32,6 +32,41 @@
       "key": "ranged_test.side_attack_frames_count",
       "op": "==",
       "value": 4
+    },
+    {
+      "key": "ranged_test.front_attack_frames_count",
+      "op": "==",
+      "value": 4
+    },
+    {
+      "key": "ranged_test.back_attack_frames_count",
+      "op": "==",
+      "value": 4
+    },
+    {
+      "key": "ranged_test.bitter_projectile_flight_frames",
+      "op": "==",
+      "value": 2
+    },
+    {
+      "key": "ranged_test.bitter_projectile_hit_frames",
+      "op": "==",
+      "value": 3
+    },
+    {
+      "key": "ranged_test.death_frames_count",
+      "op": "==",
+      "value": 4
+    },
+    {
+      "key": "ranged_test.death_duration_ms",
+      "op": "==",
+      "value": 400
+    },
+    {
+      "key": "ranged_test.death_scale_reset_positive",
+      "op": "==",
+      "value": true
     },
     {
       "key": "ranged_test.fps",
@@ -70,4 +105,3 @@
     }
   ]
 }
-

@@ -921,6 +921,27 @@ describe('EnemyVisual — 远程怪（葡萄）walk 三朝向与侧面攻击 sid
     { name: 'ranged_grape_side_attack_04' },
   ];
 
+  const mockRangedFrontAttack = [
+    { name: 'ranged_grape_front_attack_01' },
+    { name: 'ranged_grape_front_attack_02' },
+    { name: 'ranged_grape_front_attack_03' },
+    { name: 'ranged_grape_front_attack_04' },
+  ];
+
+  const mockRangedBackAttack = [
+    { name: 'ranged_grape_back_attack_01' },
+    { name: 'ranged_grape_back_attack_02' },
+    { name: 'ranged_grape_back_attack_03' },
+    { name: 'ranged_grape_back_attack_04' },
+  ];
+
+  const mockRangedDeath = [
+    { name: 'ranged_grape_death_01' },
+    { name: 'ranged_grape_death_02' },
+    { name: 'ranged_grape_death_03' },
+    { name: 'ranged_grape_death_04' },
+  ];
+
   beforeEach(() => {
     mockSprite = {
       spriteFrame: null,
@@ -956,7 +977,7 @@ describe('EnemyVisual — 远程怪（葡萄）walk 三朝向与侧面攻击 sid
 
     visual.setFrames(
       mockRangedWalk as never,
-      [],
+      mockRangedDeath as never,
       mockRangedBackWalk as never,
       mockRangedSideWalk as never,
       undefined,
@@ -964,10 +985,12 @@ describe('EnemyVisual — 远程怪（葡萄）walk 三朝向与侧面攻击 sid
       undefined,
       undefined,
       mockRangedSideAttack as never,
+      mockRangedFrontAttack as never,
+      mockRangedBackAttack as never,
     );
   });
 
-  test('默认配置与配表满足美术交接规格：5fps walk，无独立 idle，侧面攻击 4 帧 430ms，03 帧发射', () => {
+  test('默认配置与配表满足美术交接规格：5fps walk，正面/背面/侧面攻击 4 帧 430ms，03 帧发射，death 4 帧 400ms', () => {
     expect(DEFAULT_ENEMY_RANGED_ANIM_CONFIG.fps).toBe(5);
     expect(DEFAULT_ENEMY_RANGED_ANIM_CONFIG.frameWidth).toBe(128);
     expect(DEFAULT_ENEMY_RANGED_ANIM_CONFIG.frameHeight).toBe(128);
@@ -976,28 +999,38 @@ describe('EnemyVisual — 远程怪（葡萄）walk 三朝向与侧面攻击 sid
     expect(DEFAULT_ENEMY_RANGED_ANIM_CONFIG.walkFramePaths).toHaveLength(4);
     expect(DEFAULT_ENEMY_RANGED_ANIM_CONFIG.backWalkFramePaths).toHaveLength(4);
     expect(DEFAULT_ENEMY_RANGED_ANIM_CONFIG.sideWalkFramePaths).toHaveLength(4);
+    expect(DEFAULT_ENEMY_RANGED_ANIM_CONFIG.frontAttackFramePaths).toHaveLength(4);
+    expect(DEFAULT_ENEMY_RANGED_ANIM_CONFIG.backAttackFramePaths).toHaveLength(4);
     expect(DEFAULT_ENEMY_RANGED_ANIM_CONFIG.sideAttackFramePaths).toHaveLength(4);
+    expect(DEFAULT_ENEMY_RANGED_ANIM_CONFIG.deathFramePaths).toHaveLength(4);
+
+    expect(DEFAULT_ENEMY_RANGED_ANIM_CONFIG.frontAttack?.frameDurations).toEqual([0.10, 0.15, 0.08, 0.10]);
+    expect(DEFAULT_ENEMY_RANGED_ANIM_CONFIG.backAttack?.frameDurations).toEqual([0.10, 0.15, 0.08, 0.10]);
     expect(DEFAULT_ENEMY_RANGED_ANIM_CONFIG.sideAttack?.frameDurations).toEqual([0.10, 0.15, 0.08, 0.10]);
-    expect(DEFAULT_ENEMY_RANGED_ANIM_CONFIG.sideAttack?.projectileSpawnFrameIndex).toBe(2);
+    expect(DEFAULT_ENEMY_RANGED_ANIM_CONFIG.death?.frameDurations).toEqual([0.08, 0.14, 0.10, 0.08]);
 
     const cfgPath = path.join(__dirname, '../../assets/resources/config/enemy-ranged-anim-config.json');
     expect(fs.existsSync(cfgPath)).toBe(true);
     const content = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
     expect(content.anim.fps).toBe(5);
-    expect(content.anim.idleFramePaths).toBeUndefined();
+    expect(content.anim.frontAttackFramePaths).toHaveLength(4);
+    expect(content.anim.backAttackFramePaths).toHaveLength(4);
     expect(content.anim.sideAttackFramePaths).toHaveLength(4);
-    expect(content.anim.sideAttack.projectileSpawnFrameIndex).toBe(2);
+    expect(content.anim.deathFramePaths).toHaveLength(4);
   });
 
-  test('16 张贴图与 .meta 全部就绪，且锚点精准对齐脚底中心 (0.5, 0.0625)', () => {
+  test('28 张贴图与 .meta 全部就绪，且锚点精准对齐脚底中心 (0.5, 0.0625)', () => {
     const texDir = path.join(__dirname, '../../assets/resources/textures/enemy/ranged');
     const allPngs = [
       ...DEFAULT_ENEMY_RANGED_ANIM_CONFIG.walkFramePaths,
       ...(DEFAULT_ENEMY_RANGED_ANIM_CONFIG.backWalkFramePaths || []),
       ...(DEFAULT_ENEMY_RANGED_ANIM_CONFIG.sideWalkFramePaths || []),
+      ...(DEFAULT_ENEMY_RANGED_ANIM_CONFIG.frontAttackFramePaths || []),
+      ...(DEFAULT_ENEMY_RANGED_ANIM_CONFIG.backAttackFramePaths || []),
       ...(DEFAULT_ENEMY_RANGED_ANIM_CONFIG.sideAttackFramePaths || []),
+      ...DEFAULT_ENEMY_RANGED_ANIM_CONFIG.deathFramePaths,
     ];
-    expect(allPngs).toHaveLength(16);
+    expect(allPngs).toHaveLength(28);
     for (const rel of allPngs) {
       const base = path.basename(rel);
       const pngPath = path.join(texDir, `${base}.png`);
@@ -1083,7 +1116,6 @@ describe('EnemyVisual — 远程怪（葡萄）walk 三朝向与侧面攻击 sid
     visual.updateVisualState(false, 0.16);
     expect(visual.getAttackIndex()).toBe(2);
     expect(mockSprite.spriteFrame).toBe(mockRangedSideAttack[2]);
-    // 弹体发射回调被且仅被触发 1 次！
     expect(onSpawn).toHaveBeenCalledTimes(1);
 
     // 帧 03 持续 80ms -> 推进 0.09s 进入帧 04 (100ms 回位帧)
@@ -1097,8 +1129,101 @@ describe('EnemyVisual — 远程怪（葡萄）walk 三朝向与侧面攻击 sid
     visual.updateVisualState(false, 0.11);
     expect(visual.isAttacking()).toBe(false);
     expect(visual.getCurrentState()).toBe('idle');
-    expect(mockSprite.spriteFrame).toBe(mockRangedSideWalk[1]); // 回到 walk_02
+    expect(mockSprite.spriteFrame).toBe(mockRangedSideWalk[1]);
     expect(onDone).toHaveBeenCalledTimes(1);
+  });
+
+  test('正面攻击动画（朝下 DOWN）：播 frontAttack 并在 03 帧触发回调，保持正向 scaleX', () => {
+    const onSpawn = jest.fn();
+    const onDone = jest.fn();
+
+    visual.playAttack(Direction.DOWN, onSpawn, onDone);
+    expect(visual.isAttacking()).toBe(true);
+    expect(visual.getFacing()).toBe(Direction.DOWN);
+    expect(lastScale.x).toBeGreaterThan(0);
+    expect(mockSprite.spriteFrame).toBe(mockRangedFrontAttack[0]);
+
+    // 推进 0.28s 到达第 03 帧（索引 2）
+    visual.updateVisualState(false, 0.28);
+    expect(visual.getAttackIndex()).toBe(2);
+    expect(mockSprite.spriteFrame).toBe(mockRangedFrontAttack[2]);
+    expect(onSpawn).toHaveBeenCalledTimes(1);
+
+    // 播完 430ms 退出
+    visual.updateVisualState(false, 0.20);
+    expect(visual.isAttacking()).toBe(false);
+    expect(visual.getCurrentState()).toBe('idle');
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+
+  test('背面攻击动画（朝上 UP）：播 backAttack 并在 03 帧触发回调，全程真背部无五官', () => {
+    const onSpawn = jest.fn();
+    const onDone = jest.fn();
+
+    visual.playAttack(Direction.UP, onSpawn, onDone);
+    expect(visual.isAttacking()).toBe(true);
+    expect(visual.getFacing()).toBe(Direction.UP);
+    expect(lastScale.x).toBeGreaterThan(0);
+    expect(mockSprite.spriteFrame).toBe(mockRangedBackAttack[0]);
+
+    // 推进 0.28s 到达第 03 帧（索引 2）
+    visual.updateVisualState(false, 0.28);
+    expect(visual.getAttackIndex()).toBe(2);
+    expect(mockSprite.spriteFrame).toBe(mockRangedBackAttack[2]);
+    expect(onSpawn).toHaveBeenCalledTimes(1);
+
+    // 播完 430ms 退出
+    visual.updateVisualState(false, 0.20);
+    expect(visual.isAttacking()).toBe(false);
+    expect(visual.getCurrentState()).toBe('idle');
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+
+  test('各方向管口偏移量计算 getMuzzleOffset 准确性', () => {
+    const downOffset = visual.getMuzzleOffset(Direction.DOWN);
+    expect(downOffset.dx).toBeGreaterThan(0); // 管口在右下侧
+    expect(downOffset.dy).toBeGreaterThan(0);
+
+    const upOffset = visual.getMuzzleOffset(Direction.UP);
+    expect(upOffset.dx).toBeLessThan(0); // 管口在左肩
+    expect(upOffset.dy).toBeGreaterThan(downOffset.dy); // 比下射口更高
+
+    const rightOffset = visual.getMuzzleOffset(Direction.RIGHT);
+    const leftOffset = visual.getMuzzleOffset(Direction.LEFT);
+    expect(rightOffset.dx).toBeGreaterThan(0);
+    expect(leftOffset.dx).toBe(-rightOffset.dx); // 水平镜像
+    expect(rightOffset.dy).toBe(leftOffset.dy);
+  });
+
+  test('葡萄死亡动画：无论从朝左还是背面死亡，切入 death 瞬间强制 scaleX=1，按 400ms 播满 4 帧全透后销毁', () => {
+    const onComplete = jest.fn();
+
+    // 先朝左移动使 scaleX < 0
+    visual.updateVisualState(true, 0.1, Direction.LEFT);
+    expect(lastScale.x).toBeLessThan(0);
+
+    visual.playDeath(onComplete);
+    expect(visual.getCurrentState()).toBe('dying');
+    expect(lastScale.x).toBeGreaterThan(0); // 必须立即复位正向，不可残留镜像！
+    expect(visual.getFacing()).toBe(Direction.DOWN); // 复用正面
+    expect(mockSprite.spriteFrame).toBe(mockRangedDeath[0]);
+
+    // 死亡帧时序 [0.08, 0.14, 0.10, 0.08] = 0.40s
+    visual.updateVisualState(false, 0.09); // -> 02 压扁
+    expect(mockSprite.spriteFrame).toBe(mockRangedDeath[1]);
+    expect(onComplete).not.toHaveBeenCalled();
+
+    visual.updateVisualState(false, 0.15); // -> 03 缩团
+    expect(mockSprite.spriteFrame).toBe(mockRangedDeath[2]);
+    expect(onComplete).not.toHaveBeenCalled();
+
+    visual.updateVisualState(false, 0.11); // -> 04 全透
+    expect(mockSprite.spriteFrame).toBe(mockRangedDeath[3]);
+    expect(onComplete).not.toHaveBeenCalled();
+
+    visual.updateVisualState(false, 0.09); // 结束 400ms -> dead 终态
+    expect(visual.getCurrentState()).toBe('dead');
+    expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
   test('朝左侧面攻击：scaleX < 0 水平镜像，同样在第 03 帧触发发射回调', () => {

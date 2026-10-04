@@ -36,6 +36,10 @@ export interface EnemyAttackAnimConfig {
   frameDurations?: number[];
   /** 弹体/发射物生成发生的帧索引（0-based，葡萄为 2 即第 03 帧） */
   projectileSpawnFrameIndex?: number;
+  /** 弹体飞行方向 */
+  projectileDirection?: string;
+  /** 128x128 贴图内管口像素坐标 [x, y] (左上原点) */
+  muzzlePixel?: [number, number];
 }
 
 /** 受击动画特定配置接口 */
@@ -86,6 +90,14 @@ export interface EnemyAnimConfig {
   backWalkFramePaths?: string[];
   /** 侧面/朝右行走序列帧路径列表 (朝左通过水平翻转 scaleX 镜像) */
   sideWalkFramePaths?: string[];
+  /** 正面攻击序列帧路径列表 (4 帧一次性) */
+  frontAttackFramePaths?: string[];
+  /** 正面攻击特定配置 */
+  frontAttack?: EnemyAttackAnimConfig;
+  /** 背面攻击序列帧路径列表 (4 帧一次性) */
+  backAttackFramePaths?: string[];
+  /** 背面攻击特定配置 */
+  backAttack?: EnemyAttackAnimConfig;
   /** 侧面攻击序列帧路径列表 (4 帧一次性) */
   sideAttackFramePaths?: string[];
   /** 侧面攻击特定配置 */
@@ -135,6 +147,30 @@ export const DEFAULT_ENEMY_RANGED_ANIM_CONFIG: EnemyAnimConfig = {
     'textures/enemy/ranged/ranged_grape_side_walk_03',
     'textures/enemy/ranged/ranged_grape_side_walk_04',
   ],
+  frontAttackFramePaths: [
+    'textures/enemy/ranged/ranged_grape_front_attack_01',
+    'textures/enemy/ranged/ranged_grape_front_attack_02',
+    'textures/enemy/ranged/ranged_grape_front_attack_03',
+    'textures/enemy/ranged/ranged_grape_front_attack_04',
+  ],
+  frontAttack: {
+    frameDurations: [0.10, 0.15, 0.08, 0.10], // 合计 430ms
+    projectileSpawnFrameIndex: 2,
+    projectileDirection: 'down',
+    muzzlePixel: [103, 105],
+  },
+  backAttackFramePaths: [
+    'textures/enemy/ranged/ranged_grape_back_attack_01',
+    'textures/enemy/ranged/ranged_grape_back_attack_02',
+    'textures/enemy/ranged/ranged_grape_back_attack_03',
+    'textures/enemy/ranged/ranged_grape_back_attack_04',
+  ],
+  backAttack: {
+    frameDurations: [0.10, 0.15, 0.08, 0.10], // 合计 430ms
+    projectileSpawnFrameIndex: 2,
+    projectileDirection: 'up',
+    muzzlePixel: [44, 64],
+  },
   sideAttackFramePaths: [
     'textures/enemy/ranged/ranged_grape_side_attack_01',
     'textures/enemy/ranged/ranged_grape_side_attack_02',
@@ -144,8 +180,17 @@ export const DEFAULT_ENEMY_RANGED_ANIM_CONFIG: EnemyAnimConfig = {
   sideAttack: {
     frameDurations: [0.10, 0.15, 0.08, 0.10], // 合计 430ms
     projectileSpawnFrameIndex: 2, // 第 03 帧（索引 2）生成弹体
+    muzzlePixel: [100, 58],
   },
-  deathFramePaths: [],
+  deathFramePaths: [
+    'textures/enemy/ranged/ranged_grape_death_01',
+    'textures/enemy/ranged/ranged_grape_death_02',
+    'textures/enemy/ranged/ranged_grape_death_03',
+    'textures/enemy/ranged/ranged_grape_death_04',
+  ],
+  death: {
+    frameDurations: [0.08, 0.14, 0.10, 0.08], // 合计 400ms (04 帧全透明)
+  },
 };
 
 /** 默认追击怪（刺莓）动画配置 */
@@ -275,7 +320,12 @@ export class EnemyVisual extends Component {
   private _idleSideFrames: SpriteFrame[] = [];
 
   private _hurtFrames: SpriteFrame[] = [];
+  private _frontAttackFrames: SpriteFrame[] = [];
+  private _backAttackFrames: SpriteFrame[] = [];
   private _sideAttackFrames: SpriteFrame[] = [];
+  private _currentAttackFrames: SpriteFrame[] = [];
+  private _currentAttackConfig?: EnemyAttackAnimConfig;
+  private _currentAttackDir: Direction = Direction.RIGHT;
   private _deathFrames: SpriteFrame[] = [];
 
   // 朝向与水平朝向记忆
@@ -377,7 +427,10 @@ export class EnemyVisual extends Component {
     this._walkDownFrames = [];
     this._walkUpFrames = [];
     this._walkSideFrames = [];
+    this._frontAttackFrames = [];
+    this._backAttackFrames = [];
     this._sideAttackFrames = [];
+    this._currentAttackFrames = [];
     this._idleDownFrames = [];
     this._idleUpFrames = [];
     this._idleSideFrames = [];
@@ -437,6 +490,14 @@ export class EnemyVisual extends Component {
         ...this._config.hurt,
         ...newConfig.hurt,
       },
+      frontAttack: {
+        ...this._config.frontAttack,
+        ...newConfig.frontAttack,
+      },
+      backAttack: {
+        ...this._config.backAttack,
+        ...newConfig.backAttack,
+      },
       sideAttack: {
         ...this._config.sideAttack,
         ...newConfig.sideAttack,
@@ -467,6 +528,8 @@ export class EnemyVisual extends Component {
     sideIdleFrames?: SpriteFrame[],
     hurtFrames?: SpriteFrame[],
     sideAttackFrames?: SpriteFrame[],
+    frontAttackFrames?: SpriteFrame[],
+    backAttackFrames?: SpriteFrame[],
   ): void {
     this._walkDownFrames = [...walkFrames];
     this._walkFrames = this._walkDownFrames;
@@ -478,6 +541,8 @@ export class EnemyVisual extends Component {
     if (sideIdleFrames) this._idleSideFrames = [...sideIdleFrames];
     if (hurtFrames) this._hurtFrames = [...hurtFrames];
     if (sideAttackFrames) this._sideAttackFrames = [...sideAttackFrames];
+    if (frontAttackFrames) this._frontAttackFrames = [...frontAttackFrames];
+    if (backAttackFrames) this._backAttackFrames = [...backAttackFrames];
     this._isLoaded = true;
     if (this._state === 'idle') {
       this._applyIdleFrame();
@@ -691,6 +756,34 @@ export class EnemyVisual extends Component {
         loadedHurt++;
         if (loadedHurt === hurtPaths.length) {
           this._hurtFrames = hurtFrames.filter(Boolean);
+        }
+      });
+    });
+
+    const frontAttackPaths = this._config.frontAttackFramePaths || [];
+    let loadedFrontAttack = 0;
+    const frontAttackFrames: SpriteFrame[] = new Array(frontAttackPaths.length);
+    frontAttackPaths.forEach((path, idx) => {
+      loadSingleFrame(path, (sf) => {
+        if (!this.isValid) return;
+        if (sf) frontAttackFrames[idx] = sf;
+        loadedFrontAttack++;
+        if (loadedFrontAttack === frontAttackPaths.length) {
+          this._frontAttackFrames = frontAttackFrames.filter(Boolean);
+        }
+      });
+    });
+
+    const backAttackPaths = this._config.backAttackFramePaths || [];
+    let loadedBackAttack = 0;
+    const backAttackFrames: SpriteFrame[] = new Array(backAttackPaths.length);
+    backAttackPaths.forEach((path, idx) => {
+      loadSingleFrame(path, (sf) => {
+        if (!this.isValid) return;
+        if (sf) backAttackFrames[idx] = sf;
+        loadedBackAttack++;
+        if (loadedBackAttack === backAttackPaths.length) {
+          this._backAttackFrames = backAttackFrames.filter(Boolean);
         }
       });
     });
@@ -934,16 +1027,16 @@ export class EnemyVisual extends Component {
   }
 
   /**
-   * 侧面攻击状态推进
+   * 攻击状态推进（四朝向统一：变长帧 + 03 帧索引 2 发射回调）
    */
   private _updateAttackState(dt: number): void {
-    if (this._sideAttackFrames.length === 0) {
+    if (this._currentAttackFrames.length === 0) {
       this._finishAttack();
       return;
     }
 
-    const durations = this._config.sideAttack?.frameDurations ?? [0.10, 0.15, 0.08, 0.10];
-    const spawnIndex = this._config.sideAttack?.projectileSpawnFrameIndex ?? 2;
+    const durations = this._currentAttackConfig?.frameDurations ?? [0.10, 0.15, 0.08, 0.10];
+    const spawnIndex = this._currentAttackConfig?.projectileSpawnFrameIndex ?? 2;
 
     // 检查初始帧是否已在或超过发射帧
     if (!this._projectileSpawned && this._attackIndex >= spawnIndex) {
@@ -953,7 +1046,7 @@ export class EnemyVisual extends Component {
     }
 
     this._attackTimer += dt;
-    while (this._attackIndex < this._sideAttackFrames.length) {
+    while (this._attackIndex < this._currentAttackFrames.length) {
       const curDur = durations[this._attackIndex] ?? 0.10;
       if (this._attackTimer < curDur) break;
       this._attackTimer -= curDur;
@@ -966,15 +1059,15 @@ export class EnemyVisual extends Component {
       }
     }
 
-    if (this._attackIndex >= this._sideAttackFrames.length) {
+    if (this._attackIndex >= this._currentAttackFrames.length) {
       // 4 帧播完，结束 attack 状态并恢复
       this._finishAttack();
       return;
     }
 
     this._currentFrameIndex = this._attackIndex;
-    if (this._sideAttackFrames[this._attackIndex]) {
-      this._applyFrame(this._sideAttackFrames[this._attackIndex]);
+    if (this._currentAttackFrames[this._attackIndex]) {
+      this._applyFrame(this._currentAttackFrames[this._attackIndex]);
     }
   }
 
@@ -998,8 +1091,8 @@ export class EnemyVisual extends Component {
   }
 
   /**
-   * 触发侧面攻击动画（一次性播放，不循环，播完切回 idle）
-   * @param direction 攻击朝向（LEFT 或 RIGHT）
+   * 触发攻击动画（一次性播放，不循环，播完切回 idle）
+   * @param direction 攻击朝向（DOWN/UP/LEFT/RIGHT）
    * @param onSpawnProjectile 推进到第 03 帧（索引 2）时的发射回调
    * @param onComplete 动画播完后的回调
    */
@@ -1009,7 +1102,35 @@ export class EnemyVisual extends Component {
     onComplete?: () => void,
   ): void {
     if (this._state === 'dying' || this._state === 'dead') return;
-    if (this._sideAttackFrames.length === 0) {
+
+    this._currentAttackDir = direction;
+    const scaleBase = this._config.renderScale;
+
+    if (direction === Direction.DOWN) {
+      this._currentAttackFrames = this._frontAttackFrames.length > 0 ? this._frontAttackFrames : this._sideAttackFrames;
+      this._currentAttackConfig = this._config.frontAttack ?? this._config.sideAttack;
+      this._facing = Direction.DOWN;
+      this.node.setScale(new Vec3(scaleBase, scaleBase, 1));
+    } else if (direction === Direction.UP) {
+      this._currentAttackFrames = this._backAttackFrames.length > 0 ? this._backAttackFrames : this._sideAttackFrames;
+      this._currentAttackConfig = this._config.backAttack ?? this._config.sideAttack;
+      this._facing = Direction.UP;
+      this.node.setScale(new Vec3(scaleBase, scaleBase, 1));
+    } else if (direction === Direction.LEFT) {
+      this._currentAttackFrames = this._sideAttackFrames;
+      this._currentAttackConfig = this._config.sideAttack;
+      this._facing = Direction.LEFT;
+      this._lastFacingH = Direction.LEFT;
+      this.node.setScale(new Vec3(-scaleBase, scaleBase, 1));
+    } else {
+      this._currentAttackFrames = this._sideAttackFrames;
+      this._currentAttackConfig = this._config.sideAttack;
+      this._facing = Direction.RIGHT;
+      this._lastFacingH = Direction.RIGHT;
+      this.node.setScale(new Vec3(scaleBase, scaleBase, 1));
+    }
+
+    if (this._currentAttackFrames.length === 0) {
       onSpawnProjectile?.();
       onComplete?.();
       return;
@@ -1025,14 +1146,8 @@ export class EnemyVisual extends Component {
     this._onSpawnProjectile = onSpawnProjectile ?? null;
     this._onAttackComplete = onComplete ?? null;
 
-    if (direction === Direction.LEFT || direction === Direction.RIGHT) {
-      this._facing = direction;
-      this._lastFacingH = direction;
-    }
-    this._applyScaleForFacing();
-
-    if (this._sideAttackFrames[0]) {
-      this._applyFrame(this._sideAttackFrames[0]);
+    if (this._currentAttackFrames[0]) {
+      this._applyFrame(this._currentAttackFrames[0]);
     }
   }
 
@@ -1152,7 +1267,47 @@ export class EnemyVisual extends Component {
   }
 
   public hasSideAttack(): boolean {
+    return this.hasAttack(Direction.RIGHT);
+  }
+
+  public hasAttack(dir: Direction = Direction.RIGHT): boolean {
+    if (dir === Direction.DOWN) {
+      return this._frontAttackFrames.length > 0 || (this._config.frontAttackFramePaths?.length ?? 0) > 0;
+    }
+    if (dir === Direction.UP) {
+      return this._backAttackFrames.length > 0 || (this._config.backAttackFramePaths?.length ?? 0) > 0;
+    }
     return this._sideAttackFrames.length > 0 || (this._config.sideAttackFramePaths?.length ?? 0) > 0;
+  }
+
+  /**
+   * 获取当前攻击朝向下的管口相对节点位置的偏移量（像素）
+   * @param attackDir 攻击朝向
+   */
+  public getMuzzleOffset(attackDir: Direction): { dx: number; dy: number } {
+    const size = enemyPatrolFrameSize(this._config.cellPixelSize);
+    const scaleFactor = size / (this._config.frameWidth || 128);
+
+    let pixel: [number, number];
+    let isMirrored = false;
+
+    if (attackDir === Direction.DOWN) {
+      pixel = this._config.frontAttack?.muzzlePixel ?? [103, 105];
+    } else if (attackDir === Direction.UP) {
+      pixel = this._config.backAttack?.muzzlePixel ?? [44, 64];
+    } else if (attackDir === Direction.LEFT) {
+      pixel = this._config.sideAttack?.muzzlePixel ?? [100, 58];
+      isMirrored = true;
+    } else {
+      pixel = this._config.sideAttack?.muzzlePixel ?? [100, 58];
+    }
+
+    // 贴图内中心锚点 X=64, Y=120(脚底)
+    const baseDx = (pixel[0] - 64) * scaleFactor;
+    const dx = isMirrored ? -baseDx : baseDx;
+    const dy = (120 - pixel[1]) * scaleFactor;
+
+    return { dx, dy };
   }
 
   public getAttackIndex(): number {

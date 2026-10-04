@@ -25,6 +25,40 @@
       "textures/enemy/ranged/ranged_grape_side_walk_03",
       "textures/enemy/ranged/ranged_grape_side_walk_04"
     ],
+    "frontAttackFramePaths": [
+      "textures/enemy/ranged/ranged_grape_front_attack_01",
+      "textures/enemy/ranged/ranged_grape_front_attack_02",
+      "textures/enemy/ranged/ranged_grape_front_attack_03",
+      "textures/enemy/ranged/ranged_grape_front_attack_04"
+    ],
+    "frontAttack": {
+      "frameDurations": [
+        0.1,
+        0.15,
+        0.08,
+        0.1
+      ],
+      "projectileSpawnFrameIndex": 2,
+      "projectileDirection": "down",
+      "muzzlePixel": [103, 105]
+    },
+    "backAttackFramePaths": [
+      "textures/enemy/ranged/ranged_grape_back_attack_01",
+      "textures/enemy/ranged/ranged_grape_back_attack_02",
+      "textures/enemy/ranged/ranged_grape_back_attack_03",
+      "textures/enemy/ranged/ranged_grape_back_attack_04"
+    ],
+    "backAttack": {
+      "frameDurations": [
+        0.1,
+        0.15,
+        0.08,
+        0.1
+      ],
+      "projectileSpawnFrameIndex": 2,
+      "projectileDirection": "up",
+      "muzzlePixel": [44, 64]
+    },
     "sideAttackFramePaths": [
       "textures/enemy/ranged/ranged_grape_side_attack_01",
       "textures/enemy/ranged/ranged_grape_side_attack_02",
@@ -38,7 +72,22 @@
         0.08,
         0.1
       ],
-      "projectileSpawnFrameIndex": 2
+      "projectileSpawnFrameIndex": 2,
+      "muzzlePixel": [100, 58]
+    },
+    "deathFramePaths": [
+      "textures/enemy/ranged/ranged_grape_death_01",
+      "textures/enemy/ranged/ranged_grape_death_02",
+      "textures/enemy/ranged/ranged_grape_death_03",
+      "textures/enemy/ranged/ranged_grape_death_04"
+    ],
+    "death": {
+      "frameDurations": [
+        0.08,
+        0.14,
+        0.1,
+        0.08
+      ]
     }
   }
 }
