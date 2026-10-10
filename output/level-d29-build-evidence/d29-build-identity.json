@@ -1,0 +1,167 @@
+{
+ "artifact": "D29 纯数值双端试玩取证构建（非交付构建）",
+ "builtAt": "2026-10-03T00:38+08:00",
+ "sourceCommit": "f054568",
+ "worktree": "/Users/momo/.codex/worktrees/d29-evidence/bubblegum-kingdom",
+ "fingerprints": {
+  "web_business_js_sha256_16": "b5bbbc0810a31528",
+  "wechat_business_js_sha256_16": "6b22f59e1557275c",
+  "build_resource_asset_sha256_16": "2d8ff2a34cfb919c",
+  "web_business_js_bytes": 429962
+ },
+ "identity_comparison": {
+  "web_js_equals_recorded_E1_E4_identity": "b5bbbc0810a31528",
+  "wechat_js_equals_recorded_E1_E4_identity": "6b22f59e1557275c",
+  "resource_asset_changed_from": "d6613f562e6c887b",
+  "resource_asset_changed_to": "2d8ff2a34cfb919c"
+ },
+ "layers_in_build": [
+  {
+   "layerIndex": 0,
+   "breakableCount": 14,
+   "enemies": [
+    {
+     "kind": "patrol",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "layerIndex": 1,
+   "breakableCount": 8,
+   "enemies": [
+    {
+     "kind": "patrol",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "layerIndex": 2,
+   "breakableCount": 14,
+   "enemies": [
+    {
+     "kind": "patrol",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "layerIndex": 3,
+   "breakableCount": 16,
+   "enemies": [
+    {
+     "kind": "patrol",
+     "count": 3
+    },
+    {
+     "kind": "chase",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "layerIndex": 4,
+   "breakableCount": 16,
+   "enemies": [
+    {
+     "kind": "patrol",
+     "count": 2
+    },
+    {
+     "kind": "chase",
+     "count": 1
+    },
+    {
+     "kind": "ranged",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "layerIndex": 5,
+   "breakableCount": 12,
+   "enemies": [
+    {
+     "kind": "boss",
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "diff_vs_disk_build_5": {
+  "canonical_files": 187,
+  "evidence_files": 162,
+  "missing_only": "assets/resources/textures/enemy/patrol/* 及其 import 件（并发批次未提交贴图，25 文件）",
+  "extra_only": "assets/resources/import/0c/0cf2915d0.json（bundle 配置随资源数变化）"
+ },
+ "smoke": {
+  "url": "http://127.0.0.1:8908/index.html",
+  "channel": "CDP 被动观测 + 真实 touch 点击 Btn_start；未挂游戏内钩子、未跳层、未改值",
+  "console_errors": 0,
+  "logs": [
+   "[Director] run_start layer=0",
+   "[PlayerVisual] 动画素材全部加载成功",
+   "[Audio] settings 正常"
+  ]
+ },
+ "verdicts": {
+  "web": {
+   "platform": "web-mobile",
+   "config": "./build-config.web-mobile.json",
+   "cocosExitCode": 36,
+   "completionMarkerFound": 1,
+   "allEntriesFresh": 1,
+   "requiredSymbol": "GameScene",
+   "symbolFound": 1,
+   "postBuildFixOk": 1,
+   "verdict": "pass",
+   "startedAt": "2026-10-02T16:36:59Z",
+   "endedAt": "2026-10-02T16:37:25Z",
+   "logFile": "output/v1.0/builds/cocos-web-d29-evidence-build4.log",
+   "entries": [
+    {
+     "entry": "index.html",
+     "status": "ok",
+     "bytes": 2095
+    },
+    {
+     "entry": "assets/main/index.js",
+     "status": "ok",
+     "bytes": 429962
+    }
+   ]
+  },
+  "wechat": {
+   "platform": "wechatgame",
+   "config": "./build-config.json",
+   "cocosExitCode": 36,
+   "completionMarkerFound": 1,
+   "allEntriesFresh": 1,
+   "requiredSymbol": "GameScene",
+   "symbolFound": 1,
+   "postBuildFixOk": 1,
+   "verdict": "pass",
+   "startedAt": "2026-10-02T16:41:14Z",
+   "endedAt": "2026-10-02T16:41:31Z",
+   "logFile": "output/v1.0/builds/cocos-wechat-d29-evidence-build.log",
+   "entries": [
+    {
+     "entry": "game.json",
+     "status": "ok",
+     "bytes": 185
+    },
+    {
+     "entry": "game.js",
+     "status": "ok",
+     "bytes": 2522
+    },
+    {
+     "entry": "assets/main/index.js",
+     "status": "ok",
+     "bytes": 163232
+    }
+   ]
+  }
+ }
+}

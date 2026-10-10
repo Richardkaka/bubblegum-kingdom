@@ -1,0 +1,24 @@
+[console.timeEnd] Init Base: 5.240966796875 ms
+[console.timeEnd] Init Infrastructure: 10.32421875 ms
+[console.timeEnd] Init SubSystem: 37.600830078125 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 31.08203125 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 15.33984375 ms
+[console.timeEnd] InitScene: 0.19921875 ms
+[console.timeEnd] AttachPersist: 0.004150390625 ms
+[console.timeEnd] AutoRelease: 0.086181640625 ms
+[console.timeEnd] Destroy: 0.12109375 ms
+[console.timeEnd] Activate: 9.1279296875 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[shot] /tmp/bk-d29-shot/d29-rerun-boot.png
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[tap] Btn_start css=(225.5,353.7) world=[360,585] size=[360,88]
+[console.log] [GameScene] layer loaded seed=300979360:L0:875076002 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"300979360","layerIndex":0,"layerSeed":875076002,"start":[3,9],"tiles":"2222222|2011012|2001102|2010002|2011112|2000042|2001002|2110002|2000012|2000002|2000002|2222222","chests":[[5,5]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1790959233806_825584 seed=300979360 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[shot] /tmp/bk-d29-shot/d29-rerun-l1.png
