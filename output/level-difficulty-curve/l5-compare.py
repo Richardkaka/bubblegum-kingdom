@@ -18,6 +18,8 @@ GROUPS = {
     'L5墙16': 'l5cand-l5walls16-{h}-{s}.json',
     'L5速0.90': 'l5cand-l5speed090-{h}-{s}.json',
     'L5追1只': 'l5cand-l5chase1-{h}-{s}.json',
+    'L5追1只(候选,墨迹)': 'inkc-l5chase1-d28base-{h}-{s}.json',
+    'L5追1只(已落地,墨迹)': 'inkland-{h}-{s}.json',
     'L5墙16+追1只': 'l5cand-l5both-{h}-{s}.json',
 }
 HANDS = [('严格手', 'strict'), ('宽松手', 'lenient')]

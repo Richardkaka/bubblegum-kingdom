@@ -1,0 +1,18 @@
+{
+  "chase_test": {
+    "walk_frames_count": 4,
+    "back_walk_frames_count": 4,
+    "side_walk_frames_count": 4,
+    "hurt_frames_count": 3,
+    "death_frames_count": 4,
+    "fps": 8,
+    "hurt_duration_ms": 300,
+    "death_duration_ms": 400,
+    "left_walk_mirrored": true,
+    "stop_facing_preserved": true,
+    "no_idle_fallback_walk02": true,
+    "hurt_not_dying": true,
+    "death_destroy_on_complete": true,
+    "hit_turns_front": true
+  }
+}

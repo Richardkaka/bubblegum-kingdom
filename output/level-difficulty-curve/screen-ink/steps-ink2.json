@@ -1,0 +1,20 @@
+[
+  { "action": "sleep", "ms": 2500 },
+  { "wait": "!!(window.__scene && window.__game)", "timeout": 40000 },
+  { "action": "eval", "label": "startRun", "expr": "(window.__game.smState()==='BATTLE' ? 'already' : window.__game.startNewRun()) + ''" },
+  { "wait": "window.__game.smState()==='BATTLE'", "timeout": 40000 },
+  { "action": "sleep", "ms": 1800 },
+  { "action": "eval", "label": "pose-0", "expr": "JSON.stringify({px:Math.round(window.__scene['_playerState'].pixelX),py:Math.round(window.__scene['_playerState'].pixelY),col:window.__scene['_playerState'].gridCol,row:window.__scene['_playerState'].gridRow,hp:window.__scene['_playerState'].hp,inv:window.__scene['_playerState'].invincibleRemaining})" },
+  { "action": "shot", "name": "idle" },
+
+  { "action": "eval", "label": "blast-headside", "expr": "(()=>{const s=window.__scene['_playerState'];window.__scene.e2eLastExplosionCells.length=0;return 'place:'+window.__scene.e2eBombAt(1,s.gridRow-1)+' bomb=1,'+(s.gridRow-1)+' player='+s.gridCol+','+s.gridRow+' hp='+s.hp;})()" },
+  { "wait": "window.__scene.e2eLastExplosionCells.length>0", "timeout": 9000 },
+  { "action": "shot", "name": "headside-blast" },
+  { "action": "eval", "label": "after-headside", "expr": "JSON.stringify({hp:window.__scene['_playerState'].hp,cells:window.__scene.e2eLastExplosionCells.join('|')})" },
+  { "action": "sleep", "ms": 3200 },
+
+  { "action": "eval", "label": "blast-footside", "expr": "(()=>{const s=window.__scene['_playerState'];window.__scene.e2eLastExplosionCells.length=0;return 'place:'+window.__scene.e2eBombAt(1,s.gridRow+1)+' bomb=1,'+(s.gridRow+1)+' player='+s.gridCol+','+s.gridRow+' hp='+s.hp;})()" },
+  { "wait": "window.__scene.e2eLastExplosionCells.length>0", "timeout": 9000 },
+  { "action": "shot", "name": "footside-blast" },
+  { "action": "eval", "label": "after-footside", "expr": "JSON.stringify({hp:window.__scene['_playerState'].hp,cells:window.__scene.e2eLastExplosionCells.join('|')})" }
+]
