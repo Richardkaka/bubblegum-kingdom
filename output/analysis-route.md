@@ -1,6 +1,6 @@
 # 阶段 0.5：分析路线共识
 
-> 任务编号: TASK-ENEMY-RANGED-GRAPE-WALK-SIDE-ATTACK-001  
+> 任务编号: TASK-ENEMY-RANGED-GRAPE-FRONT-BACK-PROJECTILE-DEATH-001  
 > 日期: 2026-10-04  
 > 关联阶段0报告: output/00-phase0-understanding.md  
 
@@ -9,10 +9,10 @@
 ## 一、问题类别初判
 
 - [ ] Bug（缺陷/异常）
-- [x] 需求 / 优化（远程葡萄怪 ranged：三朝向 walk + 侧面攻击 sideAttack 接入）
+- [x] 需求 / 优化（远程葡萄怪 ranged：正面/背面攻击 + 苦味弹飞行/命中 + 被炸死亡 接入）
 - [ ] 疑问（需先澄清）
 
-AI 初判: 需求与体验增强。为远程怪（葡萄 ranged）接入正面、背面、侧面（朝左镜像）walk，停下时保持朝向定格 walk_02（本期无 idle，不播呼吸/眨眼），并在朝向为 LEFT/RIGHT 发射投射物时触发 4 帧 sideAttack 动作，第 03 帧（索引 2）同步发射子弹，攻击完毕平滑恢复 walk/idle。
+AI 初判: 需求与体验增强。为远程怪（葡萄 ranged）补全四朝向攻击动画（正面、背面、侧面及镜像），在第 03 帧精准管口位置发射苦味弹；接入苦味弹独立居中物件（8fps 飞行循环 + 200ms 命中爆裂独立特效），替换原 Graphics 占位；接入 4 帧（400ms）被炸死亡动画，复用正面并重置 scaleX=1，播到全透后销毁。
 
 ---
 
@@ -20,8 +20,8 @@ AI 初判: 需求与体验增强。为远程怪（葡萄 ranged）接入正面�
 
 | # | 推荐路线 | 推荐理由（为何适合本题） |
 |---|---|---|
-| 1 | R-A 表现层多 kind 配置化演进 | 在已有 `EnemyVisual` 机制上无缝支持 `kind === 'ranged'`，加载 `enemy-ranged-anim-config.json`，扩展 `sideAttack` 帧序列与一次性 `attack` 状态及投射物生成回调。 |
-| 2 | R-B 历史经验与规范对齐 | 复用脚底中心锚点 `(0.5, 0.0625)`、trimType none、Cocos 资源加载管道及方向控制与水平镜像规范，纯视觉表现驱动，绝不破坏核心玩法与寻路。 |
+| 1 | R-A 表现层多方向攻击与独立弹体组件架构 | 在已有 `EnemyVisual` 基础上扩展正面/背面攻击帧组与各朝向管口锚点换算；新增专门的 `ProjectileVisual`（或统一的弹体渲染节点管理）处理 48x48 苦味弹 flight 与 hit 爆裂生命周期，保证逻辑弹体消失后 hit 仍能完整播完约 200ms 再销毁。 |
+| 2 | R-B 经典炸弹人玩法表现与历史规范继承 | 严格遵循交接规范：128 敌人帧脚底 y=119、锚点 (0.5, 0.0625)；弹体为 48 居中物件、锚点 (0.5, 0.5)；苦脸正对屏幕不旋转；死亡复用正面并强制复位 scaleX=1；纯表现层接入，绝不触碰射程、射速、伤害与冷却等逻辑数值。 |
 
 AI 推荐: **R-A + R-B**。
 
@@ -31,8 +31,8 @@ AI 推荐: **R-A + R-B**。
 
 | # | 不建议的路线 | 为何不适合本题 |
 |---|---|---|
-| 1 | R-D 重构射击逻辑 | 本次仅为视觉接入与射击时机的动画帧对齐，严禁重构 2s 冷却与现有射击网格逻辑。 |
-| 2 | R-E 接入未完成素材 | 葡萄正面/背面攻击、苦味弹、死亡素材尚未完成，严禁提前接入不完整资产。 |
+| 1 | R-D 改动 ProjectileSystem 逻辑核心 | 射速、射程、碰撞检测均已完备且通过 500+ 用例测试，严禁在表现层接入时重构或污染核心物理/网格碰撞逻辑。 |
+| 2 | R-E 逻辑弹体销毁时直接 destroy 视觉节点 | 若逻辑弹体命中移除时直接 destroy 节点，玩家将完全看不到 200ms 的 hit 碎屑爆裂动画，严重违背美术设计意图。必须使用独立保留池/特效生命周期。 |
 
 ---
 
@@ -44,12 +44,11 @@ AI 推荐: **R-A + R-B**。
 
 ## 五、共识结果
 
-- 最终采用路线: R-A 表现层多 kind 配置化演进 + R-B 历史经验与规范对齐
+- 最终采用路线: R-A 表现层多方向攻击与独立弹体组件架构 + R-B 经典炸弹人玩法表现与历史规范继承
 - 执行顺序: 
-  1. 拷贝 ranged 待验收素材（16 帧）到工程并配置 `(0.5, 0.0625)` 脚底中心锚点 `.meta` 与 `library/` 资产注册
-  2. 新增 `enemy-ranged-anim-config.json`（walk 三朝向 5fps，sideAttack 4 帧约 430ms，03 帧触发投射）
-  3. 升级 `EnemyVisual.ts`：支持 ranged 配置回退与加载、新增 `attack` 状态机与发射物同步回调
-  4. 升级 `GameScene.ts`：支持 ranged 实体绑定 EnemyVisual，并在水平射击时触发 sideAttack
-  5. 编写完整单元测试，验证 ranged 的 walk、朝向保持、水平镜像、sideAttack 帧流与回调
-  6. 自动化构建与实机验证
-
+  1. 导入待验收素材：frontAttack (4 帧)、backAttack (4 帧)、death (4 帧) 至 `assets/resources/textures/enemy/ranged/`；苦味弹 flight (2 帧)、hit (3 帧) 至 `assets/resources/textures/projectile/projectile_bitter/`，生成对应 `.meta` 与 `library/` 资产
+  2. 扩展动画配置：在 `enemy-ranged-anim-config.json` 补齐 frontAttack、backAttack、death；新建 `projectile-bitter-anim-config.json`
+  3. 升级 `EnemyVisual.ts`：扩展 `frontAttack`、`backAttack` 帧组与管口锚点；升级 `playAttack` 统一支持四方向；升级 `playDeath` 强制重置 `scaleX = 1` 播放正面 4 帧 400ms 全透销毁
+  4. 升级 `GameScene.ts` 与新建弹体视觉支持：将上/下射击前摇统一对齐侧攻的 03 帧出弹；替换 Graphics 绘制为苦味弹 Sprite 动画，实现 flight 循环与 hit 独立爆裂播放
+  5. 补充单测与全量回归（`EnemyVisual.test.ts`、弹体表现用例）
+  6. 双端构建验证（Web 与微信小游戏）与实机 DevTools 运行时验证

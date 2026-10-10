@@ -3,6 +3,13 @@
     "walk_frames_count": 4,
     "back_walk_frames_count": 4,
     "side_walk_frames_count": 4,
+    "idle_down_frames_count": 5,
+    "idle_up_frames_count": 4,
+    "idle_side_frames_count": 5,
+    "breath_fps": 1.5,
+    "back_no_blink": true,
+    "independent_blink_inserted": true,
+    "death_interrupts_idle": true,
     "death_frames_count": 4,
     "left_walk_mirrored": true,
     "stop_facing_preserved": true,
@@ -11,3 +18,4 @@
     "non_patrol_enemies_unchanged": true
   }
 }
+
