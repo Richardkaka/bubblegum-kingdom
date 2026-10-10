@@ -25,6 +25,33 @@
       "textures/enemy/patrol/patrol_mushroom_side_walk_03",
       "textures/enemy/patrol/patrol_mushroom_side_walk_04"
     ],
+    "idleFramePaths": [
+      "textures/enemy/patrol/patrol_mushroom_idle_01",
+      "textures/enemy/patrol/patrol_mushroom_idle_02",
+      "textures/enemy/patrol/patrol_mushroom_idle_03",
+      "textures/enemy/patrol/patrol_mushroom_idle_04",
+      "textures/enemy/patrol/patrol_mushroom_idle_05"
+    ],
+    "backIdleFramePaths": [
+      "textures/enemy/patrol/patrol_mushroom_back_idle_01",
+      "textures/enemy/patrol/patrol_mushroom_back_idle_02",
+      "textures/enemy/patrol/patrol_mushroom_back_idle_03",
+      "textures/enemy/patrol/patrol_mushroom_back_idle_04"
+    ],
+    "sideIdleFramePaths": [
+      "textures/enemy/patrol/patrol_mushroom_side_idle_01",
+      "textures/enemy/patrol/patrol_mushroom_side_idle_02",
+      "textures/enemy/patrol/patrol_mushroom_side_idle_03",
+      "textures/enemy/patrol/patrol_mushroom_side_idle_04",
+      "textures/enemy/patrol/patrol_mushroom_side_idle_05"
+    ],
+    "idle": {
+      "breathFps": 1.5,
+      "blinkIntervalMin": 2.5,
+      "blinkIntervalMax": 5.0,
+      "blinkDuration": 0.10,
+      "blinkFrameIndex": 4
+    },
     "deathFramePaths": [
       "textures/enemy/patrol/patrol_mushroom_death_01",
       "textures/enemy/patrol/patrol_mushroom_death_02",

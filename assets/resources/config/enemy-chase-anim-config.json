@@ -1,0 +1,55 @@
+{
+  "anim": {
+    "fps": 8,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "footMarginBottom": 8,
+    "renderScale": 1,
+    "idleFrameIndex": 1,
+    "bodyCellRatio": 0.55,
+    "walkFramePaths": [
+      "textures/enemy/chase/chase_strawberry_walk_01",
+      "textures/enemy/chase/chase_strawberry_walk_02",
+      "textures/enemy/chase/chase_strawberry_walk_03",
+      "textures/enemy/chase/chase_strawberry_walk_04"
+    ],
+    "backWalkFramePaths": [
+      "textures/enemy/chase/chase_strawberry_back_walk_01",
+      "textures/enemy/chase/chase_strawberry_back_walk_02",
+      "textures/enemy/chase/chase_strawberry_back_walk_03",
+      "textures/enemy/chase/chase_strawberry_back_walk_04"
+    ],
+    "sideWalkFramePaths": [
+      "textures/enemy/chase/chase_strawberry_side_walk_01",
+      "textures/enemy/chase/chase_strawberry_side_walk_02",
+      "textures/enemy/chase/chase_strawberry_side_walk_03",
+      "textures/enemy/chase/chase_strawberry_side_walk_04"
+    ],
+    "hurtFramePaths": [
+      "textures/enemy/chase/chase_strawberry_hurt_01",
+      "textures/enemy/chase/chase_strawberry_hurt_02",
+      "textures/enemy/chase/chase_strawberry_hurt_03"
+    ],
+    "hurt": {
+      "frameDurations": [
+        0.06,
+        0.16,
+        0.08
+      ]
+    },
+    "deathFramePaths": [
+      "textures/enemy/chase/chase_strawberry_death_01",
+      "textures/enemy/chase/chase_strawberry_death_02",
+      "textures/enemy/chase/chase_strawberry_death_03",
+      "textures/enemy/chase/chase_strawberry_death_04"
+    ],
+    "death": {
+      "frameDurations": [
+        0.08,
+        0.15,
+        0.16,
+        0.07
+      ]
+    }
+  }
+}
