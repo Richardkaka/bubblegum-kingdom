@@ -1,0 +1,140 @@
+[http 404] http://127.0.0.1:8899/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.timeEnd] Init Base: 4.66796875 ms
+[console.timeEnd] Init Infrastructure: 15.185791015625 ms
+[warning] []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.
+[warning] [.WebGL-0x13c000d4400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[console.timeEnd] Init SubSystem: 28.2509765625 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 27.815185546875 ms
+[warning] [.WebGL-0x13c000d4400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x13c000d4400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x13c000d4400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 18.010009765625 ms
+[console.timeEnd] InitScene: 0.113037109375 ms
+[console.timeEnd] AttachPersist: 0.0029296875 ms
+[console.timeEnd] AutoRelease: 0.05712890625 ms
+[console.timeEnd] Destroy: 0.069091796875 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 4.922119140625 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[eval] REAL:视口与画布="{\"win\":{\"w\":375,\"h\":667,\"dpr\":2},\"canvas\":{\"attrW\":750,\"attrH\":1334,\"cssW\":375,\"cssH\":667},\"design\":\"ERR:v.getDesignSize is not a function\"}"
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[tap] Btn_start css=(187.5,328.3) world=[360,650] size=[360,88]
+[console.log] [GameScene] layer loaded seed=11:L0:238249187 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"11","layerIndex":0,"layerSeed":238249187,"start":[3,9],"tiles":"2222222|2040002|2000102|2011012|2000112|2010102|2001012|2110012|2000012|2000002|2000002|2222222","chests":[[2,1]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1791639975010_865912 seed=11 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[error] Failed to load resource: net::ERR_CONNECTION_RESET
+[http 404] http://127.0.0.1:8899/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[eval] REAL:网格与单格实像素="{\"cellPixelSize\":102,\"cols\":7,\"rows\":12,\"enemies\":[{\"k\":\"patrol\",\"alive\":true,\"hp\":1,\"col\":3,\"row\":7}],\"player\":{\"col\":3,\"row\":9,\"px\":357,\"py\":969,\"hp\":3,\"maxHp\":3}}"
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[console.error] getComponent: Type must be non-nil
+[eval] REAL:HUD与按钮节点几何="{\"scene\":{\"name\":\"Canvas\",\"w\":null,\"h\":null,\"x\":360,\"y\":640.32,\"active\":true},\"count\":101,\"hud\":[{\"name\":\"HUD\",\"w\":null,\"h\":null,\"x\":360,\"y\":1214.64,\"active\":true},{\"name\":\"MuteBtn\",\"w\":null,\"h\":null,\"x\":675,\"y\":1224.64,\"active\":true},{\"name\":\"BombButton\",\"w\":null,\"h\":null,\"x\":617,\"y\":113,\"active\":true}]}"
+[shot] output/v1.0-finalization/current/r2-geo-375-geo-battle.png
+[eval] REAL:敌人视觉节点状态机="{\"n\":1,\"sample\":[{\"id\":\"e_0_0\",\"keys\":[\"_objFlags\",\"_name\",\"node\",\"_enabled\",\"__prefab\",\"_sceneGetter\",\"_id\",\"_config\",\"_kind\",\"_configLoadId\",\"_walkFrames\",\"_walkDownFrames\"],\"state\":\"walk\"}],\"flash\":[]}"

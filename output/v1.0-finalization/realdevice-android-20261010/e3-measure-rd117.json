@@ -1,0 +1,43 @@
+{
+  "screenshot": "rd-117-battle-clean.png",
+  "device_px": [
+    1272,
+    2772
+  ],
+  "scale_device_per_design": 1.7667,
+  "grid_bbox": [
+    10,
+    42,
+    1262,
+    2714
+  ],
+  "cell_device_px": [
+    178.9,
+    222.7
+  ],
+  "cell_design_px": [
+    101.24,
+    126.04
+  ],
+  "equal_ratio_ok": false,
+  "hud_band_y": [
+    155,
+    219
+  ],
+  "hud_band_x_within_screen": true,
+  "hud_cropped": false,
+  "wechat_capsule_bbox": [
+    963,
+    198,
+    1191,
+    244
+  ],
+  "capsule_over_hud": true,
+  "grid_rows_under_hud": [
+    {
+      "row": 0,
+      "overlap_px": 64,
+      "pct_of_row": 29
+    }
+  ]
+}

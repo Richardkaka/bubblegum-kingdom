@@ -1,0 +1,24 @@
+{
+  "channel": "SurfaceFlinger --latency on minigame BLAST SurfaceView",
+  "device": "OnePlus PLK110 1272x2772@560dpi, WeChat minigame appbrand1",
+  "build": "identity-8: HEAD b60f692, wechat JS 863ef079eb4f5c00",
+  "wall_window_s": 30.56,
+  "frames_observed": 1752,
+  "fps": 59.1,
+  "interval_ms": {
+    "min": 16.6,
+    "median": 16.61,
+    "p90": 16.61,
+    "p99": 16.61,
+    "max": 33.21,
+    "mean": 16.63
+  },
+  "stall_gaps_excluded": 1,
+  "frames_over_1_5_vsync": 3,
+  "jank_rate_pct": 0.17,
+  "vsync_multiple_histogram": {
+    "1": 1747,
+    "2": 3
+  },
+  "load_ops_issued": true
+}

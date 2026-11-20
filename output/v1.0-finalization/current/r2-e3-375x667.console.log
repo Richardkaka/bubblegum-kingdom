@@ -1,0 +1,30 @@
+[console.timeEnd] Init Base: 4.964111328125 ms
+[console.timeEnd] Init Infrastructure: 7.35498046875 ms
+[warning] []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.
+[console.timeEnd] Init SubSystem: 29.4921875 ms
+[console.log] Cocos Creator v3.8.8
+[console.log] Using custom pipeline: Builtin
+[console.timeEnd] Init Project: 26.014892578125 ms
+[console.timeEnd] LoadScene db://assets/scenes/main.scene: 16.9208984375 ms
+[console.timeEnd] InitScene: 0.1259765625 ms
+[console.timeEnd] AttachPersist: 0.0009765625 ms
+[console.timeEnd] AutoRelease: 0.06591796875 ms
+[console.timeEnd] Destroy: 0.080078125 ms
+[console.log] [GameScene] e2e hook enabled
+[console.timeEnd] Activate: 5.505859375 ms
+[console.log] Success to load scene: db://assets/scenes/main.scene
+[console.log] [ExplosionEffect] 4帧爆炸火焰素材预加载成功
+[eval] E3:视图="{\"css\":[375,667],\"vis\":[720,1280.6399999999999],\"scale\":1.0416666666666667,\"attr\":750,\"dpr\":2,\"cellDesign\":102,\"cellCss\":53.13,\"cellCssRatio\":0.272}"
+[console.log] [FlowUI] click start mode=menu
+[console.log] [Director] build_stats range=2 dmg=1 bombs=1 fuse=2 hp=3
+[tap] Btn_start css=(187.5,328.3) world=[360,650] size=[360,88]
+[console.log] [GameScene] layer loaded seed=11:L0:238249187 enemies=1 pos=e_0_0@3,7 cell=102
+[console.log] [LevelRepro] {"seed":"11","layerIndex":0,"layerSeed":238249187,"start":[3,9],"tiles":"2222222|2040002|2000102|2011012|2000112|2010102|2001012|2110012|2000012|2000002|2000002|2222222","chests":[[2,1]],"enemies":[{"id":"e_0_0","kind":"patrol","col":3,"row":7}],"isBossLayer":false,"repaired":false,"repairNotes":[]}
+[console.log] [Director] run_start id=run_1791640068187_79447 seed=11 layer=0 safe={"top":0,"bottom":0,"left":0,"right":0}
+[console.log] [Audio] settings={"bgmMuted":false,"sfxMuted":false} log_n=0
+[http 404] http://127.0.0.1:8899/favicon.ico
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[console.log] [PlayerVisual] 动画素材全部加载成功: Walk=4帧, Idle=5帧, WalkUp=4帧, IdleUp=2帧, IdleSide=3帧, Bomb=4帧, Hurt=3帧, Death=6帧
+[eval] E3:HUD越界与重叠="{\"visible\":[720,1280.6399999999999],\"n\":5,\"clipped\":[{\"name\":\"HUD\",\"x0\":360,\"x1\":1080,\"y0\":1214.6,\"y1\":1322.6,\"w\":720,\"h\":108},{\"name\":\"BombButton\",\"x0\":617,\"x1\":775,\"y0\":113,\"y1\":271,\"w\":158,\"h\":158}],\"overlaps\":[{\"a\":\"HUD\",\"b\":\"HL\",\"px2\":1992.7,\"ofSmaller\":69.5},{\"a\":\"HUD\",\"b\":\"HL\",\"px2\":1889.9,\"ofSmaller\":71.7}],\"boxes\":[\"HUD@360,1214.6~1080,1322.6\",\"HL@205,1204.6~235.6,1237.4\",\"HL@415,1204.6~502.4,1237.4\",\"HL@575,1204.6~649.7,1239.9\",\"BombButton@617,113~775,271\"]}"
+[eval] E3:格心与角色包围盒="{\"cell\":102,\"playerCellCenter\":[357,\"row9\"],\"playerPx\":[357,969],\"bodyRatio\":0.92,\"bodySizeDesign\":93.84,\"insideGrid\":{\"dx\":0,\"dy\":0,\"withinHalfCell\":true}}"
+[shot] output/v1.0-finalization/current/r2-e3-375x667-e3-frame.png

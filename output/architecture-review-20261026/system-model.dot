@@ -1,0 +1,241 @@
+digraph bubblegum_modules {
+  graph [
+    rankdir=LR,
+    fontname="PingFang SC",
+    fontsize=12,
+    bgcolor="white",
+    pad=0.35,
+    nodesep=0.24,
+    ranksep=0.85,
+    compound=true,
+    newrank=true,
+    splines=spline,
+    labelloc="t",
+    label="图 2 · 源码模块依赖（文件级；33 个非测试 TS 文件）\n84 条去重 import 边 + 1 条场景挂载 + 1 条配表读取\n红 = core 与 system 的跨层依赖；橙 = ui 依赖 core/system；绿 = 平台边界；紫 = 配表读取"
+  ];
+  node [
+    shape=box,
+    style="rounded,filled",
+    fontname="PingFang SC",
+    fontsize=9,
+    margin="0.10,0.06",
+    color="#6B7B8C",
+    fillcolor="#FFFFFF",
+    penwidth=1.0
+  ];
+  edge [
+    color="#8A9AA9",
+    arrowsize=0.55,
+    penwidth=0.9,
+    fontname="PingFang SC",
+    fontsize=8
+  ];
+
+  subgraph cluster_entry {
+    label="场景入口";
+    fontname="PingFang SC";
+    fontsize=10;
+    color="#B8C4CE";
+    style="rounded,dashed";
+    margin=10;
+
+    SCENE [
+      label="main.scene\nScene / Canvas / Camera",
+      shape=folder,
+      fillcolor="#F2F3F4"
+    ];
+    GS [
+      label="GameScene.ts\n2,081 行 · 62 方法\n宿主 + 每帧编排",
+      fillcolor="#FFE3E3",
+      color="#C0392B",
+      penwidth=1.8
+    ];
+  }
+
+  subgraph cluster_core {
+    label="core · 战斗内核（4,271 行 / 8 文件）";
+    fontname="PingFang SC";
+    fontsize=10;
+    color="#E6B0AA";
+    style="rounded,dashed";
+    margin=10;
+
+    C_BOMB [label="BombSystem\n646 行"];
+    C_FX [label="ExplosionEffect\n275 行"];
+    C_GRID [label="GridSystem\n248 行"];
+    C_HIT [label="HitGeometry\n197 行\n可见墨迹相交"];
+    C_INPUT [label="InputManager\n358 行"];
+    C_PLAYER [label="PlayerController\n300 行"];
+    C_PROJ [label="ProjectileSystem\n166 行"];
+  }
+
+  subgraph cluster_system {
+    label="system · 流程与持久化（3,348 行 / 18 文件）";
+    fontname="PingFang SC";
+    fontsize=10;
+    color="#A9CCE3";
+    style="rounded,dashed";
+    margin=10;
+
+    S_DIR [label="GameDirector\n647 行\n领域编排 / 存档 / UI", fillcolor="#FFF0D9", color="#B9770E"];
+    S_RUN [label="RunController\n179 行"];
+    S_SM [label="GameStateMachine\n211 行"];
+    S_SAVE [label="SaveSystem\n333 行", shape=cylinder];
+    S_LEVEL [label="LevelGenerator\n350 行"];
+    S_ENEMY [label="EnemySystem"];
+    S_EXPLODE [label="ExplosionDamage"];
+    S_SKILL [label="SkillSystem"];
+    S_SKILLH [label="skill-helpers"];
+    S_META [label="MetaProgression"];
+    S_RNG [label="Rng"];
+    S_ANALYTICS [label="Analytics\n78 行 · 仅内存"];
+    S_AUDIO [label="AudioManager"];
+    S_AUDIOP [label="CocosAudioPlayer"];
+    S_PLATFORM [label="PlatformAdapter\n196 行"];
+    S_WX [label="wx-bridge\n唯一 wx.* 通道", fillcolor="#E8F8F5", color="#1E8449"];
+    S_IDEM [label="Idempotency"];
+    S_GRIDLAYOUT [label="grid-layout\n7×12 · CELL=102", fillcolor="#F4ECF7", color="#8E44AD"];
+  }
+
+  subgraph cluster_ui {
+    label="ui · 表现层（3,712 行 / 5 文件）";
+    fontname="PingFang SC";
+    fontsize=10;
+    color="#F5CBA7";
+    style="rounded,dashed";
+    margin=10;
+
+    U_FLOW [label="FlowUI\n378 行 · 程序化面板"];
+    U_PLAYER [label="PlayerVisual\n1,291 行"];
+    U_ENEMY [label="EnemyVisual\n1,356 行"];
+    U_PROJ [label="ProjectileVisual\n328 行"];
+    U_THEME [label="VisualTheme\n359 行"];
+  }
+
+  subgraph cluster_utils {
+    label="utils";
+    fontname="PingFang SC";
+    fontsize=10;
+    color="#D5D8DC";
+    style="rounded,dashed";
+    margin=10;
+
+    UT_DIR [label="direction\n122 行合计"];
+    UT_EVT [label="event-constants"];
+  }
+
+  subgraph cluster_data {
+    label="运行配表（assets/resources/config）";
+    fontname="PingFang SC";
+    fontsize=10;
+    color="#D2B4DE";
+    style="rounded,dashed";
+    margin=10;
+
+    CFG_RUNTIME [
+      label="7 个运行时配表\nplayer / bomb / drop-table\nenemy-level / economy\nskill / meta",
+      shape=folder,
+      fillcolor="#F4ECF7"
+    ];
+    CFG_ORPHAN [
+      label="2 张运行时未加载的 JSON\nlevel-config：旧口径指针\nprojectile-bitter-anim：仅单测夹具",
+      shape=folder,
+      fillcolor="#FDEDEC",
+      color="#C0392B",
+      fontcolor="#922B21"
+    ];
+  }
+
+  SCENE -> GS [label="组件挂载", style=dashed, color="#7F8C8D"];
+
+  GS -> C_BOMB;
+  GS -> C_FX;
+  GS -> C_GRID;
+  GS -> C_HIT;
+  GS -> C_INPUT;
+  GS -> C_PLAYER;
+  GS -> C_PROJ;
+  GS -> S_ENEMY;
+  GS -> S_EXPLODE;
+  GS -> S_DIR;
+  GS -> S_LEVEL;
+  GS -> S_META;
+  GS -> S_RNG;
+  GS -> S_SAVE;
+  GS -> S_SKILL;
+  GS -> S_WX [color="#1E8449", penwidth=1.3];
+  GS -> U_ENEMY;
+  GS -> U_PLAYER;
+  GS -> U_PROJ;
+  GS -> U_THEME;
+  GS -> UT_DIR;
+  GS -> UT_EVT;
+  GS -> CFG_RUNTIME [label="resources.load × 7", style=dashed, color="#8E44AD", penwidth=1.3];
+
+  C_BOMB -> C_GRID;
+  C_BOMB -> C_HIT;
+  C_BOMB -> C_PLAYER;
+  C_BOMB -> S_SKILL [label="type-only", style=dashed, color="#C0392B"];
+  C_FX -> C_GRID;
+  C_GRID -> UT_DIR;
+  C_HIT -> S_GRIDLAYOUT [label="CELL 常量", color="#C0392B", penwidth=1.3];
+  C_INPUT -> UT_DIR;
+  C_PLAYER -> C_GRID;
+  C_PLAYER -> UT_DIR;
+  C_PROJ -> C_GRID;
+  C_PROJ -> C_HIT;
+
+  S_AUDIOP -> S_AUDIO;
+  S_ENEMY -> C_GRID [color="#C0392B", penwidth=1.3];
+  S_ENEMY -> C_HIT [color="#C0392B", penwidth=1.3];
+  S_ENEMY -> S_LEVEL;
+  S_ENEMY -> S_RNG;
+  S_EXPLODE -> C_BOMB [label="type-only", style=dashed, color="#C0392B"];
+  S_EXPLODE -> C_GRID [color="#C0392B", penwidth=1.3];
+  S_EXPLODE -> C_HIT [color="#C0392B", penwidth=1.3];
+  S_EXPLODE -> S_ENEMY;
+  S_DIR -> C_BOMB [label="type-only", style=dashed, color="#C0392B"];
+  S_DIR -> C_PLAYER [label="type-only", style=dashed, color="#C0392B"];
+  S_DIR -> S_ANALYTICS;
+  S_DIR -> S_AUDIO;
+  S_DIR -> S_AUDIOP;
+  S_DIR -> S_LEVEL;
+  S_DIR -> S_META;
+  S_DIR -> S_PLATFORM;
+  S_DIR -> S_RNG;
+  S_DIR -> S_RUN;
+  S_DIR -> S_SAVE;
+  S_DIR -> S_SKILL;
+  S_DIR -> S_GRIDLAYOUT;
+  S_DIR -> S_WX [color="#1E8449", penwidth=1.3];
+  S_DIR -> U_FLOW [color="#D35400", penwidth=1.2];
+  S_SM -> S_IDEM;
+  S_LEVEL -> C_GRID;
+  S_LEVEL -> S_RNG;
+  S_LEVEL -> S_GRIDLAYOUT;
+  S_META -> C_BOMB [label="type-only", style=dashed, color="#C0392B"];
+  S_META -> C_PLAYER [label="type-only", style=dashed, color="#C0392B"];
+  S_META -> S_SAVE;
+  S_META -> S_SKILL;
+  S_PLATFORM -> S_WX [color="#1E8449", penwidth=1.3];
+  S_RUN -> S_ANALYTICS;
+  S_RUN -> S_SM;
+  S_RUN -> S_LEVEL;
+  S_RUN -> S_RNG;
+  S_RUN -> S_SAVE;
+  S_RUN -> S_SKILLH;
+  S_SKILL -> S_RNG;
+  S_SKILLH -> S_SKILL;
+
+  U_ENEMY -> C_HIT [color="#D35400", penwidth=1.2];
+  U_ENEMY -> S_GRIDLAYOUT [color="#D35400", penwidth=1.2];
+  U_ENEMY -> UT_DIR;
+  U_PLAYER -> C_HIT [color="#D35400", penwidth=1.2];
+  U_PLAYER -> S_GRIDLAYOUT [color="#D35400", penwidth=1.2];
+  U_PLAYER -> UT_DIR;
+  U_PROJ -> S_GRIDLAYOUT [color="#D35400", penwidth=1.2];
+  U_THEME -> C_HIT [color="#D35400", penwidth=1.2];
+  U_THEME -> S_GRIDLAYOUT [color="#D35400", penwidth=1.2];
+
+  { rank=same; CFG_RUNTIME; CFG_ORPHAN; }
+}

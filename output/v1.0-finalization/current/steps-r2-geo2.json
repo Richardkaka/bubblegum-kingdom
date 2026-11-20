@@ -1,0 +1,16 @@
+[
+  { "action": "sleep", "ms": 3000 },
+  { "wait": "!!(window.__game && window.__scene)", "timeout": 30000 },
+
+  { "action": "eval", "label": "REAL:视图缩放",
+    "expr": "JSON.stringify((function(){var v=cc.view;var out={};try{out.visibleW=v.getVisibleSize().width;out.visibleH=v.getVisibleSize().height;}catch(e){out.visErr=e.message}try{out.scaleX=v.getScaleX();out.scaleY=v.getScaleY();}catch(e){out.scaleErr=e.message}try{var dr=v._designResolution;out.designW=dr&&dr.width;out.designH=dr&&dr.height;}catch(e){out.drErr=e.message}try{var c=document.querySelector('canvas');out.cssW=c.clientWidth;out.cssH=c.clientHeight;out.attrW=c.width;out.dpr=window.devicePixelRatio;}catch(e){};return out;})())" },
+
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 2000 },
+
+  { "action": "eval", "label": "REAL:包围盒",
+    "expr": "JSON.stringify((function(){var s=window.__scene;function bb(n){var t=n.getComponent('cc.UITransform');if(!t)return{name:n.name,noTransform:true,active:n.active};var b=t.getBoundingBoxToWorld?null:null;var wp=n.getWorldPosition();var w=t.width,h=t.height;var ap=n.getWorldScale?n.getWorldScale():null;return{name:n.name,worldX:+wp.x.toFixed(2),worldY:+wp.y.toFixed(2),cssW:+(w*(ap?ap.x:1)).toFixed(2),cssH:+(h*(ap?ap.y:1)).toFixed(2),localW:w,localH:h,scaleX:ap?+ap.x.toFixed(4):null,active:n.active};}var res=[];function walk(n,d){if(d>7)return;res.push(bb(n));(n.children||[]).forEach(function(c){walk(c,d+1)});}walk(s.node,0);var grid={cell:s._grid.cellPixelSize,cols:s._grid.width,rows:s._grid.height};var p=s._playerState;return{grid:grid,player:{col:p.gridCol,row:p.gridRow,px:p.pixelX,py:p.pixelY},nodes:res.filter(function(r){return !r.noTransform&&(r.cssW>0||r.cssH>0)}).slice(0,60)};})())" },
+
+  { "action": "eval", "label": "REAL:火焰与爆炸节点",
+    "expr": "JSON.stringify((function(){var s=window.__scene;var out=[];function walk(n,d){if(d>8)return;var cls=n._components?n._components.map(function(c){return c.constructor&&c.constructor.name||''}):[];if(/Sprite/.test(cls.join(','))&&/exp|flame|Explos|bomb|Bomb/i.test(n.name))out.push({name:n.name,parent:n.parent&&n.parent.name,comps:cls.filter(function(c){return c}),w:(function(){var t=n.getComponent('cc.UITransform');return t?{w:t.width,h:t.height}:null})(),active:n.active});(n.children||[]).forEach(function(c){walk(c,d+1)});}walk(s.node,0);return{n:out.length,sample:out.slice(0,25)};})())" }
+]

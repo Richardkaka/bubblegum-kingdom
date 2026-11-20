@@ -1,0 +1,112 @@
+digraph bubblegum_context {
+  graph [
+    rankdir=LR,
+    fontname="PingFang SC",
+    fontsize=12,
+    bgcolor="white",
+    pad=0.4,
+    nodesep=0.5,
+    ranksep=1.0,
+    compound=true,
+    labelloc="t",
+    label="图 1 · 系统上下文（当前状态，证据截至 2026-10-26）\n泡泡糖王国 = Cocos Creator 3.8.8 + TypeScript 的微信小游戏；单机、无服务端"
+  ];
+  node [
+    shape=box,
+    style="rounded,filled",
+    fontname="PingFang SC",
+    fontsize=11,
+    color="#5B6B7B",
+    fillcolor="#FFFFFF",
+    penwidth=1.2,
+    margin="0.18,0.10"
+  ];
+  edge [
+    fontname="PingFang SC",
+    fontsize=9,
+    color="#7A8A99",
+    arrowsize=0.7
+  ];
+
+  player [
+    label="玩家\n单手竖屏触控\n滑动移动 / 点击放弹",
+    fillcolor="#FFF3D6",
+    color="#C99A2E"
+  ];
+
+  subgraph cluster_game {
+    label="泡泡糖王国 · 微信小游戏（v1.0 正式版候选）";
+    fontname="PingFang SC";
+    fontsize=12;
+    color="#9AA7B4";
+    style="rounded,dashed";
+    margin=18;
+
+    runtime [
+      label="运行时容器\nCocos Creator 3.8.8\nmain.scene：Scene / Canvas / Camera\n所有可见节点运行时创建",
+      fillcolor="#E8F1FF",
+      color="#3C6E9F"
+    ];
+    logic [
+      label="玩法与流程逻辑（TypeScript strict）\n局内战斗 / 关卡生成 / 状态机\n结算 / 存档 / 成长 / 音频",
+      fillcolor="#E9F7EF",
+      color="#3E8E5A"
+    ];
+    config [
+      label="运行配表\nassets/resources/config\n7 张玩法表串行加载\n4 张动画表按需加载",
+      shape=folder,
+      fillcolor="#F4ECF7",
+      color="#8E44AD"
+    ];
+    save [
+      label="本地存档\nbubblegum_save_v1\n.bak 滚动备份 / .corrupt 留原文",
+      shape=cylinder,
+      fillcolor="#FDF2E9",
+      color="#B9770E"
+    ];
+  }
+
+  wx [
+    label="微信小游戏运行时\nwx.* API（仅经 wx-bridge）\n本地存储 / 音频 / 生命周期\n广告·分享·排行：入口关闭",
+    fillcolor="#E8F8F5",
+    color="#1ABC9C"
+  ];
+  browser [
+    label="浏览器\nWeb Mobile 构建\n调试、双尺寸截图取证",
+    fillcolor="#F2F3F4",
+    color="#7F8C8D"
+  ];
+  tools [
+    label="构建与验证工具链\nCocos Creator CLI\nscripts/cocos-build.sh\nChrome CDP / 微信开发者工具",
+    style="rounded,dashed",
+    fillcolor="#F5F5F5",
+    color="#7F8C8D"
+  ];
+  repo [
+    label="仓库与证据\n源码 / dev-docs / output\n构建日志、verdict、截图",
+    shape=folder,
+    fillcolor="#F5F5F5",
+    color="#7F8C8D"
+  ];
+  backend [
+    label="服务端 / 云能力\n未发现接入\n无账号、支付、云存档、远程埋点",
+    style="rounded,dashed",
+    fillcolor="#FAFAFA",
+    color="#B0B0B0",
+    fontcolor="#777777"
+  ];
+
+  player -> runtime [label="触屏输入"];
+  runtime -> logic [label="每帧 update()\n状态机事件"];
+  logic -> config [label="resources.load × 7", style=dashed, color="#8E44AD"];
+  logic -> save [label="load / save", color="#B9770E"];
+  save -> wx [label="StorageLike\nwx.setStorageSync", style=dashed];
+  save -> browser [label="localStorage", style=dashed, color="#7F8C8D"];
+  logic -> wx [label="经 wx-bridge / PlatformAdapter", style=dashed, color="#1ABC9C"];
+  runtime -> browser [label="Web 构建运行", style=dashed, color="#7F8C8D"];
+  tools -> runtime [label="CLI 构建", style=dashed, color="#7F8C8D"];
+  tools -> wx [label="DevTools 导入 / 预览", style=dashed, color="#7F8C8D"];
+  tools -> repo [label="日志 / verdict / 截图", style=dashed, color="#7F8C8D"];
+  logic -> backend [label="无调用", style=dotted, color="#B0B0B0", fontcolor="#777777"];
+  repo -> logic [label="源码与配表", style=dotted, color="#B0B0B0"];
+}

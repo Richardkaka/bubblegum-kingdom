@@ -1,0 +1,17 @@
+[
+  { "action": "sleep", "ms": 3000 },
+  { "wait": "!!(window.__game && window.__scene)", "timeout": 30000 },
+  { "action": "eval", "label": "E3:视图",
+    "expr": "JSON.stringify((function(){var v=cc.view;var c=document.querySelector('canvas');return{css:[window.innerWidth,window.innerHeight],vis:[v.getVisibleSize().width,v.getVisibleSize().height],scale:v.getScaleX(),attr:c.width,dpr:window.devicePixelRatio,cellDesign:window.__scene._grid.cellPixelSize,cellCss:+(window.__scene._grid.cellPixelSize*v.getScaleX()/window.devicePixelRatio).toFixed(2),cellCssRatio:+(window.__scene._grid.cellPixelSize/window.innerWidth).toFixed(6)};})())" },
+
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 2200 },
+
+  { "action": "eval", "label": "E3:HUD越界与重叠",
+    "expr": "JSON.stringify((function(){var s=window.__scene;var v=cc.view;var VW=v.getVisibleSize().width,VH=v.getVisibleSize().height;var boxes=[];function collect(n,root){var t=n.getComponent('cc.UITransform');if(t&&n.active){var p=n.getWorldPosition();var sc=n.getWorldScale?n.getWorldScale():{x:1,y:1};var w=t.width*sc.x,h=t.height*sc.y;if(w>0&&h>0){var ox=w/2-t.anchorX*w,oy=h/2-t.anchorY*h;boxes.push({name:n.name,x0:+(p.x-ox).toFixed(1),x1:+(p.x-ox+w).toFixed(1),y0:+(p.y-oy).toFixed(1),y1:+(p.y-oy+h).toFixed(1),w:+w.toFixed(1),h:+h.toFixed(1)});}}if(root){(n.children||[]).forEach(function(c){collect(c,false)});}else{(n.children||[]).forEach(function(c){collect(c,false)});}}var hudRoot=null,bombRoot=null;(function find(n,d){if(d>6||!n)return;if(n.name==='HUD')hudRoot=n;if(n.name==='BombButton')bombRoot=n;(n.children||[]).forEach(function(c){find(c,d+1)});})(s.node,0);if(hudRoot)collect(hudRoot,true);if(bombRoot)collect(bombRoot,true);var canvasTop=VH;var clipped=boxes.filter(function(b){return b.x0<-0.5||b.x1>VW+0.5||b.y0<-0.5||b.y1>canvasTop+0.5});var overlaps=[];for(var i=0;i<boxes.length;i++)for(var j=i+1;j<boxes.length;j++){var a=boxes[i],b=boxes[j];var ix=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0);var iy=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0);if(ix>1&&iy>1){var pa=a.w*a.h,pb=b.w*b.h;if(a.name.indexOf(b.name)===0||b.name.indexOf(a.name)===0)continue;overlaps.push({a:a.name,b:b.name,px2:+(ix*iy).toFixed(1),ofSmaller:+((ix*iy)/Math.min(pa,pb)*100).toFixed(1)});}}return{visible:[VW,VH],n:boxes.length,clipped:clipped,overlaps:overlaps,boxes:boxes.map(function(b){return b.name+'@'+b.x0+','+b.y0+'~'+b.x1+','+b.y1;})};})())" },
+
+  { "action": "eval", "label": "E3:格心与角色包围盒",
+    "expr": "JSON.stringify((function(){var s=window.__scene;var g=s._grid;var cell=g.cellPixelSize;var p=s._playerState;return{cell:cell,playerCellCenter:[(p.gridCol*cell+cell/2),('row'+p.gridRow)],playerPx:[p.pixelX,p.pixelY],bodyRatio:0.92,bodySizeDesign:+(cell*0.92).toFixed(2),insideGrid:(function(){var x=p.pixelX,y=p.pixelY;var cx=p.gridCol*cell+cell/2;var cy=p.gridRow*cell+cell/2;return{dx:+(x-cx).toFixed(2),dy:+(y-cy).toFixed(2),withinHalfCell:Math.abs(x-cx)<=cell/2&&Math.abs(y-cy)<=cell/2};})()};})())" },
+
+  { "action": "shot", "name": "e3-frame" }
+]

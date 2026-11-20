@@ -1,0 +1,21 @@
+[
+  { "action": "sleep", "ms": 3000 },
+  { "wait": "!!(window.__game && window.__scene)", "timeout": 30000 },
+
+  { "action": "eval", "label": "REAL:视口与画布",
+    "expr": "JSON.stringify({win:{w:window.innerWidth,h:window.innerHeight,dpr:window.devicePixelRatio},canvas:(function(){var c=document.querySelector('canvas');return c?{attrW:c.width,attrH:c.height,cssW:c.clientWidth,cssH:c.clientHeight}:null})(),design:(function(){try{var v=cc.view;return{designWidth:v.getDesignSize().width,designHeight:v.getDesignSize().height,policy:String(v.getPolicy()),fitWidth:v.isFitWidth(),fitHeight:v.isFitHeight(),portW:v.getViewport().width,portH:v.getViewport().height};}catch(e){return 'ERR:'+e.message}})()})" },
+
+  { "action": "tap", "node": "Btn_start" },
+  { "action": "sleep", "ms": 2000 },
+
+  { "action": "eval", "label": "REAL:网格与单格实像素",
+    "expr": "JSON.stringify((function(){var s=window.__scene;var g=s._grid;return{cellPixelSize:g.cellPixelSize,cols:g.width,rows:g.height,layer:s._director?s._gameState&&1:1,enemies:s._enemies.map(function(e){return{k:e.kind,alive:e.alive,hp:e.hp,col:e.col,row:e.row}}).slice(0,8),player:(function(){var p=s._playerState;return{col:p.gridCol,row:p.gridRow,px:p.pixelX,py:p.pixelY,hp:p.hp,maxHp:p.maxHp}})()}})())" },
+
+  { "action": "eval", "label": "REAL:HUD与按钮节点几何",
+    "expr": "JSON.stringify((function(){var s=window.__scene;function box(n){if(!n)return null;var w=n.getComponent(cc.UITransform);var wp=n.getWorldPosition?n.getWorldPosition():null;return{name:n.name,w:w?w.width:null,h:w?w.height:null,x:wp?+wp.x.toFixed(2):null,y:wp?+wp.y.toFixed(2):null,active:n.active};}var out={scene:box(s.node)};var kids=[];function walk(n,d){if(d>6)return;kids.push(box(n));(n.children||[]).forEach(function(c){walk(c,d+1)});}s.node.children.forEach(function(c){walk(c,1)});out.count=kids.length;out.hud=kids.filter(function(k){return k.name&&/hud|Hud|HUD|label|Label|Btn|btn|bomb|Bomb/i.test(k.name)});return out;})())" },
+
+  { "action": "shot", "name": "geo-battle" },
+
+  { "action": "eval", "label": "REAL:敌人视觉节点状态机",
+    "expr": "JSON.stringify((function(){var s=window.__scene;var m=s._enemyVisuals;var out=[];if(m&&m.forEach){m.forEach(function(v,id){out.push({id:id,keys:Object.keys(v).slice(0,12),state:v._state||v.state,alive:v._alive});});}return{n:m?m.size:0,sample:out.slice(0,4),flash:s._enemyFlashUntil?Array.from(s._enemyFlashUntil.entries()).slice(0,4):null};})())" }
+]

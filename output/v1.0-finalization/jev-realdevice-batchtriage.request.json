@@ -1,0 +1,502 @@
+{
+ "model": "jev-1.13.0",
+ "state": {
+  "project": "泡泡糖王国 v1.0（Cocos Creator 3.8.8 微信小游戏，720x1280 设计分辨率，7x12 网格，玩家 4 格/秒逐格插值移动，六层 roguelike 炸弹人）。安卓真机 OnePlus PLK110 1272x2772，adb 已通，预览包已能推送并实跑。现要为真机测试批次做通道归类与排序。",
+  "channels": [
+   {
+    "id": "auto_adb",
+    "detail": "adb 单指自动（input tap/swipe + screencap + logcat），10-10 已实测可进战斗/移动/放弹"
+   },
+   {
+    "id": "multitouch",
+    "detail": "需多指或录屏，adb input 做不到，只能靠 mobile-mcp/sendevent"
+   },
+   {
+    "id": "pixel",
+    "detail": "截图像素判读可断言（RGB/连通域/位置）"
+   },
+   {
+    "id": "sim",
+    "detail": "仿真批（LEVEL_SIM 拟人手）可测"
+   },
+   {
+    "id": "unit",
+    "detail": "单测/编译闸门可测"
+   },
+   {
+    "id": "human",
+    "detail": "只能真人手指实感或主观意愿，插桩无解"
+   },
+   {
+    "id": "blocked",
+    "detail": "当前通道拿不到（游戏内 console 不可读且禁 OCR 冒充），本批次应判不可得"
+   },
+   {
+    "id": "nocode",
+    "detail": "纯代码/文档事实，读代码即可定案，不需运行时"
+   }
+  ],
+  "rules": [
+   "R1 通关判定只能由真人给；仿真不通过＝回炉，仿真通过＝只能写未见阻塞。",
+   "R2 难度比较必须用条件通过率（到达下一层/到达本层），禁用该层阵亡率。",
+   "R3 证据须绑构建身份（HEAD+产物 sha）；assets/** 再改则此前通关证据作废。",
+   "R4 跳层/改值/弹位重选等辅助钩子用于通关取证一律禁用。",
+   "R5 模拟器通道限制不得外推到真机，浏览器证据不得写成微信或真机已通过。",
+   "R6 台账数字必须能由同目录脚本复算，禁止手写。",
+   "R7 游戏内 console.log 在真机抓不到（logcat 无 Cocos console，模拟器 console 仅模拟器），且项目明令禁止用窗口截图+OCR 冒充日志通道。"
+  ],
+  "items": [
+   {
+    "id": "H-1",
+    "desc": "真机 touch 上报采样率取证 + 双指真机过一遍 + TURN_WINDOW_MS 判据从帧数改毫秒"
+   },
+   {
+    "id": "H-2",
+    "desc": "拐弯仍多走一格（旧轴 ≤250ms 收尾），文档定性为已知遗留非缺陷"
+   },
+   {
+    "id": "H-3",
+    "desc": "连续走位踩出口是否正常进层"
+   },
+   {
+    "id": "H-4",
+    "desc": "对外交付副本 SHA 归属哪一份构建"
+   },
+   {
+    "id": "N-1",
+    "desc": "真人复测第 1~4 层，重点第 4 层并答想不想再来一局"
+   },
+   {
+    "id": "N-2",
+    "desc": "第 4 层挖墙 240s 超时"
+   },
+   {
+    "id": "N-3",
+    "desc": "wallDensity 是死字段，生成器从不读"
+   },
+   {
+    "id": "N-6",
+    "desc": "拟人手不会自伤/乱按/弃局，严格手偏乐观"
+   },
+   {
+    "id": "N-8",
+    "desc": "慢手均时噪声带宽 ±11s，均时不得单独作结论"
+   },
+   {
+    "id": "N-9",
+    "desc": "严格手 casual 出现第 1 层就没过的种子，n=4 无判别力"
+   },
+   {
+    "id": "N-10",
+    "desc": "命中表现：两张可见墨迹相交 ≥4px 的画面级取证"
+   },
+   {
+    "id": "N-11",
+    "desc": "宝箱可见性"
+   },
+   {
+    "id": "N-12",
+    "desc": "跨机型等比适配（真机不同尺寸）"
+   },
+   {
+    "id": "N-13",
+    "desc": "掉落物落在格心"
+   },
+   {
+    "id": "N-14",
+    "desc": "第 5 层重做后的难度与表现"
+   },
+   {
+    "id": "N-17",
+    "desc": "放弹姿势是否被 UI 遮挡"
+   },
+   {
+    "id": "N-18",
+    "desc": "躺姿越界 0.15 格"
+   },
+   {
+    "id": "N-21",
+    "desc": "局外成长面板不写效果，真人六层全清一分金币没花，长线钩子不成立"
+   },
+   {
+    "id": "CLEAR",
+    "desc": "最新正常构建上的六层真人全清（旧全清跑在不可复现构建上不作交付证据）"
+   },
+   {
+    "id": "PERF",
+    "desc": "真机 DrawCall 与帧率（目标 ≤100 DrawCall、60fps）"
+   },
+   {
+    "id": "AUDIO",
+    "desc": "微信真机出声：首触后战斗 BGM、连续放弹 cooldown skip、静音开关持久"
+   },
+   {
+    "id": "RETENTION",
+    "desc": "连玩 3 局关卡不重复"
+   },
+   {
+    "id": "COLDSTART",
+    "desc": "微信冷启动是否丢档"
+   },
+   {
+    "id": "BOSS",
+    "desc": "Boss 伴怪数量三处文档不一致（1 Boss vs 1+2）"
+   }
+  ]
+ },
+ "questions": {
+  "route_H-1": {
+   "type": "choice",
+   "instructions": "待测项「H-1：真机 touch 上报采样率取证 + 双指真机过一遍 + TURN_WINDOW_MS 判据从帧数改毫秒」。在真机测试批次里，它主要该走哪个通道才能拿到本批次要的结论？只按当前条件下最可行的判，不考虑工作量。",
+   "criteria": {
+    "auto_adb": "adb 单指自动（input tap/swipe + screencap + logcat），10-10 已实测可进战斗/移动/放弹",
+    "multitouch": "需多指或录屏，adb input 做不到，只能靠 mobile-mcp/sendevent",
+    "pixel": "截图像素判读可断言（RGB/连通域/位置）",
+    "sim": "仿真批（LEVEL_SIM 拟人手）可测",
+    "unit": "单测/编译闸门可测",
+    "human": "只能真人手指实感或主观意愿，插桩无解",
+    "blocked": "当前通道拿不到（游戏内 console 不可读且禁 OCR 冒充），本批次应判不可得",
+    "nocode": "纯代码/文档事实，读代码即可定案，不需运行时"
+   }
+  },
+  "route_H-2": {
+   "type": "choice",
+   "instructions": "待测项「H-2：拐弯仍多走一格（旧轴 ≤250ms 收尾），文档定性为已知遗留非缺陷」。在真机测试批次里，它主要该走哪个通道才能拿到本批次要的结论？只按当前条件下最可行的判，不考虑工作量。",
+   "criteria": {
+    "auto_adb": "adb 单指自动（input tap/swipe + screencap + logcat），10-10 已实测可进战斗/移动/放弹",
+    "multitouch": "需多指或录屏，adb input 做不到，只能靠 mobile-mcp/sendevent",
+    "pixel": "截图像素判读可断言（RGB/连通域/位置）",
+    "sim": "仿真批（LEVEL_SIM 拟人手）可测",
+    "unit": "单测/编译闸门可测",
+    "human": "只能真人手指实感或主观意愿，插桩无解",
+    "blocked": "当前通道拿不到（游戏内 console 不可读且禁 OCR 冒充），本批次应判不可得",
+    "nocode": "纯代码/文档事实，读代码即可定案，不需运行时"
+   }
+  },
+  "route_H-3": {
+   "type": "choice",
+   "instructions": "待测项「H-3：连续走位踩出口是否正常进层」。在真机测试批次里，它主要该走哪个通道才能拿到本批次要的结论？只按当前条件下最可行的判，不考虑工作量。",
+   "criteria": {
+    "auto_adb": "adb 单指自动（input tap/swipe + screencap + logcat），10-10 已实测可进战斗/移动/放弹",
+    "multitouch": "需多指或录屏，adb input 做不到，只能靠 mobile-mcp/sendevent",
+    "pixel": "截图像素判读可断言（RGB/连通域/位置）",
+    "sim": "仿真批（LEVEL_SIM 拟人手）可测",
+    "unit": "单测/编译闸门可测",
+    "human": "只能真人手指实感或主观意愿，插桩无解",
+    "blocked": "当前通道拿不到（游戏内 console 不可读且禁 OCR 冒充），本批次应判不可得",
+    "nocode": "纯代码/文档事实，读代码即可定案，不需运行时"
+   }
+  },
+  "route_H-4": {
+   "type": "choice",
+   "instructions": "待测项「H-4：对外交付副本 SHA 归属哪一份构建」。在真机测试批次里，它主要该走哪个通道才能拿到本批次要的结论？只按当前条件下最可行的判，不考虑工作量。",
+   "criteria": {
+    "auto_adb": "adb 单指自动（input tap/swipe + screencap + logcat），10-10 已实测可进战斗/移动/放弹",
+    "multitouch": "需多指或录屏，adb input 做不到，只能靠 mobile-mcp/sendevent",
+    "pixel": "截图像素判读可断言（RGB/连通域/位置）",
+    "sim": "仿真批（LEVEL_SIM 拟人手）可测",
+    "unit": "单测/编译闸门可测",
+    "human": "只能真人手指实感或主观意愿，插桩无解",
+    "blocked": "当前通道拿不到（游戏内 console 不可读且禁 OCR 冒充），本批次应判不可得",
+    "nocode": "纯代码/文档事实，读代码即可定案，不需运行时"
+   }
+  },
+  "route_N-1": {
+   "type": "choice",
+   "instructions": "待测项「N-1：真人复测第 1~4 层，重点第 4 层并答想不想再来一局」。在真机测试批次里，它主要该走哪个通道才能拿到本批次要的结论？只按当前条件下最可行的判，不考虑工作量。",
+   "criteria": {
+    "auto_adb": "adb 单指自动（input tap/swipe + screencap + logcat），10-10 已实测可进战斗/移动/放弹",
+    "multitouch": "需多指或录屏，adb input 做不到，只能靠 mobile-mcp/sendevent",
+    "pixel": "截图像素判读可断言（RGB/连通域/位置）",
+    "sim": "仿真批（LEVEL_SIM 拟人手）可测",
+    "unit": "单测/编译闸门可测",
+    "human": "只能真人手指实感或主观意愿，插桩无解",
+    "blocked": "当前通道拿不到（游戏内 console 不可读且禁 OCR 冒充），本批次应判不可得",
+    "nocode": "纯代码/文档事实，读代码即可定案，不需运行时"
+   }
+  },
+  "route_N-2": {
+   "type": "choice",
+   "instructions": "待测项「N-2：第 4 层挖墙 240s 超时」。在真机测试批次里，它主要该走哪个通道才能拿到本批次要的结论？只按当前条件下最可行的判，不考虑工作量。",
+   "criteria": {
+    "auto_adb": "adb 单指自动（input tap/swipe + screencap + logcat），10-10 已实测可进战斗/移动/放弹",
+    "multitouch": "需多指或录屏，adb input 做不到，只能靠 mobile-mcp/sendevent",
+    "pixel": "截图像素判读可断言（RGB/连通域/位置）",
+    "sim": "仿真批（LEVEL_SIM 拟人手）可测",
+    "unit": "单测/编译闸门可测",
+    "human": "只能真人手指实感或主观意愿，插桩无解",
+    "blocked": "当前通道拿不到（游戏内 console 不可读且禁 OCR 冒充），本批次应判不可得",
+    "nocode": "纯代码/文档事实，读代码即可定案，不需运行时"
+   }
+  },
+  "route_N-3": {
+   "type": "choice",
+   "instructions": "待测项「N-3：wallDensity 是死字段，生成器从不读」。在真机测试批次里，它主要该走哪个通道才能拿到本批次要的结论？只按当前条件下最可行的判，不考虑工作量。",
+   "criteria": {
+    "auto_adb": "adb 单指自动（input tap/swipe + screencap + logcat），10-10 已实测可进战斗/移动/放弹",
+    "multitouch": "需多指或录屏，adb input 做不到，只能靠 mobile-mcp/sendevent",
+    "pixel": "截图像素判读可断言（RGB/连通域/位置）",
+    "sim": "仿真批（LEVEL_SIM 拟人手）可测",
+    "unit": "单测/编译闸门可测",
+    "human": "只能真人手指实感或主观意愿，插桩无解",
+    "blocked": "当前通道拿不到（游戏内 console 不可读且禁 OCR 冒充），本批次应判不可得",
+    "nocode": "纯代码/文档事实，读代码即可定案，不需运行时"
+   }
+  },
+  "route_N-6": {
+   "type": "choice",
+   "instructions": "待测项「N-6：拟人手不会自伤/乱按/弃局，严格手偏乐观」。在真机测试批次里，它主要该走哪个通道才能拿到本批次要的结论？只按当前条件下最可行的判，不考虑工作量。",
+   "criteria": {
+    "auto_adb": "adb 单指自动（input tap/swipe + screencap + logcat），10-10 已实测可进战斗/移动/放弹",
+    "multitouch": "需多指或录屏，adb input 做不到，只能靠 mobile-mcp/sendevent",
+    "pixel": "截图像素判读可断言（RGB/连通域/位置）",
+    "sim": "仿真批（LEVEL_SIM 拟人手）可测",
+    "unit": "单测/编译闸门可测",
+    "human": "只能真人手指实感或主观意愿，插桩无解",
+    "blocked": "当前通道拿不到（游戏内 console 不可读且禁 OCR 冒充），本批次应判不可得",
+    "nocode": "纯代码/文档事实，读代码即可定案，不需运行时"
+   }
+  },
+  "route_N-8": {
+   "type": "choice",
+   "instructions": "待测项「N-8：慢手均时噪声带宽 ±11s，均时不得单独作结论」。在真机测试批次里，它主要该走哪个通道才能拿到本批次要的结论？只按当前条件下最可行的判，不考虑工作量。",
+   "criteria": {
+    "auto_adb": "adb 单指自动（input tap/swipe + screencap + logcat），10-10 已实测可进战斗/移动/放弹",
+    "multitouch": "需多指或录屏，adb input 做不到，只能靠 mobile-mcp/sendevent",
+    "pixel": "截图像素判读可断言（RGB/连通域/位置）",
+    "sim": "仿真批（LEVEL_SIM 拟人手）可测",
+    "unit": "单测/编译闸门可测",
+    "human": "只能真人手指实感或主观意愿，插桩无解",
+    "blocked": "当前通道拿不到（游戏内 console 不可读且禁 OCR 冒充），本批次应判不可得",
+    "nocode": "纯代码/文档事实，读代码即可定案，不需运行时"
+   }
+  },
+  "route_N-9": {
+   "type": "choice",
+   "instructions": "待测项「N-9：严格手 casual 出现第 1 层就没过的种子，n=4 无判别力」。在真机测试批次里，它主要该走哪个通道才能拿到本批次要的结论？只按当前条件下最可行的判，不考虑工作量。",
+   "criteria": {
+    "auto_adb": "adb 单指自动（input tap/swipe + screencap + logcat），10-10 已实测可进战斗/移动/放弹",
+    "multitouch": "需多指或录屏，adb input 做不到，只能靠 mobile-mcp/sendevent",
+    "pixel": "截图像素判读可断言（RGB/连通域/位置）",
+    "sim": "仿真批（LEVEL_SIM 拟人手）可测",
+    "unit": "单测/编译闸门可测",
+    "human": "只能真人手指实感或主观意愿，插桩无解",
+    "blocked": "当前通道拿不到（游戏内 console 不可读且禁 OCR 冒充），本批次应判不可得",
+    "nocode": "纯代码/文档事实，读代码即可定案，不需运行时"
+   }
+  },
+  "route_N-10": {
+   "type": "choice",
+   "instructions": "待测项「N-10：命中表现：两张可见墨迹相交 ≥4px 的画面级取证」。在真机测试批次里，它主要该走哪个通道才能拿到本批次要的结论？只按当前条件下最可行的判，不考虑工作量。",
+   "criteria": {
+    "auto_adb": "adb 单指自动（input tap/swipe + screencap + logcat），10-10 已实测可进战斗/移动/放弹",
+    "multitouch": "需多指或录屏，adb input 做不到，只能靠 mobile-mcp/sendevent",
+    "pixel": "截图像素判读可断言（RGB/连通域/位置）",
+    "sim": "仿真批（LEVEL_SIM 拟人手）可测",
+    "unit": "单测/编译闸门可测",
+    "human": "只能真人手指实感或主观意愿，插桩无解",
+    "blocked": "当前通道拿不到（游戏内 console 不可读且禁 OCR 冒充），本批次应判不可得",
+    "nocode": "纯代码/文档事实，读代码即可定案，不需运行时"
+   }
+  },
+  "route_N-11": {
+   "type": "choice",
+   "instructions": "待测项「N-11：宝箱可见性」。在真机测试批次里，它主要该走哪个通道才能拿到本批次要的结论？只按当前条件下最可行的判，不考虑工作量。",
+   "criteria": {
+    "auto_adb": "adb 单指自动（input tap/swipe + screencap + logcat），10-10 已实测可进战斗/移动/放弹",
+    "multitouch": "需多指或录屏，adb input 做不到，只能靠 mobile-mcp/sendevent",
+    "pixel": "截图像素判读可断言（RGB/连通域/位置）",
+    "sim": "仿真批（LEVEL_SIM 拟人手）可测",
+    "unit": "单测/编译闸门可测",
+    "human": "只能真人手指实感或主观意愿，插桩无解",
+    "blocked": "当前通道拿不到（游戏内 console 不可读且禁 OCR 冒充），本批次应判不可得",
+    "nocode": "纯代码/文档事实，读代码即可定案，不需运行时"
+   }
+  },
+  "route_N-12": {
+   "type": "choice",
+   "instructions": "待测项「N-12：跨机型等比适配（真机不同尺寸）」。在真机测试批次里，它主要该走哪个通道才能拿到本批次要的结论？只按当前条件下最可行的判，不考虑工作量。",
+   "criteria": {
+    "auto_adb": "adb 单指自动（input tap/swipe + screencap + logcat），10-10 已实测可进战斗/移动/放弹",
+    "multitouch": "需多指或录屏，adb input 做不到，只能靠 mobile-mcp/sendevent",
+    "pixel": "截图像素判读可断言（RGB/连通域/位置）",
+    "sim": "仿真批（LEVEL_SIM 拟人手）可测",
+    "unit": "单测/编译闸门可测",
+    "human": "只能真人手指实感或主观意愿，插桩无解",
+    "blocked": "当前通道拿不到（游戏内 console 不可读且禁 OCR 冒充），本批次应判不可得",
+    "nocode": "纯代码/文档事实，读代码即可定案，不需运行时"
+   }
+  },
+  "route_N-13": {
+   "type": "choice",
+   "instructions": "待测项「N-13：掉落物落在格心」。在真机测试批次里，它主要该走哪个通道才能拿到本批次要的结论？只按当前条件下最可行的判，不考虑工作量。",
+   "criteria": {
+    "auto_adb": "adb 单指自动（input tap/swipe + screencap + logcat），10-10 已实测可进战斗/移动/放弹",
+    "multitouch": "需多指或录屏，adb input 做不到，只能靠 mobile-mcp/sendevent",
+    "pixel": "截图像素判读可断言（RGB/连通域/位置）",
+    "sim": "仿真批（LEVEL_SIM 拟人手）可测",
+    "unit": "单测/编译闸门可测",
+    "human": "只能真人手指实感或主观意愿，插桩无解",
+    "blocked": "当前通道拿不到（游戏内 console 不可读且禁 OCR 冒充），本批次应判不可得",
+    "nocode": "纯代码/文档事实，读代码即可定案，不需运行时"
+   }
+  },
+  "route_N-14": {
+   "type": "choice",
+   "instructions": "待测项「N-14：第 5 层重做后的难度与表现」。在真机测试批次里，它主要该走哪个通道才能拿到本批次要的结论？只按当前条件下最可行的判，不考虑工作量。",
+   "criteria": {
+    "auto_adb": "adb 单指自动（input tap/swipe + screencap + logcat），10-10 已实测可进战斗/移动/放弹",
+    "multitouch": "需多指或录屏，adb input 做不到，只能靠 mobile-mcp/sendevent",
+    "pixel": "截图像素判读可断言（RGB/连通域/位置）",
+    "sim": "仿真批（LEVEL_SIM 拟人手）可测",
+    "unit": "单测/编译闸门可测",
+    "human": "只能真人手指实感或主观意愿，插桩无解",
+    "blocked": "当前通道拿不到（游戏内 console 不可读且禁 OCR 冒充），本批次应判不可得",
+    "nocode": "纯代码/文档事实，读代码即可定案，不需运行时"
+   }
+  },
+  "route_N-17": {
+   "type": "choice",
+   "instructions": "待测项「N-17：放弹姿势是否被 UI 遮挡」。在真机测试批次里，它主要该走哪个通道才能拿到本批次要的结论？只按当前条件下最可行的判，不考虑工作量。",
+   "criteria": {
+    "auto_adb": "adb 单指自动（input tap/swipe + screencap + logcat），10-10 已实测可进战斗/移动/放弹",
+    "multitouch": "需多指或录屏，adb input 做不到，只能靠 mobile-mcp/sendevent",
+    "pixel": "截图像素判读可断言（RGB/连通域/位置）",
+    "sim": "仿真批（LEVEL_SIM 拟人手）可测",
+    "unit": "单测/编译闸门可测",
+    "human": "只能真人手指实感或主观意愿，插桩无解",
+    "blocked": "当前通道拿不到（游戏内 console 不可读且禁 OCR 冒充），本批次应判不可得",
+    "nocode": "纯代码/文档事实，读代码即可定案，不需运行时"
+   }
+  },
+  "route_N-18": {
+   "type": "choice",
+   "instructions": "待测项「N-18：躺姿越界 0.15 格」。在真机测试批次里，它主要该走哪个通道才能拿到本批次要的结论？只按当前条件下最可行的判，不考虑工作量。",
+   "criteria": {
+    "auto_adb": "adb 单指自动（input tap/swipe + screencap + logcat），10-10 已实测可进战斗/移动/放弹",
+    "multitouch": "需多指或录屏，adb input 做不到，只能靠 mobile-mcp/sendevent",
+    "pixel": "截图像素判读可断言（RGB/连通域/位置）",
+    "sim": "仿真批（LEVEL_SIM 拟人手）可测",
+    "unit": "单测/编译闸门可测",
+    "human": "只能真人手指实感或主观意愿，插桩无解",
+    "blocked": "当前通道拿不到（游戏内 console 不可读且禁 OCR 冒充），本批次应判不可得",
+    "nocode": "纯代码/文档事实，读代码即可定案，不需运行时"
+   }
+  },
+  "route_N-21": {
+   "type": "choice",
+   "instructions": "待测项「N-21：局外成长面板不写效果，真人六层全清一分金币没花，长线钩子不成立」。在真机测试批次里，它主要该走哪个通道才能拿到本批次要的结论？只按当前条件下最可行的判，不考虑工作量。",
+   "criteria": {
+    "auto_adb": "adb 单指自动（input tap/swipe + screencap + logcat），10-10 已实测可进战斗/移动/放弹",
+    "multitouch": "需多指或录屏，adb input 做不到，只能靠 mobile-mcp/sendevent",
+    "pixel": "截图像素判读可断言（RGB/连通域/位置）",
+    "sim": "仿真批（LEVEL_SIM 拟人手）可测",
+    "unit": "单测/编译闸门可测",
+    "human": "只能真人手指实感或主观意愿，插桩无解",
+    "blocked": "当前通道拿不到（游戏内 console 不可读且禁 OCR 冒充），本批次应判不可得",
+    "nocode": "纯代码/文档事实，读代码即可定案，不需运行时"
+   }
+  },
+  "route_CLEAR": {
+   "type": "choice",
+   "instructions": "待测项「CLEAR：最新正常构建上的六层真人全清（旧全清跑在不可复现构建上不作交付证据）」。在真机测试批次里，它主要该走哪个通道才能拿到本批次要的结论？只按当前条件下最可行的判，不考虑工作量。",
+   "criteria": {
+    "auto_adb": "adb 单指自动（input tap/swipe + screencap + logcat），10-10 已实测可进战斗/移动/放弹",
+    "multitouch": "需多指或录屏，adb input 做不到，只能靠 mobile-mcp/sendevent",
+    "pixel": "截图像素判读可断言（RGB/连通域/位置）",
+    "sim": "仿真批（LEVEL_SIM 拟人手）可测",
+    "unit": "单测/编译闸门可测",
+    "human": "只能真人手指实感或主观意愿，插桩无解",
+    "blocked": "当前通道拿不到（游戏内 console 不可读且禁 OCR 冒充），本批次应判不可得",
+    "nocode": "纯代码/文档事实，读代码即可定案，不需运行时"
+   }
+  },
+  "route_PERF": {
+   "type": "choice",
+   "instructions": "待测项「PERF：真机 DrawCall 与帧率（目标 ≤100 DrawCall、60fps）」。在真机测试批次里，它主要该走哪个通道才能拿到本批次要的结论？只按当前条件下最可行的判，不考虑工作量。",
+   "criteria": {
+    "auto_adb": "adb 单指自动（input tap/swipe + screencap + logcat），10-10 已实测可进战斗/移动/放弹",
+    "multitouch": "需多指或录屏，adb input 做不到，只能靠 mobile-mcp/sendevent",
+    "pixel": "截图像素判读可断言（RGB/连通域/位置）",
+    "sim": "仿真批（LEVEL_SIM 拟人手）可测",
+    "unit": "单测/编译闸门可测",
+    "human": "只能真人手指实感或主观意愿，插桩无解",
+    "blocked": "当前通道拿不到（游戏内 console 不可读且禁 OCR 冒充），本批次应判不可得",
+    "nocode": "纯代码/文档事实，读代码即可定案，不需运行时"
+   }
+  },
+  "route_AUDIO": {
+   "type": "choice",
+   "instructions": "待测项「AUDIO：微信真机出声：首触后战斗 BGM、连续放弹 cooldown skip、静音开关持久」。在真机测试批次里，它主要该走哪个通道才能拿到本批次要的结论？只按当前条件下最可行的判，不考虑工作量。",
+   "criteria": {
+    "auto_adb": "adb 单指自动（input tap/swipe + screencap + logcat），10-10 已实测可进战斗/移动/放弹",
+    "multitouch": "需多指或录屏，adb input 做不到，只能靠 mobile-mcp/sendevent",
+    "pixel": "截图像素判读可断言（RGB/连通域/位置）",
+    "sim": "仿真批（LEVEL_SIM 拟人手）可测",
+    "unit": "单测/编译闸门可测",
+    "human": "只能真人手指实感或主观意愿，插桩无解",
+    "blocked": "当前通道拿不到（游戏内 console 不可读且禁 OCR 冒充），本批次应判不可得",
+    "nocode": "纯代码/文档事实，读代码即可定案，不需运行时"
+   }
+  },
+  "route_RETENTION": {
+   "type": "choice",
+   "instructions": "待测项「RETENTION：连玩 3 局关卡不重复」。在真机测试批次里，它主要该走哪个通道才能拿到本批次要的结论？只按当前条件下最可行的判，不考虑工作量。",
+   "criteria": {
+    "auto_adb": "adb 单指自动（input tap/swipe + screencap + logcat），10-10 已实测可进战斗/移动/放弹",
+    "multitouch": "需多指或录屏，adb input 做不到，只能靠 mobile-mcp/sendevent",
+    "pixel": "截图像素判读可断言（RGB/连通域/位置）",
+    "sim": "仿真批（LEVEL_SIM 拟人手）可测",
+    "unit": "单测/编译闸门可测",
+    "human": "只能真人手指实感或主观意愿，插桩无解",
+    "blocked": "当前通道拿不到（游戏内 console 不可读且禁 OCR 冒充），本批次应判不可得",
+    "nocode": "纯代码/文档事实，读代码即可定案，不需运行时"
+   }
+  },
+  "route_COLDSTART": {
+   "type": "choice",
+   "instructions": "待测项「COLDSTART：微信冷启动是否丢档」。在真机测试批次里，它主要该走哪个通道才能拿到本批次要的结论？只按当前条件下最可行的判，不考虑工作量。",
+   "criteria": {
+    "auto_adb": "adb 单指自动（input tap/swipe + screencap + logcat），10-10 已实测可进战斗/移动/放弹",
+    "multitouch": "需多指或录屏，adb input 做不到，只能靠 mobile-mcp/sendevent",
+    "pixel": "截图像素判读可断言（RGB/连通域/位置）",
+    "sim": "仿真批（LEVEL_SIM 拟人手）可测",
+    "unit": "单测/编译闸门可测",
+    "human": "只能真人手指实感或主观意愿，插桩无解",
+    "blocked": "当前通道拿不到（游戏内 console 不可读且禁 OCR 冒充），本批次应判不可得",
+    "nocode": "纯代码/文档事实，读代码即可定案，不需运行时"
+   }
+  },
+  "route_BOSS": {
+   "type": "choice",
+   "instructions": "待测项「BOSS：Boss 伴怪数量三处文档不一致（1 Boss vs 1+2）」。在真机测试批次里，它主要该走哪个通道才能拿到本批次要的结论？只按当前条件下最可行的判，不考虑工作量。",
+   "criteria": {
+    "auto_adb": "adb 单指自动（input tap/swipe + screencap + logcat），10-10 已实测可进战斗/移动/放弹",
+    "multitouch": "需多指或录屏，adb input 做不到，只能靠 mobile-mcp/sendevent",
+    "pixel": "截图像素判读可断言（RGB/连通域/位置）",
+    "sim": "仿真批（LEVEL_SIM 拟人手）可测",
+    "unit": "单测/编译闸门可测",
+    "human": "只能真人手指实感或主观意愿，插桩无解",
+    "blocked": "当前通道拿不到（游戏内 console 不可读且禁 OCR 冒充），本批次应判不可得",
+    "nocode": "纯代码/文档事实，读代码即可定案，不需运行时"
+   }
+  },
+  "prio_order": {
+   "type": "score",
+   "instructions": "给这批待测项整体排一个 0~1 的\"本批次先做度\"：真机独占且能产出交付级证据的应高，纯代码事实或已被其他项覆盖的应低。以 CLEAR（真人六层全清）为锚点 1.0。",
+   "criteria": [
+    "0 本批次可完全跳过",
+    "0.5 该做但有别的批次兜底",
+    "1.0 真机独占且交付必需"
+   ]
+  },
+  "adb_covers_most": {
+   "type": "noul",
+   "instructions": "不考虑 mobile-mcp 尚未 reload 这一事实，仅就本批 24 项而言：\"adb 单指 + 截图像素判读 + 真人手感\"这三条腿能否覆盖其中绝大多数交付必需项？"
+  },
+  "logcat_gap_blocks": {
+   "type": "noul",
+   "instructions": "真机抓不到游戏内 console.log（R7）这一条，是否会实质阻塞本批次对 PERF/AUDIO/COLDSTART/N-2 的取证？"
+  }
+ }
+}
