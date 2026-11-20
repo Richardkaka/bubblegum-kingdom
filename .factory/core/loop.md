@@ -42,3 +42,23 @@ node scripts/loop.js verify-item <产品仓库或名称> <CHG-ID> \
 1. **两败自动熔断（2-Strike Circuit Breaker）**：同一变更单在 `verify-item` 中连续失败 2 次（`verify_failures: 2`），系统自动将其状态置为 `Blocked`（`block_reason: failed-check`），并写入批次异常记录，严禁无限重试消耗预算。
 2. **R 车道不自动收口 Done**：即使通过全部自动化测试，`lane: R` 的变更单在 `verify-item` 后最高停在 `Verifying`，等待人工独立复核与合并确认。
 3. **批次自动收尾**：当活动批次内的所有变更单均已到达终态（`Done` 或被熔断隔离为 `Blocked`），`loop.js` 自动调用 `batch.js close` 写回完成统计与证据摘要。
+
+## 强制分支规范（`AI-Auto/*`）与四拍检查点提交节奏（Four-Beat Checkpoint Cadence）
+
+所有通过全自动研发方式推进的项目，**严禁直接在 `main` / `master` 主干上产生工作区改动**，必须强制建立以 `AI-Auto/` 开头的分支，并按“四拍检查点节奏”原子提交，确保每一步都可跟踪、可单点回退、可审计回查：
+
+### 1. 分支命名铁律（`AI-Auto/*`）
+- **批次与巡航主分支**：`AI-Auto/batch-<BATCH-ID>`（如 `AI-Auto/batch-20261120-01`）或 `AI-Auto/patrol-<YYYYMMDD>`
+- **单变更单 Worktree 隔离分支**：`AI-Auto/chg-<CHG-ID>`（如 `AI-Auto/chg-0019`）
+- **硬拦截护栏**：`loop.js` 与 `patrol.js` 在检测到目标 Git 仓库当前处于 `main` 或 `master` 时，必须自动切换或新建 `AI-Auto/*` 分支；若传入非 `AI-Auto/` 前缀的分支名，引擎直接拒绝执行。
+
+### 2. 四拍检查点提交节奏（4-Beat Checkpoint Commits）
+同一分支上禁止把立项、代码、验收、日报揉成一个大提交，必须严格按以下 4 个阶段各自生成独立 Commit：
+
+| 节拍 | 触发时机 | 标准 Commit Message 格式 | 回退与审计价值 |
+|---|---|---|---|
+| **Beat 1 · 立项分诊与开批** | `discover` + `triage` + `batch.open` 完成时 | `chore(AI-Auto): [Beat-1/Plan] open <BATCH-ID> (<CHG-IDs>)` | 锁定开工前的方案契约与三方会审结论，不含业务代码改动 |
+| **Beat 2 · 单项实现与四重验收** | 每个 `CHG-xxxx` 完成代码并通过 `verify-item` 时 | `feat(AI-Auto): [Beat-2/Verify] <CHG-ID> pass gates (<gates>)` | **一单一提交**：任何一张变更单出问题，可精准 `git revert <commit>` 回退该单而不影响同批其他单 |
+| **Beat 3 · 熔断与批次收尾** | 触发两败熔断或批次所有项到达终态自动 `close` 时 | `chore(AI-Auto): [Beat-3/Batch] close <BATCH-ID> (<done>/<total> done)` | 记录熔断现场或批次完成快照，便于回查哪一轮批次出现过异常 |
+| **Beat 4 · 度量日报与基线合入** | `digest.js` 生成日报并完成工作树归并时 | `docs(AI-Auto): [Beat-4/Digest] update metrics and <DIGEST-ID>` | 完整封存当日度量台账与日报；向 `main` 合入时保留 `AI-Auto/*` 分支提交链与回退点 |
+
