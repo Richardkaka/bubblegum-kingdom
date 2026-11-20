@@ -97,13 +97,16 @@ done
 
 CHECKS="[${CHECKS%,}]"
 
-# 符号断言：业务脚本真的编译进了产物。
-# 必须匹配编译后的 ccclass('Xxx') 形态，不能只 grep 类名字面量：脚本未编译时
+# 符号断言：业务脚本真的编译进了产物。不能只 grep 类名字面量：脚本未编译时
 # 产物会退化成 788 B 的 System.register 空壳，其依赖清单里照样写着 "GameScene.ts"，
 # 只按名字判会给出 verdict=pass 的假阳性（2026-10-03 隔离工作树构建实测）。
+# 认两种编译痕迹，命中其一即算编译成功：
+#   1. ccclass('Xxx') —— 未压缩形态
+#   2. _RF.push({},"<uuid>","Xxx" —— 压缩器会把 ccclass 别名成单字母（Ge=s.ccclass），
+#      2026-10-10 微信构建实测字面量形态整块丢失，只按 1 判会假阴性
 SYMBOL_OK=1
 if [ -n "${REQUIRED_SYMBOL:-}" ]; then
-  if [ -f "$BUILD_DIR/assets/main/index.js" ] && grep -qE "ccclass\(['\"]${REQUIRED_SYMBOL}['\"]\)" "$BUILD_DIR/assets/main/index.js"; then
+  if [ -f "$BUILD_DIR/assets/main/index.js" ] && grep -qE "ccclass\(['\"]${REQUIRED_SYMBOL}['\"]\)|_RF\.push\(\{\},\"[A-Za-z0-9+/=]{10,}\",\"${REQUIRED_SYMBOL}\"" "$BUILD_DIR/assets/main/index.js"; then
     SYMBOL_OK=1
   else
     SYMBOL_OK=0
