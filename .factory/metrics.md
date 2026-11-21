@@ -1,6 +1,6 @@
 # 度量台账 · bubblegum-kingdom
 
-> 自动更新于：2026-11-20（由 `scripts/digest.js` 汇总）
+> 自动更新于：2026-11-21（由 `scripts/digest.js` 汇总）
 
 ## 1. 全自动研发核心指标
 
