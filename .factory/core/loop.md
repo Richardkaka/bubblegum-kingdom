@@ -7,6 +7,8 @@
 ## 六阶段闭环
 
 ```
+[0. 版本大方向 roadmap.js] AI 产品经理调研提案 2~3 个版本方向 → 人类在看板点选大方向 → 自动拆解 CHG-xxxx
+          ↓
 [1. 双源发现 discover.js]  外部网络调研 + 自身产品剖析 → .factory/research/RES-*.md + Inbox
           ↓
 [2. 智能分诊 triage.js]    否决过滤 + ICE 评分 → 宪章 G/Y 自动晋升 Ready / R 车道进决策收件箱
