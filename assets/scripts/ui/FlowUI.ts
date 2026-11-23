@@ -430,33 +430,33 @@ export class FlowUI {
     const titleBg = new Node('TitleBg');
     const tt = titleBg.addComponent(UITransform);
     tt.setContentSize(460, 108); tt.setAnchorPoint(0.5,0.5);
-    titleBg.setPosition(0, 310, 0);
+    titleBg.setPosition(0, 325, 0);
     const tg = titleBg.addComponent(Graphics);
     paintCandyCard(tg, 0, 0, 450, 94, 30, VC.candyPink, VC.stroke, 6);
     paintCrownBadge(tg, 0, 56, 1.15);
-    // 顶部身份与故事卡底板（一并绘制在 TitleBg Graphics 上，保持高质感糖果层次）
-    paintCandyCard(tg, 0, -165, 560, 148, 22, VC.cardBg, VC.cardStroke, 5);
+    // 顶部身份与故事卡底板（中心世界 y = 325 - 170 = 155，高 144 -> [83, 227]）
+    paintCandyCard(tg, 0, -170, 580, 144, 22, VC.cardBg, VC.cardStroke, 5);
     root.addChild(titleBg);
 
     const title = new Node('Title');
     const t2 = title.addComponent(UITransform);
     t2.setContentSize(420,90); t2.setAnchorPoint(0.5,0.5);
-    title.setPosition(0,310,0);
+    title.setPosition(0, 325, 0);
     const lab = title.addComponent(Label);
     lab.string='泡泡糖王国'; lab.fontSize=42; lab.color=new Color(255,248,231,255); lab.isBold=true;
     lab.horizontalAlign=Label.HorizontalAlign.CENTER; lab.verticalAlign=Label.VerticalAlign.CENTER;
     root.addChild(title);
     title.active = true;
 
-    this._addLabel(root, `${summary.rankTitle}  ｜  炸弹人 × 闯关拿技能`, 245, 20, TEXT);
-    this._addLabel(root, summary.storyHeadline, 188, 22, VC.pinkDeep);
-    this._addLabel(root, summary.storyBody, 152, 18, TEXT);
-    this._addLabel(root, summary.tagsText, 120, 18, VC.mintDeep);
-    this._addLabel(root, `金币：${this._payloadCoins}   (${summary.powerText})`, 64, 22, TEXT);
-    this._addButton(root, 'start', summary.isFirstRun ? '开始游戏 · 首次出征' : '开始游戏 · 再次出征', -10, 380, 88, BTN_PRIMARY);
-    this._addButton(root, 'meta', '局外成长 · 糖果工坊', -110, 320, 64, BTN_OK);
-    this._addButton(root, 'sound', this._soundLabel(), -185, 240, 52, BTN_WARN);
-    this._addLabel(root, summary.nextGoalText, -245, 18, TEXT_DIM);
+    this._addLabel(root, `${summary.rankTitle}  ｜  炸弹人 × 闯关拿技能`, 252, 19, TEXT, 600);
+    this._addLabel(root, summary.storyHeadline, 198, 22, VC.pinkDeep, 540);
+    this._addLabel(root, summary.storyBody, 148, 17, TEXT, 520);
+    this._addLabel(root, summary.tagsText, 102, 16, VC.mintDeep, 540);
+    this._addLabel(root, `金币：${this._payloadCoins}   (${summary.powerText})`, 46, 20, TEXT, 600);
+    this._addButton(root, 'start', summary.isFirstRun ? '开始游戏 · 首次出征' : '开始游戏 · 再次出征', -26, 380, 84, BTN_PRIMARY);
+    this._addButton(root, 'meta', '局外成长 · 糖果工坊', -126, 320, 62, BTN_OK);
+    this._addButton(root, 'sound', this._soundLabel(), -204, 220, 50, BTN_WARN);
+    this._addLabel(root, summary.nextGoalText, -262, 16, TEXT_DIM, 600);
   }
 
   private _soundLabel(): string {
@@ -465,24 +465,36 @@ export class FlowUI {
 
   private _renderSkill(): void {
     const root = this._root as Node;
-    this._addLabel(root, '过关奖励 · 选择一项糖果技能', 260, 30);
-    this._addLabel(root, '技能效果立即在本局生效，推荐优先扩大范围或提升伤害', 220, 18, TEXT_DIM);
+    this._addLabel(root, '过关奖励 · 选择糖果技能', 288, 28, TEXT, 580);
+    this._addLabel(root, '效果立即生效，推荐优先扩大范围或提升伤害', 244, 17, TEXT_DIM, 580);
     if (this._payloadSkill.length === 0) {
       this._addLabel(root, '技能已全部满级，进入下一层', 80, 22, TEXT_DIM);
       this._addButton(root, 'skill_skip', '继续', -40, 280, 64, BTN_PRIMARY);
       return;
     }
     const recId = pickRecommendedSkillId(this._payloadSkill);
-    // 行高 128：name / desc / 按钮 三段互不重叠
-    const startY = 148;
+    // 卡片行距 156：每张独立糖果卡片内含标题、说明与按钮，互不重叠
+    const startY = 136;
+    const bgNode = new Node('SkillCardsBg');
+    const bgUt = bgNode.addComponent(UITransform);
+    bgUt.setContentSize(this.viewW, this.viewH);
+    bgUt.setAnchorPoint(0.5, 0.5);
+    const bgGfx = bgNode.addComponent(Graphics);
     this._payloadSkill.forEach((s, i) => {
-      const y = startY - i * 128;
+      const cy = startY - i * 156;
       const isRec = s.id === recId;
-      const rarity = s.rarity === 'common' ? '普通' : s.rarity === 'rare' ? '稀有' : s.rarity === 'epic' ? '史诗' : s.rarity;
+      paintCandyCard(bgGfx, 0, cy - 12, 580, 134, 20, VC.cardBg, isRec ? VC.pinkDeep : VC.cardStroke, 4);
+    });
+    root.addChild(bgNode);
+
+    this._payloadSkill.forEach((s, i) => {
+      const cy = startY - i * 156;
+      const isRec = s.id === recId;
+      const rarity = s.rarity === 'common' ? '普通' : s.rarity === 'rare' ? '稀有' : s.rarity === 'epic' ? '史诗' : (s.rarity || '推荐');
       const recTag = isRec ? '  [★新手推荐]' : '';
-      this._addLabel(root, `${s.name}（${rarity}）${recTag}`, y, 24, isRec ? VC.pinkDeep : TEXT);
-      this._addLabel(root, s.desc, y - 30, 18, TEXT_DIM);
-      this._addButton(root, `skill_${s.id}`, isRec ? '选择推荐技能' : '选择', y - 76, 220, 48, isRec ? BTN_PRIMARY : BTN_OK);
+      this._addLabel(root, `${s.name}（${rarity}）${recTag}`, cy + 28, 22, isRec ? VC.pinkDeep : TEXT, 540);
+      this._addLabel(root, s.desc, cy - 6, 17, TEXT_DIM, 540);
+      this._addButton(root, `skill_${s.id}`, isRec ? '选择推荐技能' : '选择', cy - 48, 220, 44, isRec ? BTN_PRIMARY : BTN_OK);
     });
   }
 
@@ -502,98 +514,107 @@ export class FlowUI {
       root.addChild(mask);
       return;
     }
-    paintCandyCard(mg, 0, 10, 620, 740, 26, VC.cardBg, VC.stroke, 8);
+    paintCandyCard(mg, 0, 10, 620, 760, 26, VC.cardBg, VC.stroke, 8);
     if (!s.cleared) {
-      paintCandyCard(mg, 0, -24, 560, 134, 18, new Color(255, 240, 244, 255), VC.dangerStroke, 0);
+      paintCandyCard(mg, 0, 16, 560, 146, 18, new Color(255, 240, 244, 255), VC.dangerStroke, 0);
     }
     root.addChild(mask);
 
     if (s.promotionBanner) {
-      this._addLabel(root, s.promotionBanner, 332, 18, VC.pinkDeep, 540);
+      this._addLabel(root, s.promotionBanner, 344, 17, VC.pinkDeep, 560);
     }
-    this._addLabel(root, s.cleared ? '通关结算 · 守护甜蜜泉成功！' : '本局结束 · 糖果救援战报', 280, 28);
+    this._addLabel(root, s.cleared ? '通关结算 · 守护成功' : '本局结束 · 救援战报', 298, 28, TEXT, 560);
     if (s.rankTitle) {
-      this._addLabel(root, s.rankTitle, 244, 18, VC.mintDeep);
+      this._addLabel(root, s.rankTitle, 256, 17, VC.mintDeep, 560);
     }
-    this._addLabel(root, `层数奖励 +${s.layerCoins}   ｜   拾取金币 +${s.pickupCoins}`, 202, 20);
-    this._addLabel(root, `击杀奖励 +${s.killCoins}   ｜   Boss 奖励 +${s.bossCoins}   ｜   剩余生命 +${s.hpCoins}`, 166, 19);
     this._addLabel(
       root,
-      `本局共获得 ${s.coins} 金币${s.walletCoins !== undefined ? `（当前钱包 ${s.walletCoins} 金币）` : ''}`,
-      122,
+      `层+${s.layerCoins} · 拾+${s.pickupCoins} · 杀+${s.killCoins} · 命+${s.hpCoins}`,
+      212,
+      17,
+      TEXT,
+      560,
+    );
+    this._addLabel(
+      root,
+      `本局 +${s.coins} 金币${s.walletCoins !== undefined ? `（钱包 ${s.walletCoins}）` : ''}`,
+      166,
       23,
       VC.pinkDeep,
+      560,
     );
 
     if (!s.cleared) {
       const attr = describeFailureAttribution(s.failureCause ?? 'own_bomb');
-      this._addLabel(root, attr.title, 14, 19, VC.pinkDeep, 520);
-      this._addLabel(root, attr.chainText, -22, 17, TEXT, 520);
-      this._addLabel(root, attr.tipText, -60, 16, VC.mintDeep, 520);
+      this._addLabel(root, attr.title, 60, 19, VC.pinkDeep, 520);
+      this._addLabel(root, attr.chainText, 18, 16, TEXT, 520);
+      this._addLabel(root, attr.tipText, -28, 16, VC.mintDeep, 520);
     } else {
-      this._addLabel(root, '苦味魔王已被击退！你可以继续强化属性挑战更高难度的流派组合', -20, 19, VC.mintDeep, 520);
+      this._addLabel(root, '苦味魔王已击退！继续强化属性挑战更高难度', 16, 19, VC.mintDeep, 520);
     }
 
     if (s.nextRunTeaser) {
-      this._addLabel(root, s.nextRunTeaser, -132, 17, TEXT_DIM, 540);
+      this._addLabel(root, s.nextRunTeaser, -96, 16, TEXT_DIM, 560);
     }
 
     if (s.eligibleForFirstRunGrant && (s.firstRunGrantNeeded ?? 0) > 0) {
       this._addButton(
         root,
         'settle_claim_grant',
-        `领新兵保底津贴(+${s.firstRunGrantNeeded}币)并去升生命`,
-        -212,
-        540,
-        70,
+        `领新兵保底津贴(+${s.firstRunGrantNeeded}币)并升级`,
+        -184,
+        520,
+        68,
         BTN_PRIMARY,
       );
-      this._addButton(root, 'settle_ok', '确认并进入成长', -296, 260, 60, BTN_OK, -140);
-      this._addButton(root, 'settle_retry', '立即再来一局', -296, 260, 60, BTN_WARN, 140);
+      this._addButton(root, 'settle_ok', '进入糖果工坊', -276, 250, 60, BTN_OK, -135);
+      this._addButton(root, 'settle_retry', '立即再来一局', -276, 250, 60, BTN_WARN, 135);
     } else {
-      this._addButton(root, 'settle_ok', '确认并进入成长（糖果工坊）', -212, 520, 72, BTN_OK);
-      this._addButton(root, 'settle_retry', '立即再来一局', -296, 340, 60, BTN_PRIMARY);
+      this._addButton(root, 'settle_ok', '进入糖果工坊', -184, 500, 68, BTN_OK);
+      this._addButton(root, 'settle_retry', '立即再来一局', -276, 340, 60, BTN_PRIMARY);
     }
   }
 
   private _renderMeta(): void {
     const root = this._root as Node;
     const ms = this._payloadMetaSummary;
-    this._addLabel(root, '局外成长 · 糖果工坊', 280, 30);
+    this._addLabel(root, '局外成长 · 糖果工坊', 332, 28, TEXT, 620);
     this._addLabel(
       root,
-      `金币：${this._payloadCoins}${ms?.rankTitle ? `   ｜   ${ms.rankTitle}` : ''}`,
-      238,
-      22,
+      `金币：${this._payloadCoins}${ms?.rankTitle ? `  ｜  ${ms.rankTitle}` : ''}`,
+      284,
+      19,
+      TEXT,
+      640,
     );
     if (ms?.nextStatsPreview) {
-      this._addLabel(root, ms.nextStatsPreview, 204, 18, VC.mintDeep);
+      this._addLabel(root, ms.nextStatsPreview, 242, 17, VC.mintDeep, 640);
     }
     if (ms?.eligibleForFirstRunGrant && (ms.firstRunGrantNeeded ?? 0) > 0) {
       this._addButton(
         root,
         'meta_claim_grant',
-        `领取新兵保底津贴（免费补足至 30 币解锁首次生命强化）`,
-        166,
-        560,
-        48,
+        `领取新兵保底津贴（免费补足至 30 币）`,
+        192,
+        520,
+        46,
         BTN_PRIMARY,
       );
     }
-    // 行高 92：标题底 y-14，按钮顶 y-28
-    const startY = 120;
+    // 行高 98：标题底 y-14，按钮顶 y-24，互不重叠
+    const startY = 128;
     this._payloadMeta.forEach((o, i) => {
-      const y = startY - i * 92;
-      const recBadge = o.recommendedFirst || (o.id === 'hpLevel' && o.level === 0) ? ' [★首局必升推荐]' : '';
+      const y = startY - i * 98;
+      const recBadge = o.recommendedFirst || (o.id === 'hpLevel' && o.level === 0) ? ' [★首局推荐]' : '';
       const title = `${o.name} Lv${o.level}/${o.maxLevel}${recBadge}`;
       const cost = o.level >= o.maxLevel ? '已满级' : `花费 ${o.cost}`;
-      this._addLabel(root, `${title}  ${cost}`, y, 20, recBadge ? VC.pinkDeep : TEXT);
+      this._addLabel(root, `${title}  ${cost}`, y, 19, recBadge ? VC.pinkDeep : TEXT, 640);
       if (o.level < o.maxLevel) {
         this._addButton(
           root,
           `buy_${o.id}`,
           o.affordable ? '升级' : '金币不足',
-          y - 46,
+          y - 44,
           180,
           42,
           o.affordable ? BTN_OK : BTN_DIM,
@@ -601,11 +622,10 @@ export class FlowUI {
       }
     });
     if (ms?.nextRunTeaser) {
-      this._addLabel(root, ms.nextRunTeaser, -this.viewH / 2 + 195, 17, TEXT_DIM);
+      this._addLabel(root, ms.nextRunTeaser, -this.viewH / 2 + 195, 16, TEXT_DIM, 640);
     }
     this._addButton(root, 'meta_start_run', '带着强化再来一局', -this.viewH / 2 + 125, 270, 64, BTN_PRIMARY, -145);
     this._addButton(root, 'meta_back', '返回主菜单', -this.viewH / 2 + 125, 220, 64, BTN_WARN, 115);
-    this._addButton(root, 'sound', this._soundLabel(), -this.viewH / 2 + 52, 200, 48, BTN_OK, 0);
   }
 
   private _renderMessage(): void {

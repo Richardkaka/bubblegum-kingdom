@@ -52,7 +52,15 @@ node scripts/loop.js verify-item <产品仓库或名称> <CHG-ID> \
 ### 1. 分支命名铁律（`AI-Auto/*`）
 - **批次与巡航主分支**：`AI-Auto/batch-<BATCH-ID>`（如 `AI-Auto/batch-20261120-01`）或 `AI-Auto/patrol-<YYYYMMDD>`
 - **单变更单或全项目 Worktree 隔离沙箱**：支持单变更单 `AI-Auto/chg-<CHG-ID>` 临时 Worktree，也支持在 `.factory/adapter.md` 声明 `- 实验工作树：<worktree路径>` 将整个产品的自动研发、构建与验收绑定到独立 Git Worktree 沙箱，确保主工作树与线上提审基线零污染。
-- **提交内容纯洁性铁律（No Process Leakage）**：所有 Git Commit Message、代码注释与工作单文档只允许写项目自身的功能、架构与验收事实，**严禁写任何题外话、外部评测/题包背景、模型代号或对话工作过程信息**；`loop.js` 内置 `sanitizeCommitMessage` 自动过滤护栏。
+- **提交内容纯洁性与中文描述铁律（No Process Leakage & Chinese Commit Messages）**：
+  1. **尽量使用中文描述**：Git Commit Message 的摘要和正文尽量使用简洁准确的中文描述改动内容（代码标识符、字段名、`CHG-xxxx` 编号、`Beat-x` 标签等专有名称除外）。
+  2. **严禁写题外话与泄露工作过程**：所有 Git Commit Message、代码注释与工作单文档只允许写项目自身的功能、架构与验收事实，**严禁写任何题外话、外部背景、评测来源或对话工作过程信息**；`loop.js` 内置 `sanitizeCommitMessage` 自动过滤护栏。
+- **前端与小程序/小游戏 E2E 与 UI 几何审计门禁（`--e2e-cmd` + `--ui-audit-cmd`）**：
+  - 涉及前端/用户可见产品的改动，**必须执行构建、真实端到端 E2E 验证与 UI 几何密度审计**，不能只靠单元测试或静态 Markdown 审查放行。
+  - **UI 几何与密度审计（`--ui-audit-cmd`）**：对涉及界面布局（`experience_change: true`）的变更，必须在真实渲染环境中检测所有可见文本、按钮、卡片与分割线的世界坐标包围盒（Bounding Box），确保**零文本重叠、零文字压线/压框、零屏外溢出、单屏信息密度受控**；未通过几何审计的界面改动一律拦截。
+  - **Web 产品**：构建后使用浏览器（Playwright / CDP / Agent 浏览器）打开真实页面验证核心流程与新功能。
+  - **微信小程序 / 小游戏**：必须执行微信构建生成 `build/wechatgame/`，并尝试通过微信开发者工具 CLI（`/Applications/wechatwebdevtools.app/Contents/MacOS/cli`）打开或预览校验；若受限于未开启服务端口或需人工扫码登录，须按 `degradation.md` 明确记录产物路径与受阻原因，严禁未运行即宣称通过。
+  - **Worktree 沙箱初始化**：在独立 `git worktree` 中验证时，除共享 `node_modules` 外，若主仓库存在 `.gitignore` 忽略的本地工程配置（如 `project.config.json`、`project.private.config.json`），须一并同步到 Worktree，且必须在 Worktree 内**独立执行构建**生成 `build/`（严禁软链主仓库的旧 `build/`）。
 - **硬拦截护栏**：`loop.js` 与 `patrol.js` 在检测到目标 Git 仓库当前处于 `main` 或 `master` 时，必须自动切换或新建 `AI-Auto/*` 分支；若传入非 `AI-Auto/` 前缀的分支名，引擎直接拒绝执行。
 
 ### 2. 四拍检查点提交节奏（4-Beat Checkpoint Commits）
