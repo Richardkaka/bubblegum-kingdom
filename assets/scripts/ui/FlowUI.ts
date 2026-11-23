@@ -245,7 +245,7 @@ export class FlowUI {
     const t = this._root.addComponent(UITransform);
     t.setContentSize(viewW, viewH);
     t.setAnchorPoint(0.5, 0.5);
-    this._root.setPosition(0, 0, 1000);
+    this._root.setPosition(0, 0, 50);
     this.parent.addChild(this._root);
     // zIndexFix: 浮层始终在战斗 HUD 之上
     this._root.setSiblingIndex(9999);
@@ -322,11 +322,13 @@ export class FlowUI {
     this._clear();
     if (this._mode === 'hidden') return;
 
-    // 背景遮罩
+    // 背景遮罩（拦截穿透到底层战斗节点的点击）
     const bg = new Node('FlowBG');
     const bt = bg.addComponent(UITransform);
     bt.setContentSize(this.viewW, this.viewH);
     bt.setAnchorPoint(0.5, 0.5);
+    bg.on(Node.EventType.TOUCH_START, () => {}, this);
+    bg.on(Node.EventType.TOUCH_END, () => {}, this);
     const bgg = bg.addComponent(Graphics);
     bgg.fillColor = PANEL_BG;
     bgg.rect(-this.viewW / 2, -this.viewH / 2, this.viewW, this.viewH);
@@ -492,9 +494,24 @@ export class FlowUI {
       const isRec = s.id === recId;
       const rarity = s.rarity === 'common' ? '普通' : s.rarity === 'rare' ? '稀有' : s.rarity === 'epic' ? '史诗' : (s.rarity || '推荐');
       const recTag = isRec ? '  [★新手推荐]' : '';
+      // 整张技能卡均可点击，避免小按钮热区过窄导致点不到
+      const cardHit = new Node(`CardHit_${s.id}`);
+      const cardUt = cardHit.addComponent(UITransform);
+      cardUt.setContentSize(580, 134);
+      cardUt.setAnchorPoint(0.5, 0.5);
+      cardHit.setPosition(0, cy - 12, 0);
+      const cardToken = this._renderToken;
+      cardHit.on(Node.EventType.TOUCH_END, () => {
+        if (cardToken !== this._renderToken || this._actionLocked) return;
+        this._actionLocked = true;
+        this._onHotspot(`skill_${s.id}`);
+        if (cardToken === this._renderToken) this._actionLocked = false;
+      }, this);
+      root.addChild(cardHit);
+
       this._addLabel(root, `${s.name}（${rarity}）${recTag}`, cy + 28, 22, isRec ? VC.pinkDeep : TEXT, 540);
       this._addLabel(root, s.desc, cy - 6, 17, TEXT_DIM, 540);
-      this._addButton(root, `skill_${s.id}`, isRec ? '选择推荐技能' : '选择', cy - 48, 220, 44, isRec ? BTN_PRIMARY : BTN_OK);
+      this._addButton(root, `skill_${s.id}`, isRec ? '选择推荐技能' : '选择', cy - 46, 260, 48, isRec ? BTN_PRIMARY : BTN_OK);
     });
   }
 
