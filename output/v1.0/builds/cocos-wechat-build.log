@@ -1,7 +1,7 @@
 init **** success
 Arguments:
   /Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/MacOS/CocosCreator: true
-  project: /Users/momo/Documents/projects/bubblegum-kingdom
+  project: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding
   build: configPath=./build-config.json
   dev: false
   home: /Users/momo/.CocosCreator
@@ -18,7 +18,7 @@ Arguments:
 [Package] preferences@1.0.0 enable
 [EditorQuickCompiler]Version information looks good.
 Note, quick compiler does not get launched.
-engine:compile-builtin-engine-success (79ms)
+engine:compile-builtin-engine-success (105ms)
 Load engine in /Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/Resources/resources/3d/engine
 Register native engine in /Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/Resources/resources/3d/engine/native
 [Package] engine@1.0.12 enable
@@ -31,14 +31,6 @@ Request namespace: device-list
 [Package] scene@1.0.3 enable
 [Package] server@1.0.0 enable
 [Package] preview@1.0.1 enable
-Preview import map: {
-  "imports": {
-    "cc": "cce:/internal/x/cc",
-    "cc/env": "cc/editor/populate-internal-constants",
-    "cce.env": "cc/editor/populate-internal-constants",
-    "cc/userland/macro": "./userland/macro"
-  }
-}
 [Package] animator@1.0.0 enable
 [Build] internalRegister pkg(scene) in android platform success!
 [Package] builder@1.3.9 enable
@@ -91,9 +83,17 @@ Preview import map: {
 [Build] internalRegister pkg(scene) in xr-inmo platform success!
 [Build] internalRegister pkg(scene) in xr-lenovo platform success!
 [Build] internalRegister pkg(scene) in android-hmi platform success!
-[Build-plugin] register pkg scene: 9ms
-Builder PluginManager init: 9ms
+[Build-plugin] register pkg scene: 25ms
+Builder PluginManager init: 25ms
 [Package] shortcuts@1.0.1 enable
+Preview import map: {
+  "imports": {
+    "cc": "cce:/internal/x/cc",
+    "cc/env": "cc/editor/populate-internal-constants",
+    "cce.env": "cc/editor/populate-internal-constants",
+    "cc/userland/macro": "./userland/macro"
+  }
+}
 [Package] animation-graph@1.0.0 enable
 [Package] about@1.0.0 enable
 [Package] assets@1.0.0 enable
@@ -164,48 +164,48 @@ Builder PluginManager init: 9ms
 [Build] internalRegister pkg(adsense-h5g-plugin) in android-hmi platform success!
 [Build] internalRegister pkg(adsense-h5g-plugin) in web-desktop platform success!
 [Build] internalRegister pkg(adsense-h5g-plugin) in web-mobile platform success!
-[Build-plugin] register pkg adsense-h5g-plugin: 3ms
+[Build-plugin] register pkg adsense-h5g-plugin: 2ms
 [Package] alipay-mini-game@1.0.2 enable
 [Build] internalRegister pkg(alipay-mini-game) in alipay-mini-game platform success!
-[Build-plugin] register pkg alipay-mini-game: 4ms
+[Build-plugin] register pkg alipay-mini-game: 3ms
 [Package] android@1.0.1 enable
 [Build] internalRegister pkg(android) in android platform success!
 [Build] internalRegister pkg(android) in huawei-agc platform success!
-[Build-plugin] register pkg android: 2ms
+[Build-plugin] register pkg android: 6ms
 [Package] bytedance-mini-game@1.0.3 enable
 [Build] internalRegister pkg(bytedance-mini-game) in bytedance-mini-game platform success!
-[Build-plugin] register pkg bytedance-mini-game: 1ms
+[Build-plugin] register pkg bytedance-mini-game: 3ms
 [Package] certificate@1.0.0 enable
 [Package] channel-upload-tools@1.0.0 enable
 [Package] fb-instant-games@1.0.0 enable
 [Build] internalRegister pkg(fb-instant-games) in fb-instant-games platform success!
-[Build-plugin] register pkg fb-instant-games: 1ms
+[Build-plugin] register pkg fb-instant-games: 2ms
 [Package] google-play@1.0.1 enable
 [Build] internalRegister pkg(google-play) in google-play platform success!
-[Build-plugin] register pkg google-play: 2ms
+[Build-plugin] register pkg google-play: 3ms
 [Package] harmonyos-next@1.0.0 enable
 [Build] internalRegister pkg(harmonyos-next) in harmonyos-next platform success!
-[Build-plugin] register pkg harmonyos-next: 1ms
+[Build-plugin] register pkg harmonyos-next: 2ms
 [Package] honor-mini-game@1.0.0 enable
 [Build] internalRegister pkg(honor-mini-game) in honor-mini-game platform success!
-[Build-plugin] register pkg honor-mini-game: 2ms
+[Build-plugin] register pkg honor-mini-game: 3ms
 [Package] huawei-agc@1.0.0 enable
 [Build] internalRegister pkg(huawei-agc) in huawei-agc platform success!
 [Build-plugin] register pkg huawei-agc: 1ms
 [Package] huawei-quick-game@1.0.3 enable
 [Build] internalRegister pkg(huawei-quick-game) in huawei-quick-game platform success!
-[Build-plugin] register pkg huawei-quick-game: 1ms
+[Build-plugin] register pkg huawei-quick-game: 2ms
 [Package] ios@1.0.1 enable
 [Build] internalRegister pkg(ios) in ios platform success!
-[Build-plugin] register pkg ios: 2ms
+[Build-plugin] register pkg ios: 4ms
 [Package] linux@1.0.0 enable
 平台 linux 不存在，无法添加该平台
 [Package] mac@1.0.0 enable
 [Build] internalRegister pkg(mac) in mac platform success!
-[Build-plugin] register pkg mac: 2ms
+[Build-plugin] register pkg mac: 3ms
 [Package] migu-mini-game@1.0.0 enable
 [Build] internalRegister pkg(migu-mini-game) in migu-mini-game platform success!
-[Build-plugin] register pkg migu-mini-game: 1ms
+[Build-plugin] register pkg migu-mini-game: 2ms
 [Package] native@1.0.2 enable
 [Build] internalRegister pkg(native) in ios platform success!
 [Build] internalRegister pkg(native) in android platform success!
@@ -234,37 +234,36 @@ Builder PluginManager init: 9ms
 [Build] internalRegister pkg(native) in xr-nreal platform success!
 [Build] internalRegister pkg(native) in xr-inmo platform success!
 [Build] internalRegister pkg(native) in xr-lenovo platform success!
-[Build-plugin] register pkg native: 1ms
-init builder manager success
+[Build-plugin] register pkg native: 3ms
 [Package] ohos@1.0.0 enable
 [Build] internalRegister pkg(ohos) in ohos platform success!
-[Build-plugin] register pkg ohos: 1ms
+[Build-plugin] register pkg ohos: 2ms
 [Package] oppo-mini-game@1.0.3 enable
 [Build] internalRegister pkg(oppo-mini-game) in oppo-mini-game platform success!
 [Build-plugin] register pkg oppo-mini-game: 2ms
 [Package] runtime-dev-tools@1.0.0 enable
 [Package] taobao-mini-game@1.0.1 enable
 [Build] internalRegister pkg(taobao-mini-game) in taobao-mini-game platform success!
-[Build-plugin] register pkg taobao-mini-game: 1ms
+[Build-plugin] register pkg taobao-mini-game: 2ms
 [Package] vivo-mini-game@1.0.3 enable
 [Build] internalRegister pkg(vivo-mini-game) in vivo-mini-game platform success!
-[Build-plugin] register pkg vivo-mini-game: 1ms
+[Build-plugin] register pkg vivo-mini-game: 2ms
 [Package] web-desktop@1.0.1 enable
 [Build] internalRegister pkg(web-desktop) in web-desktop platform success!
-[Build-plugin] register pkg web-desktop: 1ms
+[Build-plugin] register pkg web-desktop: 2ms
 [Package] web-mobile@1.0.1 enable
 [Build] internalRegister pkg(web-mobile) in web-mobile platform success!
 [Build-plugin] register pkg web-mobile: 1ms
 [Package] wechatgame@1.0.4 enable
 [Build] internalRegister pkg(wechatgame) in wechatgame platform success!
-[Build-plugin] register pkg wechatgame: 1ms
+[Build-plugin] register pkg wechatgame: 2ms
 [Package] wechatprogram@1.0.2 enable
 平台 wechatprogram 不存在，无法添加该平台
 [Package] windows@1.0.1 enable
-[Build-plugin] register pkg windows: 1ms
+[Build-plugin] register pkg windows: 3ms
 [Package] xiaomi-quick-game@1.0.2 enable
 [Build] internalRegister pkg(xiaomi-quick-game) in xiaomi-quick-game platform success!
-[Build-plugin] register pkg xiaomi-quick-game: 1ms
+[Build-plugin] register pkg xiaomi-quick-game: 2ms
 [Package] cocos-service@3.0.9 enable
 [Build] internalRegister pkg(cocos-service) in android platform success!
 [Build] internalRegister pkg(cocos-service) in google-play platform success!
@@ -316,79 +315,19 @@ init builder manager success
 [Build] internalRegister pkg(cocos-service) in xr-inmo platform success!
 [Build] internalRegister pkg(cocos-service) in xr-lenovo platform success!
 [Build] internalRegister pkg(cocos-service) in android-hmi platform success!
-[Build-plugin] register pkg cocos-service: 3ms
-[builder-ui] card-page 本地服务已启动: http://127.0.0.1:60210/builder-home/
-[builder-ui][ota] {"stage":"schedule","status":"started","env":"prod","intervalMs":3600000,"id":1,"at":"2026-10-10T21:05:33.372+08:00"}
+[Build-plugin] register pkg cocos-service: 2ms
+[builder-ui] card-page 本地服务已启动: http://127.0.0.1:56508/builder-home/
+[builder-ui][ota] {"stage":"schedule","status":"started","env":"prod","intervalMs":3600000,"id":1,"at":"2026-11-23T17:22:27.236+08:00"}
 [Package] builder-ui@1.1.16 enable
+init builder manager success
 [Package] im-plugin@3.0.14 enable
 [Package] openpaas@1.0.0 enable
 [Build] internalRegister pkg(openpaas) in openpaas platform success!
-[Build-plugin] register pkg openpaas: 1ms
-[cocos-creator-mcp] Extension loaded
-[cocos-creator-mcp] Server started on http://127.0.0.1:3001/mcp
-[cocos-creator-mcp] Auto-started on port 3001
-[Package] cocos-creator-mcp@2.0.1 enable
-[Package] localization-editor@1.0.4 enable
-[builder-ui][ota] {"stage":"check","status":"no-update","version":"1.0.7","durationMs":248,"id":2,"at":"2026-10-10T21:05:33.621+08:00"}
-[Build] internalRegister pkg(localization-editor) in android platform success!
-[Build] internalRegister pkg(localization-editor) in google-play platform success!
-[Build] internalRegister pkg(localization-editor) in ohos platform success!
-[Build] internalRegister pkg(localization-editor) in harmonyos-next platform success!
-[Build] internalRegister pkg(localization-editor) in huawei-agc platform success!
-[Build] internalRegister pkg(localization-editor) in ios platform success!
-[Build] internalRegister pkg(localization-editor) in windows platform success!
-[Build] internalRegister pkg(localization-editor) in mac platform success!
-[Build] internalRegister pkg(localization-editor) in linux platform success!
-[Build] internalRegister pkg(localization-editor) in openpaas platform success!
-[Build] internalRegister pkg(localization-editor) in alipay-mini-game platform success!
-[Build] internalRegister pkg(localization-editor) in taobao-creative-app platform success!
-[Build] internalRegister pkg(localization-editor) in taobao-mini-game platform success!
-[Build] internalRegister pkg(localization-editor) in bytedance-mini-game platform success!
-[Build] internalRegister pkg(localization-editor) in oppo-mini-game platform success!
-[Build] internalRegister pkg(localization-editor) in huawei-quick-game platform success!
-[Build] internalRegister pkg(localization-editor) in migu-mini-game platform success!
-[Build] internalRegister pkg(localization-editor) in honor-mini-game platform success!
-[Build] internalRegister pkg(localization-editor) in vivo-mini-game platform success!
-[Build] internalRegister pkg(localization-editor) in xiaomi-quick-game platform success!
-[Build] internalRegister pkg(localization-editor) in baidu-mini-game platform success!
-[Build] internalRegister pkg(localization-editor) in wechatgame platform success!
-[Build] internalRegister pkg(localization-editor) in wechatprogram platform success!
-[Build] internalRegister pkg(localization-editor) in link-sure platform success!
-[Build] internalRegister pkg(localization-editor) in qtt platform success!
-[Build] internalRegister pkg(localization-editor) in fb-instant-games platform success!
-[Build] internalRegister pkg(localization-editor) in web-desktop platform success!
-[Build] internalRegister pkg(localization-editor) in web-mobile platform success!
-[Build] internalRegister pkg(localization-editor) in cocos-runtime platform success!
-[Build] internalRegister pkg(localization-editor) in platform-example platform success!
-[Build] internalRegister pkg(localization-editor) in online platform success!
-[Build] internalRegister pkg(localization-editor) in xr-meta platform success!
-[Build] internalRegister pkg(localization-editor) in xr-huaweivr platform success!
-[Build] internalRegister pkg(localization-editor) in xr-pico platform success!
-[Build] internalRegister pkg(localization-editor) in xr-rokid platform success!
-[Build] internalRegister pkg(localization-editor) in xr-monado platform success!
-[Build] internalRegister pkg(localization-editor) in xr-spaces platform success!
-[Build] internalRegister pkg(localization-editor) in xr-seed platform success!
-[Build] internalRegister pkg(localization-editor) in ar-android platform success!
-[Build] internalRegister pkg(localization-editor) in ar-ios platform success!
-[Build] internalRegister pkg(localization-editor) in xr-gsxr platform success!
-[Build] internalRegister pkg(localization-editor) in xr-yvr platform success!
-[Build] internalRegister pkg(localization-editor) in xr-htc platform success!
-[Build] internalRegister pkg(localization-editor) in xr-iqiyi platform success!
-[Build] internalRegister pkg(localization-editor) in xr-skyworth platform success!
-[Build] internalRegister pkg(localization-editor) in xr-ffalcon platform success!
-[Build] internalRegister pkg(localization-editor) in xr-nreal platform success!
-[Build] internalRegister pkg(localization-editor) in xr-inmo platform success!
-[Build] internalRegister pkg(localization-editor) in xr-lenovo platform success!
-[Build] internalRegister pkg(localization-editor) in android-hmi platform success!
-[Build-plugin] register pkg localization-editor: 8ms
+[Build-plugin] register pkg openpaas: 3ms
 [Package] placeholder@1.0.0 enable
 Start enter command build with options {"configPath":"./build-config.json"}
 Read config from path ./build-config.json...
 wechatgame 插件构建配置无版本号，将跳过数据迁移
-[[Facet.reload]], before lock, count: 1
-[[Facet.reload]], after lock, count: 1
-[[Facet.reload]], before unlock, count: 1
-[[Facet.reload]], after unlock, count: 1
 [Package] cocos-service@3.0.9 disable
 [Package] cocos-service@3.0.7 enable
 [Build] internalRegister pkg(cocos-service) in android platform success!
@@ -441,12 +380,16 @@ wechatgame 插件构建配置无版本号，将跳过数据迁移
 [Build] internalRegister pkg(cocos-service) in xr-inmo platform success!
 [Build] internalRegister pkg(cocos-service) in xr-lenovo platform success!
 [Build] internalRegister pkg(cocos-service) in android-hmi platform success!
-[Build-plugin] register pkg cocos-service: 2ms
+[Build-plugin] register pkg cocos-service: 6ms
+[builder-ui][ota] {"stage":"check","status":"no-update","version":"1.0.24","durationMs":1377,"id":2,"at":"2026-11-23T17:22:28.613+08:00"}
+[[Facet.reload]], before lock, count: 1
+[[Facet.reload]], after lock, count: 1
+[[Facet.reload]], before unlock, count: 1
+[[Facet.reload]], after unlock, count: 1
 trackTimeEnd failed! Can not find the track time asset-db:worker-startup-database[internal] start
-trackTimeEnd failed! Can not find the track time asset-db:worker-startup-database[assets] start
 auto refresh because script compiled or scene changed
+trackTimeEnd failed! Can not find the track time asset-db:worker-startup-database[assets] start
 asset-db is ready!
-init cacheTimerList {}
 Check and complete build options {
   name: 'bubblegum-kingdom',
   platform: 'wechatgame',
@@ -468,875 +411,852 @@ Check and complete build options {
 构建参数 mainBundleCompressionType (merge_dep) 校验失败,  compression type(undefined) is invalid for this platform!, 将会使用默认值 "merge_dep"
 start preview settings manager
 构建参数 buildPath ("build") 校验失败, buildPath is invalid!, 将会使用默认值 "project://build"
-2026-10-10 21:05:34 - debug: =================================== build Task (wechatgame) Start ================================
+2026-11-23 17:22:30 - debug: =================================== build Task (wechatgame) Start ================================
 
-2026-10-10 21:05:34 - debug: Start build task, options:{"name":"bubblegum-kingdom","platform":"wechatgame","buildPath":"project://build","debug":false,"startScene":"cde98084-393f-4278-ab7e-404a5f0729ec","packages":{"wechatgame":{"appid":"<AppID 已脱敏>","orientation":{"portrait":true,"landscape":false,"upsideDown":false},"separateEngine":false,"highPerformanceMode":false,"buildOpenDataContextTemplate":"","__version__":"1.0.4"},"cocos-service":{"configID":"8b1803","services":[]}},"outputName":"wechatgame","taskName":"wechatgame","buildMode":"normal","mainBundleCompressionType":"merge_dep","server":"","engineModulesConfigKey":"defaultConfig","mangleProperties":false,"md5Cache":false,"skipCompressTexture":false,"sourceMaps":false,"overwriteProjectSettings":{"macroConfig":{"cleanupImageCache":"on"},"includeModules":{"physics":"inherit-project-setting","physics-2d":"inherit-project-setting","gfx-webgl2":"off"}},"nativeCodeBundleMode":"wasm","polyfills":{"asyncFunctions":false},"experimentalEraseModules":false,"startSceneAssetBundle":false,"bundleConfigs":[],"inlineEnum":true,"useBuiltinServer":false,"md5CacheOptions":{"excludes":[],"includes":[],"replaceOnly":[],"handleTemplateMd5Link":true},"mainBundleIsRemote":false,"useSplashScreen":true,"bundleCommonChunk":false,"packAutoAtlas":true,"scenes":[{"url":"db://assets/scenes/main.scene","uuid":"cde98084-393f-4278-ab7e-404a5f0729ec"}],"wasmCompressionMode":false,"binGroupConfig":{"threshold":16,"enable":false},"logDest":"project://temp/builder/log/wechatgame10-10-2026 21-05.log"}
+2026-11-23 17:22:30 - debug: Start build task, options:{"name":"bubblegum-kingdom","platform":"wechatgame","buildPath":"project://build","debug":false,"startScene":"cde98084-393f-4278-ab7e-404a5f0729ec","packages":{"wechatgame":{"appid":"<AppID 已脱敏>","orientation":{"portrait":true,"landscape":false,"upsideDown":false},"separateEngine":false,"highPerformanceMode":false,"buildOpenDataContextTemplate":""}},"outputName":"wechatgame","taskName":"wechatgame","buildMode":"normal","mainBundleCompressionType":"merge_dep","server":"","engineModulesConfigKey":"defaultConfig","mangleProperties":false,"md5Cache":false,"skipCompressTexture":false,"sourceMaps":false,"overwriteProjectSettings":{"macroConfig":{"cleanupImageCache":"on"},"includeModules":{"physics":"inherit-project-setting","physics-2d":"inherit-project-setting","gfx-webgl2":"off"}},"nativeCodeBundleMode":"wasm","polyfills":{"asyncFunctions":false},"experimentalEraseModules":false,"startSceneAssetBundle":false,"bundleConfigs":[],"inlineEnum":true,"useBuiltinServer":false,"md5CacheOptions":{"excludes":[],"includes":[],"replaceOnly":[],"handleTemplateMd5Link":true},"mainBundleIsRemote":false,"useSplashScreen":true,"bundleCommonChunk":false,"packAutoAtlas":true,"scenes":[{"url":"db://assets/scenes/main.scene","uuid":"cde98084-393f-4278-ab7e-404a5f0729ec"}],"wasmCompressionMode":false,"binGroupConfig":{"threshold":16,"enable":false},"logDest":"project://temp/builder/log/wechatgame11-23-2026 17-22.log"}
 
-2026-10-10 21:05:34 - debug: Build with Cocos Creator 3.8.8
+2026-11-23 17:22:30 - debug: Build with Cocos Creator 3.8.8
 
 [[Facet.reload]], before lock, count: 2
 [[Facet.reload]], after lock, count: 2
 [[Facet.reload]], before unlock, count: 2
 [[Facet.reload]], after unlock, count: 2
-2026-10-10 21:05:34 - debug: wechatgame:(onBeforeBuild) start..., progress: 0%
+2026-11-23 17:22:30 - debug: wechatgame:(onBeforeBuild) start..., progress: 0%
 
-2026-10-10 21:05:34 - debug: // ---- build task wechatgame：onBeforeBuild ----
+2026-11-23 17:22:30 - debug: // ---- build task wechatgame：onBeforeBuild ----
 
-2026-10-10 21:05:34 - debug: // ---- build task wechatgame：onBeforeBuild ---- (1ms)
+2026-11-23 17:22:30 - debug: // ---- build task wechatgame：onBeforeBuild ---- (2ms)
 
-2026-10-10 21:05:34 - debug: wechatgame:(onBeforeBuild) in 1 ms ✓, progress: 2%
+2026-11-23 17:22:30 - debug: wechatgame:(onBeforeBuild) in 2 ms ✓, progress: 2%
 
-2026-10-10 21:05:34 - debug: cocos-service:(onBeforeBuild) start..., progress: 2%
+2026-11-23 17:22:30 - debug: cocos-service:(onBeforeBuild) start..., progress: 2%
 
-2026-10-10 21:05:34 - debug: // ---- build task cocos-service：onBeforeBuild ----
+2026-11-23 17:22:30 - debug: // ---- build task cocos-service：onBeforeBuild ----
 
-2026-10-10 21:05:34 - debug: // ---- build task cocos-service：onBeforeBuild ---- (2ms)
+2026-11-23 17:22:30 - debug: // ---- build task cocos-service：onBeforeBuild ---- (3ms)
 
-2026-10-10 21:05:34 - debug: cocos-service:(onBeforeBuild) in 2 ms ✓, progress: 4%
+2026-11-23 17:22:30 - debug: cocos-service:(onBeforeBuild) in 3 ms ✓, progress: 4%
 
-2026-10-10 21:05:34 - debug: scene:(onBeforeBuild) start..., progress: 4%
+2026-11-23 17:22:30 - debug: scene:(onBeforeBuild) start..., progress: 4%
 
-2026-10-10 21:05:34 - debug: // ---- build task scene：onBeforeBuild ----
+2026-11-23 17:22:30 - debug: // ---- build task scene：onBeforeBuild ----
 
-2026-10-10 21:05:34 - debug: // ---- build task scene：onBeforeBuild ---- (1ms)
+2026-11-23 17:22:30 - debug: // ---- build task scene：onBeforeBuild ---- (3ms)
 
-2026-10-10 21:05:34 - debug: scene:(onBeforeBuild) in 1 ms ✓, progress: 5%
+2026-11-23 17:22:30 - debug: scene:(onBeforeBuild) in 3 ms ✓, progress: 5%
 
-2026-10-10 21:05:34 - debug: Start lock asset db..., progress: 5%
+2026-11-23 17:22:30 - debug: Start lock asset db..., progress: 5%
 
-2026-10-10 21:05:34 - log: Asset DB is paused with build!
+2026-11-23 17:22:30 - log: Asset DB is paused with build!
 
-2026-10-10 21:05:34 - debug: Query all assets info in project
+2026-11-23 17:22:30 - debug: Query all assets info in project
 
-2026-10-10 21:05:34 - debug: init custom config: keepNodeUuid: false, useCache: true
+2026-11-23 17:22:30 - debug: init custom config: keepNodeUuid: false, useCache: true
 
-2026-10-10 21:05:34 - debug: wechatgame:(onAfterInit) start..., progress: 5%
+2026-11-23 17:22:30 - debug: wechatgame:(onAfterInit) start..., progress: 5%
 
-2026-10-10 21:05:34 - debug: // ---- build task wechatgame：onAfterInit ----
+2026-11-23 17:22:30 - debug: // ---- build task wechatgame：onAfterInit ----
 
-2026-10-10 21:05:34 - debug: // ---- build task wechatgame：onAfterInit ---- (1ms)
+2026-11-23 17:22:30 - debug: // ---- build task wechatgame：onAfterInit ---- (3ms)
 
-2026-10-10 21:05:34 - debug: wechatgame:(onAfterInit) in 1 ms ✓, progress: 7%
+2026-11-23 17:22:30 - debug: wechatgame:(onAfterInit) in 3 ms ✓, progress: 7%
 
-2026-10-10 21:05:34 - debug: cocos-service:(onAfterInit) start..., progress: 7%
+2026-11-23 17:22:30 - debug: cocos-service:(onAfterInit) start..., progress: 7%
 
-2026-10-10 21:05:34 - debug: // ---- build task cocos-service：onAfterInit ----
+2026-11-23 17:22:30 - debug: // ---- build task cocos-service：onAfterInit ----
 
-2026-10-10 21:05:34 - debug: // ---- build task cocos-service：onAfterInit ---- (1ms)
+2026-11-23 17:22:30 - debug: // ---- build task cocos-service：onAfterInit ---- (2ms)
 
-2026-10-10 21:05:34 - debug: cocos-service:(onAfterInit) in 1 ms ✓, progress: 9%
+2026-11-23 17:22:30 - debug: cocos-service:(onAfterInit) in 2 ms ✓, progress: 9%
 
-2026-10-10 21:05:34 - debug: localization-editor:(onAfterInit) start..., progress: 9%
+2026-11-23 17:22:30 - debug: Skip compress image, progress: 0%
 
-2026-10-10 21:05:34 - debug: // ---- build task localization-editor：onAfterInit ----
+2026-11-23 17:22:30 - debug: wechatgame:(onBeforeBundleInit) start..., progress: 9%
 
-2026-10-10 21:05:34 - debug: // ---- build task localization-editor：onAfterInit ---- (1ms)
+2026-11-23 17:22:30 - debug: wechatgame:(onBeforeBundleInit) start..., progress: 0%
 
-2026-10-10 21:05:34 - debug: localization-editor:(onAfterInit) in 1 ms ✓, progress: 11%
+2026-11-23 17:22:30 - debug: // ---- build task wechatgame：onBeforeBundleInit ----
 
-2026-10-10 21:05:34 - debug: Skip compress image, progress: 0%
+2026-11-23 17:22:30 - debug: // ---- build task wechatgame：onBeforeBundleInit ---- (3ms)
 
-2026-10-10 21:05:34 - debug: wechatgame:(onBeforeBundleInit) start..., progress: 11%
+2026-11-23 17:22:30 - debug: wechatgame:(onBeforeBundleInit) in 3 ms ✓, progress: 9%
 
-2026-10-10 21:05:34 - debug: wechatgame:(onBeforeBundleInit) start..., progress: 0%
+2026-11-23 17:22:30 - debug: wechatgame:(onBeforeBundleInit) in 3 ms ✓, progress: 7%
 
-2026-10-10 21:05:34 - debug: // ---- build task wechatgame：onBeforeBundleInit ----
+2026-11-23 17:22:30 - debug: adsense-h5g-plugin:(onBeforeBundleInit) start..., progress: 9%
 
-2026-10-10 21:05:34 - debug: // ---- build task wechatgame：onBeforeBundleInit ---- (1ms)
+2026-11-23 17:22:30 - debug: adsense-h5g-plugin:(onBeforeBundleInit) start..., progress: 7%
 
-2026-10-10 21:05:34 - debug: wechatgame:(onBeforeBundleInit) in 1 ms ✓, progress: 11%
+2026-11-23 17:22:30 - debug: // ---- build task adsense-h5g-plugin：onBeforeBundleInit ----
 
-2026-10-10 21:05:34 - debug: wechatgame:(onBeforeBundleInit) in 1 ms ✓, progress: 7%
+2026-11-23 17:22:30 - debug: [adsense-h5g-plugin] remove script success
 
-2026-10-10 21:05:34 - debug: adsense-h5g-plugin:(onBeforeBundleInit) start..., progress: 11%
+2026-11-23 17:22:30 - debug: // ---- build task adsense-h5g-plugin：onBeforeBundleInit ---- (2ms)
 
-2026-10-10 21:05:34 - debug: adsense-h5g-plugin:(onBeforeBundleInit) start..., progress: 7%
+2026-11-23 17:22:30 - debug: adsense-h5g-plugin:(onBeforeBundleInit) in 2 ms ✓, progress: 9%
 
-2026-10-10 21:05:34 - debug: // ---- build task adsense-h5g-plugin：onBeforeBundleInit ----
+2026-11-23 17:22:30 - debug: adsense-h5g-plugin:(onBeforeBundleInit) in 2 ms ✓, progress: 13%
 
-2026-10-10 21:05:34 - debug: [adsense-h5g-plugin] remove script success
+2026-11-23 17:22:30 - debug: Init all bundles start..., progress: 9%
 
-2026-10-10 21:05:34 - debug: // ---- build task adsense-h5g-plugin：onBeforeBundleInit ---- (1ms)
+2026-11-23 17:22:30 - debug: Init all bundles start..., progress: 13%
 
-2026-10-10 21:05:34 - debug: adsense-h5g-plugin:(onBeforeBundleInit) in 1 ms ✓, progress: 11%
+2026-11-23 17:22:30 - debug: Num of bundles: 3..., progress: 9%
 
-2026-10-10 21:05:34 - debug: adsense-h5g-plugin:(onBeforeBundleInit) in 1 ms ✓, progress: 13%
+2026-11-23 17:22:30 - debug: Num of bundles: 3..., progress: 13%
 
-2026-10-10 21:05:34 - debug: Init all bundles start..., progress: 11%
+2026-11-23 17:22:30 - debug: 查询 Asset Bundle start, progress: 9%
 
-2026-10-10 21:05:34 - debug: Init all bundles start..., progress: 13%
+2026-11-23 17:22:30 - debug: // ---- build task 查询 Asset Bundle ----
 
-2026-10-10 21:05:34 - debug: Num of bundles: 3..., progress: 11%
+2026-11-23 17:22:30 - debug: Init bundle root assets start..., progress: 9%
 
-2026-10-10 21:05:34 - debug: Num of bundles: 3..., progress: 13%
+2026-11-23 17:22:30 - debug: Init bundle root assets start..., progress: 13%
 
-2026-10-10 21:05:34 - debug: 查询 Asset Bundle start, progress: 11%
+2026-11-23 17:22:30 - debug: Query preload assets/scripts from cc.config.json: 60f7195c-ec2a-45eb-ba94-8955f60e81d0,1c02ae6f-4492-4915-b8f8-7492a3b1e4cd,810e96e4-e456-4468-9b59-f4e8f39732c0,efe8e2a3-eace-427b-b4f1-cb8a937ec77d,e9aa9a3e-5b2b-4ac7-a2c7-073de2b2b24f,8bbdbcdd-5cd4-4100-b6d5-b7c9625b6107,50f4348b-c883-4e2f-8f11-ce233b859fa1,fda095cb-831d-4601-ad94-846013963de8,f92806d7-1768-443f-afe8-12bcde84d0f0,dd3a144d-ab7f-41f0-82b8-2e43a090d496,f0416e68-0200-4b77-a926-4f9d16e494da,970b0598-bcb0-4714-91fb-2e81440dccd8,bcd64cc6-2dd9-43f6-abbe-66318d332032,d930590d-bb92-4cc8-8bd1-23cd027f9edf,a3cd009f-0ab0-420d-9278-b9fdab939bbc,6a2d0734-bd9e-4ddf-946e-caa52498cb75,ff9b0199-ce04-4cfe-86cc-6c719f08d6e4,de1c2107-70c8-4021-8459-6399f24d01c6,cbf30902-517f-40dc-af90-a550bac27cf1,5c601d96-e4c7-4698-991b-7ee674b11079
 
-2026-10-10 21:05:34 - debug: // ---- build task 查询 Asset Bundle ----
+2026-11-23 17:22:30 - debug:   Number of all scenes: 1
 
-2026-10-10 21:05:34 - debug: Init bundle root assets start..., progress: 11%
+2026-11-23 17:22:30 - debug:   Number of all scripts: 39
 
-2026-10-10 21:05:34 - debug: Init bundle root assets start..., progress: 13%
+2026-11-23 17:22:30 - debug:   Number of other assets: 689
 
-2026-10-10 21:05:34 - debug: Query preload assets/scripts from cc.config.json: 60f7195c-ec2a-45eb-ba94-8955f60e81d0,1c02ae6f-4492-4915-b8f8-7492a3b1e4cd,810e96e4-e456-4468-9b59-f4e8f39732c0,efe8e2a3-eace-427b-b4f1-cb8a937ec77d,e9aa9a3e-5b2b-4ac7-a2c7-073de2b2b24f,8bbdbcdd-5cd4-4100-b6d5-b7c9625b6107,50f4348b-c883-4e2f-8f11-ce233b859fa1,fda095cb-831d-4601-ad94-846013963de8,f92806d7-1768-443f-afe8-12bcde84d0f0,dd3a144d-ab7f-41f0-82b8-2e43a090d496,f0416e68-0200-4b77-a926-4f9d16e494da,970b0598-bcb0-4714-91fb-2e81440dccd8,bcd64cc6-2dd9-43f6-abbe-66318d332032,d930590d-bb92-4cc8-8bd1-23cd027f9edf,a3cd009f-0ab0-420d-9278-b9fdab939bbc,6a2d0734-bd9e-4ddf-946e-caa52498cb75,ff9b0199-ce04-4cfe-86cc-6c719f08d6e4,de1c2107-70c8-4021-8459-6399f24d01c6,cbf30902-517f-40dc-af90-a550bac27cf1,5c601d96-e4c7-4698-991b-7ee674b11079
+2026-11-23 17:22:30 - debug: Init bundle root assets success..., progress: 9%
 
-2026-10-10 21:05:34 - debug:   Number of all scenes: 1
+2026-11-23 17:22:30 - debug: Init bundle root assets success..., progress: 13%
 
-2026-10-10 21:05:34 - debug:   Number of all scripts: 39
+2026-11-23 17:22:30 - debug: reload all scripts.
 
-2026-10-10 21:05:34 - debug:   Number of other assets: 689
+2026-11-23 17:22:30 - log: creating executor ...
 
-2026-10-10 21:05:34 - debug: Init bundle root assets success..., progress: 11%
+2026-11-23 17:22:30 - debug: [[Executor]] reload before lock
 
-2026-10-10 21:05:34 - debug: Init bundle root assets success..., progress: 13%
+2026-11-23 17:22:30 - debug: Set detail map pack:///resolution-detail-map.json: {}
 
-2026-10-10 21:05:34 - debug: reload all scripts.
+2026-11-23 17:22:30 - groupCollapsed: Invalidate all modules
 
-2026-10-10 21:05:34 - log: creating executor ...
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/93/93ba276ea7b26ffcdc433fab14afc1ed6f05647b.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/93/93ba276ea7b26ffcdc433fab14afc1ed6f05647b.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: [[Executor]] reload before lock
-
-2026-10-10 21:05:34 - debug: Set detail map pack:///resolution-detail-map.json: {}
-
-2026-10-10 21:05:34 - groupCollapsed: Invalidate all modules
-
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/93/93ba276ea7b26ffcdc433fab14afc1ed6f05647b.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/93/93ba276ea7b26ffcdc433fab14afc1ed6f05647b.js is not in module cache!
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/base" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgl" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgl2" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-empty" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgpu" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/3d" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/animation" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/skeletal-animation" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/2d" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/sorting" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/rich-text" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/mask" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/graphics" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/ui-skew" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/ui" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/affine-transform" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/sorting-2d" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/particle" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/particle-2d" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-framework" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-cannon" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-physx" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-ammo" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-builtin" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-framework" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d-jsb" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-builtin" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d-wasm" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/intersection-2d" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/primitive" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/profiler" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/geometry-renderer" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/audio" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/video" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/xr" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/light-probe" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/terrain" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/webview" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/tween" loaded.
-
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/tiled-map" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/base" loaded.
 
 auto refresh because script compiled or scene changed
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/vendor-google" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgl" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/spine" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgl2" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/dragon-bones" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-empty" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/custom-pipeline" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgpu" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/custom-pipeline-post-process" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/3d" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/legacy-pipeline" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/animation" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/base" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/skeletal-animation" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgl" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/2d" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgl2" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/sorting" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-empty" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/rich-text" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgpu" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/mask" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/3d" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/graphics" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/animation" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/ui-skew" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/skeletal-animation" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/ui" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/2d" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/affine-transform" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/sorting" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/sorting-2d" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/rich-text" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/particle" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/mask" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/particle-2d" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/graphics" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-framework" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/ui-skew" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-cannon" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/ui" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-physx" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/affine-transform" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-ammo" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/sorting-2d" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-builtin" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/particle" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-framework" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/particle-2d" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d-jsb" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-framework" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-cannon" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-builtin" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-physx" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d-wasm" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-ammo" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/intersection-2d" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-builtin" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/primitive" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-framework" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/profiler" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/geometry-renderer" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-builtin" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/audio" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d-wasm" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/video" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/intersection-2d" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/xr" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/primitive" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/light-probe" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/profiler" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/terrain" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/geometry-renderer" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/webview" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/audio" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/tween" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/video" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/tiled-map" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/xr" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/vendor-google" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/light-probe" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/spine" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/terrain" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/dragon-bones" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/webview" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/custom-pipeline" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/tween" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/custom-pipeline-post-process" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/tiled-map" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/legacy-pipeline" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/spine" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/base" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/dragon-bones" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgl" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/custom-pipeline" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgl2" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/custom-pipeline-post-process" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-empty" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/legacy-pipeline" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgpu" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/vendor-google" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/3d" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d-jsb" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/animation" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/93/93ba276ea7b26ffcdc433fab14afc1ed6f05647b.js" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/skeletal-animation" loaded.
 
-2026-10-10 21:05:34 - debug: Invalidating 'pack:///chunks/93/93ba276ea7b26ffcdc433fab14afc1ed6f05647b.js'
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/2d" loaded.
 
-2026-10-10 21:05:34 - groupEnd: Invalidate all modules
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/sorting" loaded.
 
-2026-10-10 21:05:34 - groupCollapsed: Imports all modules
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/rich-text" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/93/93ba276ea7b26ffcdc433fab14afc1ed6f05647b.js" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/mask" loaded.
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/6d/6d8fd2b0177941b032ddc0733af48a561fb60657.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/6d/6d8fd2b0177941b032ddc0733af48a561fb60657.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/graphics" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/6d/6d8fd2b0177941b032ddc0733af48a561fb60657.js" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/ui-skew" loaded.
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/3a/3af2b99d9d250d0c94e80c615712be1d07b4cf47.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/3a/3af2b99d9d250d0c94e80c615712be1d07b4cf47.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/ui" loaded.
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/6a/6a5019a719a9014c047e67aa1cf34453ab8392ce.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/6a/6a5019a719a9014c047e67aa1cf34453ab8392ce.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/affine-transform" loaded.
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/4f/4fd3d121a4e148a0cab634e8b8fe61cad0fda6b5.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/4f/4fd3d121a4e148a0cab634e8b8fe61cad0fda6b5.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/sorting-2d" loaded.
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/87/87c4b5d58115ee6102b02680ea6b39d34083b342.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/87/87c4b5d58115ee6102b02680ea6b39d34083b342.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/particle" loaded.
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/86/86b8638a66ab4c727e439f4d8cdd7595bd7cb611.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/86/86b8638a66ab4c727e439f4d8cdd7595bd7cb611.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/particle-2d" loaded.
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/13/13619a4d60fbb6416edf8ba7ec0b195f2fcda55a.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/13/13619a4d60fbb6416edf8ba7ec0b195f2fcda55a.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-framework" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/6a/6a5019a719a9014c047e67aa1cf34453ab8392ce.js" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-cannon" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/engine-export-to-editor/cc/editor/populate-internal-constants" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-physx" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/13/13619a4d60fbb6416edf8ba7ec0b195f2fcda55a.js" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-ammo" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "cce:/internal/x/engine-export-to-editor/cc/editor/populate-internal-constants" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-builtin" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Register BuiltinPipelineSettings
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-framework" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/87/87c4b5d58115ee6102b02680ea6b39d34083b342.js" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/86/86b8638a66ab4c727e439f4d8cdd7595bd7cb611.js" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-builtin" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Register BuiltinPipelinePassBuilder
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d-wasm" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/4f/4fd3d121a4e148a0cab634e8b8fe61cad0fda6b5.js" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/intersection-2d" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Register BuiltinDepthOfFieldPass
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/primitive" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/3a/3af2b99d9d250d0c94e80c615712be1d07b4cf47.js" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/profiler" loaded.
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/9c/9c8e4ae02cd522e18faba9e72e8803c8bdb97382.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/9c/9c8e4ae02cd522e18faba9e72e8803c8bdb97382.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/geometry-renderer" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Register DebugViewRuntimeControl
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/audio" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/9c/9c8e4ae02cd522e18faba9e72e8803c8bdb97382.js" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/video" loaded.
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/6a/6a9f200bc9d4583d3669b36d23065b0f26b85745.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/6a/6a9f200bc9d4583d3669b36d23065b0f26b85745.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/xr" loaded.
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/50/5000a314fa304b6fed29964b0c8e1ad352b3a98b.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/50/5000a314fa304b6fed29964b0c8e1ad352b3a98b.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/light-probe" loaded.
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/98/98c5516b1461c7b5be82511730b726234634a810.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/98/98c5516b1461c7b5be82511730b726234634a810.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/terrain" loaded.
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/fa/faed2f9c921b13ce89f501781d4a505118eb7a48.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/fa/faed2f9c921b13ce89f501781d4a505118eb7a48.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/webview" loaded.
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/aa/aa7a0018f8febf12bb00a1731f960ad6f23349e3.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/aa/aa7a0018f8febf12bb00a1731f960ad6f23349e3.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/tween" loaded.
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/71/71aadf8a2342b9aefe6693aae79461cbc94a10dd.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/71/71aadf8a2342b9aefe6693aae79461cbc94a10dd.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/tiled-map" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/aa/aa7a0018f8febf12bb00a1731f960ad6f23349e3.js" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/spine" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/50/5000a314fa304b6fed29964b0c8e1ad352b3a98b.js" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/dragon-bones" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/71/71aadf8a2342b9aefe6693aae79461cbc94a10dd.js" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/custom-pipeline" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/98/98c5516b1461c7b5be82511730b726234634a810.js" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/custom-pipeline-post-process" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/fa/faed2f9c921b13ce89f501781d4a505118eb7a48.js" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/legacy-pipeline" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/6a/6a9f200bc9d4583d3669b36d23065b0f26b85745.js" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/vendor-google" loaded.
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/e0/e045d9d320f64d218e66d7de0c4a80f4993ce60f.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/e0/e045d9d320f64d218e66d7de0c4a80f4993ce60f.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d-jsb" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Register ExplosionEffect
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/93/93ba276ea7b26ffcdc433fab14afc1ed6f05647b.js" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/e0/e045d9d320f64d218e66d7de0c4a80f4993ce60f.js" loaded.
+2026-11-23 17:22:30 - debug: Invalidating 'pack:///chunks/93/93ba276ea7b26ffcdc433fab14afc1ed6f05647b.js'
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/2a/2a70ae408aa402e9b68770e1f027142ec78957e7.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/2a/2a70ae408aa402e9b68770e1f027142ec78957e7.js is not in module cache!
+2026-11-23 17:22:30 - groupEnd: Invalidate all modules
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/21/21a68f115ca993e5646b4bec9869db374e85d497.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/21/21a68f115ca993e5646b4bec9869db374e85d497.js is not in module cache!
+2026-11-23 17:22:30 - groupCollapsed: Imports all modules
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/f8/f881b60524a5744fd539ef051e872c12fc8b1808.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/f8/f881b60524a5744fd539ef051e872c12fc8b1808.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/93/93ba276ea7b26ffcdc433fab14afc1ed6f05647b.js" loaded.
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/d4/d4356746d1a132ce2a838780d92002cdcda587ff.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/d4/d4356746d1a132ce2a838780d92002cdcda587ff.js is not in module cache!
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/6d/6d8fd2b0177941b032ddc0733af48a561fb60657.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/6d/6d8fd2b0177941b032ddc0733af48a561fb60657.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/5a/5af85d278af2d1211cff81c64f40932c0c50b514.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/5a/5af85d278af2d1211cff81c64f40932c0c50b514.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/6d/6d8fd2b0177941b032ddc0733af48a561fb60657.js" loaded.
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/3a/3ae7848c01702db301e4741d2f50301459bb88d2.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/3a/3ae7848c01702db301e4741d2f50301459bb88d2.js is not in module cache!
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/3a/3af2b99d9d250d0c94e80c615712be1d07b4cf47.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/3a/3af2b99d9d250d0c94e80c615712be1d07b4cf47.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/d0/d0123d3869ba69cb7232f4632c7d75fe9857fc23.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/d0/d0123d3869ba69cb7232f4632c7d75fe9857fc23.js is not in module cache!
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/6a/6a5019a719a9014c047e67aa1cf34453ab8392ce.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/6a/6a5019a719a9014c047e67aa1cf34453ab8392ce.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/65/65cd914aa5a7ee9860a29ce45bb759284c26dc4f.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/65/65cd914aa5a7ee9860a29ce45bb759284c26dc4f.js is not in module cache!
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/87/87c4b5d58115ee6102b02680ea6b39d34083b342.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/87/87c4b5d58115ee6102b02680ea6b39d34083b342.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/d2/d25c81ee68ecd43badc2bdd9ecd3c71497ae586e.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/d2/d25c81ee68ecd43badc2bdd9ecd3c71497ae586e.js is not in module cache!
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/4f/4fd3d121a4e148a0cab634e8b8fe61cad0fda6b5.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/4f/4fd3d121a4e148a0cab634e8b8fe61cad0fda6b5.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/f9/f91a64880f76fb92a6750e65555278ed32d1f2ea.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/f9/f91a64880f76fb92a6750e65555278ed32d1f2ea.js is not in module cache!
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/86/86b8638a66ab4c727e439f4d8cdd7595bd7cb611.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/86/86b8638a66ab4c727e439f4d8cdd7595bd7cb611.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/a6/a62b58ccbc3f809170592111001aff0bbb690529.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/a6/a62b58ccbc3f809170592111001aff0bbb690529.js is not in module cache!
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/13/13619a4d60fbb6416edf8ba7ec0b195f2fcda55a.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/13/13619a4d60fbb6416edf8ba7ec0b195f2fcda55a.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/fe/fe4fc9900dd7eb7b96df64da8993272d7a3e7dfc.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/fe/fe4fc9900dd7eb7b96df64da8993272d7a3e7dfc.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/6a/6a5019a719a9014c047e67aa1cf34453ab8392ce.js" loaded.
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/fc/fca65f98bfaa6d2217ff85c8726cdf8357ce76e9.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/fc/fca65f98bfaa6d2217ff85c8726cdf8357ce76e9.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/engine-export-to-editor/cc/editor/populate-internal-constants" loaded.
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/85/8592702a240a3c70c72ae28052472e23406fbd68.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/85/8592702a240a3c70c72ae28052472e23406fbd68.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/13/13619a4d60fbb6416edf8ba7ec0b195f2fcda55a.js" loaded.
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/1a/1a829c63898845351467b2bd039fc0517fd82ac6.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/1a/1a829c63898845351467b2bd039fc0517fd82ac6.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Module "cce:/internal/x/engine-export-to-editor/cc/editor/populate-internal-constants" loaded.
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/7b/7bb98b523e1633e7136a58a7f19d11f14856c9f5.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/7b/7bb98b523e1633e7136a58a7f19d11f14856c9f5.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Register BuiltinPipelineSettings
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/15/15681d876f36c7359cd8983de7b4cb0c1f0ae954.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/15/15681d876f36c7359cd8983de7b4cb0c1f0ae954.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/87/87c4b5d58115ee6102b02680ea6b39d34083b342.js" loaded.
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/49/49ec67483d897d813c2c19039e39d3d6c4c101bd.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/49/49ec67483d897d813c2c19039e39d3d6c4c101bd.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/86/86b8638a66ab4c727e439f4d8cdd7595bd7cb611.js" loaded.
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/17/17957594c4bdd8494eb77195d6d6f9387f903e4b.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/17/17957594c4bdd8494eb77195d6d6f9387f903e4b.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Register BuiltinPipelinePassBuilder
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/6e/6e3c34a8025196310bd5f928102ed7aa399b104f.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/6e/6e3c34a8025196310bd5f928102ed7aa399b104f.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/4f/4fd3d121a4e148a0cab634e8b8fe61cad0fda6b5.js" loaded.
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/ec/ec446b25b0d476adc75d805f2e7fc912648e7b84.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/ec/ec446b25b0d476adc75d805f2e7fc912648e7b84.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Register BuiltinDepthOfFieldPass
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/56/569203ff74d7620edaaf23081c721ac6f417a784.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/56/569203ff74d7620edaaf23081c721ac6f417a784.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/3a/3af2b99d9d250d0c94e80c615712be1d07b4cf47.js" loaded.
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/f4/f413bb7815975f3e3c49124793ac5110d0a5510d.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/f4/f413bb7815975f3e3c49124793ac5110d0a5510d.js is not in module cache!
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/9c/9c8e4ae02cd522e18faba9e72e8803c8bdb97382.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/9c/9c8e4ae02cd522e18faba9e72e8803c8bdb97382.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/66/669d79bc667188078a523a9172291eaf3ab28a08.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/66/669d79bc667188078a523a9172291eaf3ab28a08.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Register DebugViewRuntimeControl
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/cb/cbc5832f465d1912cada82c2ee4d8a0bbca152c7.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/cb/cbc5832f465d1912cada82c2ee4d8a0bbca152c7.js is not in module cache!
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/9c/9c8e4ae02cd522e18faba9e72e8803c8bdb97382.js" loaded.
 
-2026-10-10 21:05:34 - debug: /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/57/57a975c91e0349d74a29589ce384cf53907e0daf.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom/temp/programming/packer-driver/targets/editor/chunks/57/57a975c91e0349d74a29589ce384cf53907e0daf.js is not in module cache!
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/e1/e154f4c95b9c80d4e83c6870e52b558f3389aa3f.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/e1/e154f4c95b9c80d4e83c6870e52b558f3389aa3f.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/21/21a68f115ca993e5646b4bec9869db374e85d497.js" loaded.
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/cc/cc218d187ce51c1abbc42d755ee08fe05d197b96.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/cc/cc218d187ce51c1abbc42d755ee08fe05d197b96.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/f8/f881b60524a5744fd539ef051e872c12fc8b1808.js" loaded.
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/bd/bde2f02a22e93d5188113f08649d4599002c143b.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/bd/bde2f02a22e93d5188113f08649d4599002c143b.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/fe/fe4fc9900dd7eb7b96df64da8993272d7a3e7dfc.js" loaded.
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/63/6368c460a2fe91e18f01af328e6b00e6b818ec81.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/63/6368c460a2fe91e18f01af328e6b00e6b818ec81.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/d2/d25c81ee68ecd43badc2bdd9ecd3c71497ae586e.js" loaded.
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/0b/0b4028b040522b37febbfe17f09e6c5389dca5b4.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/0b/0b4028b040522b37febbfe17f09e6c5389dca5b4.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/3a/3ae7848c01702db301e4741d2f50301459bb88d2.js" loaded.
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/75/756bbc443f197b614a5178fa9eeb8a3b4246e12b.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/75/756bbc443f197b614a5178fa9eeb8a3b4246e12b.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/57/57a975c91e0349d74a29589ce384cf53907e0daf.js" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/0b/0b4028b040522b37febbfe17f09e6c5389dca5b4.js" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/cb/cbc5832f465d1912cada82c2ee4d8a0bbca152c7.js" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/cc/cc218d187ce51c1abbc42d755ee08fe05d197b96.js" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/a6/a62b58ccbc3f809170592111001aff0bbb690529.js" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/75/756bbc443f197b614a5178fa9eeb8a3b4246e12b.js" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/66/669d79bc667188078a523a9172291eaf3ab28a08.js" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/63/6368c460a2fe91e18f01af328e6b00e6b818ec81.js" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/49/49ec67483d897d813c2c19039e39d3d6c4c101bd.js" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/bd/bde2f02a22e93d5188113f08649d4599002c143b.js" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/15/15681d876f36c7359cd8983de7b4cb0c1f0ae954.js" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/e1/e154f4c95b9c80d4e83c6870e52b558f3389aa3f.js" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/6e/6e3c34a8025196310bd5f928102ed7aa399b104f.js" loaded.
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/36/36975d77175a4aa35a848b2fa7847a9efb5ff5a5.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/36/36975d77175a4aa35a848b2fa7847a9efb5ff5a5.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/17/17957594c4bdd8494eb77195d6d6f9387f903e4b.js" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Register ExplosionEffect
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/56/569203ff74d7620edaaf23081c721ac6f417a784.js" loaded.
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/36/36975d77175a4aa35a848b2fa7847a9efb5ff5a5.js" loaded.
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/5a/5af85d278af2d1211cff81c64f40932c0c50b514.js" loaded.
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/39/3907ae17d3ae3bd01d8c75ac709858f8acff9a39.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/39/3907ae17d3ae3bd01d8c75ac709858f8acff9a39.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/ec/ec446b25b0d476adc75d805f2e7fc912648e7b84.js" loaded.
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/d2/d284101c9d3f7285eeda5f9ac25849c9cbf5f9b6.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/d2/d284101c9d3f7285eeda5f9ac25849c9cbf5f9b6.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/f9/f91a64880f76fb92a6750e65555278ed32d1f2ea.js" loaded.
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/e4/e45ba48830ee4a59045daad62973d8e70e37e56e.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/e4/e45ba48830ee4a59045daad62973d8e70e37e56e.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/f4/f413bb7815975f3e3c49124793ac5110d0a5510d.js" loaded.
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/99/99686304f8605d1686316c4f0e2ebacd358acf58.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/99/99686304f8605d1686316c4f0e2ebacd358acf58.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/d4/d4356746d1a132ce2a838780d92002cdcda587ff.js" loaded.
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/b7/b721505edf6c4f7f4605a0d0025391b0d044313c.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/b7/b721505edf6c4f7f4605a0d0025391b0d044313c.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/65/65cd914aa5a7ee9860a29ce45bb759284c26dc4f.js" loaded.
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/b7/b7e5c8afdb539788e6f3804abe0e491581ca23a7.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/b7/b7e5c8afdb539788e6f3804abe0e491581ca23a7.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/d0/d0123d3869ba69cb7232f4632c7d75fe9857fc23.js" loaded.
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/18/187a5cf5647a5203b7d24bd2d65bb3be17c016c8.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/18/187a5cf5647a5203b7d24bd2d65bb3be17c016c8.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: [[Executor]] Register PlayerVisual
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/94/94ac896b51dfc1ca2a21c7f105e20a6e9ebe0777.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/94/94ac896b51dfc1ca2a21c7f105e20a6e9ebe0777.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/fc/fca65f98bfaa6d2217ff85c8726cdf8357ce76e9.js" loaded.
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/3c/3c8a395b584dc2dae537087eb23e3857f0d9314d.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/3c/3c8a395b584dc2dae537087eb23e3857f0d9314d.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: [[Executor]] Register EnemyVisual
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/d0/d032f712fb3af1986d9739570e66bc7e60c03e16.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/d0/d032f712fb3af1986d9739570e66bc7e60c03e16.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/85/8592702a240a3c70c72ae28052472e23406fbd68.js" loaded.
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/86/86e2cca3e673fb73c6dddf7868b1a00b126d9dd9.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/86/86e2cca3e673fb73c6dddf7868b1a00b126d9dd9.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/7b/7bb98b523e1633e7136a58a7f19d11f14856c9f5.js" loaded.
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/0e/0ee3ac5084b494a43fd616385ce650b63aa378a0.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/0e/0ee3ac5084b494a43fd616385ce650b63aa378a0.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: [[Executor]] Register ProjectileVisual
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/fb/fb5aaddf710eb0a174a8266994f7a5bf8ded9547.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/fb/fb5aaddf710eb0a174a8266994f7a5bf8ded9547.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/1a/1a829c63898845351467b2bd039fc0517fd82ac6.js" loaded.
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/b9/b928c9f0301eb0aa7d736fc43beff8158c43d06f.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/b9/b928c9f0301eb0aa7d736fc43beff8158c43d06f.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: [[Executor]] Register GameScene
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/b6/b6c2a927f61fd2083651ea5fdffe1e4bd8b029f5.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/b6/b6c2a927f61fd2083651ea5fdffe1e4bd8b029f5.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/2a/2a70ae408aa402e9b68770e1f027142ec78957e7.js" loaded.
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/0e/0e91f995f09832245957cfe5a9a1d67ef70a4f25.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/0e/0e91f995f09832245957cfe5a9a1d67ef70a4f25.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: [[Executor]] Module "pack:///chunks/6d/6d8fd2b0177941b032ddc0733af48a561fb60657.js" loaded.
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/b9/b98f2402c371ca150347b2ab454af745006daff3.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/b9/b98f2402c371ca150347b2ab454af745006daff3.js is not in module cache!
 
-2026-10-10 21:05:34 - groupEnd: Imports all modules
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/37/37cd68eaa0ea16d0eb28c3af536da7e24f858c71.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/37/37cd68eaa0ea16d0eb28c3af536da7e24f858c71.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: [[Executor]] after unlock
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/23/2321878369ecae9a3f1451f344abfaea39abdda9.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/23/2321878369ecae9a3f1451f344abfaea39abdda9.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: Incremental keys: regeneratorRuntime,b2jsb
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/cb/cb639585c51999d476b6e8714d8755490750a3d6.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/cb/cb639585c51999d476b6e8714d8755490750a3d6.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: Init bundle share assets start..., progress: 11%
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/55/554cd37f0f5a3a540e13b661610f0afe31fedd4f.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/55/554cd37f0f5a3a540e13b661610f0afe31fedd4f.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: Init bundle share assets start..., progress: 13%
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/5f/5fd7f466093f6732844ab49b54cc5a80fb0c6218.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/5f/5fd7f466093f6732844ab49b54cc5a80fb0c6218.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: Init bundle share assets success..., progress: 11%
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/fb/fb67ae2927892e2c071532fcdb047a15654f7ae9.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/fb/fb67ae2927892e2c071532fcdb047a15654f7ae9.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: Init bundle share assets success..., progress: 13%
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/6b/6b6d241bff89f90687ac284d74e37f76ae65d10b.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/6b/6b6d241bff89f90687ac284d74e37f76ae65d10b.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: handle json group in bundle internal
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/50/502ee05e3f576b26b5fcb2be31c9474655d96943.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/50/502ee05e3f576b26b5fcb2be31c9474655d96943.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: handle json group in bundle internal success
+2026-11-23 17:22:30 - debug: /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/fd/fd67d03071e2c82c555d2d840471fbbb959f7ec2.js resolved to /Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/temp/programming/packer-driver/targets/editor/chunks/fd/fd67d03071e2c82c555d2d840471fbbb959f7ec2.js is not in module cache!
 
-2026-10-10 21:05:34 - debug: handle json group in bundle resources
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/0e/0e91f995f09832245957cfe5a9a1d67ef70a4f25.js" loaded.
 
-2026-10-10 21:05:34 - debug: handle json group in bundle main
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/d2/d284101c9d3f7285eeda5f9ac25849c9cbf5f9b6.js" loaded.
 
-2026-10-10 21:05:34 - debug: init image compress task 0 in bundle internal
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/e4/e45ba48830ee4a59045daad62973d8e70e37e56e.js" loaded.
 
-2026-10-10 21:05:34 - debug: handle json group in bundle main success
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/94/94ac896b51dfc1ca2a21c7f105e20a6e9ebe0777.js" loaded.
 
-2026-10-10 21:05:34 - debug: init image compress task 0 in bundle main
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/99/99686304f8605d1686316c4f0e2ebacd358acf58.js" loaded.
 
-2026-10-10 21:05:34 - debug: handle json group in bundle resources success
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/fd/fd67d03071e2c82c555d2d840471fbbb959f7ec2.js" loaded.
 
-2026-10-10 21:05:34 - debug: init image compress task 0 in bundle resources
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/6b/6b6d241bff89f90687ac284d74e37f76ae65d10b.js" loaded.
 
-2026-10-10 21:05:34 - debug: // ---- build task 查询 Asset Bundle ---- (51ms)
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/fb/fb5aaddf710eb0a174a8266994f7a5bf8ded9547.js" loaded.
 
-2026-10-10 21:05:34 - log: run build task 查询 Asset Bundle success in 51 ms√, progress: 16%
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/50/502ee05e3f576b26b5fcb2be31c9474655d96943.js" loaded.
 
-2026-10-10 21:05:34 - debug: [Build Memory track]: 查询 Asset Bundle start:332.11MB, end 335.60MB, increase: 3.48MB
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/b9/b98f2402c371ca150347b2ab454af745006daff3.js" loaded.
 
-2026-10-10 21:05:34 - debug: 查询 Asset Bundle start, progress: 16%
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/5f/5fd7f466093f6732844ab49b54cc5a80fb0c6218.js" loaded.
 
-2026-10-10 21:05:34 - debug: // ---- build task 查询 Asset Bundle ----
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/cb/cb639585c51999d476b6e8714d8755490750a3d6.js" loaded.
 
-2026-10-10 21:05:34 - debug: // ---- build task 查询 Asset Bundle ---- (2ms)
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/37/37cd68eaa0ea16d0eb28c3af536da7e24f858c71.js" loaded.
 
-2026-10-10 21:05:34 - log: run build task 查询 Asset Bundle success in 2 ms√, progress: 21%
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/23/2321878369ecae9a3f1451f344abfaea39abdda9.js" loaded.
 
-2026-10-10 21:05:34 - debug: [Build Memory track]: 查询 Asset Bundle start:335.64MB, end 335.82MB, increase: 187.37KB
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/18/187a5cf5647a5203b7d24bd2d65bb3be17c016c8.js" loaded.
 
-2026-10-10 21:05:34 - debug: localization-editor:(onBeforeBuildAssets) start..., progress: 21%
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/55/554cd37f0f5a3a540e13b661610f0afe31fedd4f.js" loaded.
 
-2026-10-10 21:05:34 - debug: // ---- build task localization-editor：onBeforeBuildAssets ----
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/3c/3c8a395b584dc2dae537087eb23e3857f0d9314d.js" loaded.
 
-2026-10-10 21:05:34 - debug: // ---- build task localization-editor：onBeforeBuildAssets ---- (1ms)
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/b6/b6c2a927f61fd2083651ea5fdffe1e4bd8b029f5.js" loaded.
 
-2026-10-10 21:05:34 - debug: localization-editor:(onBeforeBuildAssets) in 1 ms ✓, progress: 23%
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/fb/fb67ae2927892e2c071532fcdb047a15654f7ae9.js" loaded.
 
-2026-10-10 21:05:34 - debug: 打包脚本 start, progress: 23%
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/b7/b721505edf6c4f7f4605a0d0025391b0d044313c.js" loaded.
 
-2026-10-10 21:05:34 - debug: // ---- build task 打包脚本 ----
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/b7/b7e5c8afdb539788e6f3804abe0e491581ca23a7.js" loaded.
 
-2026-10-10 21:05:34 - log: [buildPolyfillsCommand]enter sub process 65060, 9229, see: chrome://inspect/#devices
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/86/86e2cca3e673fb73c6dddf7868b1a00b126d9dd9.js" loaded.
 
-2026-10-10 21:05:35 - debug: execute-script-end with buildPolyfillsCommand 1342ms
+2026-11-23 17:22:30 - debug: [[Executor]] Register PlayerVisual
 
-2026-10-10 21:05:35 - debug: Generate systemJs..., progress: 23%
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/d0/d032f712fb3af1986d9739570e66bc7e60c03e16.js" loaded.
 
-2026-10-10 21:05:36 - debug: execute-script-end with buildSystemJsCommand 925ms
+2026-11-23 17:22:30 - debug: [[Executor]] Register EnemyVisual
 
-2026-10-10 21:05:36 - debug: 构建项目脚本 start..., progress: 23%
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/b9/b928c9f0301eb0aa7d736fc43beff8158c43d06f.js" loaded.
 
-2026-10-10 21:05:36 - debug: 构建项目脚本 start..., progress: 13%
+2026-11-23 17:22:30 - debug: [[Executor]] Register ProjectileVisual
 
-2026-10-10 21:05:38 - log: [buildScriptCommand]Number of non-entry chunks: 3
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/0e/0ee3ac5084b494a43fd616385ce650b63aa378a0.js" loaded.
 
-2026-10-10 21:05:38 - debug: execute-script-end with buildScriptCommand 1829ms
+2026-11-23 17:22:30 - debug: [[Executor]] Register GameScene
 
-2026-10-10 21:05:38 - debug: Copy externalScripts success!
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/39/3907ae17d3ae3bd01d8c75ac709858f8acff9a39.js" loaded.
 
-2026-10-10 21:05:38 - debug: 构建项目脚本 in (1842 ms) √, progress: 23%
+2026-11-23 17:22:30 - debug: [[Executor]] Module "pack:///chunks/6d/6d8fd2b0177941b032ddc0733af48a561fb60657.js" loaded.
 
-2026-10-10 21:05:38 - debug: 构建项目脚本 in (1842 ms) √, progress: 13%
+2026-11-23 17:22:30 - groupEnd: Imports all modules
 
-2026-10-10 21:05:38 - debug: 构建引擎脚本 start..., progress: 23%
+2026-11-23 17:22:30 - debug: [[Executor]] after unlock
 
-2026-10-10 21:05:38 - debug: mangleProperties is enabled, found engine-mangle-config.json, use it
+2026-11-23 17:22:30 - debug: Incremental keys: regeneratorRuntime,b2jsb
 
-2026-10-10 21:05:38 - debug: Use cache engine: {link(/var/folders/2d/m1h89rsj0gj8x_d056sl2xw00000gn/T/CocosCreator/3.8.8/builder/engine/1740a812e77a2c4beb0047a25dbe9317)}
+2026-11-23 17:22:30 - debug: Init bundle share assets start..., progress: 9%
 
-2026-10-10 21:05:38 - debug: Use cache, md5String: debug=false,sourceMaps=false,includeModules=["2d","affine-transform","audio","base","custom-pipeline","gfx-webgl","graphics","intersection-2d","mask","tween","ui","custom-pipeline-builtin-scripts"],engineVersion="3.8.8",platformType="WECHAT",split=undefined,nativeCodeBundleMode="wasm",targets=undefined,entry="/Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/Resources/resources/3d/engine",noDeprecatedFeatures=undefined,loose=true,assetURLFormat="relative-from-out",flags={"DEBUG":false,"LOAD_BULLET_MANUALLY":false,"LOAD_SPINE_MANUALLY":false},preserveType=undefined,wasmCompressionMode=false,enableNamedRegisterForSystemJSModuleFormat=undefined,mangleProperties=false,inlineEnum=true,
+2026-11-23 17:22:30 - debug: Init bundle share assets start..., progress: 13%
 
-2026-10-10 21:05:38 - debug: Use cache, options: {  "entry": "/Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/Resources/resources/3d/engine",  "debug": false,  "mangleProperties": false,  "inlineEnum": true,  "sourceMaps": false,  "includeModules": [    "2d",    "affine-transform",    "audio",    "base",    "custom-pipeline",    "gfx-webgl",    "graphics",    "intersection-2d",    "mask",    "tween",    "ui",    "custom-pipeline-builtin-scripts"  ],  "engineVersion": "3.8.8",  "md5Map": [],  "engineName": "cocos-js",  "output": "/Users/momo/Documents/projects/bubblegum-kingdom/build/wechatgame/cocos-js",  "platformType": "WECHAT",  "useCache": true,  "nativeCodeBundleMode": "wasm",  "wasmCompressionMode": false,  "assetURLFormat": "relative-from-out",  "flags": {    "DEBUG": false,    "LOAD_BULLET_MANUALLY": false,    "LOAD_SPINE_MANUALLY": false  }}
+2026-11-23 17:22:30 - debug: Init bundle share assets success..., progress: 9%
 
-2026-10-10 21:05:38 - debug: 构建引擎脚本 in (24 ms) √, progress: 23%
+2026-11-23 17:22:30 - debug: Init bundle share assets success..., progress: 13%
 
-2026-10-10 21:05:38 - debug: Copy plugin script ..., progress: 23%
+2026-11-23 17:22:30 - debug: handle json group in bundle internal
 
-2026-10-10 21:05:38 - debug: Generate import-map..., progress: 23%
+2026-11-23 17:22:30 - debug: handle json group in bundle internal success
 
-2026-10-10 21:05:38 - debug: Error: Exit process with code:null, signal:SIGTERM in task build-script    at ChildProcess.<anonymous> (/Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/Resources/app.asar/builtin/builder/dist/worker/worker-pools/sub-process-manager.ccc:1:2409)    at ChildProcess.emit (node:events:519:28)    at Process.ChildProcess._handle.onexit (node:internal/child_process:294:12)
+2026-11-23 17:22:30 - debug: handle json group in bundle resources
 
-2026-10-10 21:05:38 - debug: // ---- build task 打包脚本 ---- (4159ms)
+2026-11-23 17:22:30 - debug: handle json group in bundle main
 
-2026-10-10 21:05:38 - log: run build task 打包脚本 success in 4 s√, progress: 28%
+2026-11-23 17:22:30 - debug: init image compress task 0 in bundle internal
 
-2026-10-10 21:05:38 - debug: [Build Memory track]: 打包脚本 start:331.44MB, end 231.68MB, increase: -102150.44KB
+2026-11-23 17:22:30 - debug: handle json group in bundle main success
 
-2026-10-10 21:05:38 - debug: Build Assets start, progress: 28%
+2026-11-23 17:22:30 - debug: init image compress task 0 in bundle main
 
-2026-10-10 21:05:38 - debug: // ---- build task Build Assets ----
+2026-11-23 17:22:30 - debug: handle json group in bundle resources success
 
-2026-10-10 21:05:38 - debug: Build bundles..., progress: 28%
+2026-11-23 17:22:30 - debug: init image compress task 0 in bundle resources
 
-2026-10-10 21:05:38 - debug: Pack Images start, progress: 28%
+2026-11-23 17:22:30 - debug: // ---- build task 查询 Asset Bundle ---- (123ms)
 
-2026-10-10 21:05:38 - debug: Pack Images start, progress: 13%
+2026-11-23 17:22:30 - log: run build task 查询 Asset Bundle success in 123 ms√, progress: 14%
 
-2026-10-10 21:05:38 - debug: Number of pac assets: 1
+2026-11-23 17:22:30 - debug: [Build Memory track]: 查询 Asset Bundle start:309.21MB, end 316.61MB, increase: 7.40MB
 
-2026-10-10 21:05:38 - debug: No pack results
+2026-11-23 17:22:30 - debug: 查询 Asset Bundle start, progress: 14%
 
-2026-10-10 21:05:38 - debug: Compress image start..., progress: 28%
+2026-11-23 17:22:30 - debug: // ---- build task 查询 Asset Bundle ----
 
-2026-10-10 21:05:38 - debug: Compress image start..., progress: 13%
+2026-11-23 17:22:30 - debug: // ---- build task 查询 Asset Bundle ---- (4ms)
 
-2026-10-10 21:05:38 - group: Compress image...
+2026-11-23 17:22:30 - log: run build task 查询 Asset Bundle success in 4 ms√, progress: 19%
 
-2026-10-10 21:05:38 - debug: sort compress task {}
+2026-11-23 17:22:30 - debug: [Build Memory track]: 查询 Asset Bundle start:316.64MB, end 312.37MB, increase: -4378.05KB
 
-2026-10-10 21:05:38 - debug: Num of all image compress task 0, really: 0, configTasks: 0
+2026-11-23 17:22:30 - debug: 打包脚本 start, progress: 19%
 
-2026-10-10 21:05:38 - debug: No image need to compress
+2026-11-23 17:22:30 - debug: // ---- build task 打包脚本 ----
 
-2026-10-10 21:05:38 - groupEnd: Compress image...
+2026-11-23 17:22:30 - log: [buildPolyfillsCommand]enter sub process 58318, 9229, see: chrome://inspect/#devices
 
-2026-10-10 21:05:38 - debug: Compress image success..., progress: 28%
+2026-11-23 17:22:34 - debug: execute-script-end with buildPolyfillsCommand 3795ms
 
-2026-10-10 21:05:38 - debug: Compress image success..., progress: 13%
+2026-11-23 17:22:34 - debug: Generate systemJs..., progress: 19%
 
-2026-10-10 21:05:38 - debug: Output asset in bundles start, progress: 28%
+2026-11-23 17:22:36 - debug: execute-script-end with buildSystemJsCommand 2446ms
 
-2026-10-10 21:05:38 - debug: Output asset in bundles start, progress: 13%
+2026-11-23 17:22:36 - debug: 构建项目脚本 start..., progress: 19%
 
-2026-10-10 21:05:38 - debug: Handle all json groups in bundle internal
+2026-11-23 17:22:36 - debug: 构建项目脚本 start..., progress: 13%
 
-2026-10-10 21:05:38 - debug: handle json group
+2026-11-23 17:22:41 - log: [buildScriptCommand]Number of non-entry chunks: 3
 
-2026-10-10 21:05:38 - debug: Handle all json groups in bundle resources
+2026-11-23 17:22:41 - debug: execute-script-end with buildScriptCommand 5221ms
 
-2026-10-10 21:05:38 - debug: handle json group
+2026-11-23 17:22:41 - debug: Copy externalScripts success!
 
-2026-10-10 21:05:38 - debug: Handle all json groups in bundle main
+2026-11-23 17:22:41 - debug: 构建项目脚本 in (5268 ms) √, progress: 19%
 
-2026-10-10 21:05:38 - debug: handle json group
+2026-11-23 17:22:41 - debug: 构建项目脚本 in (5268 ms) √, progress: 13%
 
-2026-10-10 21:05:38 - debug(2): handle single json
+2026-11-23 17:22:41 - debug: 构建引擎脚本 start..., progress: 19%
 
-2026-10-10 21:05:38 - debug: Json group(0e107f583) compile success，json number: 6
+2026-11-23 17:22:41 - debug: mangleProperties is enabled, found engine-mangle-config.json, use it
 
-2026-10-10 21:05:38 - debug: handle single json
+2026-11-23 17:22:41 - debug: Error: Exit process with code:null, signal:SIGTERM in task build-script    at ChildProcess.<anonymous> (/Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/Resources/app.asar/builtin/builder/dist/worker/worker-pools/sub-process-manager.ccc:1:2409)    at ChildProcess.emit (node:events:519:28)    at Process.ChildProcess._handle.onexit (node:internal/child_process:294:12)
 
-2026-10-10 21:05:38 - debug: Output asset in bundles success, progress: 28%
+2026-11-23 17:22:41 - debug: Use cache engine: {link(/var/folders/2d/m1h89rsj0gj8x_d056sl2xw00000gn/T/CocosCreator/3.8.8/builder/engine/1740a812e77a2c4beb0047a25dbe9317)}
 
-2026-10-10 21:05:38 - debug: Output asset in bundles success, progress: 13%
+2026-11-23 17:22:41 - debug: Use cache, md5String: debug=false,sourceMaps=false,includeModules=["2d","affine-transform","audio","base","custom-pipeline","gfx-webgl","graphics","intersection-2d","mask","tween","ui","custom-pipeline-builtin-scripts"],engineVersion="3.8.8",platformType="WECHAT",split=undefined,nativeCodeBundleMode="wasm",targets=undefined,entry="/Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/Resources/resources/3d/engine",noDeprecatedFeatures=undefined,loose=true,assetURLFormat="relative-from-out",flags={"DEBUG":false,"LOAD_BULLET_MANUALLY":false,"LOAD_SPINE_MANUALLY":false},preserveType=undefined,wasmCompressionMode=false,enableNamedRegisterForSystemJSModuleFormat=undefined,mangleProperties=false,inlineEnum=true,
 
-2026-10-10 21:05:38 - debug: Output asset in bundles start, progress: 28%
+2026-11-23 17:22:41 - debug: Use cache, options: {  "entry": "/Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/Resources/resources/3d/engine",  "debug": false,  "mangleProperties": false,  "inlineEnum": true,  "sourceMaps": false,  "includeModules": [    "2d",    "affine-transform",    "audio",    "base",    "custom-pipeline",    "gfx-webgl",    "graphics",    "intersection-2d",    "mask",    "tween",    "ui",    "custom-pipeline-builtin-scripts"  ],  "engineVersion": "3.8.8",  "md5Map": [],  "engineName": "cocos-js",  "output": "/Users/momo/Documents/projects/bubblegum-kingdom-wt-onboarding/build/wechatgame/cocos-js",  "platformType": "WECHAT",  "useCache": true,  "nativeCodeBundleMode": "wasm",  "wasmCompressionMode": false,  "assetURLFormat": "relative-from-out",  "flags": {    "DEBUG": false,    "LOAD_BULLET_MANUALLY": false,    "LOAD_SPINE_MANUALLY": false  }}
 
-2026-10-10 21:05:38 - debug: Output asset in bundles start, progress: 13%
+2026-11-23 17:22:41 - debug: 构建引擎脚本 in (40 ms) √, progress: 19%
 
-2026-10-10 21:05:38 - debug: compress config of bundle internal...
+2026-11-23 17:22:41 - debug: Copy plugin script ..., progress: 19%
 
-2026-10-10 21:05:38 - debug: compress config of bundle internal success
+2026-11-23 17:22:41 - debug: Generate import-map..., progress: 19%
 
-2026-10-10 21:05:38 - debug: compress config of bundle resources...
+2026-11-23 17:22:41 - debug: // ---- build task 打包脚本 ---- (11599ms)
 
-2026-10-10 21:05:38 - debug: compress config of bundle resources success
+2026-11-23 17:22:41 - log: run build task 打包脚本 success in 11 s√, progress: 24%
 
-2026-10-10 21:05:38 - debug: compress config of bundle main...
+2026-11-23 17:22:41 - debug: [Build Memory track]: 打包脚本 start:312.49MB, end 229.51MB, increase: -84976.95KB
 
-2026-10-10 21:05:38 - debug: compress config of bundle main success
+2026-11-23 17:22:41 - debug: Build Assets start, progress: 24%
 
-2026-10-10 21:05:38 - debug: output config of bundle internal
+2026-11-23 17:22:41 - debug: // ---- build task Build Assets ----
 
-2026-10-10 21:05:38 - debug: output config of bundle internal success
+2026-11-23 17:22:41 - debug: Build bundles..., progress: 24%
 
-2026-10-10 21:05:38 - debug: output config of bundle resources
+2026-11-23 17:22:41 - debug: Pack Images start, progress: 24%
 
-2026-10-10 21:05:38 - debug: output config of bundle resources success
+2026-11-23 17:22:41 - debug: Pack Images start, progress: 13%
 
-2026-10-10 21:05:38 - debug: output config of bundle main
+2026-11-23 17:22:41 - debug: Number of pac assets: 1
 
-2026-10-10 21:05:38 - debug: output config of bundle main success
+2026-11-23 17:22:41 - debug: No pack results
 
-2026-10-10 21:05:38 - debug: Output asset in bundles success, progress: 28%
+2026-11-23 17:22:41 - debug: Compress image start..., progress: 24%
 
-2026-10-10 21:05:38 - debug: Output asset in bundles success, progress: 13%
+2026-11-23 17:22:41 - debug: Compress image start..., progress: 13%
 
-2026-10-10 21:05:38 - debug: // ---- build task Build Assets ---- (146ms)
+2026-11-23 17:22:41 - group: Compress image...
 
-2026-10-10 21:05:38 - log: run build task Build Assets success in 146 ms√, progress: 33%
+2026-11-23 17:22:41 - debug: sort compress task {}
 
-2026-10-10 21:05:38 - debug: [Build Memory track]: Build Assets start:231.72MB, end 235.65MB, increase: 3.94MB
+2026-11-23 17:22:41 - debug: Num of all image compress task 0, really: 0, configTasks: 0
 
-2026-10-10 21:05:38 - debug: wechatgame:(onAfterBundleBuildTask) start..., progress: 33%
+2026-11-23 17:22:41 - debug: No image need to compress
 
-2026-10-10 21:05:38 - debug: wechatgame:(onAfterBundleBuildTask) start..., progress: 13%
+2026-11-23 17:22:41 - groupEnd: Compress image...
 
-2026-10-10 21:05:38 - debug: // ---- build task wechatgame：onAfterBundleBuildTask ----
+2026-11-23 17:22:41 - debug: Compress image success..., progress: 24%
 
-2026-10-10 21:05:38 - debug: // ---- build task wechatgame：onAfterBundleBuildTask ---- (1ms)
+2026-11-23 17:22:41 - debug: Compress image success..., progress: 13%
 
-2026-10-10 21:05:38 - debug: wechatgame:(onAfterBundleBuildTask) in 1 ms ✓, progress: 33%
+2026-11-23 17:22:41 - debug: Output asset in bundles start, progress: 24%
 
-2026-10-10 21:05:38 - debug: wechatgame:(onAfterBundleBuildTask) in 1 ms ✓, progress: 20%
+2026-11-23 17:22:41 - debug: Output asset in bundles start, progress: 13%
 
-2026-10-10 21:05:38 - debug: wechatgame:(onAfterBuildAssets) start..., progress: 33%
+2026-11-23 17:22:41 - debug: Handle all json groups in bundle internal
 
-2026-10-10 21:05:38 - debug: // ---- build task wechatgame：onAfterBuildAssets ----
+2026-11-23 17:22:41 - debug: handle json group
 
-2026-10-10 21:05:38 - debug: // ---- build task wechatgame：onAfterBuildAssets ---- (2ms)
+2026-11-23 17:22:41 - debug: Handle all json groups in bundle resources
 
-2026-10-10 21:05:38 - debug: wechatgame:(onAfterBuildAssets) in 2 ms ✓, progress: 35%
+2026-11-23 17:22:41 - debug: handle json group
 
-2026-10-10 21:05:38 - debug: 整理部分构建选项内数据到 settings.json start, progress: 35%
+2026-11-23 17:22:41 - debug: Handle all json groups in bundle main
 
-2026-10-10 21:05:38 - debug: // ---- build task 整理部分构建选项内数据到 settings.json ----
+2026-11-23 17:22:41 - debug: handle json group
 
-2026-10-10 21:05:38 - debug: // ---- build task 整理部分构建选项内数据到 settings.json ---- (1ms)
+2026-11-23 17:22:41 - debug(2): handle single json
 
-2026-10-10 21:05:38 - log: run build task 整理部分构建选项内数据到 settings.json success in 1 ms√, progress: 36%
+2026-11-23 17:22:41 - debug: Json group(0e107f583) compile success，json number: 6
 
-2026-10-10 21:05:38 - debug: [Build Memory track]: 整理部分构建选项内数据到 settings.json start:235.90MB, end 235.94MB, increase: 47.80KB
+2026-11-23 17:22:41 - debug: handle single json
 
-2026-10-10 21:05:38 - debug: 填充脚本数据到 settings.json start, progress: 36%
+2026-11-23 17:22:42 - debug: Output asset in bundles success, progress: 24%
 
-2026-10-10 21:05:38 - debug: // ---- build task 填充脚本数据到 settings.json ----
+2026-11-23 17:22:42 - debug: Output asset in bundles success, progress: 13%
 
-2026-10-10 21:05:38 - debug: // ---- build task 填充脚本数据到 settings.json ---- (1ms)
+2026-11-23 17:22:42 - debug: Output asset in bundles start, progress: 24%
 
-2026-10-10 21:05:38 - log: run build task 填充脚本数据到 settings.json success in 1 ms√, progress: 38%
+2026-11-23 17:22:42 - debug: Output asset in bundles start, progress: 13%
 
-2026-10-10 21:05:38 - debug: [Build Memory track]: 填充脚本数据到 settings.json start:235.98MB, end 236.02MB, increase: 39.10KB
+2026-11-23 17:22:42 - debug: compress config of bundle internal...
 
-2026-10-10 21:05:38 - debug: 整理部分构建选项内数据到 settings.json start, progress: 38%
+2026-11-23 17:22:42 - debug: compress config of bundle internal success
 
-2026-10-10 21:05:38 - debug: // ---- build task 整理部分构建选项内数据到 settings.json ----
+2026-11-23 17:22:42 - debug: compress config of bundle resources...
 
-2026-10-10 21:05:38 - debug: // ---- build task 整理部分构建选项内数据到 settings.json ---- (3ms)
+2026-11-23 17:22:42 - debug: compress config of bundle resources success
 
-2026-10-10 21:05:38 - log: run build task 整理部分构建选项内数据到 settings.json success in 3 ms√, progress: 40%
+2026-11-23 17:22:42 - debug: compress config of bundle main...
 
-2026-10-10 21:05:38 - debug: [Build Memory track]: 整理部分构建选项内数据到 settings.json start:236.06MB, end 236.21MB, increase: 153.31KB
+2026-11-23 17:22:42 - debug: compress config of bundle main success
 
-2026-10-10 21:05:38 - debug: wechatgame:(onBeforeCompressSettings) start..., progress: 40%
+2026-11-23 17:22:42 - debug: output config of bundle internal
 
-2026-10-10 21:05:38 - debug: // ---- build task wechatgame：onBeforeCompressSettings ----
+2026-11-23 17:22:42 - debug: output config of bundle internal success
 
-2026-10-10 21:05:38 - debug: wechatgame:(onBeforeCompressSettings) in 0 ms ✓, progress: 41%
+2026-11-23 17:22:42 - debug: output config of bundle resources
 
-2026-10-10 21:05:38 - debug: cocos-service:(onBeforeCompressSettings) start..., progress: 41%
+2026-11-23 17:22:42 - debug: output config of bundle resources success
 
-2026-10-10 21:05:38 - debug: // ---- build task cocos-service：onBeforeCompressSettings ----
+2026-11-23 17:22:42 - debug: output config of bundle main
 
-2026-10-10 21:05:38 - debug: // ---- build task cocos-service：onBeforeCompressSettings ---- (3ms)
+2026-11-23 17:22:42 - debug: output config of bundle main success
 
-2026-10-10 21:05:38 - debug: cocos-service:(onBeforeCompressSettings) in 3 ms ✓, progress: 43%
+2026-11-23 17:22:42 - debug: Output asset in bundles success, progress: 24%
 
-2026-10-10 21:05:38 - debug: 整理静态模板文件 start, progress: 43%
+2026-11-23 17:22:42 - debug: Output asset in bundles success, progress: 13%
 
-2026-10-10 21:05:38 - debug: // ---- build task 整理静态模板文件 ----
+2026-11-23 17:22:42 - debug: // ---- build task Build Assets ---- (387ms)
 
-2026-10-10 21:05:38 - debug: // ---- build task 整理静态模板文件 ---- (16ms)
+2026-11-23 17:22:42 - log: run build task Build Assets success in 387 ms√, progress: 29%
 
-2026-10-10 21:05:38 - log: run build task 整理静态模板文件 success in 16 ms√, progress: 48%
+2026-11-23 17:22:42 - debug: [Build Memory track]: Build Assets start:229.54MB, end 233.82MB, increase: 4.28MB
 
-2026-10-10 21:05:38 - debug: [Build Memory track]: 整理静态模板文件 start:236.41MB, end 234.77MB, increase: -1679.87KB
+2026-11-23 17:22:42 - debug: wechatgame:(onAfterBundleBuildTask) start..., progress: 29%
 
-2026-10-10 21:05:38 - debug: cocos-service:(onAfterCompressSettings) start..., progress: 48%
+2026-11-23 17:22:42 - debug: wechatgame:(onAfterBundleBuildTask) start..., progress: 13%
 
-2026-10-10 21:05:38 - debug: // ---- build task cocos-service：onAfterCompressSettings ----
+2026-11-23 17:22:42 - debug: // ---- build task wechatgame：onAfterBundleBuildTask ----
 
-2026-10-10 21:05:38 - debug: // ---- build task cocos-service：onAfterCompressSettings ---- (1ms)
+2026-11-23 17:22:42 - debug: // ---- build task wechatgame：onAfterBundleBuildTask ---- (30ms)
 
-2026-10-10 21:05:38 - debug: cocos-service:(onAfterCompressSettings) in 1 ms ✓, progress: 50%
+2026-11-23 17:22:42 - debug: wechatgame:(onAfterBundleBuildTask) in 30 ms ✓, progress: 29%
 
-2026-10-10 21:05:38 - debug: wechatgame:(onBeforeCopyBuildTemplate) start..., progress: 50%
+2026-11-23 17:22:42 - debug: wechatgame:(onAfterBundleBuildTask) in 30 ms ✓, progress: 20%
 
-2026-10-10 21:05:38 - debug: // ---- build task wechatgame：onBeforeCopyBuildTemplate ----
+2026-11-23 17:22:42 - debug: wechatgame:(onAfterBuildAssets) start..., progress: 29%
 
-2026-10-10 21:05:38 - debug: // ---- build task wechatgame：onBeforeCopyBuildTemplate ---- (3ms)
+2026-11-23 17:22:42 - debug: // ---- build task wechatgame：onAfterBuildAssets ----
 
-2026-10-10 21:05:38 - debug: wechatgame:(onBeforeCopyBuildTemplate) in 3 ms ✓, progress: 52%
+2026-11-23 17:22:42 - debug: // ---- build task wechatgame：onAfterBuildAssets ---- (23ms)
 
-2026-10-10 21:05:38 - debug: wechatgame:(onAfterCopyBuildTemplate) start..., progress: 52%
+2026-11-23 17:22:42 - debug: wechatgame:(onAfterBuildAssets) in 23 ms ✓, progress: 31%
 
-2026-10-10 21:05:38 - debug: // ---- build task wechatgame：onAfterCopyBuildTemplate ----
+2026-11-23 17:22:42 - debug: 整理部分构建选项内数据到 settings.json start, progress: 31%
 
-2026-10-10 21:05:38 - debug: wechatgame:(onAfterCopyBuildTemplate) in 0 ms ✓, progress: 54%
+2026-11-23 17:22:42 - debug: // ---- build task 整理部分构建选项内数据到 settings.json ----
 
-2026-10-10 21:05:38 - debug: 给所有的资源加上 MD5 后缀 start, progress: 54%
+2026-11-23 17:22:42 - debug: // ---- build task 整理部分构建选项内数据到 settings.json ---- (5ms)
 
-2026-10-10 21:05:38 - debug: // ---- build task 给所有的资源加上 MD5 后缀 ----
+2026-11-23 17:22:42 - log: run build task 整理部分构建选项内数据到 settings.json success in 5 ms√, progress: 33%
 
-2026-10-10 21:05:38 - debug: // ---- build task 给所有的资源加上 MD5 后缀 ---- (1ms)
+2026-11-23 17:22:42 - debug: [Build Memory track]: 整理部分构建选项内数据到 settings.json start:234.10MB, end 234.13MB, increase: 33.59KB
 
-2026-10-10 21:05:38 - log: run build task 给所有的资源加上 MD5 后缀 success in 1 ms√, progress: 64%
+2026-11-23 17:22:42 - debug: 填充脚本数据到 settings.json start, progress: 33%
 
-2026-10-10 21:05:38 - debug: [Build Memory track]: 给所有的资源加上 MD5 后缀 start:235.36MB, end 235.38MB, increase: 26.16KB
+2026-11-23 17:22:42 - debug: // ---- build task 填充脚本数据到 settings.json ----
 
-2026-10-10 21:05:38 - debug: wechatgame:(onAfterBuild) start..., progress: 64%
+2026-11-23 17:22:42 - debug: // ---- build task 填充脚本数据到 settings.json ---- (1ms)
 
-2026-10-10 21:05:38 - debug: // ---- build task wechatgame：onAfterBuild ----
+2026-11-23 17:22:42 - log: run build task 填充脚本数据到 settings.json success in 1 ms√, progress: 34%
 
-2026-10-10 21:05:39 - debug: // ---- build task wechatgame：onAfterBuild ---- (161ms)
+2026-11-23 17:22:42 - debug: [Build Memory track]: 填充脚本数据到 settings.json start:234.17MB, end 234.21MB, increase: 34.54KB
 
-2026-10-10 21:05:39 - debug: wechatgame:(onAfterBuild) in 161 ms ✓, progress: 65%
+2026-11-23 17:22:42 - debug: 整理部分构建选项内数据到 settings.json start, progress: 34%
 
-2026-10-10 21:05:39 - debug: cocos-service:(onAfterBuild) start..., progress: 65%
+2026-11-23 17:22:42 - debug: // ---- build task 整理部分构建选项内数据到 settings.json ----
 
-2026-10-10 21:05:39 - debug: // ---- build task cocos-service：onAfterBuild ----
+2026-11-23 17:22:42 - debug: // ---- build task 整理部分构建选项内数据到 settings.json ---- (4ms)
 
-2026-10-10 21:05:39 - debug: // ---- build task cocos-service：onAfterBuild ---- (2ms)
+2026-11-23 17:22:42 - log: run build task 整理部分构建选项内数据到 settings.json success in 4 ms√, progress: 36%
 
-2026-10-10 21:05:39 - debug: cocos-service:(onAfterBuild) in 2 ms ✓, progress: 67%
+2026-11-23 17:22:42 - debug: [Build Memory track]: 整理部分构建选项内数据到 settings.json start:234.25MB, end 234.40MB, increase: 159.42KB
 
-2026-10-10 21:05:39 - debug: adsense-h5g-plugin:(onAfterBuild) start..., progress: 67%
+2026-11-23 17:22:42 - debug: wechatgame:(onBeforeCompressSettings) start..., progress: 36%
 
-2026-10-10 21:05:39 - debug: // ---- build task adsense-h5g-plugin：onAfterBuild ----
+2026-11-23 17:22:42 - debug: // ---- build task wechatgame：onBeforeCompressSettings ----
 
-2026-10-10 21:05:39 - debug: // ---- build task adsense-h5g-plugin：onAfterBuild ---- (1ms)
+2026-11-23 17:22:42 - debug: wechatgame:(onBeforeCompressSettings) in 0 ms ✓, progress: 38%
 
-2026-10-10 21:05:39 - debug: adsense-h5g-plugin:(onAfterBuild) in 1 ms ✓, progress: 69%
+2026-11-23 17:22:42 - debug: cocos-service:(onBeforeCompressSettings) start..., progress: 38%
 
-2026-10-10 21:05:39 - log: Asset DB is resume!
+2026-11-23 17:22:42 - debug: // ---- build task cocos-service：onBeforeCompressSettings ----
 
-2026-10-10 21:05:39 - debug: builder:build-project-total (4624ms)
+2026-11-23 17:22:42 - debug: // ---- build task cocos-service：onBeforeCompressSettings ---- (4ms)
 
-2026-10-10 21:05:39 - debug: build task(wechatgame) in 4624!
+2026-11-23 17:22:42 - debug: cocos-service:(onBeforeCompressSettings) in 4 ms ✓, progress: 40%
 
-2026-10-10 21:05:39 - debug: [Build Memory track]: builder:build-project-total start:328.14MB, end 237.38MB, increase: -92935.88KB
+2026-11-23 17:22:42 - debug: 整理静态模板文件 start, progress: 40%
 
-2026-10-10 21:05:39 - debug: ================================ build Task (wechatgame) Finished in (4 s)ms ================================
+2026-11-23 17:22:42 - debug: // ---- build task 整理静态模板文件 ----
 
-Recovery window failed.
-SyntaxError: /Users/momo/.CocosCreator/editor/window.json: Unexpected end of JSON input
-    at JSON.parse (<anonymous>)
-    at _readFile (/Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/Resources/app.asar/node_modules/fs-extra/node_modules/jsonfile/index.js:25:16)
-    at Object.startup (/Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/Resources/app.asar/node_modules/@editor/creator/dist/windows/protected/browser.ccc:1:3561)
-    at Object.window (/Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/Resources/app.asar/node_modules/@editor/creator/dist/startup/protected/browser/index.ccc:1:1120)
-    at async Promise.all (index 1)
-    at launch (/Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/Resources/app.asar/launch/dist/launch.js:1:1276)
-    at /Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/Resources/app.asar/launch/dist/index.js:1:1208
+2026-11-23 17:22:42 - debug: // ---- build task 整理静态模板文件 ---- (25ms)
+
+2026-11-23 17:22:42 - log: run build task 整理静态模板文件 success in 25 ms√, progress: 45%
+
+2026-11-23 17:22:42 - debug: [Build Memory track]: 整理静态模板文件 start:234.60MB, end 232.91MB, increase: -1727.21KB
+
+2026-11-23 17:22:42 - debug: cocos-service:(onAfterCompressSettings) start..., progress: 45%
+
+2026-11-23 17:22:42 - debug: // ---- build task cocos-service：onAfterCompressSettings ----
+
+2026-11-23 17:22:42 - debug: // ---- build task cocos-service：onAfterCompressSettings ---- (4ms)
+
+2026-11-23 17:22:42 - debug: cocos-service:(onAfterCompressSettings) in 4 ms ✓, progress: 46%
+
+2026-11-23 17:22:42 - debug: wechatgame:(onBeforeCopyBuildTemplate) start..., progress: 46%
+
+2026-11-23 17:22:42 - debug: // ---- build task wechatgame：onBeforeCopyBuildTemplate ----
+
+2026-11-23 17:22:42 - debug: // ---- build task wechatgame：onBeforeCopyBuildTemplate ---- (7ms)
+
+2026-11-23 17:22:42 - debug: wechatgame:(onBeforeCopyBuildTemplate) in 7 ms ✓, progress: 48%
+
+2026-11-23 17:22:42 - debug: wechatgame:(onAfterCopyBuildTemplate) start..., progress: 48%
+
+2026-11-23 17:22:42 - debug: // ---- build task wechatgame：onAfterCopyBuildTemplate ----
+
+2026-11-23 17:22:42 - debug: // ---- build task wechatgame：onAfterCopyBuildTemplate ---- (2ms)
+
+2026-11-23 17:22:42 - debug: wechatgame:(onAfterCopyBuildTemplate) in 2 ms ✓, progress: 50%
+
+2026-11-23 17:22:42 - debug: 给所有的资源加上 MD5 后缀 start, progress: 50%
+
+2026-11-23 17:22:42 - debug: // ---- build task 给所有的资源加上 MD5 后缀 ----
+
+2026-11-23 17:22:42 - debug: // ---- build task 给所有的资源加上 MD5 后缀 ---- (1ms)
+
+2026-11-23 17:22:42 - log: run build task 给所有的资源加上 MD5 后缀 success in 1 ms√, progress: 60%
+
+2026-11-23 17:22:42 - debug: [Build Memory track]: 给所有的资源加上 MD5 后缀 start:233.49MB, end 233.52MB, increase: 34.05KB
+
+2026-11-23 17:22:42 - debug: wechatgame:(onAfterBuild) start..., progress: 60%
+
+2026-11-23 17:22:42 - debug: // ---- build task wechatgame：onAfterBuild ----
+
+2026-11-23 17:22:42 - debug: // ---- build task wechatgame：onAfterBuild ---- (191ms)
+
+2026-11-23 17:22:42 - debug: wechatgame:(onAfterBuild) in 191 ms ✓, progress: 62%
+
+2026-11-23 17:22:42 - debug: cocos-service:(onAfterBuild) start..., progress: 62%
+
+2026-11-23 17:22:42 - debug: // ---- build task cocos-service：onAfterBuild ----
+
+2026-11-23 17:22:42 - debug: // ---- build task cocos-service：onAfterBuild ---- (4ms)
+
+2026-11-23 17:22:42 - debug: cocos-service:(onAfterBuild) in 4 ms ✓, progress: 64%
+
+2026-11-23 17:22:42 - debug: adsense-h5g-plugin:(onAfterBuild) start..., progress: 64%
+
+2026-11-23 17:22:42 - debug: // ---- build task adsense-h5g-plugin：onAfterBuild ----
+
+2026-11-23 17:22:42 - debug: // ---- build task adsense-h5g-plugin：onAfterBuild ---- (1ms)
+
+2026-11-23 17:22:42 - debug: adsense-h5g-plugin:(onAfterBuild) in 1 ms ✓, progress: 65%
+
+2026-11-23 17:22:42 - log: Asset DB is resume!
+
+2026-11-23 17:22:42 - debug: builder:build-project-total (12556ms)
+
+2026-11-23 17:22:42 - debug: build task(wechatgame) in 12556!
+
+2026-11-23 17:22:42 - debug: [Build Memory track]: builder:build-project-total start:309.90MB, end 235.59MB, increase: -76092.81KB
+
+2026-11-23 17:22:42 - debug: ================================ build Task (wechatgame) Finished in (12 s)ms ================================
+
