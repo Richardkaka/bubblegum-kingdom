@@ -38,6 +38,7 @@
    - **版本完成后的产品效果预览**（让决策者一眼看清做完这个版本后产品会变成什么样）；
    - **自动拆解蓝图（Blueprint）**（包含 2~4 个可自动转化为 `CHG-xxxx` 的具体子事项及其车道/验收标准）。
 3. **选定即启动（Select-to-Launch）**：人类在看板点击【🎯 选定此大方向】后，系统自动完成：锁定版本方向 → 记入 `.factory/decisions.md` → 自动生成 `CHG-xxxx` 变更单 → AI 三方会审晋升 `Ready` → 在 `AI-Auto/batch-*` 分支开启新批次（`Beat-1/Plan`）。
+4. **动态吸收外部参考调研简报（Reference-Driven Roadmap）**：当 `discover.js ingest --ref <参考包路径>` 生成包含外部参考方案与评分标准的 `.factory/research/RES-*.md` 后，`roadmap.js propose --force` 自动将其提炼为最高优推荐方向（`DIR-01`），摆脱静态硬编码方向列表。
 
 ## 标准命令
 

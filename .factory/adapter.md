@@ -6,8 +6,9 @@
 
 - 产品名：bubblegum-kingdom
 - 仓库：`~/Documents/projects/bubblegum-kingdom`
+- 实验工作树：`~/Documents/projects/bubblegum-kingdom-wt-onboarding`
 - 负责人：用户（Product Owner）
-- 工厂版本：`0.5.0`
+- 工厂版本：`0.6.0`
 - 平台：微信小游戏 (Cocos Creator 3.8 + TypeScript)
 
 ## 构建与测试

@@ -51,7 +51,8 @@ node scripts/loop.js verify-item <产品仓库或名称> <CHG-ID> \
 
 ### 1. 分支命名铁律（`AI-Auto/*`）
 - **批次与巡航主分支**：`AI-Auto/batch-<BATCH-ID>`（如 `AI-Auto/batch-20261120-01`）或 `AI-Auto/patrol-<YYYYMMDD>`
-- **单变更单 Worktree 隔离分支**：`AI-Auto/chg-<CHG-ID>`（如 `AI-Auto/chg-0019`）
+- **单变更单或全项目 Worktree 隔离沙箱**：支持单变更单 `AI-Auto/chg-<CHG-ID>` 临时 Worktree，也支持在 `.factory/adapter.md` 声明 `- 实验工作树：<worktree路径>` 将整个产品的自动研发、构建与验收绑定到独立 Git Worktree 沙箱，确保主工作树与线上提审基线零污染。
+- **提交内容纯洁性铁律（No Process Leakage）**：所有 Git Commit Message、代码注释与工作单文档只允许写项目自身的功能、架构与验收事实，**严禁写任何题外话、外部评测/题包背景、模型代号或对话工作过程信息**；`loop.js` 内置 `sanitizeCommitMessage` 自动过滤护栏。
 - **硬拦截护栏**：`loop.js` 与 `patrol.js` 在检测到目标 Git 仓库当前处于 `main` 或 `master` 时，必须自动切换或新建 `AI-Auto/*` 分支；若传入非 `AI-Auto/` 前缀的分支名，引擎直接拒绝执行。
 
 ### 2. 四拍检查点提交节奏（4-Beat Checkpoint Commits）
