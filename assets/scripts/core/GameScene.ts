@@ -134,6 +134,11 @@ import {
   paintBombButton,
   paintJoystickHint,
   paintTutorialBanner,
+  formatHudFloorTitle,
+  formatHudObjectiveText,
+  tutorialBannerTopY,
+  computeOnboardingCoachState,
+  paintDangerOrSafeOverlayCell,
   setNodeSize,
   breatheScale,
 } from '../ui/VisualTheme';
@@ -238,6 +243,7 @@ export class GameScene extends Component {
   private _director: GameDirector | null = null;
   private _battleActive = false;
   private _isPlayerDying = false;
+  private _lastDamageCause: import('../ui/FlowUI').FailureCause = 'own_bomb';
   private _enemies: EnemyState[] = [];
   private _enemyNodes = new Map<string, Node>();
   private _enemyVisuals = new Map<string, EnemyVisual>();
@@ -273,9 +279,13 @@ export class GameScene extends Component {
   private _joyGfx: Graphics | null = null;
   private _tutorialNode: Node | null = null;
   private _tutorialLabel: Label | null = null;
-  private _tutorialMode: 'none' | 'move' | 'bomb' = 'move';
+  private _tutorialMode: string = 'move';
   private _tutorialMoveDone = false;
   private _tutorialBombDone = false;
+  private _tutorialBombExploded = false;
+  private _lastActionMs = 0;
+  private _dangerOverlayNode: Node | null = null;
+  private _dangerOverlayGfx: Graphics | null = null;
   private _battleStartMs = 0;
   private _bombHintPulse = 0;
   private _enemySway = new Map<string, number>();
@@ -451,6 +461,7 @@ export class GameScene extends Component {
         row: this._playerState.gridRow,
       });
       this._tutorialMoveDone = true;
+      this._lastActionMs = Date.now();
       this._refreshTutorial();
       if (this._layerClearedNotified && this._exitCell
         && this._playerState.gridCol === this._exitCell.c
@@ -479,6 +490,7 @@ export class GameScene extends Component {
     this._enemies = er.enemies;
     this._syncEnemyNodes();
     for (const dmg of er.contactDamages) {
+      this._lastDamageCause = 'enemy_contact';
       const hpBefore = this._playerState.hp;
       const d = takeDamage(this._playerState, dmg.damage);
       this._playerState = d.state;
@@ -543,7 +555,11 @@ export class GameScene extends Component {
     //       火焰十字/墙与宝箱重绘/炸弹占位清除的唯一调用点在 _dispatchExplosion，
     //       先 return 会让"打死玩家的那一发"在画面上一帧都没出现过（真人读作无因猝死）。
     const blastDamage = bombResult.playerDamageApplied;
-    if (blastDamage !== null) this._playerState = blastDamage.newPlayerState;
+    if (blastDamage !== null) {
+      this._playerState = blastDamage.newPlayerState;
+      const hitByEnemyBomb = bombResult.explosions.some(ex => ex.owner === 'enemy');
+      this._lastDamageCause = hitByEnemyBomb ? 'boss_bomb' : 'own_bomb';
+    }
     // 4. 分发爆炸结果（含敌人伤害）
     for (const ex of bombResult.explosions) {
       this._applyExplosionToEnemies(ex);
@@ -622,7 +638,7 @@ export class GameScene extends Component {
       console.error('[GameScene] no reachable exit after layer clear');
       return;
     }
-    if (this._tutorialNode) this._tutorialNode.active = false;
+    if (this._tutorialNode) this._resolveTutorialCoach();
     // 放弹按钮保持可用：出口路线可能被可破坏墙挡住，清层后仍需挖路（BUG-009）
     console.log(`[GameScene] exit_ready col=${this._exitCell?.c} row=${this._exitCell?.r}`);
   }
@@ -707,7 +723,7 @@ export class GameScene extends Component {
 
   private _triggerGameOverSettlement(): void {
     gameEventBus.emit(EVT_PLAYER_DIED, { finalCol: this._playerState.gridCol, finalRow: this._playerState.gridRow });
-    this._director?.onPlayerDied();
+    this._director?.onPlayerDied(this._lastDamageCause);
     // 确保结算 UI 出现（防止 host 漏调）
     if (this._director && this._director.ui && this._director.ui.mode !== 'settle') {
       const s = this._director.runController.settlement;
@@ -739,8 +755,12 @@ export class GameScene extends Component {
     this._exitCell = null;
     this._exitPulseNode = null;
     this._battleStartMs = Date.now();
+    this._lastActionMs = Date.now();
     this._tutorialMoveDone = false;
     this._tutorialBombDone = false;
+    this._tutorialBombExploded = false;
+    this._dangerOverlayNode = null;
+    this._dangerOverlayGfx = null;
 
     if (this._gridRoot) {
       this._gridRoot.destroy();
@@ -1154,6 +1174,13 @@ export class GameScene extends Component {
         this._tileNodes.set(`${c}_${r}`, tileNode);
       }
     }
+    const dangerOverlay = new Node('DangerOverlay');
+    setNodeSize(dangerOverlay, this._grid.width * this._grid.cellPixelSize, this._grid.height * this._grid.cellPixelSize);
+    dangerOverlay.setPosition(0, 0, 1);
+    const dg = dangerOverlay.addComponent(Graphics);
+    gridRoot.addChild(dangerOverlay);
+    this._dangerOverlayNode = dangerOverlay;
+    this._dangerOverlayGfx = dg;
   }
 
   private _createOneTileNode(c: number, r: number, type: CellType): Node {
@@ -1425,11 +1452,13 @@ export class GameScene extends Component {
       return lab;
     };
     // 左：生命（图标另画）+ 数字在图标旁
-    mk('HP', -155, -10, 22, 72);
+    mk('HP', -155, -2, 22, 72);
     // 中：炸弹（图标用 Graphics 绘制，文案不用 emoji——emoji 在 Label 中易被裁）
-    mk('×1 范围2', 55, -10, 22, 170);
-    // 右：层数
-    mk('第 1 层', 215, -10, 24, 110);
+    mk('×1 范围2', 45, -2, 20, 160);
+    // 右：糖果楼层主题名
+    mk('第 1 层·糖霜入口', 205, -2, 20, 175);
+    // 底条：实时目标提示（剩余苦味怪 / 彩虹出口开启 / 首领决战）
+    mk('目标：炸掉苦味怪（剩余 1）', 0, -32, 17, 460);
     this._refreshHud();
   }
 
@@ -1448,18 +1477,23 @@ export class GameScene extends Component {
     const hp = this._playerState.hp;
     const maxHp = this._playerState.maxHp;
     for (let i = 0; i < maxHp; i++) {
-      paintHeart(this._hudGfx, -DESIGN_W / 2 + 70 + i * 42, 0, 34, i < hp);
+      paintHeart(this._hudGfx, -DESIGN_W / 2 + 70 + i * 42, 6, 32, i < hp);
     }
     // 炸弹图标
-    paintBombIcon(this._hudGfx, -70, 0, 16);
+    paintBombIcon(this._hudGfx, -70, 6, 15);
     if (this._hudLabels[0]) this._hudLabels[0].string = `${hp}/${maxHp}`;
     if (this._hudLabels[1]) {
       // 不用 emoji：Label 对 💣 等宽字符会裁切；图标已由 paintBombIcon 绘制
       this._hudLabels[1].string = `×${this._bombConfig.maxBombs} 范围${this._bombConfig.baseRange}`;
     }
+    const layer = (this._director as unknown as { runController?: { run?: { layerIndex?: number } } })?.runController?.run?.layerIndex ?? 0;
     if (this._hudLabels[2]) {
-      const layer = (this._director as unknown as { runController?: { run?: { layerIndex?: number } } })?.runController?.run?.layerIndex ?? 0;
-      this._hudLabels[2].string = `第 ${layer + 1} 层`;
+      this._hudLabels[2].string = formatHudFloorTitle(layer);
+    }
+    if (this._hudLabels[3]) {
+      const aliveCount = this._enemies.filter(e => e.alive).length;
+      const isBoss = layer >= 5 || this._enemies.some(e => e.kind === 'boss');
+      this._hudLabels[3].string = formatHudObjectiveText(aliveCount, isBoss, this._layerClearedNotified);
     }
   }
 
@@ -1487,17 +1521,21 @@ export class GameScene extends Component {
     }, 1.0);
   }
 
-  private _createTutorial(): void {    if (this._tutorialNode) this._tutorialNode.destroy();
+  private _createTutorial(): void {
+    if (this._tutorialNode) this._tutorialNode.destroy();
     const n = new Node('Tutorial');
-    setNodeSize(n, DESIGN_W, 90);
-    n.setPosition(0, 40, 30);
+    setNodeSize(n, DESIGN_W, 72);
+    const ins = getSafeInsets();
+    const insTop = Math.min(80, ins.top * (DESIGN_H / 932));
+    // 置于顶部 HUD 下方安全区，绝不压在棋盘中心遮挡角色与怪物
+    n.setPosition(0, tutorialBannerTopY(visibleH(), insTop), 30);
     const g = n.addComponent(Graphics);
-    paintTutorialBanner(g, 280);
+    paintTutorialBanner(g, 580);
     const ln = new Node('T');
-    setNodeSize(ln, DESIGN_W, 72);
+    setNodeSize(ln, DESIGN_W - 40, 64);
     const lab = ln.addComponent(Label);
-    lab.string = '滑动移动';
-    lab.fontSize = 32;
+    lab.string = '第1步(1/3)：单指【按住拖动】屏幕走位';
+    lab.fontSize = 22;
     lab.color = new Color(255, 248, 231, 255);
     lab.isBold = true;
     lab.horizontalAlign = Label.HorizontalAlign.CENTER;
@@ -1509,29 +1547,90 @@ export class GameScene extends Component {
     this._refreshTutorial();
   }
 
-  private _refreshTutorial(): void {
-    if (!this._tutorialNode || !this._tutorialLabel) return;
-    if (!this._battleActive) {
-      this._tutorialNode.active = false;
-      return;
-    }
-    if (!this._tutorialMoveDone) {
-      this._tutorialMode = 'move';
-      this._tutorialLabel.string = '滑动移动';
-      this._tutorialNode.active = true;
-    } else if (!this._tutorialBombDone) {
-      const elapsed = Date.now() - this._battleStartMs;
-      if (elapsed > 800 && !this._tutorialBombDone) {
-        this._tutorialMode = 'bomb';
-        this._tutorialLabel.string = '点右下按钮放炸弹';
-        this._tutorialNode.active = true;
-        this._bombHintPulse = 1;
-      } else {
+  private _resolveTutorialCoach(): ReturnType<typeof computeOnboardingCoachState> {
+    const layer = (this._director as unknown as { runController?: { run?: { layerIndex?: number } } })?.runController?.run?.layerIndex ?? 0;
+    const now = Date.now();
+    const coach = computeOnboardingCoachState({
+      layerIndex: layer,
+      moveDone: this._tutorialMoveDone,
+      bombPlaced: this._tutorialBombDone,
+      bombExploded: this._tutorialBombExploded,
+      exitReady: this._layerClearedNotified,
+      elapsedMs: Math.max(0, now - this._battleStartMs),
+      idleMs: Math.max(0, now - (this._lastActionMs || this._battleStartMs)),
+    });
+    if (this._tutorialNode && this._tutorialLabel) {
+      if (!this._battleActive || !coach.visible) {
         this._tutorialNode.active = false;
+      } else {
+        this._tutorialMode = coach.step;
+        this._tutorialLabel.string = coach.text;
+        this._tutorialNode.active = true;
       }
-    } else {
-      this._tutorialNode.active = false;
+    }
+    if (coach.pulseBombBtn && this._bombHintPulse <= 0.1) {
+      this._bombHintPulse = 1;
+    } else if (!coach.pulseBombBtn && coach.step !== 'bomb') {
       this._bombHintPulse = 0;
+    }
+    return coach;
+  }
+
+  private _refreshTutorial(): void {
+    this._resolveTutorialCoach();
+  }
+
+  /** 在独立图层绘制十字火线危险预警与第 1 层绿色安全逃生格（不侵入底层地板 tile fill 次数） */
+  private _repaintDangerOverlay(showDanger: boolean, showSafe: boolean): void {
+    if (!this._dangerOverlayGfx) return;
+    this._dangerOverlayGfx.clear();
+    if (!showDanger || !this._bombSystem || this._bombSystem.bombs.length === 0) return;
+
+    const cell = this._grid.cellPixelSize;
+    const dangerKeys = new Set<string>();
+    const dirs: Array<[number, number]> = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    const pierce = this._bombSystem.skillEffects?.pierceBreakable === true;
+
+    for (const b of this._bombSystem.bombs) {
+      const range = b.range ?? this._bombConfig.baseRange;
+      dangerKeys.add(`${b.col}_${b.row}`);
+      for (const [dc, dr] of dirs) {
+        for (let step = 1; step <= range; step++) {
+          const nc = b.col + dc * step;
+          const nr = b.row + dr * step;
+          const gc = this._grid.getCell(nc, nr);
+          if (!gc || gc.type === CellType.SOLID_WALL) break;
+          dangerKeys.add(`${nc}_${nr}`);
+          if ((gc.type === CellType.BREAKABLE_WALL || gc.type === CellType.TREASURE) && !pierce) break;
+        }
+      }
+    }
+
+    for (const key of dangerKeys) {
+      const [cs, rs] = key.split('_');
+      const c = Number(cs);
+      const r = Number(rs);
+      const lx = c * cell - VIS_GRID_HALF + cell / 2;
+      const ly = VIS_GRID_HALF_Y - r * cell - cell / 2;
+      paintDangerOrSafeOverlayCell(this._dangerOverlayGfx, lx, ly, cell, 'danger');
+    }
+
+    if (showSafe) {
+      const pc = this._playerState.gridCol;
+      const pr = this._playerState.gridRow;
+      for (let dr = -2; dr <= 2; dr++) {
+        for (let dc = -2; dc <= 2; dc++) {
+          if (Math.abs(dc) + Math.abs(dr) === 0 || Math.abs(dc) + Math.abs(dr) > 2) continue;
+          const sc = pc + dc;
+          const sr = pr + dr;
+          const key = `${sc}_${sr}`;
+          if (dangerKeys.has(key)) continue;
+          if (!this._grid.isPassable(sc, sr)) continue;
+          const lx = sc * cell - VIS_GRID_HALF + cell / 2;
+          const ly = VIS_GRID_HALF_Y - sr * cell - cell / 2;
+          paintDangerOrSafeOverlayCell(this._dangerOverlayGfx, lx, ly, cell, 'safe');
+        }
+      }
     }
   }
 
@@ -1540,13 +1639,8 @@ export class GameScene extends Component {
     // E3：本帧所有格内绘制/摆位统一取棋盘自己的单格边长，不再各读各的常量
     const cell = this._grid.cellPixelSize;
     this._bombHintPulse = Math.max(0, this._bombHintPulse - 0.008);
-    if (this._tutorialNode?.active && this._tutorialLabel) {
-      if (this._tutorialMode === 'bomb' && !this._tutorialBombDone) {
-        if (Date.now() - this._battleStartMs < 15000) {
-          this._tutorialLabel.string = '点右下按钮放炸弹';
-        }
-      }
-    }
+    const coach = this._resolveTutorialCoach();
+    this._repaintDangerOverlay(coach.showDangerCross, coach.showSafeCells);
     this._refreshHud();
     this._syncBombButtonState();
     // 敌人视觉
@@ -1686,6 +1780,7 @@ export class GameScene extends Component {
     }
     const bomb = result.bomb;
     this._tutorialBombDone = true;
+    this._lastActionMs = Date.now();
     this._bombHintPulse = 0;
     this._refreshTutorial();
     this._playerState = {
@@ -1807,6 +1902,7 @@ export class GameScene extends Component {
       gameEventBus.emit(EVT_GRID_CELL_DESTROYED, { col: w.col, row: w.row, droppedKind: 'none' });
     }
     for (const damage of r.playerHits) {
+      this._lastDamageCause = 'projectile';
       this.e2eProjectileHits += 1;
       const hpBefore = this._playerState.hp;
       const d = takeDamage(this._playerState, damage);
@@ -1882,6 +1978,8 @@ export class GameScene extends Component {
   /** 把 BombTickResult.explosion 转为事件 + 重绘格子 + 实例化特效 */
   private _dispatchExplosion(ex: import('./BombSystem').ExplosionResult): void {
     this._director?.onExplosion();
+    this._tutorialBombExploded = true;
+    this._refreshTutorial();
     // 1. 发 bomb:exploded 事件 (参数: source + range + damagedCells)
     gameEventBus.emit(EVT_BOMB_EXPLODED, {
       col: ex.sourceCol,
