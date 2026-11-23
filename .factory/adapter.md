@@ -13,12 +13,12 @@
 
 ## 构建与测试
 
-- 安装：
-- 构建：
-- 单元测试：
-- E2E：
-- 静态检查：
-- 干净环境验证方式：
+- 安装：`npm install`
+- 构建：`npm run build:web && npm run build:wechat`
+- 单元测试：`npx tsc --noEmit && npx jest --runInBand`
+- E2E：`node scripts/e2e-onboarding-web.mjs`（Web 端 Playwright 真实交互与截图）；微信小游戏通过 `/Applications/wechatwebdevtools.app/Contents/MacOS/cli open --project ./build/wechatgame` 在微信开发者工具中核验
+- 静态检查：`npx tsc --noEmit`
+- 干净环境验证方式：独立 Worktree 下同步 `project.config.json` 后执行双端构建与 E2E 脚本
 
 ## 事实文件
 
