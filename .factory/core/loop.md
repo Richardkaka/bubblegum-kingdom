@@ -61,6 +61,10 @@ node scripts/loop.js verify-item <产品仓库或名称> <CHG-ID> \
   - **Web 产品**：构建后使用浏览器（Playwright / CDP / Agent 浏览器）打开真实页面验证核心流程与新功能。
   - **微信小程序 / 小游戏**：必须执行微信构建生成 `build/wechatgame/`，并尝试通过微信开发者工具 CLI（`/Applications/wechatwebdevtools.app/Contents/MacOS/cli`）打开或预览校验；若受限于未开启服务端口或需人工扫码登录，须按 `degradation.md` 明确记录产物路径与受阻原因，严禁未运行即宣称通过。
   - **Worktree 沙箱初始化**：在独立 `git worktree` 中验证时，除共享 `node_modules` 外，若主仓库存在 `.gitignore` 忽略的本地工程配置（如 `project.config.json`、`project.private.config.json`），须一并同步到 Worktree，且必须在 Worktree 内**独立执行构建**生成 `build/`（严禁软链主仓库的旧 `build/`）。
+- **项目自身规范遵循、未覆盖即请求与文档沉淀铁律（Gate 8: `project-governance`）**：
+  1. **遵循本地规范**：开工前必须先读取并遵守目标仓库自身的 `AGENTS.md`、`CLAUDE.md`、`harness/`、`dev-docs/`（规范遵守要求、执行计划、设计决策）及 `.factory/facts/`、`.factory/decisions.md`；可通过 `--rules-cmd` 执行项目自带校验。
+  2. **自治收敛优先，仅硬红线才请求裁决与解封恢复**：`AI-Auto/*` 为自动化流水线共享接力分支，Agent 应直接接续并确保不丢失已有代码与证据（按四拍提交或安全归档），严禁因分支接续、需求描述宽泛或模板占位而停下来向人请示。仅当触碰核心计算公式、支付、隐私、外部密钥缺失或跨仓库总控缺陷时，才运行 `node scripts/loop.js escalate <产品> <CHG-ID> --reason "<原因>"` 将其置为 `Blocked`（`rule-gap`）并写入 `.factory/inbox-decisions.md`；若所属批次所有项已到达终态/挂起则自动收尾，避免阻塞后续 `Ready` 队列。问题补齐后通过 `node scripts/loop.js resume <产品> <CHG-ID> [--note "<说明>"]` 或看板按钮一键解除阻塞恢复推进。
+  3. **收尾必做文档沉淀与证据分层**：涉及产品规则、架构、体验或排坑结论的变更，验收收口前必须同步更新产品仓库的 `dev-docs/`、`.factory/facts/` 或 `.factory/decisions.md`（通过 `--require-sediment` 或 `--sediment-cmd` 校验），跨项目可复用经验按 `templates/case-retro.md` 沉淀到工厂 `docs/40-research/`；E2E 排障产生的临时过程截图放入被 `.gitignore` 忽略的调试目录（如 `output/e2e-debug/`），仅将最终验收引用的少量关键截图留在 `output/e2e-evidence/` 并随分支提交。
 - **硬拦截护栏**：`loop.js` 与 `patrol.js` 在检测到目标 Git 仓库当前处于 `main` 或 `master` 时，必须自动切换或新建 `AI-Auto/*` 分支；若传入非 `AI-Auto/` 前缀的分支名，引擎直接拒绝执行。
 
 ### 2. 四拍检查点提交节奏（4-Beat Checkpoint Commits）
@@ -72,4 +76,12 @@ node scripts/loop.js verify-item <产品仓库或名称> <CHG-ID> \
 | **Beat 2 · 单项实现与四重验收** | 每个 `CHG-xxxx` 完成代码并通过 `verify-item` 时 | `feat(AI-Auto): [Beat-2/Verify] <CHG-ID> pass gates (<gates>)` | **一单一提交**：任何一张变更单出问题，可精准 `git revert <commit>` 回退该单而不影响同批其他单 |
 | **Beat 3 · 熔断与批次收尾** | 触发两败熔断或批次所有项到达终态自动 `close` 时 | `chore(AI-Auto): [Beat-3/Batch] close <BATCH-ID> (<done>/<total> done)` | 记录熔断现场或批次完成快照，便于回查哪一轮批次出现过异常 |
 | **Beat 4 · 度量日报与基线合入** | `digest.js` 生成日报并完成工作树归并时 | `docs(AI-Auto): [Beat-4/Digest] update metrics and <DIGEST-ID>` | 完整封存当日度量台账与日报；向 `main` 合入时保留 `AI-Auto/*` 分支提交链与回退点 |
+
+## 多 Agent 分布式派单与总控督导协议（Multi-Agent Dispatch & Supervision）
+
+为支持按项目自由分配到不同第三方 Agent（分摊 Token 消耗、支持随时切换 Agent）并由工厂总控统一监督，系统采用**“提示词规范 + 受控脚本外壳”双重保障机制**：
+
+1. **一项目一提示词文档（`scripts/render-prompts.js`）**：每个已登记项目在 `prompts/<项目代号>.md` 拥有唯一派单文档，任意第三方 Agent 仅需配置单行路径指令（`请按要求完成任务：<FACTORY_ROOT>/prompts/<项目代号>.md`）。总控更新规则或模板后重跑渲染即可让所有 Agent 下次自动生效。
+2. **受控执行与烂尾自愈外壳（`scripts/runner.js`）**：第三方 Agent 必须按 `start -> step -> finish` 三段式执行：`start` 自动检测并安全暂存上一轮中断残留的脏文件且留存 `stashedFiles` 恢复清单；`step` 受控推进想法转化、三方分诊与批次创建（并在主干存在接力批次时自动切入 `AI-Auto/*` 分支）；`finish` 强制核验 `AI-Auto/*` 分支、工作区干净度与方向池说人话门禁（`lintPlainDirection`），签发 `.factory/runs/latest.json` 回执，并在纯 `G/Y` 绿灯且宪章允许时**自动合入本地 `main` 并触发队列接力**（不留未合入死水分支给人类擦屁股）。
+3. **总控独立验尸与看板督导（`scripts/supervise.js`）**：总控不与具体 Agent 绑定，直接通过各项目 Git 现场、回执与门禁输出三色健康灯（`green` / `yellow` / `red`）及一键复制派单口令；同时 `AI-Dev-Factory` 自身也纳入 `products.md` 与看板方向池接受同套治理（直连根目录 `core/`，不建 `.factory/core/` 冗余副本）。
 
