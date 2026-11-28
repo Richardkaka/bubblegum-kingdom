@@ -51,3 +51,7 @@ output/v1.0/typesafe-*.json
 output/v1.0/web-index.sha256
 output/v1.0/*identity.txt
 .playwright-mcp/
+
+# Worktree symlinked node_modules & 本地运行回执目录不入 Git
+/node_modules
+.factory/runs/
