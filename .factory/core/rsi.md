@@ -13,10 +13,11 @@
      - `UNMERGED_PASS_BRANCH` / `MAIN_LEDGER_DRIFT`：绿灯分支滞留未合入或主干台账未提交漂移；
      - `VERSION_DRIFT` / `TOOL_CALIBRATION_DRIFT`：产品 `.factory/` 规则落后或本地直接魔改同步工具源码；
      - `RECURRING_REJECT`：多个项目或连续出现同类方向否决原因。
-   - 采集结果仅保留脱敏摘要，落盘至 `output/rsi-telemetry.json`（不入库）。可配合 `node scripts/supervise.js --diagnose --fix` 对安全可自动修复的问题先行止血。
+   - 采集结果仅保留脱敏摘要与最近 20 轮快照历史、信号复发次数（`recurrence`）及跨轮次消除对比（`node scripts/rsi.js status` 查看 `resolved / persisting / added`），落盘至 `output/rsi-telemetry.json`（不入库）。可配合 `node scripts/supervise.js --diagnose --fix` 对安全可自动修复的问题先行止血。
 
-2. **证据驱动的自进化提案（`node scripts/rsi.js propose`）**
+2. **证据驱动的自进化归因与验证提案（`node scripts/rsi.js propose` / `verify-proposal` / `doctor`）**
    - **严禁无信号空转**：若当前 `AI-Dev-Factory` 已有进行中的版本、或待评估方向池已达 3 项、或没有任何真实卡点信号，自动跳过（节省 Token）。
+   - **语义根因归因与复现计划**：通过 `attributeSignals` 将离散告警与否决理由聚类成可执行根因（如零流量过早优化、主线未闭环发散、工具阈值硬编码、WIP 中断等），经 `rsi.js verify-proposal` 生成指向具体测试文件与回归命令的 `output/rsi-repro-plan.json`，并由 `rsi.js doctor` 在隔离分支联合宪法锁签发 `output/rsi-verification.json`。
    - 若存在有效信号，按项目赛道（`流程治理` / `稳定性与门禁` / `人机协作` / `执行效率`）向 `AI-Dev-Factory/.factory/roadmap.md` 写入最多 2 条带证据、符合说人话规范且自动去重的改进提案。
 
 3. **受控实现与回归锁（`AI-Auto/*` 沙箱分支）**
@@ -27,3 +28,13 @@
      - **硬拦截（VIOLATION）**：严禁删减 `scripts/check-factory.sh` 中的既有 `check_file` / `check_contains` 检查条目，严禁删除既有 `test(...)` 断言来刷绿；
      - **人工审 Diff 提醒（WARN）**：涉及修改 `core/`、`AGENTS.md` 或 `scripts/check-factory.sh` 时，强制高亮提示人类在合入 `main` 前审阅变更。
    - **唯一合入开关在人类手里**：所有自改进分支必须经人类在看板点击「确认合入 main」后才进入主干。
+
+## 二、 Follow-RSI 防假进化准入五原则与周期学习机制
+
+结合 `follow-rsi` 前沿 Harness 自进化证据库（详见 [docs/40-research/2026-11-27-rsi-follow-rsi-and-self-evolution-architecture.md](../docs/40-research/2026-11-27-rsi-follow-rsi-and-self-evolution-architecture.md)），工厂任何自我改进必须满足以下五项准入准则，杜绝“循环跑通但收益是过拟合/噪声”：
+
+1. **三集隔离校验与等预算 Held-Out 对比闸门（`rsi.js eval`）**：跨项目卡点搜索集（`rsi.js collect`）、历史回归选择集（`check-factory.sh`）与不相交留出泛化集（`rsi.js eval` 4 项隔离探针：多栈提示词隔离、界面防假绿、否决/卡点聚类归因、活跃锁与脏工作树防护）严格分离；通过 `rsi.js eval --save-baseline` 固化 `output/rsi-eval-baseline.json`，在固定探针预算下输出 `IMPROVED | STABLE | REGRESSED` 裁决，一旦出现退化（`REGRESSED`）立即阻断 `rsi.js doctor` / `autopilot` 放行。禁止仅凭某单次特例过拟合修补总控母版。
+2. **抑制运行噪声驱动**：不因单次偶发失败改动通用提示词或门禁；规则提炼与自动提案须参考连续多轮质量评分（`summarizeRunHistory`）或跨项目复发权重（`recurrence >= 2`）。
+3. **禁止无反馈盲改专家规范**：任何对 `core/`、`agents/` 或 `prompts/*.md` 的自进化修改必须绑定具体失败原因与不退化断言，保留既有硬约束原文，禁止无证据重写导致专家经验流失。
+4. **原始执行轨迹直供诊断与自动蒸馏**：跨项目经验蒸馏（`rsi.js distill` / `DIR-04`）直接读取各产品 `.factory/runs/*.json`、`supervise` 诊断摘要与 `docs/40-research/`，自动按技术栈反哺提示词，减少人工逐项目排障。
+5. **外部知识库周期性同步学习与巡航自动闭环**：通过 `node scripts/rsi.js sync-knowledge [--pull]`（或 `scripts/rsi-knowledge-cron.sh`）定期更新同级 `../follow-rsi` 镜像并输出 `output/rsi-knowledge-feed.json`；日常 `patrol.js` 与业务产品 `runner.finishRun` 自动联动 `rsi.collectTelemetry`、`distillCrossProjectLessons`、`renderAllPrompts` 与受控 `proposeSelfImprovements`，形成“执行收尾 / 定时巡航 -> 遥测蒸馏 -> 更新全部下游 Agent 提示词 -> 发现共性缺口自动立项”的无人值守持续改进闭环。
