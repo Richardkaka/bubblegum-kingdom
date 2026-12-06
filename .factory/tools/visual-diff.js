@@ -258,11 +258,39 @@ function updateBaseline(sourceDir, baselineDir, options = {}) {
 }
 
 /**
+ * 从产品仓库 .factory/adapter.md 读取自定义 `- 视觉阈值：<num>`（未声明时返回 null）
+ */
+function findAdapterVisualThreshold(startDir) {
+  let cur = path.resolve(startDir || process.cwd());
+  for (let i = 0; i < 6; i++) {
+    const adapterPath = path.join(cur, '.factory/adapter.md');
+    if (fs.existsSync(adapterPath)) {
+      try {
+        const text = fs.readFileSync(adapterPath, 'utf8');
+        const m = text.match(/^-\s*视觉阈值[：:]\s*([0-9]+(?:\.[0-9]+)?)\s*%?/m);
+        if (m) {
+          const val = parseFloat(m[1]);
+          if (Number.isFinite(val)) return val;
+        }
+      } catch {}
+      return null;
+    }
+    const parent = path.dirname(cur);
+    if (parent === cur) break;
+    cur = parent;
+  }
+  return null;
+}
+
+/**
  * 比较整个目录与基线
  */
 function compareDirectories(targetDir, baselineDir, options = {}) {
   const pattern = options.pattern || /\.(png|jpe?g)$/i;
-  const threshold = options.threshold ?? 0.05;
+  const resolvedThreshold = options.threshold !== undefined
+    ? options.threshold
+    : findAdapterVisualThreshold(baselineDir) ?? 0.05;
+  const threshold = resolvedThreshold;
   const tolerance = options.tolerance ?? 5;
 
   if (!fs.existsSync(baselineDir)) {
@@ -374,7 +402,8 @@ function main() {
     return idx >= 0 && args[idx + 1] ? args[idx + 1] : def;
   };
 
-  const threshold = parseFloat(getOpt('--threshold', '0.05'));
+  const thresholdArg = getOpt('--threshold', null);
+  const threshold = thresholdArg !== null ? parseFloat(thresholdArg) : undefined;
   const tolerance = parseInt(getOpt('--tolerance', '5'), 10);
 
   if (command === 'baseline') {
@@ -433,7 +462,10 @@ function main() {
       console.error('错误: 请指定 image-a 与 image-b');
       return 1;
     }
-    const diff = compareImages(imgA, imgB, { threshold, tolerance });
+    const diffThreshold = threshold !== undefined
+      ? threshold
+      : (findAdapterVisualThreshold(path.dirname(imgA)) ?? 0.05);
+    const diff = compareImages(imgA, imgB, { threshold: diffThreshold, tolerance });
     if (jsonMode) {
       console.log(JSON.stringify(diff, null, 2));
     } else {
@@ -458,4 +490,5 @@ module.exports = {
   compareImages,
   updateBaseline,
   compareDirectories,
+  findAdapterVisualThreshold,
 };

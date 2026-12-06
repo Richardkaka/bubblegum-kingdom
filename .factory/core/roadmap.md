@@ -45,6 +45,12 @@
      1. **脚本冷启动兜底（`resolveProjectTracks`）**：优先读取项目 `.factory/adapter.md` 中的 `- 规划赛道：`；未声明时，根据 `adapter.md` 的平台/形态/产品名自动匹配贴切赛道组，看板、提示词与校验全链路动态读取，不写死全局列表。
      2. **AI 产品经理每次调研前校准**：每次执行方向池补充或调研前，AI 产品经理（`product-agent`）必须先核对当前 `.factory/adapter.md` 的 `- 规划赛道：` 是否贴合项目真实定位；若不贴切，先更新 `- 规划赛道：`，再按新赛道提案。
    - **防空想落地门禁**：结合真实用户量级评估优先级（冷启动期不空想低频重度功能），且所有方向必须能在仓库内通过代码、页面、内容或工具真实落地（拦截纯市场空话）。
+6. **AI 调研指挥控制面持久隔离**：看板「AI 调研指挥」的重点赛道（`focusTracks`）与出题引导请求（`brainstormRequest`）以控制面独立持久化存储（`output/research-command.json`）为主真源，并向 `.factory/roadmap.md` 同步镜像；`runner.mergeReadyBranch` 结项合入或 `rollbackAutoBranch` 分支回滚时严禁抹空或覆盖控制面偏好与项目专属 `方向分类`。
+7. **项目现实状态锚定与三维硬防火墙（Reality State & Three Firewalls）**：
+   - **现实状态沉淀（`core/project-state.md` / `scripts/state.js`）**：人类每次否决方向或录入阶段纠偏，系统自动将深层原因（如无自然流量、核心主流程未跑通）提炼为 `.factory/state.json` 中的长期约束与 `premiseBans`。
+   - **三维准入拦截**：任何候选方向入池（`addDirection` / `checkDirectionPoolWaterline`）必须同时通过：① 宏观粒度门禁（拒绝补单测、逐笔碎账核对表、单点字号微调充当版本方向）；② 阶段与前提门禁（确定性约束 + TypeSafe Jev 语义裁决拦截跨阶段伪命题）；③ 说人话门禁（拦截抽象黑话与高度压缩造词）。
+   - **跨产品矩阵否决共享、已落地能力去重与僵尸候选清理**：同一产品集群（如小程序端与官网端）自动共享历史否决结论与 `premiseBans`；`findExistingFeatureConflict` 校验本地/关联产品 `completed` 闭环及首页已上线代码实现，阻止已做完能力反复冒出；`pruneStaleProposedDirections` 在合入结项（`mergeReadyBranch`）、巡检修复（`supervise --fix`）、入池与补水前自动淘汰过期 `proposed` 僵尸提案（如 `DIR-03` 类历史遗留项）。
+   - **按需唤醒真大脑补水**：默认采用 `lazy_on_deficit`（仅在待评估方向 `< 3` 且当前无在研 `active` 方向时唤醒 Magpie 推理模型补充方向），可在工作台「模型与真大脑设置」页面切换为 `competitive_refresh`，同时待评估池上限控制在 Top-5，溢出低分项自动降入 `backlog`。
 
 ## 标准命令
 
@@ -58,4 +64,12 @@ node scripts/roadmap.js status <产品仓库或名称>
 
 # 3. 选定某个候选大方向（看板点击【选定此大方向】按钮底层自动调用此接口）
 node scripts/roadmap.js select <产品仓库或名称> <DIR-ID> [--note "<备注>"]
+
+# 4. 方向池低水位检测与历史去重自动补齐（proposed < 3 时自动补齐并拦截与 rejected / decisions.md 相似提案）
+node scripts/roadmap.js refill <产品仓库或名称> [--min 3] [--dry-run] [--json]
+
+# 5. 自动扫描并淘汰与历史否决/已上线能力/跨端前提冲突的过期 proposed 候选方向
+node scripts/roadmap.js prune [<产品仓库或名称>|--all] [--dry-run] [--json]
 ```
+
+> **终态不可逆约束**：一旦某个方向进入 `completed` 终态，系统脚本（`select` / `adopt` / `backlog` / `reject`）一律禁止将其回滚或重开；需求想法池中的较大点子可通过 `ideas.js promote <产品> <IDEA-ID> --to-direction`（或看板「升入方向池排优」）直接转化为待评估方向。
