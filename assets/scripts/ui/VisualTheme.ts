@@ -80,7 +80,88 @@ export const C = {
   joyBase: new Color(255, 210, 230, 160),
   joyKnob: new Color(255, 140, 180, 220),
   tutorialBg: new Color(40, 30, 40, 140),
+  pinkDeep: new Color(223, 63, 128, 255),
+  goldBright: new Color(255, 200, 77, 255),
+  mintSoft: new Color(220, 248, 233, 255),
+  mintDeep: new Color(47, 169, 111, 255),
+  dangerFill: new Color(240, 79, 103, 75),
+  dangerStroke: new Color(240, 79, 103, 190),
+  cardBg: new Color(255, 253, 248, 248),
+  cardStroke: new Color(241, 211, 223, 255),
 };
+
+/** 糖果主题 6 层命名 */
+export const CANDY_FLOOR_NAMES: readonly string[] = [
+  '糖霜入口',
+  '果冻走廊',
+  '跳跳糖巷',
+  '焦糖回廊',
+  '苦味城门',
+  '苦味王座',
+];
+
+export function getCandyFloorName(layerIndex: number): string {
+  const idx = Math.max(0, Math.min(CANDY_FLOOR_NAMES.length - 1, Math.floor(layerIndex)));
+  return CANDY_FLOOR_NAMES[idx] ?? '糖霜入口';
+}
+
+export function formatHudFloorTitle(layerIndex: number): string {
+  return `第 ${layerIndex + 1} 层·${getCandyFloorName(layerIndex)}`;
+}
+
+export function formatHudObjectiveText(aliveEnemies: number, isBossLayer: boolean, exitReady: boolean): string {
+  if (exitReady) return '彩虹出口已开启！走进绿圈过关';
+  if (isBossLayer) return '首领决战：引爆泡泡击败苦味魔王';
+  return `目标：炸掉苦味怪（剩余 ${Math.max(0, aliveEnemies)}）`;
+}
+
+/** 3D 立体糖果卡片（带底部阴影唇边） */
+export function paintCandyCard(
+  g: Graphics,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  radius = 20,
+  fill: Color = C.cardBg,
+  stroke: Color = C.stroke,
+  shadowOffset = 5,
+): void {
+  if (shadowOffset > 0) {
+    g.fillColor = new Color(93, 58, 26, 45);
+    g.roundRect(x - w / 2, y - h / 2 - shadowOffset, w, h, radius);
+    g.fill();
+  }
+  g.fillColor = fill;
+  g.roundRect(x - w / 2, y - h / 2, w, h, radius);
+  g.fill();
+  g.strokeColor = stroke;
+  g.lineWidth = 3;
+  g.roundRect(x - w / 2, y - h / 2, w, h, radius);
+  g.stroke();
+}
+
+/** 糖果王国三尖金皇冠徽章 */
+export function paintCrownBadge(g: Graphics, x: number, y: number, scale = 1): void {
+  const w = 36 * scale;
+  const h = 22 * scale;
+  g.fillColor = C.goldBright;
+  g.moveTo(x - w / 2, y - h / 2);
+  g.lineTo(x - w * 0.42, y + h * 0.45);
+  g.lineTo(x - w * 0.16, y - h * 0.05);
+  g.lineTo(x, y + h * 0.65);
+  g.lineTo(x + w * 0.16, y - h * 0.05);
+  g.lineTo(x + w * 0.42, y + h * 0.45);
+  g.lineTo(x + w / 2, y - h / 2);
+  g.close();
+  g.fill();
+  g.strokeColor = C.stroke;
+  g.lineWidth = 2 * scale;
+  g.stroke();
+  g.fillColor = C.candyPink;
+  g.circle(x, y + h * 0.65, 3.5 * scale);
+  g.fill();
+}
 
 /** 运行时可见高度（FIXED_WIDTH 下可大于 DESIGN_H；编辑器/测试回退 DESIGN_H） */
 export function visibleH(): number {
@@ -323,13 +404,212 @@ export function paintJoystickHint(g: Graphics): void {
   }
 }
 
+export interface OnboardingCoachInput {
+  layerIndex: number;
+  moveDone: boolean;
+  bombPlaced: boolean;
+  bombExploded: boolean;
+  exitReady: boolean;
+  elapsedMs: number;
+  idleMs: number;
+}
+
+export interface OnboardingCoachState {
+  visible: boolean;
+  step: 'move' | 'bomb' | 'escape' | 'clear_exit' | 'fade_l2' | 'threat_callout' | 'idle_hint' | 'none';
+  text: string;
+  pulseBombBtn: boolean;
+  showDangerCross: boolean;
+  showSafeCells: boolean;
+}
+
+/** 顶部 HUD 下方引导条的安全纵坐标（绝不压在棋盘中心 y=40） */
+export function tutorialBannerTopY(viewH = visibleH(), safeInsetTop = 0): number {
+  return viewH / 2 - SAFE_TOP - safeInsetTop - HUD_H - 44;
+}
+
+/**
+ * 渐进撤梯教学状态机（先示范→再撤提示→独立判断 + 3秒上手）：
+ * - L1 (layerIndex=0): 移动(1/3) -> 放弹(2/3) -> 躲开十字火线(3/3，红十字+绿安全格) -> 出口开启提示
+ * - L2 (layerIndex=1): 开局 3.5 秒提示“引导已撤除，独立清敌”，仅保留红十字预警、撤除绿安全格答案；若停滞 >12 秒给轻提醒
+ * - L3+ (layerIndex>=2): 完全独立操作；L4/L5/L6 开局 3 秒预告新威胁（追击怪/远程怪/魔王）
+ */
+export function computeOnboardingCoachState(input: OnboardingCoachInput): OnboardingCoachState {
+  const { layerIndex, moveDone, bombPlaced, bombExploded, exitReady, elapsedMs, idleMs } = input;
+  if (layerIndex === 0) {
+    if (exitReady) {
+      return {
+        visible: true,
+        step: 'clear_exit',
+        text: '彩虹出口已开启！拖动走进绿色发光圈过关',
+        pulseBombBtn: false,
+        showDangerCross: true,
+        showSafeCells: false,
+      };
+    }
+    if (!moveDone) {
+      return {
+        visible: true,
+        step: 'move',
+        text: '第1步(1/3)：单指【按住拖动】屏幕走位',
+        pulseBombBtn: false,
+        showDangerCross: true,
+        showSafeCells: true,
+      };
+    }
+    if (!bombPlaced) {
+      return {
+        visible: true,
+        step: 'bomb',
+        text: '第2步(2/3)：靠近糖霜墙或小怪，点右下【放泡泡】',
+        pulseBombBtn: true,
+        showDangerCross: true,
+        showSafeCells: true,
+      };
+    }
+    if (!bombExploded) {
+      return {
+        visible: true,
+        step: 'escape',
+        text: '第3步(3/3)：小心红色十字火线！立刻拖进绿色安全格',
+        pulseBombBtn: false,
+        showDangerCross: true,
+        showSafeCells: true,
+      };
+    }
+    if (elapsedMs < 8500) {
+      return {
+        visible: true,
+        step: 'clear_exit',
+        text: '干得漂亮！炸掉苦味怪即可开启彩虹出口',
+        pulseBombBtn: false,
+        showDangerCross: true,
+        showSafeCells: false,
+      };
+    }
+    return {
+      visible: idleMs >= 12000,
+      step: idleMs >= 12000 ? 'idle_hint' : 'none',
+      text: idleMs >= 12000 ? '提示：靠近苦味怪点右下放泡泡，炸清后进绿圈' : '',
+      pulseBombBtn: idleMs >= 12000,
+      showDangerCross: true,
+      showSafeCells: false,
+    };
+  }
+
+  if (layerIndex === 1) {
+    if (elapsedMs < 3500) {
+      return {
+        visible: true,
+        step: 'fade_l2',
+        text: '第 2 层·果冻走廊：绿色安全提示已撤除，试着独立判断闪避！',
+        pulseBombBtn: false,
+        showDangerCross: true,
+        showSafeCells: false,
+      };
+    }
+    if (idleMs >= 12000) {
+      return {
+        visible: true,
+        step: 'idle_hint',
+        text: '提示：放弹后立刻拐进相邻行或列即可躲开十字火线',
+        pulseBombBtn: true,
+        showDangerCross: true,
+        showSafeCells: false,
+      };
+    }
+    return {
+      visible: false,
+      step: 'none',
+      text: '',
+      pulseBombBtn: false,
+      showDangerCross: true,
+      showSafeCells: false,
+    };
+  }
+
+  // L3+ 完全独立（撤除十字辅助线）；L4/L5/L6 开局 3.2s 播报新威胁
+  if (elapsedMs < 3200) {
+    if (layerIndex === 3) {
+      return {
+        visible: true,
+        step: 'threat_callout',
+        text: '新威胁：刺莓追击怪（2血）！提前放弹封堵走廊',
+        pulseBombBtn: false,
+        showDangerCross: false,
+        showSafeCells: false,
+      };
+    }
+    if (layerIndex === 4) {
+      return {
+        visible: true,
+        step: 'threat_callout',
+        text: '新威胁：葡萄远程怪！看到苦味弹立刻横向换列',
+        pulseBombBtn: false,
+        showDangerCross: false,
+        showSafeCells: false,
+      };
+    }
+    if (layerIndex >= 5) {
+      return {
+        visible: true,
+        step: 'threat_callout',
+        text: '首领决战：苦味魔王！躲开魔王炸弹，趁间隙反击',
+        pulseBombBtn: false,
+        showDangerCross: false,
+        showSafeCells: false,
+      };
+    }
+  }
+
+  return {
+    visible: false,
+    step: 'none',
+    text: '',
+    pulseBombBtn: false,
+    showDangerCross: false,
+    showSafeCells: false,
+  };
+}
+
+/** 绘制独立层上的十字火线预警格或绿色安全逃生格（按 cellPx 等比） */
+export function paintDangerOrSafeOverlayCell(
+  g: Graphics,
+  localX: number,
+  localY: number,
+  cellPx: number,
+  kind: 'danger' | 'safe',
+): void {
+  const pad = cellPx * 0.08;
+  const size = cellPx - pad * 2;
+  const corner = cellPx * 0.14;
+  if (kind === 'danger') {
+    g.fillColor = C.dangerFill;
+    g.roundRect(localX - size / 2, localY - size / 2, size, size, corner);
+    g.fill();
+    g.strokeColor = C.dangerStroke;
+    g.lineWidth = cellPx * OUTLINE_RATIO;
+    g.roundRect(localX - size / 2, localY - size / 2, size, size, corner);
+    g.stroke();
+  } else {
+    g.fillColor = new Color(107, 203, 119, 55);
+    g.roundRect(localX - size / 2, localY - size / 2, size, size, corner);
+    g.fill();
+    g.strokeColor = C.mintDeep;
+    g.lineWidth = cellPx * OUTLINE_RATIO;
+    g.roundRect(localX - size / 2, localY - size / 2, size, size, corner);
+    g.stroke();
+  }
+}
+
 export function paintTutorialBanner(g: Graphics, textWidth: number): void {
-  g.fillColor = new Color(93, 58, 26, 200);
-  g.roundRect(-textWidth / 2 - 24, -40, textWidth + 48, 80, 18);
+  const w = Math.min(DESIGN_W - 24, Math.max(360, textWidth + 56));
+  g.fillColor = new Color(93, 58, 26, 225);
+  g.roundRect(-w / 2, -32, w, 64, 18);
   g.fill();
-  g.strokeColor = new Color(255, 248, 231, 255);
+  g.strokeColor = C.goldBright;
   g.lineWidth = 3;
-  g.roundRect(-textWidth / 2 - 24, -40, textWidth + 48, 80, 18);
+  g.roundRect(-w / 2, -32, w, 64, 18);
   g.stroke();
 }
 
