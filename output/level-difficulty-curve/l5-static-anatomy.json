@@ -1,6 +1,6 @@
 {
   "protocol": {
-    "generatedAt": "2026-11-23T05:56:38.289Z",
+    "generatedAt": "2026-12-13T06:11:08.479Z",
     "numbersModified": false,
     "note": "只读量化，未改任何配置；出口用 spawnExit＋运行时同款 seed 复现",
     "layer": 5,
