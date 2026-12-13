@@ -17,7 +17,7 @@ import { PlayerConfig } from '../core/PlayerController';
 import { BombConfig, DropTable } from '../core/BombSystem';
 import { resolveRunConfigs } from '../system/MetaProgression';
 import { CELL } from './grid-layout';
-import { FlowUI, SkillChoiceView, SettleView, MetaOfferView } from '../ui/FlowUI';
+import { FlowUI, SkillChoiceView, SettleView, MetaOfferView, evaluateKnightIdentity } from '../ui/FlowUI';
 
 // G4 回退默认值：与 assets/resources/config/player-config.json 保持一致
 // （jest 一致性闸 v1-config-single-source 锁死，防两处漂移）。
@@ -138,6 +138,7 @@ export class GameDirector {
   /** D20 ①：coin 概率真理源 = drop-table.json（由场景注入；此处为兜底快照） */
   private _dropBase: DropBaseConfig = { none: 0.65, item: 0.2, coin: 0.15 };
   private _lastSettleApplied = false;
+  private _lastFailureCause: import('../ui/FlowUI').FailureCause = 'own_bomb';
   /** 缺口#3：存档异常的一次性玩家提示（进菜单时消费） */
   private _saveNotice: string | null = null;
   /** 本局各来源已记录的 coin_earned 条数（去重 key 的序号位） */
@@ -185,6 +186,10 @@ export class GameDirector {
       onOpenMeta: () => this.openMeta(),
       onPickSkill: (id) => this.pickSkill(id),
       onSettleConfirm: () => this.confirmSettle(),
+      onSettleClaimAndMeta: () => {
+        this.claimFirstRunSubsidy();
+        this.confirmSettle();
+      },
       onBuyUpgrade: (id) => this.buyUpgrade(id),
       onMetaBack: () => this.backToMenu(),
       onRestart: () => this.startNewRun(),
@@ -257,15 +262,92 @@ export class GameDirector {
       this._ui?.showMessage(notice);
       return;
     }
-    this._ui?.showMenu(this._save.coins);
+    this._ui?.showMenu(this._save.coins, this.buildMenuOnboardingSummary());
+  }
+
+  /** 构建首屏糖果王国故事卡、骑士称号徽章与战力/目标摘要（CHG-0002 / CHG-0005） */
+  buildMenuOnboardingSummary(): import('../ui/FlowUI').MenuOnboardingSummary {
+    const runs = this._save.recentRuns?.length ?? 0;
+    const meta = this._save.meta;
+    const totalMeta = (meta.hpLevel ?? 0) + (meta.speedLevel ?? 0) + (meta.maxBombLevel ?? 0) + (meta.rangeLevel ?? 0);
+    const isFirstRun = runs === 0 && totalMeta === 0;
+    const hasCleared = (this._save.recentRuns ?? []).some(r => r.cleared);
+    const maxLayer = (this._save.recentRuns ?? []).reduce((m, r) => Math.max(m, r.layer ?? 0), 0);
+    const badge = evaluateKnightIdentity({
+      runsCount: runs,
+      maxLayerIndex: maxLayer,
+      hasCleared,
+      totalMetaLevels: totalMeta,
+    });
+    const storyHeadline = isFirstRun
+      ? '甜蜜泉救援令 · 3秒直入首局'
+      : hasCleared
+        ? '甜蜜泉已守护 · 皇家统帅荣耀巡航'
+        : '重返糖果迷宫 · 带着强化继续突破';
+    const storyBody = isFirstRun
+      ? '苦味军团封住了甜蜜泉！炸开糖霜墙、清理苦味怪、选糖果技能救回王国'
+      : `已挑战 ${runs} 局（最高第 ${Math.max(1, maxLayer + 1)} 层），升级永久属性让下一局更轻松`;
+    const tagsText = '单手按住拖 · 首局保底升级 · 3分钟一局';
+    const powerText = `生命 ${3 + (meta.hpLevel ?? 0)} · 范围 ${2 + (meta.rangeLevel ?? 0)} · 炸弹 ${1 + (meta.maxBombLevel ?? 0)}`;
+    return {
+      isFirstRun,
+      rankTitle: badge.rankTitle,
+      storyHeadline,
+      storyBody,
+      tagsText,
+      powerText,
+      nextGoalText: badge.nextRunTeaser,
+    };
   }
 
   openMeta(): void {
     // 相位 META_SHOP：菜单主题低音量垫乐（Jev 审查修订：不静默，保重开欲）
     this.audio.setBgmMode('shop');
     void this.audio.play('bgm_menu', performance.now() / 1000);
-    const offers = listUpgradeOffers(this._save.meta, this._save.coins, this._metaCfg);
-    this._ui?.showMeta(offers, this._save.coins);
+    const offers = listUpgradeOffers(this._save.meta, this._save.coins, this._metaCfg).map(o => ({
+      ...o,
+      recommendedFirst: o.id === 'hpLevel' && o.level === 0,
+    }));
+    this._ui?.showMeta(offers, this._save.coins, this.buildMetaWorkshopSummary());
+  }
+
+  /** 是否符合首局新兵保底强化津贴条件（零永久强化且当前金币不足 30） */
+  getFirstRunSubsidyGap(): number {
+    const meta = this._save.meta;
+    const totalMeta = (meta.hpLevel ?? 0) + (meta.speedLevel ?? 0) + (meta.maxBombLevel ?? 0) + (meta.rangeLevel ?? 0);
+    if (totalMeta > 0) return 0;
+    const minFirstUpgradeCost = 30;
+    return Math.max(0, minFirstUpgradeCost - (this._save.coins ?? 0));
+  }
+
+  /** 领取首局新兵保底津贴（将钱包补足至 30 币以解锁首次生命强化，不侵入底层 computeSettlement 公式） */
+  claimFirstRunSubsidy(): { granted: number; totalCoins: number } {
+    const gap = this.getFirstRunSubsidyGap();
+    if (gap <= 0) {
+      return { granted: 0, totalCoins: this._save.coins };
+    }
+    this._save = { ...this._save, coins: this._save.coins + gap };
+    this.saveSystem.save(this._save);
+    console.log(`[Director] first_run_subsidy granted=${gap} coins=${this._save.coins}`);
+    return { granted: gap, totalCoins: this._save.coins };
+  }
+
+  /** 构建糖果工坊实时下一局出战属性预览与下局预告（CHG-0004 / CHG-0005） */
+  buildMetaWorkshopSummary(): import('../ui/FlowUI').MetaWorkshopSummary {
+    const meta = this._save.meta;
+    const summary = this.buildMenuOnboardingSummary();
+    const gap = this.getFirstRunSubsidyGap();
+    const hp = 3 + (meta.hpLevel ?? 0);
+    const speed = (4 + (meta.speedLevel ?? 0) * 0.25).toFixed(2).replace(/\.00$/, '.0');
+    const bombs = 1 + (meta.maxBombLevel ?? 0);
+    const range = 2 + (meta.rangeLevel ?? 0);
+    return {
+      rankTitle: summary.rankTitle,
+      nextStatsPreview: `下一局出战属性：生命 ${hp}  ·  移速 ${speed}  ·  炸弹 ${bombs}  ·  范围 ${range}`,
+      nextRunTeaser: summary.nextGoalText,
+      eligibleForFirstRunGrant: gap > 0,
+      firstRunGrantNeeded: gap,
+    };
   }
 
   backToMenu(): void {
@@ -397,7 +479,8 @@ export class GameDirector {
     void this.audio.play('sfx_player_hurt', performance.now() / 1000);
   }
 
-  onPlayerDied(): void {
+  onPlayerDied(cause: import('../ui/FlowUI').FailureCause = 'own_bomb'): void {
+    this._lastFailureCause = cause;
     // 矩阵 v1.1：阵亡停战斗曲→死亡短乐句→切菜单垫乐（结算有音乐是主流常态）
     this.audio.stopBgm();
     const r = this.runController.onPlayerDied({ playerHpLeft: 0 });
@@ -405,7 +488,7 @@ export class GameDirector {
     void this.audio.play('sfx_death', performance.now() / 1000);
     this.audio.setBgmMode('shop');
     void this.audio.play('bgm_menu', performance.now() / 1000);
-    console.log(`[Director] player_died settle=${JSON.stringify(r?.settle ?? null)}`);
+    console.log(`[Director] player_died cause=${cause} settle=${JSON.stringify(r?.settle ?? null)}`);
     console.log('[Director] audio_dump '+JSON.stringify(this.audio.triggerLog.slice(-12)));
     this._persistSettlementOnce();
     if (r) this._showSettle(r.settle);
@@ -565,6 +648,8 @@ export class GameDirector {
   private _showSettle(settle?: import('../system/GameStateMachine').SettleResult): void {
     const run = this.runController.run;
     const s = settle ?? this.runController.settlement;
+    const gap = this.getFirstRunSubsidyGap();
+    const menuSummary = this.buildMenuOnboardingSummary();
     if (!s || !run) {
       this._ui?.showSettlement({
         coins: 0,
@@ -575,9 +660,28 @@ export class GameDirector {
         hpCoins: 0,
         cleared: false,
         deaths: 0,
+        failureCause: this._lastFailureCause,
+        walletCoins: this._save.coins,
+        eligibleForFirstRunGrant: gap > 0,
+        firstRunGrantNeeded: gap,
+        rankTitle: menuSummary.rankTitle,
+        nextRunTeaser: menuSummary.nextGoalText,
       });
       return;
     }
+    const runs = this._save.recentRuns?.length ?? 0;
+    const meta = this._save.meta;
+    const totalMeta = (meta.hpLevel ?? 0) + (meta.speedLevel ?? 0) + (meta.maxBombLevel ?? 0) + (meta.rangeLevel ?? 0);
+    const maxLayer = Math.max(
+      run.layerIndex,
+      (this._save.recentRuns ?? []).reduce((m, r) => Math.max(m, r.layer ?? 0), 0),
+    );
+    const badge = evaluateKnightIdentity({
+      runsCount: Math.max(1, runs),
+      maxLayerIndex: maxLayer,
+      hasCleared: run.cleared || (this._save.recentRuns ?? []).some(r => r.cleared),
+      totalMetaLevels: totalMeta,
+    });
     this._ui?.showSettlement({
       coins: s.coins,
       layerCoins: s.breakdown.layerCoins,
@@ -587,6 +691,14 @@ export class GameDirector {
       hpCoins: s.breakdown.hpCoins,
       cleared: run.cleared,
       deaths: run.deaths,
+      failureCause: this._lastFailureCause,
+      reachedLayer: run.layerIndex + 1,
+      walletCoins: this._save.coins,
+      eligibleForFirstRunGrant: gap > 0,
+      firstRunGrantNeeded: gap,
+      promotionBanner: badge.promotionCeremonyText,
+      rankTitle: badge.rankTitle,
+      nextRunTeaser: badge.nextRunTeaser,
     });
   }
 
